@@ -5,7 +5,7 @@ import { AvatarStage } from "@/lib/avatar/avatar-stage";
 import { LiveAzureRecognizer, preloadLiveAzure } from "@/lib/speech/live-azure";
 import { phrasesFromHint } from "@/lib/speech/phrases";
 import { MIN_RECORDING_MS, onPress, onRelease, RELEASE_TAIL_MS } from "@/lib/speech/push-to-talk";
-import { PushToTalkRecorder } from "@/lib/speech/recorder";
+import { type MicInfo, PRE_ROLL_MAX_MS, PushToTalkRecorder } from "@/lib/speech/recorder";
 import { SpeechPlayer } from "@/lib/speech/speech-player";
 import { runTurn } from "@/lib/speech/turn-client";
 import type { SpokenSentence, TurnMetrics } from "@/lib/speech/types";
@@ -72,6 +72,37 @@ interface TranscribeResponse {
 }
 
 type SpeechSettings = SettingsSnapshot["settings"]["speech"];
+
+/** Préférence de ce navigateur : filtre de bruit et gain automatique (désactivés par défaut). */
+const MIC_PROCESSING_KEY = "monprof.proto.micProcessing";
+
+function readMicProcessing(): boolean {
+  try {
+    return window.localStorage.getItem(MIC_PROCESSING_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function writeMicProcessing(enabled: boolean): void {
+  try {
+    window.localStorage.setItem(MIC_PROCESSING_KEY, enabled ? "1" : "0");
+  } catch {
+    // Stockage indisponible (navigation privée) : le choix vaut pour cette page seulement.
+  }
+}
+
+/** Micro Bluetooth en mode « mains libres » : qualité téléphone, la reconnaissance en souffre. */
+function isHandsFreeMic(info: MicInfo): boolean {
+  return /hands-?free|mains[ -]libres/i.test(info.label) || (info.deviceSampleRate !== null && info.deviceSampleRate < 16_000);
+}
+
+function describeMic(info: MicInfo): string {
+  const rate = info.deviceSampleRate !== null ? `${info.deviceSampleRate / 1000} kHz`.replace(".", ",") : "fréquence inconnue";
+  const filters =
+    info.noiseSuppression === true || info.autoGainControl === true ? "filtres du navigateur actifs" : "audio brut";
+  return `${info.label || "Micro"} · ${rate} · ${filters}`;
+}
 
 /** Azure en direct : moteur Azure choisi, hors mode comparaison. */
 function usesLiveAzure(speech: SpeechSettings | null): boolean {
@@ -186,6 +217,8 @@ export function PrototypeClient() {
     releaseAt: null,
     firstAudioDone: false,
   });
+  /** Moment où la voix du prof s'est tue (la pré-écoute ne doit pas la reprendre). */
+  const profQuietSinceRef = useRef(Number.NEGATIVE_INFINITY);
 
   const [avatar, setAvatar] = useState<Avatar>("femme");
   const [vrmUrls, setVrmUrls] = useState<Record<Avatar, string | null>>({ femme: null, homme: null });
@@ -200,6 +233,11 @@ export function PrototypeClient() {
   const [streamingText, setStreamingText] = useState("");
   /** Ce que l'enfant dit, affiché pendant qu'il parle (Azure en direct). */
   const [liveText, setLiveText] = useState("");
+  const [micInfo, setMicInfo] = useState<MicInfo | null>(null);
+  // Le panneau des réglages n'est jamais rendu côté serveur : pas d'écart à l'hydratation.
+  const [micProcessing, setMicProcessing] = useState(
+    () => typeof window !== "undefined" && readMicProcessing(),
+  );
   const [draft, setDraft] = useState("");
   const [pendingImage, setPendingImage] = useState<string | null>(null);
   const [subtitle, setSubtitle] = useState<{ sentence: SpokenSentence | null; wordIndex: number }>({
@@ -250,10 +288,22 @@ export function PrototypeClient() {
           setMetrics((m) => ({ ...m, perceivedMs }));
         }
       },
-      onIdle: () => setStatus((s) => (s === "speaking" ? "idle" : s)),
+      onIdle: () => {
+        profQuietSinceRef.current = performance.now();
+        setStatus((s) => (s === "speaking" ? "idle" : s));
+      },
     });
     stage.setMouthSource(() => player.mouth());
-    const recorder = new PushToTalkRecorder();
+    const recorder = new PushToTalkRecorder({ processing: readMicProcessing() });
+    // Permission déjà accordée : le micro s'ouvre tout de suite, le premier appui ne coupe rien.
+    navigator.permissions
+      ?.query({ name: "microphone" as PermissionName })
+      .then((permission) => {
+        if (permission.state === "granted") {
+          recorder.warmUp();
+        }
+      })
+      .catch(() => undefined);
     stageRef.current = stage;
     playerRef.current = player;
     recorderRef.current = recorder;
@@ -530,6 +580,10 @@ export function PrototypeClient() {
     }
     listeningRef.current = true;
     setMicMode("hold");
+    // Pré-écoute : ce que l'enfant a dit juste avant d'appuyer, mais jamais la voix du prof.
+    const preRollMs = playerRef.current?.speaking
+      ? 0
+      : Math.min(PRE_ROLL_MAX_MS, performance.now() - profQuietSinceRef.current);
     // Parler coupe le prof : on arrête la voix et la réponse en cours.
     playerRef.current?.unlock();
     playerRef.current?.stop();
@@ -551,9 +605,11 @@ export function PrototypeClient() {
     const starting = recorder
       .start({
         maxMs: 30_000,
+        preRollMs,
         onAutoStop: () => void stopListening(),
         onChunk: live === null ? undefined : (samples) => live.write(samples),
       })
+      .then(() => setMicInfo(recorder.info))
       .catch(() => {
         live?.abort();
         if (liveRef.current === live) {
@@ -845,6 +901,23 @@ export function PrototypeClient() {
               />
               Comparer Whisper et Azure
             </label>
+            <label className="flex items-center gap-2 md:col-span-3">
+              <input
+                type="checkbox"
+                checked={micProcessing}
+                onChange={(e) => {
+                  const enabled = e.target.checked;
+                  setMicProcessing(enabled);
+                  writeMicProcessing(enabled);
+                  recorderRef.current?.setProcessing(enabled);
+                  setMicInfo(null);
+                }}
+              />
+              Filtre de bruit et gain automatique du navigateur
+              <span className="text-ink-soft">
+                désactivés par défaut : ils nuisent souvent à la reconnaissance (essai ici, sur ce navigateur)
+              </span>
+            </label>
             <div className="flex items-center gap-3 md:col-span-3">
               <button type="button" className="underline" onClick={() => void loadSettings(true)}>
                 Actualiser
@@ -978,6 +1051,19 @@ export function PrototypeClient() {
               <dt className="text-ink-soft">Délai ressenti</dt>
               <dd className="font-semibold">{seconds(metrics.perceivedMs)}</dd>
             </div>
+            {micInfo !== null && (
+              <div className="col-span-2 md:col-span-4">
+                <dt className="sr-only">Micro</dt>
+                <dd className="truncate text-ink-soft" title={describeMic(micInfo)}>
+                  {isHandsFreeMic(micInfo) && (
+                    <span className="mr-1 font-medium text-ink">
+                      Micro Bluetooth « mains libres » (qualité téléphone) : préfère le micro du portable.
+                    </span>
+                  )}
+                  {describeMic(micInfo)}
+                </dd>
+              </div>
+            )}
             <div className="col-span-2 md:col-span-4">
               <dt className="sr-only">Modèle, effort et voix</dt>
               <dd className="truncate text-ink-soft">

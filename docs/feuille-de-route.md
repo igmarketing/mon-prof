@@ -21,7 +21,9 @@ But : prouver que les trois briques risquées fonctionnent ensemble, dans une se
 - [x] Délai total d'un tour de parole à voix haute : 4,35 s au micro (Azure, effort `medium`, mode Fast), 2,0 s pour un tour écrit.
 - [x] Dernier mot souvent perdu au micro (« ce qu'est un carré » → « ce qu'est un ») : corrigé par une fin d'écoute de 0,25 s après le relâchement et 0,5 s de silence ajouté pour Azure.
 - [x] Reconnaissance Azure **en direct** : le texte s'affiche pendant que l'enfant parle ; délai ressenti ramené à 2,53 s (phrase de synthèse injectée comme micro).
-- [ ] Confirmer au vrai micro, avec la voix du parent puis d'un enfant, que le dernier mot n'est plus perdu.
+- [x] Fin de phrase confirmée au vrai micro par le parent.
+- [x] Début de phrase perdu ou mal compris au vrai micro (3 questions sur 5) : pré-écoute de 0,4 s, micro ouvert à l'avance, audio brut (sans filtre de bruit ni gain automatique du navigateur), meilleur passage à 16 kHz, et affichage du micro utilisé.
+- [ ] Confirmer au vrai micro, avec la voix du parent puis d'un enfant, que le début de phrase est bien capté.
 
 Critère de réussite : une conversation simple à voix haute avec l'avatar, jugée naturelle par le parent.
 
@@ -60,6 +62,7 @@ Constats :
 - PyAV 19 casse faster-whisper 1.2.1 : versions Python épinglées dans `services/speech/requirements.txt`.
 - Au micro, la reconnaissance (l'audio partait seulement à la fin de l'enregistrement) et le premier mot du modèle faisaient l'essentiel du délai. La reconnaissance en direct règle la première partie.
 - Dernier mot perdu : quand l'audio s'arrête en plein son, même 80 ms trop tôt, Azure jette la fin de la phrase. Essais avec des phrases de synthèse : avec 0,5 s de silence ajouté, tous les mots sont gardés. Les pauses pendant que l'enfant parle (essayé jusqu'à 3 s) ne font rien perdre ; Azure ajoute parfois un point à l'hésitation (« ce qu'est un? Carré. »).
+- Début de phrase : avec une phrase de synthèse injectée comme micro, rien n'est perdu entre l'appui et la captation. Mais une phrase commencée avant l'appui perd ses premiers mots (0,3 s → « Que tu peux… », 0,4 s → « Tu peux… ») ; la pré-écoute les récupère. Les autres causes possibles au vrai micro (filtres du navigateur, micro Bluetooth) ne se testent qu'au vrai micro.
 - Piste pour réduire encore le délai (phase 4) : synthétiser la première phrase dès une virgule quand elle est longue.
 
 ## Phase 2 : Socle
