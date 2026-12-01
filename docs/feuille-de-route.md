@@ -15,8 +15,9 @@ But : prouver que les trois briques risquées fonctionnent ensemble, dans une se
 - [x] Image en entrée (photo d'un devoir) avec le modèle principal.
 - [x] Compte Azure et ressource Speech F0 (`canadacentral`) ; voix choisies (`fr-CA-SylvieNeural`, `fr-CA-ThierryNeural`) ; visèmes et frontières de mots confirmés sur F0.
 - [x] Azure fr-CA : Sylvie et Thierry, phrase par phrase, avec visèmes et frontières de mots, dans le prototype (`pnpm tts:check`).
-- [ ] Avatar VRM de test (VRoid) avec synchro des lèvres : code prêt (visèmes, et repli sur le volume) ; à valider avec un vrai fichier VRM.
-- [ ] Whisper : service prêt et mesuré sur le laptop ; reste la mesure sur le VPS avec une voix d'enfant (`bench.py`).
+- [x] Avatar VRM de test (VRoid) avec synchro des lèvres (visèmes, et repli sur le volume) : lèvres synchronisées avec la voix et les sous-titres, confirmé par le parent.
+- [x] Reconnaissance vocale au micro : Whisper `small` comprenait mal les mots seuls (« carré » → « câlin ») ; passage à `large-v3-turbo` par défaut, Azure fr-CA en option dans les réglages.
+- [ ] Mesurer Whisper sur le VPS avec une voix d'enfant (`bench.py`), puis confirmer le modèle ou passer à Azure.
 - [ ] Délai total d'un tour de parole à voix haute avec l'effort « high » : mesuré pour un tour écrit ; reste un tour au micro.
 
 Critère de réussite : une conversation simple à voix haute avec l'avatar, jugée naturelle par le parent.
@@ -33,10 +34,13 @@ Critère de réussite : une conversation simple à voix haute avec l'avatar, jug
 | Mesure | Résultat | Cible |
 |---|---|---|
 | Premier mot du modèle, GPT-6.1 Terra, effort high (phrase courte) | 1,4 à 2,3 s | variable |
+| Même chose en mode Fast (médiane de 5 essais) | 1,1 s (réponse complète 1,4 s au lieu de 1,7 à 1,9 s) | variable |
 | Synthèse Azure d'une phrase (standard, F0) | 0,2 à 0,5 s | ≤ 0,5 s |
 | Première phrase prête côté serveur (modèle + voix) | 2,0 s | — |
 | Tour écrit : envoi → début de la voix | 2,0 s (4,4 s au tout premier tour, compilation du mode développement) | — |
-| Whisper `small` sur le laptop (voix adulte, 3,5 à 5,4 s d'audio) | 1,0 s | ≤ 2 s |
+| Whisper `small` sur le laptop (voix adulte, 3,5 à 5,4 s d'audio) | 1,0 s, mais mots seuls mal compris | ≤ 2 s |
+| Whisper `medium` / `large-v3-turbo` sur le laptop (énoncés courts) | 2,7 s / 4,1 s, justes | ≤ 2 s |
+| Reconnaissance Azure fr-CA (énoncés courts) | 0,5 à 0,8 s, justes | ≤ 2 s |
 | Image en entrée (photo de devoir de test) | Lue correctement | — |
 
 Constats :

@@ -28,7 +28,14 @@ export interface ResponsesRequest {
   input: InputMessage[];
   instructions?: string;
   reasoning?: { effort: ReasoningEffort };
+  /**
+   * Niveau de service offert par le modèle (champ `service_tiers` de la liste des
+   * modèles), ex. `priority` = « Fast ». Absent = niveau normal.
+   */
+  service_tier?: string;
 }
+
+export const SERVICE_TIER_PATTERN = /^[a-z][a-z0-9_-]{0,31}$/;
 
 /**
  * Champs refusés par « Sign in with ChatGPT ». Le type `ResponsesRequest`

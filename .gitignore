@@ -34,6 +34,10 @@ uploads/
 voices/
 audio-cache/
 
+# Avatars de test (gros fichiers, licence à vérifier). Les avatars finaux du projet
+# seront ajoutés explicitement (git add -f) une fois créés.
+apps/web/public/avatars/*.vrm
+
 # Documents sources du programme (on garde l'URL et l'empreinte, pas le PDF)
 curriculum/**/*.pdf
 

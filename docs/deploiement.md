@@ -42,7 +42,8 @@ Toutes les images sont **épinglées à une version précise** (jamais `latest` 
 | `CHATGPT_CREDENTIALS_FILE` | web | Facultatif ; par défaut `$APP_DATA_DIR/chatgpt/credentials.json` |
 | `PROTOTYPE_PASSWORD` | web | Prototype de la phase 1 seulement ; sans valeur, il est désactivé en production |
 | `HINDSIGHT_API_*` | hindsight | Voir [memoire.md](memoire.md) |
-| `WHISPER_MODEL` | speech | Ex. `large-v3-turbo`, `medium`, `small` (défaut `small`) |
+| `WHISPER_MODEL` | speech | Modèle chargé au démarrage (défaut `large-v3-turbo`) |
+| `WHISPER_ALLOWED_MODELS` | speech | Modèles que le parent peut choisir (défaut `small,medium,large-v3-turbo`) |
 | `WHISPER_COMPUTE_TYPE` | speech | Défaut `int8` |
 | `WHISPER_BEAM_SIZE` | speech | Défaut `1` (le plus rapide) |
 

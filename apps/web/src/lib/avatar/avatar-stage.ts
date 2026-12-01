@@ -30,6 +30,8 @@ export class AvatarStage {
   private elapsed = 0;
   private nextBlinkAt = 2;
   private blinkStartedAt = -1;
+  /** Sens de rotation qui baisse les bras (inversé pour les modèles VRM 0.x). */
+  private armSign: 1 | -1 = 1;
   private readonly reducedMotion: boolean;
 
   constructor(
@@ -86,9 +88,30 @@ export class AvatarStage {
     if (vrm.lookAt) {
       vrm.lookAt.target = this.camera;
     }
+    this.armSign = this.detectArmSign(vrm);
     this.applyRestPose(0);
     vrm.update(0);
     this.frameUpperBody();
+  }
+
+  /**
+   * Les repères des os diffèrent entre VRM 0.x et 1.0 : on essaie de baisser le bras
+   * gauche et on regarde si la main finit sous l'épaule. Sinon, on inverse le sens.
+   */
+  private detectArmSign(vrm: VRM): 1 | -1 {
+    const upperArm = vrm.humanoid.getNormalizedBoneNode("leftUpperArm");
+    const hand = vrm.humanoid.getNormalizedBoneNode("leftHand");
+    if (upperArm === null || hand === null) {
+      return 1;
+    }
+    const saved = upperArm.rotation.clone();
+    upperArm.rotation.set(0, 0, -1.22);
+    upperArm.updateMatrixWorld(true);
+    const shoulder = upperArm.getWorldPosition(new THREE.Vector3());
+    const wrist = hand.getWorldPosition(new THREE.Vector3());
+    upperArm.rotation.copy(saved);
+    upperArm.updateMatrixWorld(true);
+    return wrist.y < shoulder.y ? 1 : -1;
   }
 
   /** Expressions offertes par le modèle (pour vérifier aa, ih, ou, ee, oh, blink…). */
@@ -157,10 +180,11 @@ export class AvatarStage {
     const leftLowerArm = bone("leftLowerArm");
     const rightLowerArm = bone("rightLowerArm");
     const breath = Math.sin((t * Math.PI * 2) / 4.2);
-    if (leftUpperArm) leftUpperArm.rotation.set(0, 0, -1.22 + breath * 0.01 * motion);
-    if (rightUpperArm) rightUpperArm.rotation.set(0, 0, 1.22 - breath * 0.01 * motion);
-    if (leftLowerArm) leftLowerArm.rotation.set(0, -0.25, 0);
-    if (rightLowerArm) rightLowerArm.rotation.set(0, 0.25, 0);
+    const s = this.armSign;
+    if (leftUpperArm) leftUpperArm.rotation.set(0, 0, s * (-1.22 + breath * 0.01 * motion));
+    if (rightUpperArm) rightUpperArm.rotation.set(0, 0, s * (1.22 - breath * 0.01 * motion));
+    if (leftLowerArm) leftLowerArm.rotation.set(0, s * -0.25, 0);
+    if (rightLowerArm) rightLowerArm.rotation.set(0, s * 0.25, 0);
 
     const spine = bone("spine");
     const chest = bone("chest") ?? bone("upperChest");

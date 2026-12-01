@@ -6,6 +6,7 @@
  *   pnpm chatgpt:check --model <slug> --effort high
  *   pnpm chatgpt:check --image chemin/vers/photo.jpg
  *   pnpm chatgpt:check --refresh     force un renouvellement des jetons
+ *   pnpm chatgpt:check --tier priority --runs 5   niveau de service « Fast », médiane sur 5 appels
  */
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -17,6 +18,7 @@ import {
   type ContentPart,
   REASONING_EFFORT_PATTERN,
   type ReasoningEffort,
+  SERVICE_TIER_PATTERN,
   streamResponse,
 } from "../src/server/chatgpt/responses";
 import { getValidCredentials } from "../src/server/chatgpt/token-provider";
@@ -53,6 +55,8 @@ async function main(): Promise<void> {
       effort: { type: "string" },
       image: { type: "string" },
       refresh: { type: "boolean", default: false },
+      tier: { type: "string" },
+      runs: { type: "string", default: "1" },
     },
   });
 
@@ -114,26 +118,69 @@ async function main(): Promise<void> {
     ];
   }
 
-  console.log(`\nAppel : modèle ${model}, effort ${effort}${values.image ? ", avec image" : ""}\n`);
-  const start = performance.now();
-  let firstTokenMs: number | null = null;
-  for await (const event of streamResponse({
-    model,
-    instructions: "Tu es un prof du primaire au Québec. Tu parles en français québécois, simplement.",
-    input: [{ role: "user", content }],
-    reasoning: { effort },
-  })) {
-    if (event.type === "text_delta") {
-      if (firstTokenMs === null) {
-        firstTokenMs = performance.now() - start;
-      }
-      process.stdout.write(event.delta);
-    }
+  const tier = values.tier;
+  if (tier !== undefined && !SERVICE_TIER_PATTERN.test(tier)) {
+    throw new Error(`Niveau de service invalide : ${tier}`);
   }
-  const totalMs = performance.now() - start;
-  console.log("\n");
-  console.log(`Premier mot : ${firstTokenMs === null ? "—" : `${(firstTokenMs / 1000).toFixed(2)} s`}`);
-  console.log(`Réponse complète : ${(totalMs / 1000).toFixed(2)} s`);
+  const runs = Math.max(1, Math.min(20, Number(values.runs) || 1));
+  console.log(
+    `\nAppel : modèle ${model}, effort ${effort}` +
+      (tier !== undefined ? `, niveau ${tier}` : "") +
+      (values.image !== undefined ? ", avec image" : "") +
+      (runs > 1 ? `, ${runs} essais` : "") +
+      "\n",
+  );
+  const firsts: number[] = [];
+  const totals: number[] = [];
+  for (let run = 0; run < runs; run++) {
+    const start = performance.now();
+    let firstTokenMs: number | null = null;
+    for await (const event of streamResponse({
+      model,
+      instructions: "Tu es un prof du primaire au Québec. Tu parles en français québécois, simplement.",
+      input: [{ role: "user", content }],
+      reasoning: { effort },
+      ...(tier !== undefined ? { service_tier: tier } : {}),
+    })) {
+      if (event.type === "text_delta") {
+        if (firstTokenMs === null) {
+          firstTokenMs = performance.now() - start;
+        }
+        if (run === 0) {
+          process.stdout.write(event.delta);
+        }
+      }
+    }
+    const totalMs = performance.now() - start;
+    if (run === 0) {
+      console.log("\n");
+    }
+    if (firstTokenMs !== null) {
+      firsts.push(firstTokenMs);
+    }
+    totals.push(totalMs);
+    console.log(
+      `Essai ${run + 1} : premier mot ${firstTokenMs === null ? "—" : `${(firstTokenMs / 1000).toFixed(2)} s`}, ` +
+        `réponse complète ${(totalMs / 1000).toFixed(2)} s`,
+    );
+  }
+  if (runs > 1) {
+    console.log(
+      `\nMédiane : premier mot ${(median(firsts) / 1000).toFixed(2)} s, ` +
+        `réponse complète ${(median(totals) / 1000).toFixed(2)} s`,
+    );
+  }
+}
+
+function median(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = sorted.length >> 1;
+  if (sorted.length === 0) {
+    return Number.NaN;
+  }
+  return sorted.length % 2 === 1
+    ? (sorted[mid] ?? 0)
+    : ((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2;
 }
 
 main().catch((error: unknown) => {

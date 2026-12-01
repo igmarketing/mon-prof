@@ -32,7 +32,7 @@ Disposition pour un écran de laptop (de 1366×768 à 1920×1080) :
 - **Avatar** : environ 35 à 40 % de la largeur. Il cligne des yeux, respire, réagit. Il pointe le tableau quand il en parle.
 - **Tableau** : la zone de travail. Un seul élément actif à la fois.
 - **Sous-titres** : ce que dit le prof, mot surligné au fil de la voix (aide aussi à la lecture).
-- **Barre du bas** : le gros bouton micro (maintenir la barre d'espace fonctionne aussi), et une alternative pour écrire.
+- **Barre du bas** : le gros bouton micro (un clic pour commencer, un clic pour envoyer ; ou maintenir le bouton ou la barre d'espace), et une alternative pour écrire. Elle reste **fixe** : les messages (« Je n'ai rien entendu », erreurs) ont un espace réservé et ne déplacent jamais le bouton. Le bouton garde la même taille quel que soit son libellé.
 - **Barre du haut** : progression en étapes (pas en minutes), bouton pause toujours visible.
 
 ## Autres écrans enfant

@@ -2,13 +2,18 @@
 
 import { type ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
 import { AvatarStage } from "@/lib/avatar/avatar-stage";
+import { MIN_RECORDING_MS, onPress, onRelease } from "@/lib/speech/push-to-talk";
 import { PushToTalkRecorder } from "@/lib/speech/recorder";
 import { SpeechPlayer } from "@/lib/speech/speech-player";
 import { runTurn } from "@/lib/speech/turn-client";
 import type { SpokenSentence, TurnMetrics } from "@/lib/speech/types";
+import { recordingToWav } from "@/lib/speech/wav";
 
 type Avatar = "femme" | "homme";
 type Status = "idle" | "listening" | "transcribing" | "thinking" | "speaking";
+type SpeechEngine = "whisper" | "azure";
+/** « hold » : bouton maintenu (relâcher envoie) ; « click » : deuxième clic pour envoyer. */
+type MicMode = "hold" | "click";
 
 interface Message {
   role: "user" | "assistant";
@@ -20,23 +25,39 @@ interface ModelOption {
   slug: string;
   displayName: string;
   reasoningLevels: string[];
+  fastTier: { id: string; description: string } | null;
 }
 
 interface SettingsSnapshot {
   settings: {
-    tasks: { conversation: { model: string | null; effort: string } };
+    tasks: { conversation: { model: string | null; effort: string; fast: boolean } };
     voice: { femme: string; homme: string; ratePercent: number };
+    speech: { engine: SpeechEngine; compare: boolean; whisperModel: string | null };
+  };
+  speechService: {
+    online: boolean;
+    defaultModel: string | null;
+    allowedModels: string[];
+    loadedModels: string[];
   };
   defaultModelDisplayName: string;
   resolvedConversationModel: string | null;
   models: ModelOption[];
 }
 
+interface EngineResult {
+  engine: SpeechEngine;
+  ok: boolean;
+  text: string;
+  ms: number;
+  detail: string;
+}
+
 interface Metrics {
   server?: TurnMetrics;
-  whisperMs?: number;
-  whisperModel?: string;
   audioSeconds?: number;
+  recognition?: EngineResult[];
+  usedEngine?: SpeechEngine;
   perceivedMs?: number;
 }
 
@@ -63,6 +84,11 @@ const STATUS_LABEL: Record<Status, string> = {
   transcribing: "Je lis ce que tu as dit…",
   thinking: "Le prof réfléchit…",
   speaking: "Le prof parle",
+};
+
+const ENGINE_LABEL: Record<SpeechEngine, string> = {
+  whisper: "Whisper",
+  azure: "Azure fr-CA",
 };
 
 function seconds(ms: number | null | undefined): string {
@@ -107,12 +133,17 @@ function Subtitle({ sentence, wordIndex }: { sentence: SpokenSentence | null; wo
 
 export function PrototypeClient() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const conversationRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<AvatarStage | null>(null);
   const playerRef = useRef<SpeechPlayer | null>(null);
   const recorderRef = useRef<PushToTalkRecorder | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const startingRef = useRef<Promise<void> | null>(null);
   const messagesRef = useRef<Message[]>([]);
+  const statusRef = useRef<Status>("idle");
+  /** Vrai de la demande d'écoute jusqu'à la demande d'arrêt (évite les doubles départs). */
+  const listeningRef = useRef(false);
+  const pressRef = useRef<{ at: number; startedListening: boolean } | null>(null);
   const timingRef = useRef<{ releaseAt: number | null; firstAudioDone: boolean }>({
     releaseAt: null,
     firstAudioDone: false,
@@ -125,7 +156,8 @@ export function PrototypeClient() {
     error: null,
     missing: [],
   });
-  const [status, setStatus] = useState<Status>("idle");
+  const [status, setStatusState] = useState<Status>("idle");
+  const [micMode, setMicMode] = useState<MicMode>("hold");
   const [messages, setMessages] = useState<Message[]>([]);
   const [streamingText, setStreamingText] = useState("");
   const [draft, setDraft] = useState("");
@@ -135,14 +167,30 @@ export function PrototypeClient() {
     wordIndex: -1,
   });
   const [metrics, setMetrics] = useState<Metrics>({});
-  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [snapshot, setSnapshot] = useState<SettingsSnapshot | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
 
+  const setStatus = useCallback((next: Status | ((s: Status) => Status)) => {
+    setStatusState((current) => {
+      const value = typeof next === "function" ? next(current) : next;
+      statusRef.current = value;
+      return value;
+    });
+  }, []);
+
   useEffect(() => {
     messagesRef.current = messages;
   }, [messages]);
+
+  // La conversation défile toute seule jusqu'au dernier message.
+  useEffect(() => {
+    const box = conversationRef.current;
+    if (box !== null) {
+      box.scrollTop = box.scrollHeight;
+    }
+  }, [messages, streamingText]);
 
   // Scène 3D, lecteur audio et micro : créés une seule fois.
   useEffect(() => {
@@ -192,7 +240,7 @@ export function PrototypeClient() {
       recorder.dispose();
       stage.dispose();
     };
-  }, []);
+  }, [setStatus]);
 
   useEffect(() => {
     stageRef.current?.setThinking(status === "thinking" || status === "transcribing");
@@ -248,7 +296,7 @@ export function PrototypeClient() {
     const response = await fetch(`/api/proto/settings${refresh ? "?refresh=1" : ""}`);
     const data = (await response.json()) as SettingsSnapshot | { message: string };
     if (!response.ok || !("settings" in data)) {
-      setError("message" in data ? data.message : "Réglages indisponibles.");
+      setNotice("message" in data ? data.message : "Réglages indisponibles.");
       return;
     }
     setSnapshot(data);
@@ -272,7 +320,7 @@ export function PrototypeClient() {
       setMessages(history);
       setDraft("");
       setPendingImage(null);
-      setError(null);
+      setNotice(null);
       setStatus("thinking");
       setStreamingText("");
       timingRef.current.firstAudioDone = false;
@@ -302,7 +350,7 @@ export function PrototypeClient() {
                 setMetrics((m) => ({ ...m, server: event.metrics }));
                 break;
               case "error":
-                setError(event.message);
+                setNotice(event.message);
                 break;
               case "status":
                 break;
@@ -312,7 +360,7 @@ export function PrototypeClient() {
         );
       } catch (e) {
         if (!(e instanceof DOMException && e.name === "AbortError")) {
-          setError(e instanceof Error ? e.message : String(e));
+          setNotice(e instanceof Error ? e.message : String(e));
         }
       }
       if (answer.trim() !== "") {
@@ -322,98 +370,142 @@ export function PrototypeClient() {
       }
       setStreamingText("");
       if (!(playerRef.current?.speaking ?? false)) {
-        setStatus("idle");
+        setStatus((s) => (s === "thinking" ? "idle" : s));
       }
     },
-    [avatar],
+    [avatar, setStatus],
   );
 
   const stopListening = useCallback(async () => {
     const recorder = recorderRef.current;
-    if (recorder === null) {
+    if (recorder === null || !listeningRef.current) {
       return;
     }
+    listeningRef.current = false;
     if (startingRef.current !== null) {
       await startingRef.current.catch(() => undefined);
     }
-    const blob = await recorder.stop();
-    if (blob === null) {
+    const recording = await recorder.stop();
+    if (recording === null || recording.durationMs < MIN_RECORDING_MS) {
+      // Appui accidentel : on revient au repos, sans message.
       setStatus((s) => (s === "listening" ? "idle" : s));
       return;
     }
     timingRef.current.releaseAt = performance.now();
     setStatus("transcribing");
-    const form = new FormData();
-    form.set("audio", blob, "parole.webm");
     try {
+      const wav = await recordingToWav(recording.blob);
+      const form = new FormData();
+      form.set("audio", wav, "parole.wav");
+      // Indice de contexte : la dernière question du prof aide à reconnaître un mot seul.
+      const lastProf = [...messagesRef.current].reverse().find((m) => m.role === "assistant");
+      if (lastProf !== undefined) {
+        form.set("hint", lastProf.text.slice(-400));
+      }
       const response = await fetch("/api/proto/transcribe", { method: "POST", body: form });
       const data = (await response.json()) as {
         text?: string;
         error?: string;
-        whisperMs?: number;
+        engine?: SpeechEngine;
         audioSeconds?: number;
-        model?: string;
+        results?: EngineResult[];
       };
+      setMetrics((m) => ({
+        ...m,
+        audioSeconds: data.audioSeconds,
+        recognition: data.results,
+        usedEngine: data.engine,
+      }));
       if (!response.ok || data.text === undefined) {
-        setError(data.error ?? "Reconnaissance vocale impossible.");
+        setNotice(data.error ?? "Reconnaissance vocale impossible.");
         setStatus("idle");
         return;
       }
-      setMetrics((m) => ({
-        ...m,
-        whisperMs: data.whisperMs,
-        audioSeconds: data.audioSeconds,
-        whisperModel: data.model,
-      }));
       if (data.text.trim() === "") {
-        setError("Je n'ai rien entendu. Essaie encore en parlant près du micro.");
+        setNotice("Je n'ai rien entendu. Essaie encore en parlant près du micro.");
         setStatus("idle");
         return;
       }
       await sendTurn(data.text, null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setNotice(e instanceof Error ? e.message : String(e));
       setStatus("idle");
     }
-  }, [sendTurn]);
+  }, [sendTurn, setStatus]);
 
   const startListening = useCallback(() => {
     const recorder = recorderRef.current;
-    if (recorder === null || recorder.recording || startingRef.current !== null) {
+    if (recorder === null || listeningRef.current) {
       return;
     }
+    listeningRef.current = true;
+    setMicMode("hold");
+    // Parler coupe le prof : on arrête la voix et la réponse en cours.
     playerRef.current?.unlock();
     playerRef.current?.stop();
     abortRef.current?.abort();
-    setError(null);
+    setNotice(null);
+    setMetrics({});
+    setStatus("listening");
     const starting = recorder
       .start(30_000, () => void stopListening())
-      .then(() => setStatus("listening"))
       .catch(() => {
-        setError("Le micro n'est pas autorisé. Vérifie les permissions du navigateur.");
+        listeningRef.current = false;
+        setNotice("Le micro n'est pas autorisé. Vérifie les permissions du navigateur.");
         setStatus("idle");
       })
       .finally(() => {
         startingRef.current = null;
       });
     startingRef.current = starting;
+  }, [setStatus, stopListening]);
+
+  /** Appui sur le bouton micro ou la barre d'espace. */
+  const pressMic = useCallback(() => {
+    const action = onPress({
+      listening: listeningRef.current,
+      busy: statusRef.current === "transcribing",
+    });
+    pressRef.current = { at: performance.now(), startedListening: action === "start" };
+    if (action === "start") {
+      startListening();
+    } else if (action === "stop") {
+      void stopListening();
+    }
+  }, [startListening, stopListening]);
+
+  /** Relâchement : envoie si le bouton a été maintenu, sinon attend un deuxième clic. */
+  const releaseMic = useCallback(() => {
+    const press = pressRef.current;
+    pressRef.current = null;
+    if (press === null) {
+      return;
+    }
+    const action = onRelease(press.startedListening, performance.now() - press.at);
+    if (action === "stop") {
+      void stopListening();
+    } else if (action === "keep-listening") {
+      setMicMode("click");
+    }
   }, [stopListening]);
 
-  // Barre d'espace maintenue = parler (sauf pendant la saisie de texte).
+  // Barre d'espace : mêmes règles que le bouton (sauf pendant la saisie de texte).
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
-      if (event.code !== "Space" || event.repeat || isTypingTarget(event.target)) {
+      if (event.code !== "Space" || isTypingTarget(event.target)) {
         return;
       }
       event.preventDefault();
-      startListening();
+      if (!event.repeat) {
+        pressMic();
+      }
     };
     const up = (event: KeyboardEvent) => {
       if (event.code !== "Space" || isTypingTarget(event.target)) {
         return;
       }
       event.preventDefault();
-      void stopListening();
+      releaseMic();
     };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
@@ -421,7 +513,7 @@ export function PrototypeClient() {
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
     };
-  }, [startListening, stopListening]);
+  }, [pressMic, releaseMic]);
 
   const onVrmFile = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -448,7 +540,7 @@ export function PrototypeClient() {
     });
     const data = (await response.json()) as SettingsSnapshot | { error?: string; message?: string };
     if (!response.ok || !("settings" in data)) {
-      setError("error" in data ? (data.error ?? data.message ?? "Erreur") : "Erreur");
+      setNotice("error" in data ? (data.error ?? data.message ?? "Erreur") : "Erreur");
       return;
     }
     setSnapshot(data);
@@ -457,16 +549,27 @@ export function PrototypeClient() {
   };
 
   const conversation = snapshot?.settings.tasks.conversation;
+  const speech = snapshot?.settings.speech;
   const effectiveModel = conversation?.model ?? snapshot?.resolvedConversationModel ?? null;
-  const modelLevels = snapshot?.models.find((m) => m.slug === effectiveModel)?.reasoningLevels ?? [];
-  const busy = status === "thinking" || status === "transcribing";
+  const effectiveModelInfo = snapshot?.models.find((m) => m.slug === effectiveModel);
+  const modelLevels = effectiveModelInfo?.reasoningLevels ?? [];
+  const fastTier = effectiveModelInfo?.fastTier ?? null;
+  const listening = status === "listening";
+  const micLabel =
+    status === "transcribing"
+      ? { main: "Je lis…", sub: "un instant" }
+      : listening
+        ? micMode === "click"
+          ? { main: "Je t'écoute…", sub: "clique pour envoyer" }
+          : { main: "Je t'écoute…", sub: "relâche pour envoyer" }
+        : { main: "Parle au prof", sub: "clique ou maintiens" };
 
   return (
-    <div className="flex min-h-screen flex-col bg-bg text-ink">
-      <header className="flex flex-wrap items-center gap-3 border-b border-black/5 px-6 py-3">
+    <div className="flex h-dvh flex-col overflow-hidden bg-bg text-ink">
+      <header className="relative flex shrink-0 flex-wrap items-center gap-3 border-b border-black/5 px-6 py-3">
         <h1 className="text-lg font-semibold">Mon Prof · prototype phase 1</h1>
         <span
-          className="rounded-full bg-surface px-3 py-1 text-sm text-ink-soft shadow-sm"
+          className="min-w-44 rounded-full bg-surface px-3 py-1 text-center text-sm text-ink-soft shadow-sm"
           role="status"
           aria-live="polite"
         >
@@ -491,93 +594,168 @@ export function PrototypeClient() {
             type="button"
             onClick={() => setSettingsOpen((o) => !o)}
             aria-expanded={settingsOpen}
+            aria-controls="reglages"
             className="rounded-full bg-surface px-4 py-2 text-sm font-medium shadow-sm"
           >
             Réglages
           </button>
         </div>
-      </header>
 
-      {settingsOpen && snapshot !== null && conversation !== undefined && (
-        <section className="grid gap-4 border-b border-black/5 bg-surface px-6 py-4 text-sm md:grid-cols-5" aria-label="Réglages">
-          <label className="flex flex-col gap-1">
-            Modèle (conversation)
-            <select
-              className="rounded-lg border border-black/10 px-2 py-2"
-              value={conversation.model ?? ""}
-              onChange={(e) =>
-                void saveSettings({
-                  conversation: { model: e.target.value === "" ? null : e.target.value, effort: conversation.effort },
-                })
-              }
-            >
-              <option value="">Défaut ({snapshot.defaultModelDisplayName})</option>
-              {snapshot.models.map((m) => (
-                <option key={m.slug} value={m.slug}>
-                  {m.displayName}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1">
-            Effort de raisonnement
-            <select
-              className="rounded-lg border border-black/10 px-2 py-2"
-              value={conversation.effort}
-              onChange={(e) =>
-                void saveSettings({ conversation: { model: conversation.model, effort: e.target.value } })
-              }
-            >
-              {(modelLevels.length > 0 ? modelLevels : [conversation.effort]).map((level) => (
-                <option key={level} value={level}>
-                  {level}
-                </option>
-              ))}
-            </select>
-          </label>
-          {(["femme", "homme"] as const).map((a) => (
-            <label key={a} className="flex flex-col gap-1">
-              Voix {a === "femme" ? "femme" : "homme"}
+        {/* Les réglages s'ouvrent par-dessus la page : rien ne se déplace. */}
+        {settingsOpen && snapshot !== null && conversation !== undefined && speech !== undefined && (
+          <section
+            id="reglages"
+            aria-label="Réglages"
+            className="absolute right-6 top-full z-20 mt-2 grid w-[min(56rem,calc(100vw-3rem))] gap-4 rounded-2xl bg-surface p-5 text-sm shadow-xl md:grid-cols-3"
+          >
+            <label className="flex flex-col gap-1">
+              Modèle (conversation)
               <select
                 className="rounded-lg border border-black/10 px-2 py-2"
-                value={snapshot.settings.voice[a]}
-                onChange={(e) => void saveSettings({ voice: { ...snapshot.settings.voice, [a]: e.target.value } })}
+                value={conversation.model ?? ""}
+                onChange={(e) =>
+                  void saveSettings({
+                    conversation: {
+                      ...conversation,
+                      model: e.target.value === "" ? null : e.target.value,
+                    },
+                  })
+                }
               >
-                {VOICE_OPTIONS[a].map((v) => (
-                  <option key={v.value} value={v.value}>
-                    {v.label}
+                <option value="">Défaut ({snapshot.defaultModelDisplayName})</option>
+                {snapshot.models.map((m) => (
+                  <option key={m.slug} value={m.slug}>
+                    {m.displayName}
                   </option>
                 ))}
               </select>
             </label>
-          ))}
-          <label className="flex flex-col gap-1">
-            Débit de la voix : {snapshot.settings.voice.ratePercent} %
-            <input
-              type="range"
-              min={-30}
-              max={10}
-              step={1}
-              defaultValue={snapshot.settings.voice.ratePercent}
-              onPointerUp={(e) =>
-                void saveSettings({
-                  voice: { ...snapshot.settings.voice, ratePercent: Number(e.currentTarget.value) },
-                })
-              }
-            />
-          </label>
-          <div className="flex items-center gap-3 md:col-span-5">
-            <button type="button" className="underline" onClick={() => void loadSettings(true)}>
-              Actualiser la liste des modèles
-            </button>
-            {savedNotice && <span className="text-success">Enregistré</span>}
-          </div>
-        </section>
-      )}
+            <label className="flex flex-col gap-1">
+              Effort de raisonnement
+              <select
+                className="rounded-lg border border-black/10 px-2 py-2"
+                value={conversation.effort}
+                onChange={(e) =>
+                  void saveSettings({ conversation: { ...conversation, effort: e.target.value } })
+                }
+              >
+                {(modelLevels.length > 0 ? modelLevels : [conversation.effort]).map((level) => (
+                  <option key={level} value={level}>
+                    {level}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex items-center gap-2 self-end pb-2" title={fastTier?.description ?? ""}>
+              <input
+                type="checkbox"
+                checked={conversation.fast && fastTier !== null}
+                disabled={fastTier === null}
+                onChange={(e) => void saveSettings({ conversation: { ...conversation, fast: e.target.checked } })}
+              />
+              Mode rapide (Fast)
+              <span className="text-ink-soft">
+                {fastTier !== null ? fastTier.description : "non offert par ce modèle"}
+              </span>
+            </label>
+            <label className="flex flex-col gap-1">
+              Débit de la voix : {snapshot.settings.voice.ratePercent} %
+              <input
+                type="range"
+                min={-30}
+                max={10}
+                step={1}
+                defaultValue={snapshot.settings.voice.ratePercent}
+                onPointerUp={(e) =>
+                  void saveSettings({
+                    voice: { ...snapshot.settings.voice, ratePercent: Number(e.currentTarget.value) },
+                  })
+                }
+              />
+            </label>
+            {(["femme", "homme"] as const).map((a) => (
+              <label key={a} className="flex flex-col gap-1">
+                Voix {a === "femme" ? "femme" : "homme"}
+                <select
+                  className="rounded-lg border border-black/10 px-2 py-2"
+                  value={snapshot.settings.voice[a]}
+                  onChange={(e) =>
+                    void saveSettings({ voice: { ...snapshot.settings.voice, [a]: e.target.value } })
+                  }
+                >
+                  {VOICE_OPTIONS[a].map((v) => (
+                    <option key={v.value} value={v.value}>
+                      {v.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+            <div />
+            <label className="flex flex-col gap-1">
+              Reconnaissance vocale
+              <select
+                className="rounded-lg border border-black/10 px-2 py-2"
+                value={speech.engine}
+                onChange={(e) =>
+                  void saveSettings({ speech: { ...speech, engine: e.target.value as SpeechEngine } })
+                }
+              >
+                <option value="whisper">Whisper (VPS)</option>
+                <option value="azure">Azure fr-CA</option>
+              </select>
+            </label>
+            <label className="flex flex-col gap-1">
+              Modèle Whisper
+              <select
+                className="rounded-lg border border-black/10 px-2 py-2"
+                value={speech.whisperModel ?? ""}
+                disabled={!snapshot.speechService.online}
+                onChange={(e) =>
+                  void saveSettings({
+                    speech: { ...speech, whisperModel: e.target.value === "" ? null : e.target.value },
+                  })
+                }
+              >
+                <option value="">
+                  Défaut du service ({snapshot.speechService.defaultModel ?? "service arrêté"})
+                </option>
+                {snapshot.speechService.allowedModels.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                    {snapshot.speechService.loadedModels.includes(m) ? "" : " (chargé au premier usage)"}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex items-center gap-2 self-end pb-2">
+              <input
+                type="checkbox"
+                checked={speech.compare}
+                onChange={(e) => void saveSettings({ speech: { ...speech, compare: e.target.checked } })}
+              />
+              Comparer Whisper et Azure
+            </label>
+            <div className="flex items-center gap-3 md:col-span-3">
+              <button type="button" className="underline" onClick={() => void loadSettings(true)}>
+                Actualiser
+              </button>
+              {savedNotice && <span className="text-success">Enregistré</span>}
+              <button
+                type="button"
+                className="ml-auto rounded-full bg-bg px-4 py-2 font-medium"
+                onClick={() => setSettingsOpen(false)}
+              >
+                Fermer
+              </button>
+            </div>
+          </section>
+        )}
+      </header>
 
-      <main className="grid flex-1 gap-6 p-6 lg:grid-cols-[2fr_3fr]">
-        <section className="flex flex-col gap-3" aria-label="Avatar du prof">
-          <div className="relative min-h-[420px] flex-1 overflow-hidden rounded-3xl bg-gradient-to-b from-[#E8EEF7] to-[#F7F5F0]">
+      <main className="grid min-h-0 flex-1 gap-6 overflow-y-auto p-6 lg:grid-cols-[2fr_3fr] lg:overflow-hidden">
+        <section className="flex min-h-[420px] flex-col gap-3 lg:min-h-0" aria-label="Avatar du prof">
+          <div className="relative min-h-0 flex-1 overflow-hidden rounded-3xl bg-gradient-to-b from-[#E8EEF7] to-[#F7F5F0]">
             <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />
             {(vrmState.error !== null || vrmState.loading) && (
               <div className="absolute inset-0 grid place-items-center p-6 text-center">
@@ -592,158 +770,198 @@ export function PrototypeClient() {
                 </div>
               </div>
             )}
+            {vrmState.error === null && !vrmState.loading && (
+              <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-3 text-xs">
+                {vrmState.missing.length > 0 ? (
+                  <p className="rounded-lg bg-surface/90 px-2 py-1">
+                    Expressions manquantes : {vrmState.missing.join(", ")}
+                  </p>
+                ) : (
+                  <span />
+                )}
+                <label className="cursor-pointer rounded-lg bg-surface/80 px-2 py-1 text-ink-soft underline">
+                  Changer le VRM
+                  <input type="file" accept=".vrm" className="sr-only" onChange={onVrmFile} />
+                </label>
+              </div>
+            )}
           </div>
-          {vrmState.missing.length > 0 && (
-            <p className="rounded-xl bg-almost/15 px-3 py-2 text-sm">
-              Expressions manquantes dans ce modèle : {vrmState.missing.join(", ")}
-            </p>
-          )}
-          <div className="min-h-[5.5rem] rounded-2xl bg-surface p-4 text-xl leading-relaxed shadow-sm" aria-live="off">
+          <div className="h-28 shrink-0 overflow-hidden rounded-2xl bg-surface p-4 text-xl leading-relaxed shadow-sm">
             <Subtitle sentence={subtitle.sentence} wordIndex={subtitle.wordIndex} />
           </div>
-          {vrmState.error === null && !vrmState.loading && (
-            <label className="cursor-pointer self-start text-sm text-ink-soft underline">
-              Changer le modèle VRM
-              <input type="file" accept=".vrm" className="sr-only" onChange={onVrmFile} />
-            </label>
-          )}
         </section>
 
-        <section className="flex min-h-0 flex-col gap-4" aria-label="Conversation">
-          <div className="flex min-h-[260px] flex-1 flex-col gap-3 overflow-y-auto rounded-3xl bg-surface p-5 shadow-sm">
-            {messages.length === 0 && streamingText === "" && (
-              <p className="text-ink-soft">
-                Maintiens le bouton micro (ou la barre d&apos;espace) et parle, ou écris un message.
-              </p>
-            )}
-            {messages.map((m, i) => (
-              <div
-                key={i}
-                className={`max-w-[85%] rounded-2xl px-4 py-2 ${
-                  m.role === "user" ? "self-end bg-primary/10" : "self-start bg-bg"
-                }`}
-              >
-                {m.image !== undefined && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={m.image} alt="Photo envoyée" className="mb-2 max-h-40 rounded-lg" />
-                )}
-                {m.text}
-              </div>
-            ))}
-            {streamingText !== "" && (
-              <div className="max-w-[85%] self-start rounded-2xl bg-bg px-4 py-2 text-ink-soft">{streamingText}</div>
-            )}
-          </div>
-
-          {error !== null && (
-            <p className="rounded-xl bg-almost/15 px-4 py-2" role="alert">
-              {error}
-            </p>
-          )}
-
-          <div className="flex flex-col gap-3 rounded-3xl bg-surface p-4 shadow-sm">
-            {pendingImage !== null && (
-              <div className="flex items-center gap-3">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={pendingImage} alt="Photo à envoyer" className="h-16 rounded-lg" />
-                <button type="button" className="text-sm underline" onClick={() => setPendingImage(null)}>
-                  Retirer la photo
-                </button>
-              </div>
-            )}
-            <form
-              className="flex flex-wrap items-center gap-3"
-              onSubmit={(e) => {
-                e.preventDefault();
-                playerRef.current?.unlock();
-                playerRef.current?.stop();
-                timingRef.current.releaseAt = performance.now();
-                setMetrics({});
-                void sendTurn(draft, pendingImage);
-              }}
-            >
+        <section className="flex min-h-[420px] flex-col gap-4 lg:min-h-0" aria-label="Conversation">
+          <div className="relative flex min-h-0 flex-1 flex-col rounded-3xl bg-surface shadow-sm">
+            <div ref={conversationRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-5">
+              {messages.length === 0 && streamingText === "" && (
+                <p className="text-ink-soft">
+                  Clique sur « Parle au prof » (ou maintiens-le, ou la barre d&apos;espace), ou écris un message.
+                </p>
+              )}
+              {messages.map((m, i) => (
+                <div
+                  key={i}
+                  className={`max-w-[85%] rounded-2xl px-4 py-2 ${
+                    m.role === "user" ? "self-end bg-primary/10" : "self-start bg-bg"
+                  }`}
+                >
+                  {m.image !== undefined && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={m.image} alt="Photo envoyée" className="mb-2 max-h-40 rounded-lg" />
+                  )}
+                  {m.text}
+                </div>
+              ))}
+              {streamingText !== "" && (
+                <div className="max-w-[85%] self-start rounded-2xl bg-bg px-4 py-2 text-ink-soft">
+                  {streamingText}
+                </div>
+              )}
+            </div>
+            {messages.length > 0 && (
               <button
                 type="button"
-                onPointerDown={(e) => {
-                  e.currentTarget.setPointerCapture(e.pointerId);
-                  setMetrics({});
-                  startListening();
+                className="absolute right-4 top-3 rounded-full bg-surface/90 px-3 py-1 text-xs text-ink-soft underline"
+                onClick={() => {
+                  playerRef.current?.stop();
+                  messagesRef.current = [];
+                  setMessages([]);
+                  setSubtitle({ sentence: null, wordIndex: -1 });
                 }}
-                onPointerUp={() => void stopListening()}
-                onPointerCancel={() => void stopListening()}
-                disabled={busy}
-                className={`min-h-14 rounded-full px-6 text-lg font-semibold text-white ${
-                  status === "listening" ? "bg-success" : "bg-primary"
-                } disabled:opacity-50`}
               >
-                {status === "listening" ? "Je t'écoute…" : "Maintiens pour parler"}
+                Effacer
               </button>
-              <input
-                type="text"
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                placeholder="Écrire ma réponse"
-                aria-label="Écrire ma réponse"
-                className="min-h-14 flex-1 rounded-full border border-black/10 px-5 text-lg"
-              />
-              <button
-                type="submit"
-                disabled={busy || draft.trim() === ""}
-                className="min-h-14 rounded-full bg-ink px-6 font-semibold text-white disabled:opacity-40"
-              >
-                Envoyer
-              </button>
-              <label className="min-h-14 cursor-pointer content-center rounded-full bg-bg px-5 font-medium">
-                Photo
-                <input type="file" accept="image/*" className="sr-only" onChange={(e) => void onImageFile(e)} />
-              </label>
-            </form>
+            )}
           </div>
 
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-1 rounded-2xl bg-surface p-4 text-sm shadow-sm md:grid-cols-3">
+          <dl className="grid shrink-0 grid-cols-2 gap-x-6 gap-y-1 rounded-2xl bg-surface p-4 text-sm shadow-sm md:grid-cols-4">
+            {(metrics.recognition ?? []).map((r) => (
+              <div key={r.engine} className="col-span-2">
+                <dt className="text-ink-soft">
+                  {ENGINE_LABEL[r.engine]} · {seconds(r.ms)}
+                  {metrics.recognition !== undefined &&
+                    metrics.recognition.length > 1 &&
+                    metrics.usedEngine === r.engine &&
+                    " · utilisé"}
+                </dt>
+                <dd className="truncate" title={r.ok ? r.text : r.detail}>
+                  {r.ok ? `« ${r.text} »` : r.detail}
+                </dd>
+              </div>
+            ))}
+            {metrics.recognition === undefined && (
+              <div className="col-span-2">
+                <dt className="text-ink-soft">Reconnaissance vocale</dt>
+                <dd>—</dd>
+              </div>
+            )}
             <div>
-              <dt className="text-ink-soft">Reconnaissance (Whisper)</dt>
-              <dd>
-                {seconds(metrics.whisperMs)}
-                {metrics.audioSeconds !== undefined &&
-                  ` pour ${metrics.audioSeconds.toFixed(1).replace(".", ",")} s d'audio`}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-ink-soft">Premier mot du modèle</dt>
+              <dt className="text-ink-soft">Premier mot</dt>
               <dd>{seconds(metrics.server?.firstTokenMs)}</dd>
             </div>
             <div>
-              <dt className="text-ink-soft">Première phrase prête (serveur)</dt>
-              <dd>{seconds(metrics.server?.firstAudioMs)}</dd>
-            </div>
-            <div>
-              <dt className="text-ink-soft">Délai ressenti (fin de parole → voix)</dt>
+              <dt className="text-ink-soft">Délai ressenti</dt>
               <dd className="font-semibold">{seconds(metrics.perceivedMs)}</dd>
             </div>
-            <div className="col-span-2">
-              <dt className="text-ink-soft">Modèle · effort · voix</dt>
-              <dd>
+            <div className="col-span-2 md:col-span-4">
+              <dt className="sr-only">Modèle, effort et voix</dt>
+              <dd className="truncate text-ink-soft">
                 {metrics.server
-                  ? `${metrics.server.model} · ${metrics.server.effort} · ${metrics.server.voice}`
+                  ? `${metrics.server.model} · ${metrics.server.effort}${metrics.server.serviceTier !== null ? " · Fast" : ""} · ${metrics.server.voice} · première phrase prête en ${seconds(metrics.server.firstAudioMs)}`
                   : (effectiveModel ?? "—")}
               </dd>
             </div>
           </dl>
-          <button
-            type="button"
-            className="self-start text-sm text-ink-soft underline"
-            onClick={() => {
-              playerRef.current?.stop();
-              messagesRef.current = [];
-              setMessages([]);
-              setSubtitle({ sentence: null, wordIndex: -1 });
-            }}
-          >
-            Effacer la conversation
-          </button>
         </section>
       </main>
+
+      {/* Barre du bas fixe : la zone de message a une hauteur réservée, rien ne bouge. */}
+      <footer className="shrink-0 border-t border-black/5 bg-surface px-6 pb-4 pt-2">
+        <p className="mb-2 h-6 truncate text-sm" role="alert" title={notice ?? undefined}>
+          {notice !== null && (
+            <>
+              <span aria-hidden="true" className="mr-2 inline-block h-2 w-2 rounded-full bg-almost" />
+              {notice}
+            </>
+          )}
+        </p>
+        <form
+          className="flex items-center gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            playerRef.current?.unlock();
+            playerRef.current?.stop();
+            timingRef.current.releaseAt = performance.now();
+            setMetrics({});
+            void sendTurn(draft, pendingImage);
+          }}
+        >
+          <button
+            type="button"
+            aria-pressed={listening}
+            aria-disabled={status === "transcribing"}
+            onPointerDown={(e) => {
+              if (e.button !== 0) {
+                return;
+              }
+              e.preventDefault();
+              e.currentTarget.setPointerCapture(e.pointerId);
+              pressMic();
+            }}
+            onPointerUp={releaseMic}
+            onPointerCancel={releaseMic}
+            onClick={(e) => {
+              // Clavier (Entrée) : même comportement qu'un clic court.
+              if (e.detail === 0) {
+                pressMic();
+                releaseMic();
+              }
+            }}
+            className={`flex h-16 w-64 shrink-0 select-none flex-col items-center justify-center rounded-full text-white transition-colors ${
+              listening ? "bg-success" : status === "transcribing" ? "bg-primary/60" : "bg-primary"
+            }`}
+          >
+            <span className="text-lg font-semibold leading-tight">{micLabel.main}</span>
+            <span className="text-xs leading-tight opacity-90">{micLabel.sub}</span>
+          </button>
+          <input
+            type="text"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            placeholder="Écrire ma réponse"
+            aria-label="Écrire ma réponse"
+            className="h-16 min-w-0 flex-1 rounded-full border border-black/10 px-5 text-lg"
+          />
+          <button
+            type="submit"
+            disabled={draft.trim() === "" || status === "transcribing"}
+            className="h-16 w-32 shrink-0 rounded-full bg-ink font-semibold text-white disabled:opacity-40"
+          >
+            Envoyer
+          </button>
+          <div className="flex h-16 w-32 shrink-0 items-center justify-center">
+            {pendingImage === null ? (
+              <label className="flex h-16 w-full cursor-pointer items-center justify-center rounded-full bg-bg font-medium">
+                Photo
+                <input type="file" accept="image/*" className="sr-only" onChange={(e) => void onImageFile(e)} />
+              </label>
+            ) : (
+              <button
+                type="button"
+                className="relative h-16 w-full overflow-hidden rounded-2xl"
+                onClick={() => setPendingImage(null)}
+                aria-label="Retirer la photo"
+                title="Retirer la photo"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={pendingImage} alt="" className="h-full w-full object-cover" />
+                <span className="absolute inset-x-0 bottom-0 bg-black/50 text-xs text-white">Retirer</span>
+              </button>
+            )}
+          </div>
+        </form>
+      </footer>
     </div>
   );
 }

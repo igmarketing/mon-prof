@@ -43,6 +43,8 @@ export type TurnEvent =
 export interface TurnMetrics {
   model: string;
   effort: string;
+  /** Niveau de service utilisé (ex. `priority` = mode rapide), ou `null`. */
+  serviceTier: string | null;
   voice: string;
   /** Délai entre la requête et le premier mot du modèle. */
   firstTokenMs: number | null;

@@ -49,16 +49,39 @@ Test fait le 1er décembre 2026 avec la ressource F0 en `canadacentral` (SDK Spe
 - La fidélité de l'accent sera validée au prototype.
 - Pas de visèmes : la bouche est animée à partir du volume de l'audio (voir plus bas).
 
-## Reconnaissance vocale : Whisper (sur le VPS)
+## Reconnaissance vocale : Whisper (sur le VPS), Azure fr-CA en option
 
-- `faster-whisper` dans le service `speech`. Modèle réglable (`large-v3-turbo` si le délai le permet, sinon `medium` ou `small`).
+- Moteur par défaut : **`faster-whisper`** dans le service `speech`, modèle **`large-v3-turbo`** (choix du parent le 1er décembre 2026 : la précision d'abord).
+- Le parent change le moteur (Whisper ou Azure fr-CA) et le modèle Whisper (`small`, `medium`, `large-v3-turbo`) dans ses réglages, sans redémarrage. Le service garde en mémoire les modèles déjà chargés ; un nouveau modèle se charge au premier usage (jusqu'à une minute).
 - Langue forcée en français ; on lui fournit en indice les mots de l'exercice en cours, ce qui améliore la reconnaissance.
-- **Appuyer pour parler** : l'enfant maintient le bouton (ou la barre d'espace), 30 secondes maximum.
+- **Bouton « Parle au prof »** : un clic commence l'écoute et un deuxième clic envoie ; ou bien l'enfant maintient le bouton (ou la barre d'espace) et relâche pour envoyer (seuil : 0,4 s). Un appui de moins de 0,3 s est ignoré sans message. 30 secondes maximum. Parler coupe la voix du prof.
 - Le texte reconnu s'affiche ; l'enfant peut le corriger ou répondre autrement (clic, clavier, dessin).
 - Les nombres dits à voix haute sont convertis par le vérificateur de réponses (« trois et demi » → 3,5).
 - Le micro exige une page en **HTTPS** (fourni par Coolify).
+- Le navigateur convertit l'enregistrement en **WAV 16 kHz mono** avant l'envoi : format lu directement par Whisper et par Azure.
+- Indice de contexte : la dernière phrase du prof est envoyée avec l'audio (`initial_prompt` pour Whisper, liste de phrases pour Azure).
 
 La reconnaissance de la voix d'enfants est moins précise que celle d'adultes. C'est une raison de plus pour toujours offrir une autre façon de répondre.
+
+### Option : reconnaissance Azure fr-CA
+
+Au prototype, Whisper `small` a mal compris des mots seuls dits par le parent (« carré » → « câlin », « sentences » → « centaines »). D'où le passage à `large-v3-turbo`, et l'option **Azure Speech en fr-CA** (modèle entraîné sur le français du Canada), plus rapide. Le réglage « Comparer Whisper et Azure » lance les deux moteurs sur le même enregistrement.
+
+- Palier F0 : **5 heures d'audio gratuites par mois** en reconnaissance en temps réel, et **une seule requête à la fois** (limite non ajustable). Sources : page de prix et page des quotas d'Azure Speech, consultées le 1er décembre 2026.
+- Liste de phrases (mots attendus de l'exercice) prise en charge en temps réel.
+- Estimation : quelques minutes de parole de l'enfant par séance, soit environ 1 à 3 heures par mois pour deux enfants.
+- Si Azure refuse (quota atteint ou deux enfants en même temps), Whisper prend le relais (déjà en place dans le prototype).
+
+Banc d'essai sur le laptop (16 processeurs, int8), 6 énoncés courts générés par Azure (« Carré. », « Sentences. », « C'est un carré. », « Les centaines. », « Trois cent quarante-deux. », « Je pense que c'est un triangle. ») :
+
+| Moteur | Délai médian | Mots seuls « carré » et « sentences » | Phrases |
+|---|---|---|---|
+| Whisper `small` | 0,9 s | Ratés (« Carille », « Santance ») | Justes |
+| Whisper `medium` | 2,7 s | Justes | Justes |
+| Whisper `large-v3-turbo` | 4,1 s | Justes | Justes |
+| Azure fr-CA | 0,5 à 0,8 s | Justes | Justes |
+
+Le `beam_size` 5 n'améliore rien ici et ralentit un peu. Dans l'application (envoi compris), `large-v3-turbo` prend environ 3,7 s par énoncé court sur le laptop. Pourquoi c'est long même pour un mot : Whisper traite toujours une fenêtre de 30 secondes, donc le coût dépend surtout de la taille du modèle, pas de la durée de la phrase. Ces fichiers sont une voix adulte propre : le vrai test reste la voix des enfants au micro, et la mesure sur le processeur du VPS.
 
 ## Avatar 3D
 
@@ -71,6 +94,7 @@ La reconnaissance de la voix d'enfants est moins précise que celle d'adultes. C
   - clignement : `blink` ;
   - émotions : `happy`, `relaxed`, `surprised`, `sad` (utilisée avec parcimonie).
 - Taille visée : moins de 20 Mo par avatar (textures réduites si nécessaire).
+- Exporter de préférence en **VRM 1.0** : le format 0.x n'a pas l'expression `surprised`. Les deux formats fonctionnent ; la pose de repos détecte elle-même le sens de rotation des bras, qui diffère entre 0.x et 1.0.
 
 ### Rendu
 

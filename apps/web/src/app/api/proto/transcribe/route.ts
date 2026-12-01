@@ -1,58 +1,140 @@
 import { z } from "zod";
+import { loadSettings, type SpeechEngine } from "@/server/settings";
+import { phrasesFromHint, recognizeWithAzure } from "@/server/voice/azure-stt";
+import { azureConfigFromEnv } from "@/server/voice/azure-tts";
+import { speechServiceUrl } from "@/server/voice/speech-service";
 
-const MAX_AUDIO_BYTES = 5 * 1024 * 1024;
+/** WAV 16 kHz mono 16 bits : 32 Ko par seconde, 30 secondes maximum. */
+const MAX_AUDIO_BYTES = 2 * 1024 * 1024;
+const MAX_HINT_CHARS = 500;
 
-const speechResponseSchema = z.object({
+const whisperResponseSchema = z.object({
   text: z.string(),
-  language: z.string().optional(),
   audio_seconds: z.number(),
   processing_ms: z.number(),
   model: z.string(),
 });
 
-function speechServiceUrl(): string {
-  return (process.env.SPEECH_URL ?? "http://127.0.0.1:8100").replace(/\/+$/, "");
+export interface EngineResult {
+  engine: SpeechEngine;
+  ok: boolean;
+  text: string;
+  /** Délai vu par le serveur web (envoi → texte). */
+  ms: number;
+  detail: string;
 }
 
-/** Relaie l'audio de l'enfant au service `speech` (Whisper) et rend le texte reconnu. */
+async function runWhisper(wav: Blob, hint: string, model: string | null): Promise<EngineResult> {
+  const started = performance.now();
+  const form = new FormData();
+  form.set("audio", wav, "parole.wav");
+  if (hint !== "") {
+    form.set("hint", hint);
+  }
+  if (model !== null) {
+    form.set("model", model);
+  }
+  try {
+    const response = await fetch(`${speechServiceUrl()}/transcribe`, {
+      method: "POST",
+      body: form,
+      // Premier usage d'un autre modèle : le service doit le charger (jusqu'à une minute).
+      signal: AbortSignal.timeout(90_000),
+    });
+    if (!response.ok) {
+      throw new Error(`erreur ${response.status}`);
+    }
+    const data = whisperResponseSchema.parse(await response.json());
+    return {
+      engine: "whisper",
+      ok: true,
+      text: data.text,
+      ms: Math.round(performance.now() - started),
+      detail: `Whisper ${data.model}`,
+    };
+  } catch (error) {
+    return {
+      engine: "whisper",
+      ok: false,
+      text: "",
+      ms: Math.round(performance.now() - started),
+      detail: `Whisper indisponible (${error instanceof Error ? error.message : String(error)})`,
+    };
+  }
+}
+
+async function runAzure(wav: Blob, hint: string): Promise<EngineResult> {
+  const started = performance.now();
+  try {
+    const result = await recognizeWithAzure(
+      azureConfigFromEnv(),
+      Buffer.from(await wav.arrayBuffer()),
+      phrasesFromHint(hint),
+    );
+    return {
+      engine: "azure",
+      ok: true,
+      text: result.text,
+      ms: Math.round(performance.now() - started),
+      detail: "Azure fr-CA",
+    };
+  } catch (error) {
+    return {
+      engine: "azure",
+      ok: false,
+      text: "",
+      ms: Math.round(performance.now() - started),
+      detail: error instanceof Error ? error.message : String(error),
+    };
+  }
+}
+
+/**
+ * Reconnaissance de la parole de l'enfant (WAV 16 kHz mono). Le moteur vient
+ * des réglages ; en mode comparaison, les deux moteurs tournent en parallèle
+ * et le texte du moteur choisi est utilisé. Rien n'est conservé.
+ */
 export async function POST(request: Request): Promise<Response> {
   const form = await request.formData().catch(() => null);
   const audio = form?.get("audio");
-  if (!(audio instanceof Blob) || audio.size === 0 || audio.size > MAX_AUDIO_BYTES) {
-    return Response.json({ error: "Audio manquant ou trop gros." }, { status: 400 });
+  if (!(audio instanceof Blob) || audio.size <= 44 || audio.size > MAX_AUDIO_BYTES) {
+    return Response.json({ error: "Audio manquant ou trop long." }, { status: 400 });
   }
+  const rawHint = form?.get("hint");
+  const hint = typeof rawHint === "string" ? rawHint.slice(0, MAX_HINT_CHARS) : "";
 
-  const upstream = new FormData();
-  upstream.set("audio", audio, "parole.webm");
-  const started = performance.now();
-  let response: Response;
-  try {
-    response = await fetch(`${speechServiceUrl()}/transcribe`, {
-      method: "POST",
-      body: upstream,
-      signal: AbortSignal.timeout(30_000),
-    });
-  } catch {
-    return Response.json(
-      { error: "Le service de reconnaissance vocale ne répond pas (services/speech)." },
-      { status: 503 },
-    );
+  const { speech } = await loadSettings();
+  const engines: SpeechEngine[] = speech.compare
+    ? ["whisper", "azure"]
+    : [speech.engine];
+  const results = await Promise.all(
+    engines.map((engine) =>
+      engine === "whisper" ? runWhisper(audio, hint, speech.whisperModel) : runAzure(audio, hint),
+    ),
+  );
+  let primary = results.find((r) => r.engine === speech.engine) ?? results[0];
+  // Azure refuse (quota F0 atteint, une seule requête à la fois) : Whisper prend le relais.
+  if (primary !== undefined && !primary.ok && primary.engine === "azure") {
+    const fallback =
+      results.find((r) => r.engine === "whisper") ??
+      (await runWhisper(audio, hint, speech.whisperModel));
+    if (!results.includes(fallback)) {
+      results.push(fallback);
+    }
+    if (fallback.ok) {
+      primary = fallback;
+    }
   }
-  if (!response.ok) {
+  if (primary === undefined || !primary.ok) {
     return Response.json(
-      { error: `Reconnaissance vocale : erreur ${response.status}.` },
+      { error: primary?.detail ?? "Reconnaissance vocale impossible.", results },
       { status: 502 },
     );
   }
-  const parsed = speechResponseSchema.safeParse(await response.json());
-  if (!parsed.success) {
-    return Response.json({ error: "Réponse inattendue du service speech." }, { status: 502 });
-  }
   return Response.json({
-    text: parsed.data.text,
-    audioSeconds: parsed.data.audio_seconds,
-    whisperMs: Math.round(parsed.data.processing_ms),
-    roundTripMs: Math.round(performance.now() - started),
-    model: parsed.data.model,
+    text: primary.text,
+    engine: primary.engine,
+    audioSeconds: Math.max(0, (audio.size - 44) / 32_000),
+    results,
   });
 }

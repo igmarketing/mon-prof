@@ -1,14 +1,18 @@
+export interface Recording {
+  blob: Blob;
+  durationMs: number;
+}
+
 /**
- * Micro « maintenir pour parler » : enregistre pendant que le bouton (ou la barre
- * d'espace) est enfoncé, 30 secondes maximum. Le micro reste ouvert entre deux
- * tours pour éviter un délai au démarrage.
+ * Micro de l'enfant : enregistre entre `start` et `stop`, 30 secondes maximum.
+ * Le micro reste ouvert entre deux tours pour éviter un délai au démarrage.
  */
 export class PushToTalkRecorder {
   private stream: MediaStream | null = null;
   private recorder: MediaRecorder | null = null;
   private chunks: Blob[] = [];
+  private startedAt = 0;
   private timer: ReturnType<typeof setTimeout> | null = null;
-  private onAutoStop: (() => void) | null = null;
 
   get recording(): boolean {
     return this.recorder?.state === "recording";
@@ -33,12 +37,13 @@ export class PushToTalkRecorder {
         this.chunks.push(event.data);
       }
     });
-    this.onAutoStop = onAutoStop ?? null;
     this.recorder.start();
-    this.timer = setTimeout(() => this.onAutoStop?.(), maxMs);
+    this.startedAt = performance.now();
+    this.timer = setTimeout(() => onAutoStop?.(), maxMs);
   }
 
-  stop(): Promise<Blob | null> {
+  /** Arrête l'enregistrement. `null` si rien n'était en cours ou si l'audio est vide. */
+  stop(): Promise<Recording | null> {
     if (this.timer !== null) {
       clearTimeout(this.timer);
       this.timer = null;
@@ -47,12 +52,13 @@ export class PushToTalkRecorder {
     if (recorder === null || recorder.state !== "recording") {
       return Promise.resolve(null);
     }
+    const durationMs = performance.now() - this.startedAt;
     return new Promise((resolve) => {
       recorder.addEventListener(
         "stop",
         () => {
           const blob = new Blob(this.chunks, { type: recorder.mimeType || "audio/webm" });
-          resolve(blob.size > 0 ? blob : null);
+          resolve(blob.size > 0 ? { blob, durationMs } : null);
         },
         { once: true },
       );

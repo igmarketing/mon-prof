@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import io
 import os
+import threading
 import time
 from contextlib import asynccontextmanager
 from typing import Annotated
@@ -16,33 +17,51 @@ import numpy as np
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from faster_whisper import WhisperModel
 
-MODEL_NAME = os.environ.get("WHISPER_MODEL", "small")
+# Modèle chargé au démarrage, et modèles que l'admin peut choisir dans ses réglages.
+DEFAULT_MODEL = os.environ.get("WHISPER_MODEL", "large-v3-turbo")
+ALLOWED_MODELS = [
+    m.strip()
+    for m in os.environ.get("WHISPER_ALLOWED_MODELS", "small,medium,large-v3-turbo").split(",")
+    if m.strip()
+]
+if DEFAULT_MODEL not in ALLOWED_MODELS:
+    ALLOWED_MODELS.append(DEFAULT_MODEL)
 COMPUTE_TYPE = os.environ.get("WHISPER_COMPUTE_TYPE", "int8")
 CPU_THREADS = int(os.environ.get("WHISPER_CPU_THREADS", "0"))  # 0 = automatique
 BEAM_SIZE = int(os.environ.get("WHISPER_BEAM_SIZE", "1"))
 MAX_AUDIO_BYTES = 5 * 1024 * 1024
 MAX_HINT_CHARS = 500
 
-_model: WhisperModel | None = None
+_models: dict[str, WhisperModel] = {}
+_load_lock = threading.Lock()
+_ready = False
 
 
-def get_model() -> WhisperModel:
-    if _model is None:
-        raise HTTPException(status_code=503, detail="Modèle Whisper pas encore chargé.")
-    return _model
+def get_model(name: str) -> WhisperModel:
+    """Rend le modèle demandé ; le charge (une seule fois) au premier usage."""
+    model = _models.get(name)
+    if model is not None:
+        return model
+    with _load_lock:
+        model = _models.get(name)
+        if model is None:
+            model = WhisperModel(
+                name, device="cpu", compute_type=COMPUTE_TYPE, cpu_threads=CPU_THREADS
+            )
+            # Réchauffement : la première vraie requête ne paie pas l'initialisation.
+            segments, _info = model.transcribe(
+                np.zeros(16_000, dtype=np.float32), language="fr", beam_size=1
+            )
+            list(segments)
+            _models[name] = model
+    return model
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    global _model
-    _model = WhisperModel(
-        MODEL_NAME, device="cpu", compute_type=COMPUTE_TYPE, cpu_threads=CPU_THREADS
-    )
-    # Réchauffement : la première vraie requête ne paie pas l'initialisation.
-    segments, _info = _model.transcribe(
-        np.zeros(16_000, dtype=np.float32), language="fr", beam_size=1
-    )
-    list(segments)
+    global _ready
+    get_model(DEFAULT_MODEL)
+    _ready = True
     yield
 
 
@@ -50,29 +69,39 @@ app = FastAPI(title="Mon Prof speech", lifespan=lifespan)
 
 
 @app.get("/health")
-def health() -> dict[str, str]:
-    return {"status": "ok" if _model is not None else "loading", "model": MODEL_NAME}
+def health() -> dict[str, object]:
+    return {
+        "status": "ok" if _ready else "loading",
+        "default_model": DEFAULT_MODEL,
+        "allowed_models": ALLOWED_MODELS,
+        "loaded_models": sorted(_models),
+    }
 
 
 @app.post("/transcribe")
 def transcribe(
     audio: Annotated[UploadFile, File()],
     hint: Annotated[str | None, Form(max_length=MAX_HINT_CHARS)] = None,
+    model: Annotated[str | None, Form(max_length=64)] = None,
 ) -> dict[str, object]:
     """Transcrit un court énoncé en français.
 
-    `hint` : mots attendus (ex. ceux de l'exercice en cours), pour aider la reconnaissance.
+    `hint` : contexte ou mots attendus (ex. la question du prof), pour aider la reconnaissance.
+    `model` : un des modèles permis (réglage de l'admin) ; sinon le modèle par défaut.
     """
+    name = model or DEFAULT_MODEL
+    if name not in ALLOWED_MODELS:
+        raise HTTPException(status_code=400, detail=f"Modèle non permis : {name}")
     data = audio.file.read(MAX_AUDIO_BYTES + 1)
     if not data:
         raise HTTPException(status_code=400, detail="Audio manquant.")
     if len(data) > MAX_AUDIO_BYTES:
         raise HTTPException(status_code=413, detail="Audio trop gros.")
 
-    model = get_model()
+    whisper = get_model(name)
     started = time.perf_counter()
     try:
-        segments, info = model.transcribe(
+        segments, info = whisper.transcribe(
             io.BytesIO(data),
             language="fr",
             beam_size=BEAM_SIZE,
@@ -90,5 +119,5 @@ def transcribe(
         "language": info.language,
         "audio_seconds": round(info.duration, 2),
         "processing_ms": round(processing_ms),
-        "model": MODEL_NAME,
+        "model": name,
     }

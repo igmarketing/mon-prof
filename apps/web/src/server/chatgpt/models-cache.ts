@@ -14,6 +14,34 @@ export async function getModels({ refresh = false } = {}): Promise<ModelInfo[]> 
   return models;
 }
 
+export interface FastTier {
+  /** Valeur à envoyer dans `service_tier` (ex. `priority`). */
+  id: string;
+  /** Description donnée par OpenAI (ex. « 1.5x speed »). */
+  description: string;
+}
+
+/**
+ * Niveau de service « Fast » d'un modèle, lu dans `service_tiers`
+ * (ex. `{ id: "priority", name: "Fast", description: "1.5x speed" }`), ou `null`.
+ */
+export function fastTierOf(model: ModelInfo | undefined): FastTier | null {
+  const tiers = model?.raw.service_tiers;
+  if (!Array.isArray(tiers)) {
+    return null;
+  }
+  for (const tier of tiers) {
+    if (typeof tier !== "object" || tier === null) {
+      continue;
+    }
+    const { id, name, description } = tier as Record<string, unknown>;
+    if (typeof id === "string" && typeof name === "string" && /fast/i.test(name)) {
+      return { id, description: typeof description === "string" ? description : "" };
+    }
+  }
+  return null;
+}
+
 /** Niveaux d'effort acceptés par un modèle (champ `supported_reasoning_levels`). */
 export function reasoningLevelsOf(model: ModelInfo): string[] {
   const value = model.raw.supported_reasoning_levels;

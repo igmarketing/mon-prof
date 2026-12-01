@@ -1,27 +1,34 @@
 import { connection } from "next/server";
 import { z } from "zod";
-import { getModels, reasoningLevelsOf } from "@/server/chatgpt/models-cache";
+import { fastTierOf, getModels, reasoningLevelsOf } from "@/server/chatgpt/models-cache";
 import { REASONING_EFFORT_PATTERN } from "@/server/chatgpt/responses";
 import { describeError } from "@/server/prototype/errors";
 import {
   DEFAULT_MODEL_DISPLAY_NAME,
   loadSettings,
   resolveModel,
+  SPEECH_ENGINES,
   saveSettings,
   type Settings,
 } from "@/server/settings";
+import { getSpeechServiceInfo } from "@/server/voice/speech-service";
 
 async function snapshot(refresh: boolean) {
   const settings = await loadSettings();
-  const models = await getModels({ refresh });
+  const [models, speechService] = await Promise.all([
+    getModels({ refresh }),
+    getSpeechServiceInfo(),
+  ]);
   return {
     settings,
+    speechService,
     defaultModelDisplayName: DEFAULT_MODEL_DISPLAY_NAME,
     resolvedConversationModel: resolveModel(settings, "conversation", models),
     models: models.map((m) => ({
       slug: m.slug,
       displayName: m.displayName,
       reasoningLevels: reasoningLevelsOf(m),
+      fastTier: fastTierOf(m),
     })),
   };
 }
@@ -42,6 +49,7 @@ const updateSchema = z.object({
     .object({
       model: z.string().min(1).nullable(),
       effort: z.string().regex(REASONING_EFFORT_PATTERN),
+      fast: z.boolean(),
     })
     .optional(),
   voice: z
@@ -49,6 +57,16 @@ const updateSchema = z.object({
       femme: z.string().regex(/^fr-CA-[A-Za-z]+(:[A-Za-z]+)?$/),
       homme: z.string().regex(/^fr-CA-[A-Za-z]+(:[A-Za-z]+)?$/),
       ratePercent: z.number().int().min(-50).max(50),
+    })
+    .optional(),
+  speech: z
+    .object({
+      engine: z.enum(SPEECH_ENGINES),
+      compare: z.boolean(),
+      whisperModel: z
+        .string()
+        .regex(/^[a-z0-9][a-z0-9.-]{0,63}$/)
+        .nullable(),
     })
     .optional(),
 });
@@ -66,6 +84,7 @@ export async function PUT(request: Request): Promise<Response> {
       conversation: parsed.data.conversation ?? current.tasks.conversation,
     },
     voice: parsed.data.voice ?? current.voice,
+    speech: parsed.data.speech ?? current.speech,
   };
   await saveSettings(next);
   try {

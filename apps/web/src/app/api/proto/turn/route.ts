@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { SpokenSentence, TurnEvent } from "@/lib/speech/types";
-import { getModels } from "@/server/chatgpt/models-cache";
+import { fastTierOf, getModels } from "@/server/chatgpt/models-cache";
 import { type ContentPart, type InputMessage, streamResponse } from "@/server/chatgpt/responses";
 import { describeError } from "@/server/prototype/errors";
 import { PROTOTYPE_INSTRUCTIONS } from "@/server/prototype/instructions";
@@ -66,7 +66,9 @@ export async function POST(request: Request): Promise<Response> {
           });
           return;
         }
-        const { effort } = settings.tasks.conversation;
+        const { effort, fast } = settings.tasks.conversation;
+        // Mode rapide : seulement si le modèle offre un niveau « Fast ».
+        const fastTier = fast ? fastTierOf(models.find((m) => m.slug === model)) : null;
         const voice = settings.voice[body.avatar];
         const rate = settings.voice.ratePercent;
         tts = new AzureTtsSession(azureConfigFromEnv());
@@ -134,6 +136,7 @@ export async function POST(request: Request): Promise<Response> {
             instructions: PROTOTYPE_INSTRUCTIONS,
             input,
             reasoning: { effort },
+            ...(fastTier !== null ? { service_tier: fastTier.id } : {}),
           },
           { signal: abort.signal },
         )) {
@@ -161,6 +164,7 @@ export async function POST(request: Request): Promise<Response> {
           metrics: {
             model,
             effort,
+            serviceTier: fastTier?.id ?? null,
             voice,
             firstTokenMs,
             modelTotalMs,
