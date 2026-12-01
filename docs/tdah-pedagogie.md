@@ -4,6 +4,8 @@ Les deux enfants qui utiliseront Mon Prof ont un TDAH. **Ce document a priorité
 
 Le point de départ du projet : lire des astuces avant de faire les devoirs ne suffisait pas, même avec les explications sous les yeux. L'enfant a besoin que quelqu'un **lui explique, lui montre des exemples et fasse avec lui**. Le prof virtuel existe pour ça.
 
+La personnalité du prof, ses encouragements, sa façon de garder le cap quand l'enfant sort du sujet et la prévention du décrochage sont décrits dans [prof-personnalite.md](prof-personnalite.md).
+
 ## Principes
 
 1. **Montrer avant d'expliquer.** Toujours un exemple concret avant la règle. Jamais un bloc de théorie.
@@ -64,6 +66,8 @@ Signaux à surveiller et réactions :
 | Mots de découragement (« je suis nul », « c'est trop dur ») | Reconnaître l'émotion, recadrer sans minimiser, offrir un choix : pause ou plus facile |
 | Réponses au hasard, très rapides | Ralentir, proposer une pause bouge |
 | Fin de séance prévue mais l'enfant est en plein succès | Terminer sur ce succès, ne pas prolonger |
+| L'enfant sort du sujet | Réponse brève et chaleureuse, puis retour à la tâche ; escalade au 2e et au 3e détour (mini-objectif, puis pause bouge) |
+| « J'ai pu le goût », demande d'arrêter | Reconnaître, proposer un tout petit objectif ou une pause ; sinon finir sur une réussite, sans culpabiliser |
 
 Les erreurs ne sont jamais présentées comme des échecs : pas de X rouge, pas de son négatif. On utilise « Presque ! » avec une couleur chaude et un indice.
 
@@ -85,6 +89,7 @@ Les erreurs ne sont jamais présentées comme des échecs : pas de X rouge, pas 
 
 ## Récompenses et motivation
 
+- **Dès la phase 4** (avancé de la phase 7 pour prévenir le décrochage), avec des encouragements fondés sur des faits de progrès réels ([prof-personnalite.md](prof-personnalite.md)).
 - Étoiles gagnées pour chaque étape complétée (effort), pas seulement pour les bonnes réponses.
 - Collection de badges dans le profil, liés à des notions maîtrisées ou à la persévérance.
 - Série de jours consécutifs **sans punition** : manquer une journée ne fait rien perdre.
@@ -115,3 +120,4 @@ La mémoire du prof enrichit ce portrait au fil des séances ; le parent peut le
 - [ ] Le mode calme et `prefers-reduced-motion` sont respectés.
 - [ ] Les accords (masculin/féminin) suivent le profil.
 - [ ] Rien ne compare l'enfant à son âge, son niveau ou d'autres enfants.
+- [ ] Les progrès montrés à l'enfant sont réels (calculés par le code).

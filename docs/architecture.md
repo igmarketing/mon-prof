@@ -122,7 +122,7 @@ Gestionnaire de paquets : **pnpm** (workspaces). Node.js : version LTS active.
 | Authentification | Implémentation maison minimale (Argon2id + sessions en base) | Un ou deux comptes parents seulement, contrôle total, pas de dépendance lourde |
 | IA | OpenAI Responses API avec les jetons « Sign in with ChatGPT » | Seul coût : le forfait ChatGPT Pro |
 | Voix | Azure Speech (palier gratuit F0), voix fr-CA ; secours Pocket TTS | Vraies voix québécoises, gratuites |
-| Reconnaissance vocale | faster-whisper sur le VPS (`large-v3-turbo` par défaut) ; Azure fr-CA en option, au choix du parent | Whisper : gratuit, illimité, privé. Azure : plus rapide et entraîné sur le français du Canada, 5 h gratuites par mois |
+| Reconnaissance vocale | **Azure fr-CA** (choix du parent, 1er décembre 2026) ; faster-whisper sur le VPS en relais automatique (`large-v3-turbo`) | Azure : plus rapide et entraîné sur le français du Canada, 5 h gratuites par mois, une requête à la fois. Whisper : gratuit et illimité, quand Azure refuse |
 | Avatar | Modèles VRM créés avec VRoid Studio, rendus avec three.js + @pixiv/three-vrm | Gratuit, expressions de bouche intégrées (aa, ih, ou, ee, oh) |
 | Visuels | Composants SVG et HTML animés, générés par code à partir de spécifications JSON, pour toutes les matières | Exacts à 100 %, instantanés, gratuits |
 | Mémoire | Hindsight (narratif) + PostgreSQL (maîtrise, révisions FSRS) | Hindsight gère l'évolution des souvenirs ; la maîtrise doit être calculée, pas devinée |

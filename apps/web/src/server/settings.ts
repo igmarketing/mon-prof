@@ -12,7 +12,7 @@ import { dataDir } from "./paths";
 
 export const AI_TASKS = ["conversation", "generation", "correction", "bilan"] as const;
 
-/** Moteurs de reconnaissance vocale : Whisper (VPS) ou Azure fr-CA. */
+/** Moteurs de reconnaissance vocale : Azure fr-CA (défaut) ou Whisper (VPS, relais). */
 export const SPEECH_ENGINES = ["whisper", "azure"] as const;
 export type SpeechEngine = (typeof SPEECH_ENGINES)[number];
 export type AiTask = (typeof AI_TASKS)[number];
@@ -66,7 +66,8 @@ export const settingsSchema = z.object({
         .nullable()
         .default(null),
     })
-    .default({ engine: "whisper", compare: false, whisperModel: null }),
+    // Choix du parent (2026-12-01) : Azure fr-CA, Whisper en relais automatique.
+    .default({ engine: "azure", compare: false, whisperModel: null }),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;
@@ -84,7 +85,7 @@ export const DEFAULT_SETTINGS: Settings = {
     homme: "fr-CA-ThierryNeural",
     ratePercent: -8,
   },
-  speech: { engine: "whisper", compare: false, whisperModel: null },
+  speech: { engine: "azure", compare: false, whisperModel: null },
 };
 
 function settingsPath(): string {

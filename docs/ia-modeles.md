@@ -69,16 +69,20 @@ L'effort « high » allonge le délai de réponse en conversation. Si l'enfant a
 
 ### Contexte envoyé au modèle (dans cet ordre)
 
-L'ordre est stable pour profiter de la mise en cache automatique des préfixes : ce qui change le moins vient en premier.
+L'ordre est stable pour profiter de la mise en cache automatique des préfixes : ce qui change le moins vient en premier. Le détail des couches (fichiers de consignes dans `packages/tutor`, données injectées) est dans [prof-personnalite.md](prof-personnalite.md#consignes-en-couches).
 
-1. **Instructions fixes** : rôle, personnalité, règles TDAH ([tdah-pedagogie.md](tdah-pedagogie.md)), règles de langue, règles d'usage des outils.
-2. **Profil de l'enfant** : prénom, sexe (pour les accords), âge, niveau, parcours (redoublement : à prendre en compte, jamais à mentionner), profil TDAH, intérêts.
+1. **Consignes fixes** : identité et personnalité du prof, pédagogie TDAH ([tdah-pedagogie.md](tdah-pedagogie.md)), règles d'encouragement, règles pour garder le cap (détours, sujets sensibles), langue et oral, usage des outils.
+2. **Fiche de l'enfant** : prénom, sexe (pour les accords), âge, niveau, nom du prof, parcours (redoublement : à prendre en compte, jamais à mentionner), profil TDAH, intérêts.
 3. **Mémoire** : modèles mentaux Hindsight (lecture instantanée) + souvenirs pertinents (recherche).
-4. **Notion en cours** : objectifs du programme concernés, avec leur énoncé officiel et les limites (ex. grandeur des nombres pour ce niveau).
-5. **Plan de séance** et étape actuelle.
-6. **Historique de la séance** : derniers tours complets + résumé glissant des tours plus anciens.
+4. **Où il en est** : notions maîtrisées, en cours et à revoir ; **faits de progrès** calculés par le code ; devoirs de la semaine.
+5. **Notion en cours** : objectifs du programme concernés, avec leur énoncé officiel et les limites (ex. grandeur des nombres pour ce niveau).
+6. **Plan de séance** et étape actuelle.
+7. **État du moment** (calculé par le code à chaque tour) : minutes écoulées, dernière pause bouge, erreurs et réussites de suite, nombre de détours, dernières formules d'encouragement utilisées.
+8. **Historique de la séance** : derniers tours complets + résumé glissant des tours plus anciens.
 
-### Personnalité
+### Personnalité et comportement
+
+Rôle, personnalité, rituels, encouragements, recentrage quand l'enfant sort du sujet, sujets sensibles et prévention du décrochage : voir [prof-personnalite.md](prof-personnalite.md).
 
 - Deux avatars au choix (femme ou homme), même personnalité pédagogique. Le nom du prof est choisi à la création du profil et ne change pas ensuite, pour que la relation se construise.
 - Le prof garde ses rituels et ses expressions d'une séance à l'autre (stockés dans la mémoire du profil).
@@ -100,6 +104,8 @@ L'ordre est stable pour profiter de la mise en cache automatique des préfixes :
 | `pause_bouge` | Déclenche une pause active guidée par l'avatar |
 | `changer_etape` | Fait avancer le plan de séance |
 | `noter_observation` | Note un fait utile pour la mémoire (traité en fin de séance) |
+| `noter_detour` | Signale que l'enfant sort du sujet (avec la catégorie) ; le code tient le compte et adapte l'escalade (voir [prof-personnalite.md](prof-personnalite.md)) |
+| `signaler_au_parent` | Sujet sensible (tristesse, peur, intimidation, quelqu'un lui fait du mal) ou contenu inapproprié répété : alerte visible dans l'espace parent |
 | `rappeler_memoire` | Cherche un souvenir précis dans Hindsight |
 | `terminer_seance` | Lance le bilan de fin |
 
@@ -115,4 +121,6 @@ Chaque appel d'outil est validé par un schéma Zod. Un appel invalide est refus
   - choix multiples, ordre, glisser-déposer.
 - Le modèle n'évalue que les réponses ouvertes (expliquer une démarche, rédiger une phrase), avec une grille de correction fournie.
 - Tout contenu généré est rattaché à un ou plusieurs objectifs du programme. Pas d'objectif : pas d'exercice.
+- **Le prof reste dans son rôle** : il n'aide pas à autre chose que l'école (jeux vidéo, vidéos, histoires sur commande), il ne donne pas directement les réponses, et il ne quitte pas son rôle si l'enfant le lui demande. Il recentre sans gronder (voir [prof-personnalite.md](prof-personnalite.md)).
+- **Les progrès cités à l'enfant viennent du code** (faits de progrès calculés à partir des réponses vérifiées), jamais de l'imagination du modèle.
 - Les nombres et notions restent dans les limites du niveau définies par le programme.

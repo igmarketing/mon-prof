@@ -16,6 +16,7 @@ Utilisateurs : les deux enfants du propriétaire (les deux ont un TDAH ; l'un es
 8. **Jamais d'identifiant de modèle codé en dur.** Le modèle et l'effort de raisonnement viennent des réglages par tâche (`conversation`, `generation`, `correction`, `bilan`), modifiables par l'admin. Défaut : GPT-6.1 Terra, effort `high`.
 9. **Mémoire** : Hindsight pour le narratif (banque `profil` permanente + une banque par année scolaire) ; PostgreSQL pour la maîtrise des objectifs (FSRS). La maîtrise n'est jamais déduite par l'IA. → [docs/memoire.md](docs/memoire.md)
 10. **Le prof ne mentionne jamais** un redoublement, l'âge ou une comparaison avec d'autres enfants, et ne dit jamais « c'est facile ».
+11. **Le prof est attachant et garde le cap.** Personnalité chaleureuse et patiente, encouragements précis et sincères ; un détour hors sujet est accueilli brièvement, puis il ramène l'enfant au travail sans gronder ; il n'aide à rien d'autre que l'école. Les progrès qu'il cite viennent du code, jamais de l'imagination du modèle. → [docs/prof-personnalite.md](docs/prof-personnalite.md)
 
 ## Stack
 
@@ -79,6 +80,7 @@ Next.js 16 : lire `apps/web/node_modules/next/dist/docs/` avant d'écrire du cod
 |---|---|
 | [docs/architecture.md](docs/architecture.md) | Composants, flux, modèle de données, décisions |
 | [docs/tdah-pedagogie.md](docs/tdah-pedagogie.md) | Pédagogie TDAH, structure de séance, langage du prof |
+| [docs/prof-personnalite.md](docs/prof-personnalite.md) | Rôle et personnalité du prof, consignes en couches, encouragements, recentrage, décrochage |
 | [docs/design-ui.md](docs/design-ui.md) | Interface, système visuel, écrans |
 | [docs/visuels-interactions.md](docs/visuels-interactions.md) | Catalogue des visuels et interactions (maths et français) |
 | [docs/ia-modeles.md](docs/ia-modeles.md) | Connexion ChatGPT, modèles par tâche, outils, garde-fous |

@@ -49,9 +49,10 @@ Test fait le 1er décembre 2026 avec la ressource F0 en `canadacentral` (SDK Spe
 - La fidélité de l'accent sera validée au prototype.
 - Pas de visèmes : la bouche est animée à partir du volume de l'audio (voir plus bas).
 
-## Reconnaissance vocale : Whisper (sur le VPS), Azure fr-CA en option
+## Reconnaissance vocale : Azure fr-CA, Whisper en relais
 
-- Moteur par défaut : **`faster-whisper`** dans le service `speech`, modèle **`large-v3-turbo`** (choix du parent le 1er décembre 2026 : la précision d'abord).
+- Moteur par défaut : **Azure Speech en fr-CA** (choix du parent le 1er décembre 2026, après essais au micro).
+- Relais : **`faster-whisper`** dans le service `speech`, modèle `large-v3-turbo`, utilisé automatiquement quand Azure refuse (quota atteint, deux enfants en même temps).
 - Le parent change le moteur (Whisper ou Azure fr-CA) et le modèle Whisper (`small`, `medium`, `large-v3-turbo`) dans ses réglages, sans redémarrage. Le service garde en mémoire les modèles déjà chargés ; un nouveau modèle se charge au premier usage (jusqu'à une minute).
 - Langue forcée en français ; on lui fournit en indice les mots de l'exercice en cours, ce qui améliore la reconnaissance.
 - **Bouton « Parle au prof »** : un clic commence l'écoute et un deuxième clic envoie ; ou bien l'enfant maintient le bouton (ou la barre d'espace) et relâche pour envoyer (seuil : 0,4 s). Un appui de moins de 0,3 s est ignoré sans message. 30 secondes maximum. Parler coupe la voix du prof.
@@ -63,7 +64,7 @@ Test fait le 1er décembre 2026 avec la ressource F0 en `canadacentral` (SDK Spe
 
 La reconnaissance de la voix d'enfants est moins précise que celle d'adultes. C'est une raison de plus pour toujours offrir une autre façon de répondre.
 
-### Option : reconnaissance Azure fr-CA
+### Comparaison Whisper et Azure fr-CA
 
 Au prototype, Whisper `small` a mal compris des mots seuls dits par le parent (« carré » → « câlin », « sentences » → « centaines »). D'où le passage à `large-v3-turbo`, et l'option **Azure Speech en fr-CA** (modèle entraîné sur le français du Canada), plus rapide. Le réglage « Comparer Whisper et Azure » lance les deux moteurs sur le même enregistrement.
 

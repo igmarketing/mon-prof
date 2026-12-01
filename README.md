@@ -82,6 +82,7 @@ Installation : [docs/deploiement.md](docs/deploiement.md).
 |---|---|
 | Architecture | [docs/architecture.md](docs/architecture.md) |
 | Pédagogie TDAH | [docs/tdah-pedagogie.md](docs/tdah-pedagogie.md) |
+| Personnalité et comportement du prof | [docs/prof-personnalite.md](docs/prof-personnalite.md) |
 | Design de l'interface | [docs/design-ui.md](docs/design-ui.md) |
 | Visuels et interactions | [docs/visuels-interactions.md](docs/visuels-interactions.md) |
 | IA et modèles | [docs/ia-modeles.md](docs/ia-modeles.md) |

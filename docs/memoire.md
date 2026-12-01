@@ -44,6 +44,7 @@ Banque profil :
 - « Qu'est-ce qui le motive ? Qu'est-ce qui le décourage ? »
 - « De quoi aime-t-il parler ? »
 - « Quels rituels et quelles expressions partage-t-il avec son prof ? »
+- « Vers quoi a-t-il tendance à dériver, et qu'est-ce qui le ramène au travail ? »
 
 Banque de l'année :
 
@@ -82,6 +83,7 @@ Les noms exacts sont à confirmer avec la documentation de la version installée
 - Répétition espacée avec **FSRS** (bibliothèque `ts-fsrs`, MIT) : chaque exercice vérifié met à jour l'état et la date de la prochaine révision.
 - Niveaux de maîtrise affichés au parent : non vue, en apprentissage, en consolidation, maîtrisée, à revoir.
 - Le réchauffement de début de séance pioche dans les révisions dues.
+- **Faits de progrès** : le code compare les résultats dans le temps (avant / maintenant, premières réussites sans indice, séries, notions qui changent de niveau) et les fournit au prof, qui les cite à l'enfant. Le prof ne cite aucun progrès qui ne vient pas de là.
 
 ## Contrôle par le parent
 

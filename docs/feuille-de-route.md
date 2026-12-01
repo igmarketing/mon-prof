@@ -70,6 +70,12 @@ Constats :
 ## Phase 4 : Le prof
 
 - [ ] Orchestrateur : contexte, outils, balises de geste et d'émotion, streaming vers la voix.
+- [ ] Consignes en couches dans `packages/tutor` : identité et personnalité, pédagogie, encouragement, garder le cap, langue ([prof-personnalite.md](prof-personnalite.md)).
+- [ ] Contexte injecté avant chaque échange : fiche de l'enfant, mémoire, où il en est, faits de progrès, état du moment.
+- [ ] Recentrage quand l'enfant sort du sujet (compteur et escalade), sujets sensibles avec alerte au parent.
+- [ ] Rituels du prof (accueil personnalisé, phrase signature, célébration, avant-goût de la prochaine fois).
+- [ ] Scénarios d'essai du prof (`pnpm tutor:eval`).
+- [ ] Étoiles et série de jours (avancé de la phase 7, contre le décrochage).
 - [ ] Structure de séance TDAH (7 étapes), pauses bouge, échelle d'indices, signaux de décrochage.
 - [ ] Visuels et interactions du [catalogue](visuels-interactions.md), en mathématique et en français (chaînes d'accords, manipulations syntaxiques, lecture à voix haute, etc.).
 - [ ] Générateurs d'exercices et vérification déterministe des réponses.
@@ -92,7 +98,7 @@ Constats :
 ## Phase 7 : Essais avec les enfants
 
 - [ ] Séances réelles, observation, ajustements (durées, ton, difficulté, interface).
-- [ ] Badges, étoiles, série de jours.
+- [ ] Badges.
 
 ## Plus tard
 
