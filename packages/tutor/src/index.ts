@@ -99,3 +99,18 @@ export {
   scenarioState,
   TONE_RUBRIC,
 } from "./eval";
+export {
+  type AppliedAnswer,
+  applyAnswer,
+  ATTEMPTS_BEFORE_ANSWER,
+  exerciseVisual,
+  looksLikeAnswer,
+  practiceFor,
+  recommendedLevel,
+  regenerate,
+  renderExercise,
+  renderOfferedExercises,
+  snapshotOf,
+} from "./practice";
+export { type AttemptRecord, computeProgressFacts, MAX_FACTS, type ProgressInput } from "./progress";
+export { ExerciseSnapshot, Level } from "./state";

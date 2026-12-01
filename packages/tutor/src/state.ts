@@ -20,6 +20,30 @@ export const DETOUR_CATEGORIES = [
 export const DetourCategory = z.enum(DETOUR_CATEGORIES);
 export type DetourCategory = z.infer<typeof DetourCategory>;
 
+export const Level = z.union([z.literal(1), z.literal(2), z.literal(3)]);
+
+/** Ce que le code garde de l'exercice en cours. La bonne réponse n'est montrée au prof qu'après deux essais ratés. */
+export const ExerciseSnapshot = z.object({
+  id: z.string(),
+  objectif: z.string(),
+  famille: z.string(),
+  niveau: Level,
+  graine: z.number().int(),
+  theme: z.object({ objets: z.string(), prenom: z.string(), fille: z.boolean() }).nullable(),
+  consigne: z.string(),
+  enonce: z.string(),
+  saisie: z.enum(["pave", "fraction", "choix"]),
+  choix: z.array(z.string()).nullable(),
+  reponseTexte: z.string(),
+  aVisuel: z.boolean(),
+  tentatives: z.number().int().min(0),
+  resolu: z.boolean(),
+  dernier: z
+    .object({ reponse: z.string(), lu: z.string().nullable(), statut: z.enum(["juste", "faux"]), remarque: z.string().nullable() })
+    .nullable(),
+});
+export type ExerciseSnapshot = z.infer<typeof ExerciseSnapshot>;
+
 export const SessionState = z.object({
   version: z.literal(1),
   /** Messages de l'enfant reçus pendant la séance. */
@@ -40,6 +64,10 @@ export const SessionState = z.object({
   recentPraise: z.array(z.string()).max(8),
   /** Notion en cours : objectifs officiels choisis avec `choisir_notion`. */
   focus: z.object({ matiere: Matiere, objectifs: z.array(z.string()).min(1).max(8) }).nullable(),
+  /** Exercice en cours (régénéré à partir de sa graine pour vérifier les réponses). */
+  exercise: ExerciseSnapshot.nullable().default(null),
+  /** Dernier niveau utilisé pour chaque objectif (difficulté conseillée). */
+  levels: z.record(z.string(), Level).default({}),
   /** Le parent a déjà été averti pour du contenu inapproprié répété (une fois par séance). */
   inappropriateReported: z.boolean(),
   ended: z.boolean(),
@@ -56,6 +84,8 @@ export function initialSessionState(): SessionState {
     consecutiveSuccesses: 0,
     recentPraise: [],
     focus: null,
+    exercise: null,
+    levels: {},
     inappropriateReported: false,
     ended: false,
   };

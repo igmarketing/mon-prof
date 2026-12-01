@@ -1,6 +1,8 @@
 import {
+  attempts,
   type DatabaseHandle,
   exams,
+  exercises,
   PARENT_ALERT_REASONS,
   parentAlerts,
   sessionEvents,
@@ -90,17 +92,33 @@ function deps(model: ReturnType<typeof fakeModel>, speaker: Speaker | null = nul
     callModel: model.callModel,
     speakerFor: () => speaker,
     model: { model: "modele-test", effort: "high", serviceTier: null },
+    newSeed: () => 7,
   };
 }
 
 async function turn(
   model: ReturnType<typeof fakeModel>,
-  request: { sessionId?: string | null; start?: boolean; text?: string; image?: string },
+  request: {
+    sessionId?: string | null;
+    start?: boolean;
+    text?: string;
+    image?: string;
+    answer?: { exerciseId: string; value: string };
+    via?: "voix" | "ecrit";
+  },
   speaker: Speaker | null = null,
 ): Promise<TurnEvent[]> {
   const events: TurnEvent[] = [];
   await runTutorTurnForChild(
-    { childId, sessionId: request.sessionId ?? null, start: request.start ?? false, text: request.text, image: request.image },
+    {
+      childId,
+      sessionId: request.sessionId ?? null,
+      start: request.start ?? false,
+      text: request.text,
+      image: request.image,
+      answer: request.answer,
+      via: request.via,
+    },
     deps(model, speaker),
     (e) => events.push(e),
   );
@@ -307,6 +325,69 @@ describe("tour du prof", () => {
     );
     const mine = await turn(fakeModel([[say("Salut !")]]), { sessionId: sessionIdOf(events), start: true });
     expect(sessionIdOf(mine)).not.toBe(sessionIdOf(events));
+  });
+});
+
+describe("exercices corrigés par le code", () => {
+  const ADDITION = "ma.arithmetique.operations-sur-des-nombres.A.4.b";
+
+  async function withExercise() {
+    const model = fakeModel([
+      [say("Je te prépare un défi !"), call("proposer_exercice", { objectif: ADDITION, niveau: 2 })],
+      [say("Regarde le tableau. Combien ça fait ?")],
+    ]);
+    const events = await turn(model, { text: "Je veux faire des additions." });
+    const shown = events.find((e) => e.type === "tool" && e.event.kind === "exercice");
+    if (shown?.type !== "tool" || shown.event.kind !== "exercice") throw new Error("pas d'exercice");
+    const [row] = await handle.db.select().from(exercises).where(eq(exercises.id, shown.event.id));
+    return { sessionId: sessionIdOf(events), exerciseId: shown.event.id, answer: row?.answer ?? "", events, model };
+  }
+
+  it("enregistre l'exercice et l'envoie au tableau, sans la réponse dans les messages au modèle", async () => {
+    const { exerciseId, answer, model, events } = await withExercise();
+    const [row] = await handle.db.select().from(exercises).where(eq(exercises.id, exerciseId));
+    expect(row).toMatchObject({ objectiveId: ADDITION, family: "calcul-pose", level: 2, seed: 7 });
+    expect(JSON.stringify(model.requests)).not.toContain(answer);
+    expect(events.filter((e) => e.type === "delta").map((e) => (e.type === "delta" ? e.text : "")).join("")).toBe(
+      "Je te prépare un défi !\nRegarde le tableau. Combien ça fait ?",
+    );
+  });
+
+  it("vérifie une réponse au pavé avant d'appeler le modèle, et la garde en base", async () => {
+    const { sessionId, exerciseId, answer } = await withExercise();
+    const model = fakeModel([[say("Bravo, tu as bien aligné les colonnes !")]]);
+    const events = await turn(model, { sessionId, answer: { exerciseId, value: answer.replace(/\u202f/g, "") } });
+    const verification = events.find((e) => e.type === "verification");
+    expect(verification).toMatchObject({ type: "verification", exerciseId, statut: "juste", tentative: 1 });
+    // La vérification part avant le premier mot du prof.
+    expect(events.findIndex((e) => e.type === "verification")).toBeLessThan(events.findIndex((e) => e.type === "delta"));
+    const moment = contentOf(model.requests[0], (model.requests[0]?.input.length ?? 0) - 2);
+    expect(moment).toContain("Réponse de l'enfant à ce tour-ci");
+    expect(moment).toContain("Vérification du code : JUSTE.");
+    const rows = await handle.db.select().from(attempts);
+    expect(rows).toMatchObject([{ exerciseId, correct: true, attemptNumber: 1, channel: "pave" }]);
+    const [session] = await handle.db.select().from(tutoringSessions).where(eq(tutoringSessions.id, sessionId));
+    expect(session?.state).toMatchObject({ consecutiveSuccesses: 1, exercise: { resolu: true, tentatives: 1 } });
+  });
+
+  it("vérifie une réponse dite à voix haute, mais pas une question qui contient un nombre", async () => {
+    const { sessionId, exerciseId } = await withExercise();
+    const question = await turn(fakeModel([[say("Bonne question !")]]), { sessionId, text: "C'est quoi le 1 en haut?", via: "voix" });
+    expect(question.some((e) => e.type === "verification")).toBe(false);
+    const wrong = await turn(fakeModel([[say("Presque ! Regarde les retenues.")]]), { sessionId, text: "ça fait trois", via: "voix" });
+    expect(wrong.find((e) => e.type === "verification")).toMatchObject({ exerciseId, statut: "faux", lu: "3" });
+    const rows = await handle.db.select().from(attempts);
+    expect(rows).toMatchObject([{ correct: false, channel: "voix" }]);
+  });
+
+  it("donne au prof des faits de progrès tirés des réponses vérifiées", async () => {
+    const { sessionId, exerciseId, answer } = await withExercise();
+    await turn(fakeModel([[say("Bien joué !")]]), { sessionId, answer: { exerciseId, value: answer } });
+    const next = fakeModel([[say("On continue ?")]]);
+    await turn(next, { sessionId, text: "On continue!" });
+    const context = contentOf(next.requests[0], 1);
+    expect(context).toContain("Faits de progrès (les seuls que tu peux citer)");
+    expect(context).toContain("Première bonne réponse du premier coup en « Addition et soustraction posées »");
   });
 });
 

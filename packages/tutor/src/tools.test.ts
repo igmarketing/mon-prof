@@ -22,8 +22,13 @@ function memoryStore() {
     alerts: [] as { motif: string; resume: string }[],
     observations: [] as string[],
     exams: [] as Parameters<TutorStore["saveExam"]>[0][],
+    exercises: [] as Parameters<TutorStore["saveExercise"]>[0][],
   };
   const store: TutorStore = {
+    saveExercise: async (e) => {
+      saved.exercises.push(e);
+      return `ex-${saved.exercises.length}`;
+    },
     saveAlert: async (a) => void saved.alerts.push(a),
     saveObservation: async (o) => void saved.observations.push(o),
     saveExam: async (e) => void saved.exams.push(e),
@@ -32,7 +37,14 @@ function memoryStore() {
 }
 
 function env(store: TutorStore): ToolEnv {
-  return { catalog, today: "2026-12-01", now: new Date("2026-12-01T21:00:00Z"), store };
+  return {
+    catalog,
+    today: "2026-12-01",
+    now: new Date("2026-12-01T21:00:00Z"),
+    store,
+    child: { prenom: "Samuel", fille: false },
+    newSeed: () => 42,
+  };
 }
 
 describe("définitions des outils", () => {

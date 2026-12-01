@@ -112,7 +112,8 @@ Schéma Drizzle dans [`packages/db/src/schema.ts`](../packages/db/src/schema.ts)
 | `session_events` ✅ | Ce qui se passe pendant une séance, dans l'ordre : messages de l'enfant et du prof, outils exécutés, observations pour la mémoire (exercices, réponses et indices viendront) |
 | `parent_alerts` ✅ | Alertes au parent : sujet sensible, contenu inapproprié répété, notion d'examen sans objectif ; lue ou non |
 | `exams` ✅ | Examens annoncés : matière, date, description, objectifs vérifiés, notions sans objectif (un par jour et par matière) |
-| `exercises` / `attempts` | Exercices générés (paramètres + réponse calculée) et tentatives |
+| `exercises` ✅ | Exercices générés par le code (phase 4, étape 2) : objectif, famille, niveau, graine (pour le régénérer à l'identique), thème, énoncé et bonne réponse |
+| `attempts` ✅ | Réponses de l'enfant, vérifiées par le code : juste ou non, numéro d'essai, pavé, écrit ou voix. Base des faits de progrès |
 | `homework_uploads` | Photos de devoirs ou plans de travail, et notions extraites |
 | `ai_task_settings` ✅ | Modèle, effort et mode Fast par tâche (`conversation`, `generation`, `correction`, `bilan`) |
 | `app_settings` ✅ | Autres réglages globaux en JSON validé par Zod : voix (`voice`), reconnaissance vocale (`speech`) |

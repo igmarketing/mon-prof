@@ -69,7 +69,9 @@ describe("consignes en couches", () => {
   it("contient les règles non négociables", () => {
     expect(instructions).toContain("Quinze mots maximum par phrase");
     expect(instructions).toContain("« C'est facile »");
-    expect(instructions).toContain("calculée par le code, jamais par toi");
+    expect(instructions).toContain("Le code vérifie chaque réponse");
+    expect(instructions).toContain("Tu ne connais pas la réponse");
+    expect(instructions).toContain("Le visuel d'abord, et le plus souvent possible");
     expect(instructions).toContain("seulement avec les faits de progrès que le code te donne");
     expect(instructions).toContain("ne devine jamais ce que l'enseignant a déjà vu");
   });
@@ -272,6 +274,8 @@ describe("contexte d'un tour", () => {
     state: initialSessionState(),
     exams: [],
     focus: [],
+    catalog: catalog4,
+    justAnswered: false,
     progressFacts: [],
     memories: [],
     history: [

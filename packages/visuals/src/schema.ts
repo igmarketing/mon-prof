@@ -1,0 +1,193 @@
+import { z } from "zod";
+
+/**
+ * Visuels du tableau, décrits en JSON et validés ici (docs/visuels-interactions.md).
+ * Le prof (outil `afficher_visuel`) ou un générateur d'exercices décrit le visuel ;
+ * le code vérifie que tout est cohérent, puis le dessine en SVG. Jamais d'image générée par IA.
+ */
+
+/** Nombre avec au plus deux décimales (centièmes : borne du 2e cycle). */
+const Decimal2 = z
+  .number()
+  .finite()
+  .refine((x) => Math.abs(x * 100 - Math.round(x * 100)) < 1e-9, "au plus deux décimales (centièmes)");
+
+const Natural = (max: number) => z.number().int().min(0).max(max);
+
+/** Deux cadres de dix par groupe au plus : de quoi montrer un fait d'addition jusqu'à 20. */
+export const CadresDix = z.strictObject({
+  type: z.literal("cadres_dix"),
+  groupes: z
+    .array(
+      z.strictObject({
+        nombre: Natural(20),
+        /** Couleur du groupe : « a » (bleu) ou « b » (orange). */
+        couleur: z.enum(["a", "b"]),
+        /** Jetons barrés (soustraction : on enlève). */
+        barres: Natural(20).default(0),
+      }),
+    )
+    .min(1)
+    .max(2),
+});
+
+export const DroiteNumerique = z
+  .strictObject({
+    type: z.literal("droite_numerique"),
+    min: Decimal2,
+    max: Decimal2,
+    /** Écart entre deux graduations. */
+    pas: Decimal2.refine((x) => x > 0, "pas plus grand que 0"),
+    /** Une étiquette toutes les n graduations (1 = chaque graduation). */
+    etiquetteChaque: z.number().int().min(1).max(10).default(1),
+    points: z
+      .array(z.strictObject({ valeur: Decimal2, etiquette: z.string().trim().max(12).optional() }))
+      .max(4)
+      .default([]),
+    bonds: z
+      .array(z.strictObject({ de: Decimal2, a: Decimal2, etiquette: z.string().trim().max(8).optional() }))
+      .max(6)
+      .default([]),
+  })
+  .superRefine((d, ctx) => {
+    if (d.max <= d.min) ctx.addIssue({ code: "custom", message: "max doit dépasser min" });
+    const ticks = Math.round((d.max - d.min) / d.pas);
+    if (ticks > 40) ctx.addIssue({ code: "custom", message: "au plus 40 graduations" });
+    if (Math.abs(ticks * d.pas - (d.max - d.min)) > 1e-9) {
+      ctx.addIssue({ code: "custom", message: "max − min doit être un multiple du pas" });
+    }
+    const inside = (v: number) => v >= d.min - 1e-9 && v <= d.max + 1e-9;
+    for (const p of d.points) if (!inside(p.valeur)) ctx.addIssue({ code: "custom", message: `point ${p.valeur} hors de la droite` });
+    for (const b of d.bonds) {
+      if (!inside(b.de) || !inside(b.a)) ctx.addIssue({ code: "custom", message: `bond ${b.de} → ${b.a} hors de la droite` });
+    }
+  });
+
+/** Blocs base 10 : cubes (milliers), plaques (centaines), bâtonnets (dizaines), petits cubes (unités). */
+export const BlocsBase10 = z.strictObject({
+  type: z.literal("blocs_base10"),
+  nombre: Natural(9999),
+});
+
+/** Tableau de numération, des dizaines de mille aux centièmes ; une à trois lignes (pour comparer). */
+export const TableauNumeration = z.strictObject({
+  type: z.literal("tableau_numeration"),
+  nombres: z
+    .array(Decimal2.refine((x) => x >= 0 && x < 100_000, "nombre de 0 à 99 999,99"))
+    .min(1)
+    .max(3),
+});
+
+/** Addition ou soustraction posée en colonnes (naturels ou décimaux jusqu'aux centièmes). */
+export const OperationPosee = z
+  .strictObject({
+    type: z.literal("operation_posee"),
+    operation: z.enum(["+", "-"]),
+    termes: z.tuple([Decimal2, Decimal2]),
+    /** Résultat montré ou remplacé par des cases vides. */
+    montrerResultat: z.boolean().default(false),
+    /** Retenues (addition) et emprunts (soustraction) montrés. */
+    montrerRetenues: z.boolean().default(false),
+  })
+  .superRefine((o, ctx) => {
+    const [a, b] = o.termes;
+    if (a < 0 || b < 0 || a >= 100_000 || b >= 100_000) ctx.addIssue({ code: "custom", message: "termes de 0 à 99 999,99" });
+    if (o.operation === "-" && b > a) ctx.addIssue({ code: "custom", message: "soustraction : le résultat doit être positif" });
+  });
+
+/** Disposition rectangulaire (rangées de points) : multiplication et division. */
+export const DispositionRectangulaire = z.strictObject({
+  type: z.literal("disposition_rectangulaire"),
+  rangees: z.number().int().min(1).max(10),
+  colonnes: z.number().int().min(1).max(10),
+});
+
+export const FractionForme = z
+  .strictObject({
+    type: z.literal("fraction_forme"),
+    forme: z.enum(["rectangle", "cercle"]),
+    parts: z.number().int().min(1).max(12),
+    colorees: z.number().int().min(0),
+    /** Fraction écrite sous la forme (sinon, l'enfant la trouve). */
+    montrerFraction: z.boolean().default(false),
+  })
+  .refine((f) => f.colorees <= f.parts, "pas plus de parts colorées que de parts");
+
+/** Collection d'objets dont certains sont colorés (fraction d'un groupe). */
+export const FractionCollection = z
+  .strictObject({
+    type: z.literal("fraction_collection"),
+    total: z.number().int().min(1).max(20),
+    colores: z.number().int().min(0),
+    objet: z.enum(["rond", "carre", "etoile", "coeur"]).default("rond"),
+  })
+  .refine((f) => f.colores <= f.total, "pas plus d'objets colorés que d'objets");
+
+/** Grille de cent cases : dixièmes et centièmes. */
+export const GrilleCent = z.strictObject({
+  type: z.literal("grille_cent"),
+  colorees: Natural(100),
+});
+
+/** Suite de nombres en cases ; `null` = case à trouver. */
+export const Suite = z
+  .strictObject({
+    type: z.literal("suite"),
+    termes: z.array(Decimal2.nullable()).min(3).max(8),
+    /** Écart écrit sur les flèches entre deux termes connus. */
+    montrerEcarts: z.boolean().default(false),
+  })
+  .refine((s) => s.termes.filter((t) => t !== null).length >= 3, "au moins 3 termes connus");
+
+export const VisualSpec = z.discriminatedUnion("type", [
+  CadresDix,
+  DroiteNumerique,
+  BlocsBase10,
+  TableauNumeration,
+  OperationPosee,
+  DispositionRectangulaire,
+  FractionForme,
+  FractionCollection,
+  GrilleCent,
+  Suite,
+]);
+export type VisualSpec = z.infer<typeof VisualSpec>;
+export type VisualSpecInput = z.input<typeof VisualSpec>;
+export type VisualType = VisualSpec["type"];
+
+export const VISUAL_TYPES: VisualType[] = [
+  "cadres_dix",
+  "droite_numerique",
+  "blocs_base10",
+  "tableau_numeration",
+  "operation_posee",
+  "disposition_rectangulaire",
+  "fraction_forme",
+  "fraction_collection",
+  "grille_cent",
+  "suite",
+];
+
+/** Ce que chaque visuel montre, pour le prof (consignes et description de l'outil). */
+export const VISUAL_DESCRIPTIONS: Record<VisualType, string> = {
+  cadres_dix: "jetons dans des cadres de dix (faits d'addition et de soustraction jusqu'à 20 ; jetons barrés = on enlève)",
+  droite_numerique: "droite numérique graduée, avec des points et des bonds (compter par bonds, situer, arrondir, terme manquant)",
+  blocs_base10: "blocs base 10 d'un nombre jusqu'à 9 999 (valeur de position, échanges)",
+  tableau_numeration: "tableau de numération, des dizaines de mille aux centièmes, une à trois lignes (lire, décomposer, comparer)",
+  operation_posee: "addition ou soustraction posée en colonnes, résultat et retenues cachés ou montrés",
+  disposition_rectangulaire: "rangées de points (multiplication et division jusqu'à 10 × 10)",
+  fraction_forme: "rectangle ou cercle partagé en parts égales, certaines colorées",
+  fraction_collection: "groupe d'objets dont certains sont colorés (fraction d'un groupe)",
+  grille_cent: "grille de cent cases, certaines colorées (dixièmes et centièmes)",
+  suite: "suite de nombres en cases, avec la case à trouver et, au besoin, les écarts",
+};
+
+/** Valide une description de visuel ; rend le visuel ou les erreurs lisibles. */
+export function parseVisual(value: unknown): { ok: true; visual: VisualSpec } | { ok: false; error: string } {
+  const parsed = VisualSpec.safeParse(value);
+  if (parsed.success) return { ok: true, visual: parsed.data };
+  return {
+    ok: false,
+    error: parsed.error.issues.map((i) => `${i.path.join(".") || "visuel"} : ${i.message}`).join(" ; "),
+  };
+}

@@ -15,6 +15,13 @@
       "when": 1796152161268,
       "tag": "0001_tutor_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796159542091,
+      "tag": "0002_exercises_attempts",
+      "breakpoints": true
     }
   ]
 }

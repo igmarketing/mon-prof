@@ -18,7 +18,9 @@
   "dependencies": {
     "@mon-prof/curriculum": "workspace:*",
     "@mon-prof/db": "workspace:*",
+    "@mon-prof/exercises": "workspace:*",
     "@mon-prof/tutor": "workspace:*",
+    "@mon-prof/visuals": "workspace:*",
     "@node-rs/argon2": "2.2.2",
     "@pixiv/three-vrm": "^3.6.0",
     "drizzle-orm": "0.45.4",

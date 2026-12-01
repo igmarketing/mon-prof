@@ -1,7 +1,10 @@
 import type { Objective } from "@mon-prof/curriculum";
 import {
+  type AnswerChannel,
+  attempts,
   type Database,
   exams,
+  exercises,
   type ParentAlertReason,
   parentAlerts,
   type SessionEventKind,
@@ -9,9 +12,11 @@ import {
   tutoringSessions,
 } from "@mon-prof/db";
 import {
+  type AttemptRecord,
   type HistoryMessage,
   initialSessionState,
   parseSessionState,
+  quebecDate,
   type SessionState,
   type TutorStore,
   type UpcomingExam,
@@ -82,6 +87,23 @@ export async function saveSessionState(db: Database, sessionId: string, state: S
 /** Ce que les outils du prof enregistrent, pour cet enfant et cette séance. */
 export function dbTutorStore(db: Database, childId: string, sessionId: string): TutorStore {
   return {
+    saveExercise: async (exercise) => {
+      const [row] = await db
+        .insert(exercises)
+        .values({
+          childId,
+          sessionId,
+          objectiveId: exercise.objectif,
+          family: exercise.famille,
+          level: exercise.niveau,
+          seed: exercise.graine,
+          theme: exercise.theme,
+          statement: exercise.enonce,
+          answer: exercise.reponseTexte,
+        })
+        .returning({ id: exercises.id });
+      return row.id;
+    },
     saveAlert: async ({ motif, resume }) => {
       await db.insert(parentAlerts).values({ childId, sessionId, reason: motif as ParentAlertReason, summary: resume });
     },
@@ -210,4 +232,39 @@ export async function listUpcomingExams(db: Database, childId: string, today: st
 
 export async function deleteExam(db: Database, childId: string, examId: string): Promise<void> {
   await db.delete(exams).where(and(eq(exams.id, examId), eq(exams.childId, childId)));
+}
+
+// ---------------------------------------------------------------------------
+// Tentatives et faits de progrès (phase 4, étape 2)
+// ---------------------------------------------------------------------------
+
+export async function recordAttempt(
+  db: Database,
+  attempt: { exerciseId: string; childId: string; answer: string; correct: boolean; attemptNumber: number; channel: AnswerChannel },
+): Promise<void> {
+  await db.insert(attempts).values(attempt);
+}
+
+/** Tentatives des 30 derniers jours et jours de pratique des 7 derniers jours (heure du Québec). */
+export async function progressData(
+  db: Database,
+  childId: string,
+  now: Date,
+): Promise<{ attempts: AttemptRecord[]; practiceDays: string[] }> {
+  const since30 = new Date(now.getTime() - 30 * 86_400_000);
+  const since7 = new Date(now.getTime() - 7 * 86_400_000);
+  const rows = await db
+    .select({ at: attempts.createdAt, objectif: exercises.objectiveId, correct: attempts.correct, n: attempts.attemptNumber })
+    .from(attempts)
+    .innerJoin(exercises, eq(attempts.exerciseId, exercises.id))
+    .where(and(eq(attempts.childId, childId), gte(attempts.createdAt, since30)))
+    .orderBy(asc(attempts.createdAt));
+  const sessions = await db
+    .select({ at: tutoringSessions.startedAt, state: tutoringSessions.state })
+    .from(tutoringSessions)
+    .where(and(eq(tutoringSessions.childId, childId), gte(tutoringSessions.startedAt, since7)));
+  return {
+    attempts: rows.map((r) => ({ day: quebecDate(r.at), objectif: r.objectif, correct: r.correct, firstTry: r.n === 1 })),
+    practiceDays: sessions.filter((s) => parseSessionState(s.state).childTurns > 0).map((s) => quebecDate(s.at)),
+  };
 }

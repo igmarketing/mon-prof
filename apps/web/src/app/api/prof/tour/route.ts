@@ -24,8 +24,13 @@ const bodySchema = z
       .max(MAX_IMAGE_CHARS)
       .regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/)
       .optional(),
+    /** Réponse au pavé ou aux boutons de l'exercice en cours. */
+    answer: z.object({ exerciseId: z.uuid(), value: z.string().trim().min(1).max(60) }).optional(),
+    via: z.enum(["voix", "ecrit"]).optional(),
   })
-  .refine((b) => b.start || b.text !== undefined, { message: "Message ou début de séance attendu." });
+  .refine((b) => b.start || b.text !== undefined || b.answer !== undefined, {
+    message: "Message, réponse ou début de séance attendu.",
+  });
 
 /**
  * Un tour de parole avec le prof (phase 4) : consignes en couches, contexte de l'enfant,
@@ -68,7 +73,15 @@ export async function POST(request: Request): Promise<Response> {
         const rate = settings.voice.ratePercent;
 
         await runTutorTurnForChild(
-          { childId: body.childId, sessionId: body.sessionId, start: body.start, text: body.text, image: body.image },
+          {
+            childId: body.childId,
+            sessionId: body.sessionId,
+            start: body.start,
+            text: body.text,
+            image: body.image,
+            answer: body.answer,
+            via: body.via,
+          },
           {
             db,
             now: () => new Date(),

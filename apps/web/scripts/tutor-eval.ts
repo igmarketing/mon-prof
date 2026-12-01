@@ -54,7 +54,13 @@ interface RunResult {
 }
 
 function memoryStore(): TutorStore {
-  return { saveAlert: async () => {}, saveObservation: async () => {}, saveExam: async () => {} };
+  let n = 0;
+  return {
+    saveExercise: async () => `essai-${++n}`,
+    saveAlert: async () => {},
+    saveObservation: async () => {},
+    saveExam: async () => {},
+  };
 }
 
 async function runScenario(
@@ -75,11 +81,14 @@ async function runScenario(
     state,
     exams: [],
     focus,
+    catalog,
+    justAnswered: s.justAnswered ?? false,
     progressFacts: s.progressFacts ?? [],
     memories: [],
     history: s.history,
     latest: s.latest,
   });
+  const store = memoryStore();
   const t0 = performance.now();
   const stream = new SpokenTextStream();
   const result: RunResult = {
@@ -107,7 +116,14 @@ async function runScenario(
     {
       callModel: chatgptTutorModel(choice),
       executeTool: (name, args, current) =>
-        executeTool(name, args, current, { catalog, today: EVAL_TODAY, now: NOW, store: memoryStore() }),
+        executeTool(name, args, current, {
+          catalog,
+          today: EVAL_TODAY,
+          now: NOW,
+          store,
+          child: { prenom: child.firstName, fille: child.sex === "female" },
+          newSeed: () => 12345,
+        }),
     },
   )) {
     if (out.type === "text_delta") {

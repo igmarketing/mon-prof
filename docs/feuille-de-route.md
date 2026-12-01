@@ -115,12 +115,14 @@ Choix faits en cours de route :
 Découpage convenu avec le parent le 1er décembre 2026 : une étape livrée et testée à la fois, dans cet ordre.
 
 1. **Le prof sait qui il est et à qui il parle** (orchestrateur, consignes en couches) ✅
-2. Exercices de mathématique corrigés par le code
-3. Exercices de français corrigés par le code
-4. Visuels au tableau
+2. **Exercices de mathématique corrigés par le code, avec leurs visuels** ✅
+3. Exercices de français corrigés par le code, avec leurs visuels
+4. Visuels interactifs et animés
 5. La séance TDAH
 6. Mini-examens
 7. Écran de séance final
+
+**Le visuel d'abord** (demande du parent, 1er décembre 2026, vaut pour toutes les étapes et toutes les matières) : l'enfant comprend très mal par le texte seul. Chaque explication a un visuel, le prof en crée un dès que l'enfant bloque ou le demande, et chaque nouveau type d'exercice vient avec son visuel. Les premiers visuels sont donc avancés de l'étape 4 à l'étape 2 ; le français aura les siens à l'étape 3. Détails : [visuels-interactions.md](visuels-interactions.md#le-plus-de-visuels-possible).
 
 **Choisir quoi pratiquer** (décidé le 1er décembre 2026, vaut pour toutes les étapes) : le prof ne force jamais une notion. Dans l'ordre : ce que l'enfant demande (si c'est de l'école) ; ce que l'école fait en ce moment (examens annoncés, plan de travail, devoirs) ; les révisions dues (phase 5) ; sinon deux choix tirés du programme de l'année. La date du jour sert à connaître l'année scolaire et les jours avant un examen, jamais à deviner où la classe est rendue (le ministère ne donne pas de calendrier mois par mois). Détails : [tdah-pedagogie.md](tdah-pedagogie.md#choisir-quoi-pratiquer).
 
@@ -170,24 +172,45 @@ Choix faits en cours de route :
 - Le programme est lu en mémoire au démarrage (catalogue des objectifs validés de chaque année) plutôt que copié dans une table : `curriculum/` reste la seule source.
 - Gestes de l'avatar : en attendant les animations VRMA, les gestes de célébration (pouce, applaudir, tape dans la main, saluer) montrent l'expression « happy » ; « pointer » et « réfléchir » ne font rien encore.
 
-### Étape 2 : exercices de mathématique corrigés par le code
+### Étape 2 : exercices de mathématique corrigés par le code, avec leurs visuels ✅
 
-- [ ] `packages/exercises` : générateurs rattachés aux objectifs validés de 3e et 4e année, dans les bornes du programme (nombres naturels, valeur de position, opérations, fractions, décimaux, monnaie, temps).
-- [ ] Vérification déterministe : `3,5` et `3.5`, nombres dits à voix haute, fractions équivalentes, choix multiples.
-- [ ] Outil `proposer_exercice` : le modèle choisit l'objectif et la difficulté, le code génère et corrige ; difficulté visée : environ 80 % de réussite.
-- [ ] Choix des exercices selon l'ordre « Choisir quoi pratiquer » (examen proche d'abord), pas selon une séquence fixe.
-- [ ] Répondre sans le micro : affichage minimal de l'exercice et pavé numérique (comme celui du NIP), en attendant l'écran final.
-- [ ] Tentatives en base → premiers faits de progrès réels, erreurs et réussites de suite dans l'état du moment.
+- [x] `packages/exercises` : 13 familles rattachées à 17 objectifs validés de 3e et 4e année (faits d'addition et de multiplication, calcul posé, termes manquants, composer et décomposer, comparer et ordonner, arrondir, suites, fractions d'un groupe, fractions équivalentes, décimaux : comparer, additionner, soustraire), 3 niveaux chacune, bornes tirées des énoncés officiels (« au plus 4 chiffres », « 0 × 0 à 10 × 10 », moins de 100 000, centièmes). Graine reproductible ; erreurs fréquentes reconnues par le calcul (retenue ou emprunt oublié, addition au lieu de soustraction, chiffre au lieu de sa valeur, virgule mal placée, fraction inversée). 14 tests, dont des milliers d'exercices générés et vérifiés.
+- [x] Vérification déterministe : chiffres (`3,5`, `3.5`, `12 450`), nombres en mots à la québécoise (« quatre-vingt-dix-neuf », « trois virgule cinq », « trois et demi »), fractions (« 3/8 », « trois huitièmes », « la moitié », équivalentes acceptées), choix (« plus petit », « le deuxième », valeur dite).
+- [x] `packages/visuals` : 10 visuels dessinés en SVG à partir de descriptions validées (cadres de dix, droite numérique, blocs base 10, tableau de numération, opération posée avec retenues calculées, disposition rectangulaire, fractions en forme et en collection, grille de cent, suite). 10 tests.
+- [x] Outils `proposer_exercice` (objectif, niveau conseillé par le code, thème tiré des intérêts : « Samuel a 245 cartes Pokémon… »), `montrer_aide_visuelle` (visuel de l'exercice avec ses vrais nombres) et `afficher_visuel` (visuel créé par le prof, validé avant d'être dessiné).
+- [x] Consignes : « le visuel d'abord, et le plus souvent possible » ; faire pratiquer avec `proposer_exercice` ; le prof ne connaît pas la réponse (le code la lui donne après deux essais ratés).
+- [x] Choix des exercices selon l'ordre « Choisir quoi pratiquer » : le contexte liste les exercices offerts pour l'année, ceux d'un examen à venir en premier.
+- [x] Répondre sans le micro : dans `/proto`, l'exercice s'affiche avec un pavé numérique (virgule ou barre de fraction) ou des boutons, le visuel sous l'avatar ; rétroaction immédiate (« ✓ Juste ! » en vert, « Presque ! Essaie encore. » en orange, jamais de X rouge). L'enfant peut aussi répondre à voix haute ou au clavier.
+- [x] Tables `exercises` et `attempts` ; erreurs et réussites de suite, niveau conseillé et vérification dans l'état du moment ; premiers faits de progrès réels (`computeProgressFacts`).
+- [x] `pnpm tutor:eval` : 16 scénarios (plus « je veux pratiquer mes tables », « montre-moi avec un dessin », réponse vérifiée fausse).
 
-### Étape 3 : exercices de français corrigés par le code
+Mesures (1er décembre 2026, mêmes réglages) :
+
+| Mesure | Résultat |
+|---|---|
+| « Je veux pratiquer mes tables » (2 appels au modèle : outil, puis consigne) | première phrase 2,0 s, tour complet 3,4 à 4,1 s |
+| Réponse au pavé, puis réaction du prof (`/proto`) | 1,5 s |
+| Consignes fixes | 17 800 caractères + 11 outils (avec la description des visuels) |
+
+Choix faits en cours de route :
+
+- Les premiers visuels sont avancés de l'étape 4 à l'étape 2 (demande du parent). L'étape 4 garde l'interactivité (glisser, colorier, tracer), les animations au rythme de la voix et le reste du catalogue.
+- Le modèle ne reçoit pas la réponse d'un exercice avant deux essais ratés : il ne peut ni la laisser échapper ni corriger à sa façon.
+- Un message écrit ou dit compte comme réponse s'il n'est pas une question et fait dix mots au plus ; une réponse illisible n'est pas une tentative.
+- Faits de progrès : séries de bonnes réponses, réussites du premier coup comparées à la dernière journée de pratique, première réussite sur un objectif, jours de pratique de la semaine. Ce sont des « jours de pratique », pas des « séances » : plusieurs séances le même jour comptent pour un.
+- L'objectif d'un exercice devient la notion en cours : le prof n'a pas besoin de chercher ni de choisir la notion avant (2 appels au modèle au lieu de 4).
+- La monnaie, les conversions d'unités (longueur, temps) et l'horloge restent pour plus tard.
+
+### Étape 3 : exercices de français corrigés par le code, avec leurs visuels
 
 - [ ] La bonne réponse vient du code, jamais du modèle : classes de mots et accords construits à partir des données officielles (`orthographe.yaml` : classe, genre, nombre, graphie rectifiée).
 - [ ] Orthographe avec rétroaction précise (« il manque juste l'accent »).
 - [ ] Conjugaison selon l'annexe 8 ; source des formes conjuguées à confirmer avec le parent (Usito les affiche).
+- [ ] Visuels de français dès cette étape (mot décomposé, classes de mots en boîtes, chaîne d'accords, tableau de conjugaison), selon « le visuel d'abord ».
 
 ### Étapes 4 à 7
 
-- [ ] Visuels et interactions du [catalogue](visuels-interactions.md), en mathématique et en français (chaînes d'accords, manipulations syntaxiques, lecture à voix haute, etc.), outil `afficher_visuel`.
+- [ ] Visuels interactifs et animés du [catalogue](visuels-interactions.md), en mathématique et en français (manipulations, glisser-déposer, animations au rythme de la voix, lecture à voix haute, etc.).
 - [ ] Structure de séance TDAH (7 étapes), pauses bouge guidées, échelle d'indices, signaux de décrochage, rituels complets (phrase signature, célébration), étoiles et série de jours (avancé de la phase 7, contre le décrochage).
 - [ ] Mini-examens (`lancer_mini_examen`).
 - [ ] Écran de séance final (avatar + tableau), design complet, avec les enfants.

@@ -2,6 +2,7 @@ import type { Objective } from "@mon-prof/curriculum";
 import { daysBetween, formatDateFr, formatDaysFromNow, quebecTime, schoolYearOf } from "./calendar";
 import { type ChildSheet, renderChildSheet } from "./child";
 import { renderObjective } from "./objectives";
+import { renderExercise, renderOfferedExercises } from "./practice";
 import { escalationFor, type Matiere, type SessionState } from "./state";
 
 /**
@@ -53,6 +54,10 @@ export interface TurnContextInput {
   exams: UpcomingExam[];
   /** Objectifs de la notion en cours (état `focus`, résolus dans le catalogue). */
   focus: Objective[];
+  /** Objectifs validés de l'année (pour la liste des exercices offerts). */
+  catalog: readonly Objective[];
+  /** L'enfant vient de répondre à l'exercice en cours (vérifié par le code avant ce tour). */
+  justAnswered: boolean;
   /** Faits de progrès calculés par le code (vide tant que les exercices n'existent pas). */
   progressFacts: string[];
   /** Souvenirs de la mémoire (Hindsight, phase 5). */
@@ -112,6 +117,9 @@ export function renderSessionContext(input: TurnContextInput): string {
     lines.push(...input.focus.map(renderObjective));
   }
 
+  const examObjectives = new Set(input.exams.flatMap((e) => e.objectifs.map((o) => o.id)));
+  lines.push(...renderOfferedExercises(input.catalog, examObjectives));
+
   lines.push(
     "",
     "# Plan de séance",
@@ -151,6 +159,7 @@ export function renderMomentState(input: TurnContextInput): string {
   if (state.ended) {
     lines.push("- La séance est terminée. Si l'enfant parle encore, réponds brièvement et dis au revoir.");
   }
+  lines.push(...renderExercise(state, input.justAnswered));
   return lines.join("\n");
 }
 

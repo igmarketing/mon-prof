@@ -48,7 +48,9 @@ export type TurnEvent =
   /** Prof : un outil a été exécuté par le code (aucun contenu sensible). */
   | { type: "tool"; name: string; ok: boolean; event: ToolEvent }
   /** Prof : geste ou émotion arrivé après la dernière phrase. */
-  | { type: "cue"; cue: AvatarCue };
+  | { type: "cue"; cue: AvatarCue }
+  /** Prof : réponse à l'exercice vérifiée par le code (rétroaction immédiate à l'écran). */
+  | { type: "verification"; exerciseId: string; statut: "juste" | "faux"; lu: string | null; tentative: number };
 
 export interface TurnMetrics {
   model: string;

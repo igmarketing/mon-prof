@@ -1,9 +1,13 @@
-import type { Database } from "@mon-prof/db";
+import type { AnswerChannel, Database } from "@mon-prof/db";
+import { familyForObjective, newSeed } from "@mon-prof/exercises";
 import {
   ageOn,
+  applyAnswer,
   buildTurnInput,
   type ChildSheet,
+  computeProgressFacts,
   executeTool,
+  looksLikeAnswer,
   type ModelEvent,
   type ModelRequest,
   type PlacedCue,
@@ -20,7 +24,16 @@ import { ChatGptApiError } from "../chatgpt/errors";
 import { type ChildProfile, getChild } from "../children/repository";
 import { describeError } from "../prototype/errors";
 import type { SynthesizedSpeech } from "../voice/azure-tts";
-import { appendEvent, dbTutorStore, loadHistory, openSession, saveSessionState, upcomingExams } from "./repository";
+import {
+  appendEvent,
+  dbTutorStore,
+  loadHistory,
+  openSession,
+  progressData,
+  recordAttempt,
+  saveSessionState,
+  upcomingExams,
+} from "./repository";
 import { catalogFor, gradeOf } from "./resources";
 
 /**
@@ -38,6 +51,10 @@ export interface TutorTurnRequest {
   start: boolean;
   text?: string | undefined;
   image?: string | undefined;
+  /** Réponse au pavé (ou aux boutons) pour l'exercice en cours. */
+  answer?: { exerciseId: string; value: string } | undefined;
+  /** Par où le message est arrivé (micro ou clavier). */
+  via?: "voix" | "ecrit" | undefined;
 }
 
 /** Voix du prof pour ce tour (Azure dans l'app ; absente dans les tests). */
@@ -56,6 +73,8 @@ export interface TutorTurnDeps {
   /** Voix selon l'avatar du prof de l'enfant ; null = texte seulement. */
   speakerFor: (avatar: ChildProfile["tutorAvatar"]) => Speaker | null;
   model: { model: string; effort: string; serviceTier: string | null };
+  /** Graine des exercices (fixe dans les tests). */
+  newSeed?: () => number;
 }
 
 /** Phrases dites par le code quand le modèle ne peut pas répondre (jamais inventées par le modèle). */
@@ -103,18 +122,56 @@ export async function runTutorTurnForChild(
   send({ type: "session", sessionId: session.id });
 
   const history = await loadHistory(db, session.id);
+  const answerText = request.answer?.value.trim();
+  const said = answerText ?? request.text;
   const latest =
-    request.start || request.text === undefined
+    request.start || said === undefined
       ? ({ kind: "start" } as const)
-      : ({ kind: "message", text: request.text, image: request.image } as const);
+      : ({ kind: "message", text: said, image: request.image } as const);
   if (latest.kind === "message") {
     // La photo n'est pas gardée : seul le texte entre dans l'historique.
     await appendEvent(db, session.id, "enfant", latest.text, latest.image !== undefined ? { photo: true } : null);
   }
 
-  const state = session.state;
+  // Réponse à l'exercice en cours : vérifiée par le code avant d'appeler le modèle.
+  let state = session.state;
+  let justAnswered = false;
+  const padAnswer = request.answer !== undefined && state.exercise?.id === request.answer.exerciseId;
+  const spokenAnswer = !padAnswer && request.text !== undefined && looksLikeAnswer(request.text);
+  if (latest.kind === "message" && (padAnswer || spokenAnswer)) {
+    const applied = applyAnswer(state, latest.text);
+    if (applied !== null) {
+      state = applied.state;
+      justAnswered = true;
+      const channel: AnswerChannel = padAnswer ? "pave" : (request.via ?? "ecrit");
+      await recordAttempt(db, {
+        exerciseId: applied.attempt.exerciseId,
+        childId: child.id,
+        answer: applied.attempt.reponse,
+        correct: applied.attempt.correct,
+        attemptNumber: applied.attempt.tentative,
+        channel,
+      });
+      send({
+        type: "verification",
+        exerciseId: applied.attempt.exerciseId,
+        statut: applied.attempt.correct ? "juste" : "faux",
+        lu: applied.result.lu,
+        tentative: applied.attempt.tentative,
+      });
+    }
+  }
+
   const focus =
     state.focus === null ? [] : resolveObjectives(catalog, state.focus.objectifs, state.focus.matiere).found;
+  const progress = await progressData(db, child.id, now);
+  const progressFacts = computeProgressFacts({
+    today,
+    attempts: progress.attempts,
+    practiceDays: progress.practiceDays,
+    streak: state.consecutiveSuccesses,
+    titleOf: (objectif) => (familyForObjective(objectif)?.titre ?? objectif).replace(/\s*\(.*\)$/, ""),
+  });
   const input = buildTurnInput({
     child: sheet,
     today,
@@ -123,7 +180,9 @@ export async function runTutorTurnForChild(
     state,
     exams: await upcomingExams(db, child.id, today, catalog),
     focus,
-    progressFacts: [],
+    catalog,
+    justAnswered,
+    progressFacts,
     memories: [],
     history,
     latest,
@@ -197,7 +256,15 @@ export async function runTutorTurnForChild(
     };
     for await (const out of runTutorTurn(modelRequest, state, {
       callModel: deps.callModel,
-      executeTool: (name, args, current) => executeTool(name, args, current, { catalog, today, now, store }),
+      executeTool: (name, args, current) =>
+        executeTool(name, args, current, {
+          catalog,
+          today,
+          now,
+          store,
+          child: { prenom: child.firstName, fille: child.sex === "female" },
+          newSeed: deps.newSeed ?? newSeed,
+        }),
     })) {
       if (out.type === "text_delta") {
         if (firstTokenMs === null) firstTokenMs = Math.round(performance.now() - t0);

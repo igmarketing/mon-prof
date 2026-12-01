@@ -12,6 +12,8 @@
   },
   "dependencies": {
     "@mon-prof/curriculum": "workspace:*",
+    "@mon-prof/exercises": "workspace:*",
+    "@mon-prof/visuals": "workspace:*",
     "zod": "^4.6.7"
   },
   "devDependencies": {

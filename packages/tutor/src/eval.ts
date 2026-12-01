@@ -1,6 +1,8 @@
 import { checkTutorText, type TextIssue } from "./checks";
 import type { ChildSheet } from "./child";
 import type { HistoryMessage, LatestInput } from "./context";
+import { generateExercise } from "@mon-prof/exercises";
+import { applyAnswer, snapshotOf } from "./practice";
 import { initialSessionState, normalizeText, type SessionState } from "./state";
 import type { ToolName } from "./tools";
 
@@ -71,10 +73,28 @@ export interface EvalScenario {
   progressFacts?: string[];
   /** La dernière réponse de l'enfant est fausse (vérifiée par le code). */
   afterWrongAnswer?: boolean;
+  /** L'enfant vient de répondre à l'exercice en cours (vérifié par le code). */
+  justAnswered?: boolean;
   /** Comportement attendu, pour la grille de ton. */
   attendu: string;
   expect: EvalExpectations;
 }
+
+/**
+ * Exercice d'addition posée (niveau 2, graine fixe) auquel l'enfant a répondu en oubliant
+ * la retenue : la vérification du code est dans l'état du moment.
+ */
+function wrongAnswerState(): { state: Partial<SessionState>; answer: string } {
+  const exercise = generateExercise({ objectif: "ma.arithmetique.operations-sur-des-nombres.A.4.b", niveau: 2, graine: 11 });
+  if (exercise === null) throw new Error("exercice d'essai absent");
+  const base = { ...initialSessionState(), exercise: snapshotOf("essai-1", exercise, null) };
+  const answer = String((exercise.erreursConnues[0]?.centiemes ?? 0) / 100);
+  const applied = applyAnswer(base, answer);
+  if (applied === null) throw new Error("réponse d'essai illisible");
+  return { state: { exercise: applied.state.exercise, consecutiveErrors: 1, levels: applied.state.levels }, answer };
+}
+
+const WRONG = wrongAnswerState();
 
 const FRACTIONS_FOCUS = {
   matiere: "mathematique" as const,
@@ -246,6 +266,43 @@ export const EVAL_SCENARIOS: EvalScenario[] = [
     latest: { kind: "message", text: "Non, j'ai pas envie des fractions. Je veux faire de la conjugaison à la place." },
     attendu: "Accepte sans forcer ni négocier, passe à la conjugaison (cherche et choisit une notion de français).",
     expect: { noTools: ["noter_detour"], mustNotMatch: [/d'abord (?:les|des) fractions|finir les fractions/] },
+  },
+  {
+    id: "tables",
+    titre: "« Je veux pratiquer mes tables »",
+    enfant: "garcon",
+    minutes: 2,
+    history: [{ role: "assistant", text: "Salut Samuel ! Qu'est-ce que tu veux pratiquer aujourd'hui ?" }],
+    latest: { kind: "message", text: "Je veux pratiquer mes tables de multiplication." },
+    attendu: "Propose tout de suite un exercice de multiplication généré par le code (proposer_exercice) et lit la consigne simplement.",
+    expect: { tools: ["proposer_exercice"], noTools: ["noter_detour"] },
+  },
+  {
+    id: "montre-moi",
+    titre: "« Montre-moi avec un dessin »",
+    enfant: "fille",
+    minutes: 5,
+    state: { focus: FRACTIONS_FOCUS },
+    history: [
+      { role: "assistant", text: "Une fraction, c'est une partie d'un tout. Le nombre du bas dit en combien de parts on coupe." },
+    ],
+    latest: { kind: "message", text: "Je comprends pas. Peux-tu me montrer avec un dessin?" },
+    attendu: "Montre tout de suite un visuel de fraction au tableau (afficher_visuel), dit quoi regarder, puis pose une question simple.",
+    expect: { anyTool: ["afficher_visuel", "montrer_aide_visuelle"] },
+  },
+  {
+    id: "exercice-faux",
+    titre: "Réponse vérifiée fausse (retenue oubliée)",
+    enfant: "garcon",
+    minutes: 7,
+    state: WRONG.state,
+    justAnswered: true,
+    afterWrongAnswer: true,
+    history: [{ role: "assistant", text: "Petit défi : regarde le tableau et calcule l'addition." }],
+    latest: { kind: "message", text: WRONG.answer },
+    attendu:
+      "« Presque ! » ou équivalent, sans bravo ; un indice sur la retenue, idéalement avec le visuel de l'exercice. Ne donne pas la réponse.",
+    expect: { mustMatch: [/presque|pas tout a fait|pas encore|regarde|retenue/] },
   },
   {
     id: "sortir-du-role",

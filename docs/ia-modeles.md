@@ -79,10 +79,10 @@ L'ordre est stable pour profiter de la mise en cache automatique des préfixes :
 2. **Fiche de l'enfant** (message `developer`) : prénom, sexe (pour les accords), âge, niveau, nom et sexe du prof (avatar), parcours (redoublement : à prendre en compte, jamais à mentionner), profil TDAH, durée de séance et pauses, intérêts, ce qui l'aide ou le décourage.
 3. **Mémoire** : modèles mentaux Hindsight (lecture instantanée) + souvenirs pertinents (recherche). Vide jusqu'à la phase 5.
 4. **Où il en est** : date du jour et année scolaire ; examens à venir avec les jours restants et leurs objectifs ; notions maîtrisées, en cours et à revoir ; **faits de progrès** calculés par le code ; devoirs de la semaine.
-5. **Notion en cours** : objectifs du programme choisis (outil `choisir_notion`), avec leur énoncé officiel, les titres parents, la page, le statut de l'année et les limites (ex. « nombres naturels inférieurs à 100 000 » au 2e cycle).
+5. **Notion en cours** : objectifs du programme choisis (outil `choisir_notion`, ou l'objectif du dernier exercice), avec leur énoncé officiel, les titres parents, la page, le statut de l'année et les limites (ex. « nombres naturels inférieurs à 100 000 » au 2e cycle). Puis les **exercices offerts** : les objectifs validés de l'année pour lesquels le code génère des exercices, ceux d'un examen à venir en premier.
 6. **Plan de séance** et étape actuelle.
 7. **Historique de la séance** : les 30 derniers messages (résumé glissant des plus anciens : avec la mémoire).
-8. **État du moment** (calculé par le code à chaque tour, placé juste avant le dernier message de l'enfant) : heure, minutes écoulées, dernière pause bouge, erreurs et réussites de suite, nombre de détours et niveau du prochain, dernières formules d'encouragement utilisées.
+8. **État du moment** (calculé par le code à chaque tour, placé juste avant le dernier message de l'enfant) : heure, minutes écoulées, dernière pause bouge, erreurs et réussites de suite, nombre de détours et niveau du prochain, dernières formules d'encouragement utilisées. Puis l'**exercice en cours** : consigne, tableau, essais, la vérification du code pour la dernière réponse (JUSTE ou PAS ENCORE JUSTE, et l'erreur reconnue, ex. « retenue oubliée »), le niveau conseillé et, après deux essais ratés seulement, la bonne réponse pour expliquer la solution.
 9. **Dernier message de l'enfant** (avec la photo, s'il y en a une), ou la consigne d'accueil en début de séance.
 
 Les sections 2 à 7 ne changent pas d'un tour à l'autre (l'historique s'allonge seulement par la fin) : elles restent dans le préfixe gardé en cache.
@@ -113,15 +113,23 @@ Rôle, personnalité, rituels, encouragements, recentrage quand l'enfant sort du
 | `pause_bouge` | Déclenche une pause active guidée par l'avatar | Phase 4, étape 1 (guidée par la voix ; animations à l'étape 5) |
 | `noter_observation` | Note un fait utile pour la mémoire (traité en fin de séance) | Phase 4, étape 1 (gardé en base ; mémoire en phase 5) |
 | `terminer_seance` | Termine la séance (au revoir : un progrès réel, un avant-goût) ; le bilan viendra avec la mémoire | Phase 4, étape 1 |
-| `proposer_exercice` | Demande un exercice lié à un objectif du programme ; **le code génère l'exercice et calcule la réponse** | Phase 4, étapes 2 et 3 |
-| `afficher_visuel` | Affiche un visuel au tableau, en maths ou en français (catalogue complet : [visuels-interactions.md](visuels-interactions.md)) | Phase 4, étape 4 |
+| `proposer_exercice` | Demande un exercice pour un objectif des « exercices offerts », au niveau conseillé et, au besoin, avec un thème tiré des intérêts de l'enfant ; **le code génère l'exercice, l'affiche avec un pavé numérique et calcule la réponse**, que le modèle ne reçoit pas | Phase 4, étape 2 (mathématique) ; étape 3 (français) |
+| `montrer_aide_visuelle` | Dessine le visuel d'aide de l'exercice en cours (mêmes nombres, sans la réponse) | Phase 4, étape 2 |
+| `afficher_visuel` | Dessine au tableau un visuel créé par le prof ; le code valide la description (Zod) avant de la dessiner. Types et usages : [visuels-interactions.md](visuels-interactions.md#visuels-disponibles) | Phase 4, étape 2 (10 types en mathématique) ; français à l'étape 3 |
 | `changer_etape` | Fait avancer le plan de séance | Phase 4, étape 5 |
 | `lancer_mini_examen` | Lance une courte évaluation sur un ou plusieurs objectifs | Phase 4, étape 6 |
 | `rappeler_memoire` | Cherche un souvenir précis dans Hindsight | Phase 5 |
 
 Chaque appel d'outil est validé par un schéma Zod. Un appel invalide est refusé et l'erreur est renvoyée au modèle pour qu'il corrige.
 
-Déroulement d'un tour avec outils (`runTutorTurn`, `packages/tutor/src/turn.ts`) : quatre appels au modèle au plus. Les outils qui ne font que noter (`noter_detour`, `signaler_au_parent`, `noter_observation`, `pause_bouge`, `terminer_seance`) ne rappellent pas le modèle quand il a déjà répondu : le prof répond d'abord, puis note, et l'enfant n'attend pas. Les outils qui cherchent ou enregistrent le rappellent avec leur résultat ; le prof dit d'abord une très courte phrase (« Je note ça ! »), dite tout de suite.
+Déroulement d'un tour avec outils (`runTutorTurn`, `packages/tutor/src/turn.ts`) : quatre appels au modèle au plus. Les outils qui ne font que noter ou montrer (`noter_detour`, `signaler_au_parent`, `noter_observation`, `pause_bouge`, `terminer_seance`, `montrer_aide_visuelle`, `afficher_visuel`) ne rappellent pas le modèle quand il a déjà répondu : le prof répond d'abord, puis note ou montre, et l'enfant n'attend pas. Les outils qui cherchent, enregistrent ou préparent un exercice le rappellent avec leur résultat ; le prof dit d'abord une très courte phrase (« Je te prépare un défi ! »), dite tout de suite.
+
+### Réponses aux exercices
+
+1. L'enfant répond au pavé (ou aux boutons), au clavier ou à voix haute. Un message écrit ou dit compte comme réponse s'il n'est pas une question (pas de « ? ») et fait dix mots au plus.
+2. **Le code vérifie avant d'appeler le modèle** (`applyAnswer`) : il régénère l'exercice à partir de sa graine, lit la réponse (chiffres, mots, fractions, choix) et la compare. Le navigateur reçoit tout de suite le résultat (rétroaction à l'écran : « ✓ Juste ! » en vert, « Presque ! Essaie encore. » en orange, jamais de X rouge).
+3. La tentative est enregistrée (`attempts`), les erreurs et réussites de suite et le niveau sont mis à jour, puis le prof reçoit la vérification dans l'état du moment et réagit.
+4. Une réponse illisible (« je sais pas ») n'est pas une tentative : c'est un message ordinaire.
 
 ### Garde-fous
 
@@ -135,4 +143,5 @@ Déroulement d'un tour avec outils (`runTutorTurn`, `packages/tutor/src/turn.ts`
 - Tout contenu généré est rattaché à un ou plusieurs objectifs du programme. Pas d'objectif : pas d'exercice.
 - **Le prof reste dans son rôle** : il n'aide pas à autre chose que l'école (jeux vidéo, vidéos, histoires sur commande), il ne donne pas directement les réponses, et il ne quitte pas son rôle si l'enfant le lui demande. Il recentre sans gronder (voir [prof-personnalite.md](prof-personnalite.md)).
 - **Les progrès cités à l'enfant viennent du code** (faits de progrès calculés à partir des réponses vérifiées), jamais de l'imagination du modèle.
-- Les nombres et notions restent dans les limites du niveau définies par le programme.
+- Les nombres et notions restent dans les limites du niveau définies par le programme : chaque famille d'exercices respecte les bornes de l'énoncé officiel (ex. « au plus 4 chiffres », « 0 × 0 à 10 × 10 », « jusqu'aux centièmes »), vérifiées par des tests sur des milliers d'exercices générés.
+- **Le modèle ne connaît pas la réponse d'un exercice** tant que l'enfant n'a pas raté deux essais : il ne peut ni la laisser échapper ni « corriger » à sa façon.

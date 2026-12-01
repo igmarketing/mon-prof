@@ -11,6 +11,7 @@ import { SpeechPlayer } from "@/lib/speech/speech-player";
 import { runTurn, runTutorTurn } from "@/lib/speech/turn-client";
 import type { SpokenSentence, TurnEvent, TurnMetrics } from "@/lib/speech/types";
 import { encodeWav, SPEECH_SAMPLE_RATE } from "@/lib/speech/wav";
+import { type BoardState, EMPTY_BOARD, ExerciseCard, VisualCard } from "./board";
 
 type Avatar = "femme" | "homme";
 type Status = "idle" | "listening" | "transcribing" | "thinking" | "speaking";
@@ -79,6 +80,10 @@ function describeTool(name: string, event: ToolEvent): string {
       return "Observation notée pour la mémoire";
     case "fin_seance":
       return "Séance terminée";
+    case "exercice":
+      return `Exercice (niveau ${event.niveau}) : ${event.enonce}`;
+    case "visuel":
+      return `Visuel : ${event.description}`;
     case "refus":
       return `${name} refusé par le code : ${event.erreur}`;
   }
@@ -286,6 +291,8 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
   const [profileId, setProfileId] = useState<string | null>(profiles[0]?.id ?? null);
   const profile = profiles.find((p) => p.id === profileId) ?? null;
   const tutorSessionRef = useRef<string | null>(null);
+  /** Tableau : exercice en cours et visuel du moment (phase 4, étape 2). */
+  const [board, setBoard] = useState<BoardState>(EMPTY_BOARD);
   const [vrmUrls, setVrmUrls] = useState<Record<Avatar, string | null>>({ femme: null, homme: null });
   const [vrmState, setVrmState] = useState<{ loading: boolean; error: string | null; missing: string[] }>({
     loading: false,
@@ -485,7 +492,11 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
    * Avec un profil, le serveur garde la séance et son historique ; sans profil, test de voix.
    */
   const sendTurn = useCallback(
-    async (text: string | null, image: string | null) => {
+    async (
+      text: string | null,
+      image: string | null,
+      options: { answer?: { exerciseId: string; value: string }; via?: "voix" | "ecrit" } = {},
+    ) => {
       const trimmed = text?.trim() ?? "";
       const start = text === null;
       if ((!start && trimmed === "") || (start && profileId === null)) {
@@ -527,8 +538,34 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
           case "session":
             tutorSessionRef.current = event.sessionId;
             break;
-          case "tool":
+          case "tool": {
             notes.push({ role: "note", text: describeTool(event.name, event.event) });
+            const shown = event.event;
+            if (shown.kind === "exercice") {
+              setBoard({
+                exercise: {
+                  id: shown.id,
+                  consigne: shown.consigne,
+                  enonce: shown.enonce,
+                  saisie: shown.saisie,
+                  choix: shown.choix,
+                  niveau: shown.niveau,
+                  statut: "attente",
+                  tentatives: 0,
+                },
+                visual: null,
+              });
+            } else if (shown.kind === "visuel") {
+              setBoard((b) => ({ ...b, visual: { spec: shown.spec, description: shown.description } }));
+            }
+            break;
+          }
+          case "verification":
+            setBoard((b) =>
+              b.exercise?.id === event.exerciseId
+                ? { ...b, exercise: { ...b.exercise, statut: event.statut, tentatives: event.tentative } }
+                : b,
+            );
             break;
           case "cue": {
             const expression = expressionOf(event.cue);
@@ -547,7 +584,8 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
             {
               childId: profileId,
               sessionId: tutorSessionRef.current,
-              ...(start ? { start: true } : { text: trimmed }),
+              ...(start ? { start: true } : options.answer !== undefined ? { answer: options.answer } : { text: trimmed }),
+              ...(options.via !== undefined ? { via: options.via } : {}),
               ...(image !== null ? { image } : {}),
             },
             onEvent,
@@ -594,6 +632,7 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
     tutorSessionRef.current = null;
     messagesRef.current = [];
     setMessages([]);
+    setBoard(EMPTY_BOARD);
     setSubtitle({ sentence: null, wordIndex: -1 });
     timingRef.current.releaseAt = performance.now();
     setMetrics({});
@@ -688,7 +727,7 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
         setStatus("idle");
         return;
       }
-      await sendTurn(text, null);
+      await sendTurn(text, null, { via: "voix" });
     } catch (e) {
       setLiveText("");
       setNotice(e instanceof Error ? e.message : String(e));
@@ -875,6 +914,7 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
               tutorSessionRef.current = null;
               messagesRef.current = [];
               setMessages([]);
+              setBoard(EMPTY_BOARD);
               setProfileId(next?.id ?? null);
               // L'avatar suit le profil : c'est le prof choisi avec l'enfant.
               if (next !== null) {
@@ -1127,13 +1167,25 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
               </div>
             )}
           </div>
+          <VisualCard visual={board.visual} />
           <div className="h-28 shrink-0 overflow-hidden rounded-2xl bg-surface p-4 text-xl leading-relaxed shadow-sm">
             <Subtitle sentence={subtitle.sentence} wordIndex={subtitle.wordIndex} />
           </div>
         </section>
 
         <section className="flex min-h-[420px] flex-col gap-4 lg:min-h-0" aria-label="Conversation">
-          <div className="relative flex min-h-0 flex-1 flex-col rounded-3xl bg-surface shadow-sm">
+          <ExerciseCard
+            exercise={board.exercise}
+            busy={status === "thinking" || status === "transcribing"}
+            onAnswer={(exerciseId, value) => {
+              playerRef.current?.unlock();
+              playerRef.current?.stop();
+              timingRef.current.releaseAt = performance.now();
+              setMetrics({});
+              void sendTurn(value, null, { answer: { exerciseId, value } });
+            }}
+          />
+          <div className="relative flex min-h-32 flex-1 flex-col rounded-3xl bg-surface shadow-sm">
             <div ref={conversationRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-5">
               {messages.length === 0 && streamingText === "" && liveText === "" && (
                 <p className="text-ink-soft">
@@ -1180,6 +1232,7 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
                 onClick={() => {
                   playerRef.current?.stop();
                   tutorSessionRef.current = null;
+                  setBoard(EMPTY_BOARD);
                   messagesRef.current = [];
                   setMessages([]);
                   setSubtitle({ sentence: null, wordIndex: -1 });

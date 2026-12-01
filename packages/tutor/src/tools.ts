@@ -1,8 +1,11 @@
 import type { Objective } from "@mon-prof/curriculum";
+import { generateExercise } from "@mon-prof/exercises";
+import { describeVisual, parseVisual, VISUAL_DESCRIPTIONS, VisualSpec } from "@mon-prof/visuals";
 import { z } from "zod";
 import { addDays, daysBetween, formatDateFr, formatDaysFromNow, isIsoDate } from "./calendar";
 import { renderObjective, resolveObjectives, searchObjectives, summarizeObjective } from "./objectives";
-import { DetourCategory, escalationFor, Matiere, recordDetour, type SessionState } from "./state";
+import { exerciseVisual, practiceFor, recommendedLevel, snapshotOf } from "./practice";
+import { DetourCategory, escalationFor, Level, Matiere, recordDetour, type SessionState } from "./state";
 
 /**
  * Outils du prof (function calling). Chaque appel est validé par Zod ; un appel invalide
@@ -66,6 +69,18 @@ export const TOOL_SCHEMAS = {
     observation: z.string().trim().min(5).max(300).describe("Un fait utile pour la prochaine fois."),
   }),
   terminer_seance: z.strictObject({ raison: z.enum(END_REASONS) }),
+  proposer_exercice: z.strictObject({
+    objectif: ObjectiveId.describe("Un objectif de la liste « Exercices offerts »."),
+    niveau: Level.optional().describe("1, 2 ou 3 ; par défaut, le niveau conseillé par le code."),
+    theme: z
+      .string()
+      .trim()
+      .regex(/^[\p{L}' -]{2,30}$/u, "quelques mots, sans chiffres (ex. « cartes Pokémon »)")
+      .optional()
+      .describe("Objets au pluriel tirés des intérêts de l'enfant, pour une situation (ex. « cartes Pokémon »)."),
+  }),
+  montrer_aide_visuelle: z.strictObject({}),
+  afficher_visuel: z.strictObject({ visuel: VisualSpec }),
 } as const;
 
 export type ToolName = keyof typeof TOOL_SCHEMAS;
@@ -85,6 +100,15 @@ const TOOL_DESCRIPTIONS: Record<ToolName, string> = {
   noter_observation: "Note un fait utile pour la mémoire (intérêt, stratégie qui marche, mot qui décourage).",
   terminer_seance:
     "Termine la séance. Ton au revoir : un progrès réel de la séance, puis un avant-goût de la prochaine fois.",
+  proposer_exercice:
+    "Le code génère un exercice pour un objectif de la liste « Exercices offerts », l'affiche au tableau avec un pavé numérique, et vérifiera chaque réponse.",
+  montrer_aide_visuelle:
+    "Montre au tableau le visuel d'aide de l'exercice en cours (mêmes nombres, sans la réponse).",
+  afficher_visuel: `Dessine un visuel au tableau, quand tu expliques ou que l'enfant a besoin de voir. Types : ${Object.entries(
+    VISUAL_DESCRIPTIONS,
+  )
+    .map(([type, description]) => `${type} (${description})`)
+    .join(" ; ")}.`,
 };
 
 /** Outil au format de l'API Responses (`type: "function"`). */
@@ -114,6 +138,16 @@ export function toolDefinitions(): FunctionTool[] {
 
 /** Ce que le code doit enregistrer (base de données dans l'app, mémoire dans les tests). */
 export interface TutorStore {
+  /** Enregistre un exercice généré ; rend son identifiant. */
+  saveExercise(exercise: {
+    objectif: string;
+    famille: string;
+    niveau: 1 | 2 | 3;
+    graine: number;
+    theme: string | null;
+    enonce: string;
+    reponseTexte: string;
+  }): Promise<string>;
   saveAlert(alert: { motif: AlertReason; resume: string }): Promise<void>;
   saveObservation(observation: string): Promise<void>;
   saveExam(exam: {
@@ -132,6 +166,10 @@ export interface ToolEnv {
   today: string;
   now: Date;
   store: TutorStore;
+  /** Pour les situations des exercices (« Samuel a 245 cartes Pokémon »). */
+  child: { prenom: string; fille: boolean };
+  /** Graine d'un nouvel exercice (fixe dans les tests). */
+  newSeed: () => number;
 }
 
 /** Événement montré à l'écran (sans contenu sensible : jamais le texte d'une alerte). */
@@ -144,6 +182,16 @@ export type ToolEvent =
   | { kind: "pause_bouge"; activite: (typeof MOVE_BREAK_ACTIVITIES)[number] }
   | { kind: "observation" }
   | { kind: "fin_seance" }
+  | {
+      kind: "exercice";
+      id: string;
+      consigne: string;
+      enonce: string;
+      saisie: "pave" | "fraction" | "choix";
+      choix: string[] | null;
+      niveau: 1 | 2 | 3;
+    }
+  | { kind: "visuel"; spec: VisualSpec; description: string }
   | { kind: "refus"; erreur: string };
 
 export interface ToolResult {
@@ -368,6 +416,82 @@ export async function executeTool(
         needsFollowUp: false,
         event: { kind: "fin_seance" },
         state: { ...state, ended: true },
+      };
+    }
+
+    case "proposer_exercice": {
+      const args = TOOL_SCHEMAS.proposer_exercice.parse(parsed.data);
+      const family = practiceFor(env.catalog, args.objectif);
+      if (family === null) {
+        return refuse(
+          state,
+          `Le code ne génère pas d'exercice pour ${args.objectif}. Choisis un objectif de la liste « Exercices offerts », ou explique avec un visuel (afficher_visuel).`,
+        );
+      }
+      const niveau = args.niveau ?? recommendedLevel(state, args.objectif);
+      const theme = family.theme && args.theme !== undefined ? { objets: args.theme, prenom: env.child.prenom, fille: env.child.fille } : null;
+      const graine = env.newSeed();
+      const exercise = generateExercise({ objectif: args.objectif, niveau, graine, theme });
+      if (exercise === null) return refuse(state, `Aucun exercice pour ${args.objectif}.`);
+      const id = await env.store.saveExercise({
+        objectif: exercise.objectif,
+        famille: exercise.famille,
+        niveau,
+        graine,
+        theme: theme?.objets ?? null,
+        enonce: exercise.enonce,
+        reponseTexte: exercise.reponseTexte,
+      });
+      const snapshot = snapshotOf(id, exercise, theme);
+      return {
+        output: {
+          exercice: { consigne: exercise.consigne, au_tableau: exercise.enonce, saisie: exercise.saisie },
+          niveau,
+          visuel_d_aide: exercise.visuel !== null ? describeVisual(exercise.visuel) : null,
+          rappel:
+            "Le tableau montre l'exercice et le pavé. Dis la consigne simplement, pour l'oreille. Tu ne connais pas la réponse : le code la vérifie.",
+        },
+        ok: true,
+        needsFollowUp: true,
+        event: {
+          kind: "exercice",
+          id,
+          consigne: exercise.consigne,
+          enonce: exercise.enonce,
+          saisie: exercise.saisie,
+          choix: snapshot.choix,
+          niveau,
+        },
+        // L'objectif de l'exercice devient la notion en cours (pas besoin de choisir_notion).
+        state: { ...state, exercise: snapshot, focus: { matiere: "mathematique", objectifs: [args.objectif] } },
+      };
+    }
+
+    case "montrer_aide_visuelle": {
+      if (state.exercise === null) return refuse(state, "Aucun exercice en cours : crée un visuel avec afficher_visuel.");
+      const visual = exerciseVisual(state.exercise);
+      if (visual === null) return refuse(state, "Cet exercice n'a pas de visuel d'aide : crée-en un avec afficher_visuel.");
+      const description = describeVisual(visual);
+      return {
+        output: { montre: description },
+        ok: true,
+        needsFollowUp: false,
+        event: { kind: "visuel", spec: visual, description },
+        state,
+      };
+    }
+
+    case "afficher_visuel": {
+      const raw = (json as { visuel?: unknown }).visuel;
+      const visual = parseVisual(raw);
+      if (!visual.ok) return refuse(state, `Visuel refusé : ${visual.error}`);
+      const description = describeVisual(visual.visual);
+      return {
+        output: { montre: description },
+        ok: true,
+        needsFollowUp: false,
+        event: { kind: "visuel", spec: visual.visual, description },
+        state,
       };
     }
   }

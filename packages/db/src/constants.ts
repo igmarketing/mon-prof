@@ -59,3 +59,7 @@ export const PARENT_ALERT_REASONS = [
   "notion_hors_programme",
 ] as const;
 export type ParentAlertReason = (typeof PARENT_ALERT_REASONS)[number];
+
+/** Par où l'enfant a répondu à un exercice. */
+export const ANSWER_CHANNELS = ["pave", "ecrit", "voix"] as const;
+export type AnswerChannel = (typeof ANSWER_CHANNELS)[number];

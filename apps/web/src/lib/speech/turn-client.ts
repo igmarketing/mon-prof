@@ -15,6 +15,8 @@ export interface TutorTurnRequest {
   start?: boolean;
   text?: string;
   image?: string;
+  answer?: { exerciseId: string; value: string };
+  via?: "voix" | "ecrit";
 }
 
 /** Envoie un tour de parole et rend les événements SSE au fur et à mesure. */

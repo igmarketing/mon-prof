@@ -9,6 +9,37 @@ Pourquoi par code plutôt qu'avec des images générées par IA :
 - **animé au rythme de la voix** : le prof dit « regarde ce mot » et le mot s'allume au même moment ;
 - **instantané et gratuit**.
 
+## Le plus de visuels possible
+
+Demande du parent (1er décembre 2026) : l'enfant a énormément de difficulté à comprendre en lisant ou en écoutant seulement, et ce, **dans toutes les matières**. Donc :
+
+- **Chaque explication a un visuel** au tableau, et chaque nouvelle notion commence par un exemple visuel.
+- **L'enfant peut en demander un à tout moment** (« montre-moi », « je comprends pas ») : le prof en montre un tout de suite. Il le fait aussi de lui-même quand l'enfant hésite ou se trompe (échelle d'indices, [tdah-pedagogie.md](tdah-pedagogie.md)).
+- **Le prof crée le visuel qui aide** avec l'outil `afficher_visuel` : il choisit le type et les nombres, le code vérifie que tout est cohérent (Zod) et le dessine. Pendant un exercice, `montrer_aide_visuelle` dessine le visuel de l'exercice avec ses vrais nombres, sans la réponse.
+- **Chaque famille d'exercices a son visuel d'aide**, préparé par le code avec les nombres de l'exercice.
+- **On en ajoute le plus possible**, à chaque étape : un nouveau type d'exercice vient avec son visuel, et le français aura les siens (étape 3).
+
+Ce qui reste interdit : les images générées par IA. Le visuel est toujours dessiné par le code, à partir d'une description vérifiée.
+
+## Visuels disponibles
+
+Phase 4, étape 2 : `packages/visuals` (schémas Zod, dessins SVG, descriptions pour les lecteurs d'écran). Dans le prototype, le visuel s'affiche sous l'avatar, et l'exercice à côté.
+
+| Type | Ce qu'il montre | Sert à |
+|---|---|---|
+| `cadres_dix` | Jetons dans des cadres de dix, deux couleurs, jetons barrés | Faits d'addition et de soustraction jusqu'à 20 |
+| `droite_numerique` | Droite graduée, points et bonds (nombres naturels ou décimaux) | Compter par bonds, situer, arrondir, terme manquant |
+| `blocs_base10` | Gros cubes, plaques, bâtonnets, petits cubes (jusqu'à 9 999) | Valeur de position, composer un nombre |
+| `tableau_numeration` | Tableau DM, UM, C, D, U, d, c ; une à trois lignes | Lire, décomposer, comparer des nombres |
+| `operation_posee` | Addition ou soustraction en colonnes, résultat et retenues cachés ou montrés | Calcul posé, nombres décimaux |
+| `disposition_rectangulaire` | Rangées de points (jusqu'à 10 × 10) | Multiplication et division |
+| `fraction_forme` | Rectangle ou cercle partagé en parts égales | Fractions d'un tout, fractions équivalentes |
+| `fraction_collection` | Groupe d'objets (ronds, carrés, étoiles, cœurs), certains colorés | Fraction d'un groupe |
+| `grille_cent` | Grille de cent cases | Dixièmes et centièmes |
+| `suite` | Suite de nombres en cases, case à trouver, écarts | Régularités, suites |
+
+Les retenues et les emprunts de l'opération posée sont calculés par le code (`columnLayout`), jamais par le modèle.
+
 ## Principes communs
 
 - Un seul visuel actif à la fois au tableau (règle TDAH).
@@ -90,7 +121,7 @@ Pour le vocabulaire ou les histoires, on utilise une **bibliothèque libre de pi
 
 ## Ajouter un nouveau visuel
 
-1. Définir son schéma JSON (Zod) dans `packages/visuals`.
-2. Écrire le composant, ses étapes d'animation et, s'il est interactif, sa fonction de vérification.
-3. Ajouter des tests de rendu et de vérification.
-4. Documenter le visuel ici et l'ajouter à la liste des visuels que l'outil `afficher_visuel` accepte.
+1. Définir son schéma (Zod) dans `packages/visuals/src/schema.ts`, avec les vérifications de cohérence, et sa description pour le prof (`VISUAL_DESCRIPTIONS`) : l'outil `afficher_visuel` l'accepte alors tout seul.
+2. Écrire son dessin SVG (`components.tsx`) et sa description pour les lecteurs d'écran (`describe.ts`) ; plus tard, ses étapes d'animation et, s'il est interactif, sa fonction de vérification.
+3. Ajouter des tests de validation et de rendu (`visuals.test.ts`).
+4. Le documenter dans le tableau « Visuels disponibles » ci-dessus.

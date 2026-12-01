@@ -12,7 +12,7 @@ La personnalité du prof, ses encouragements, sa façon de garder le cap quand l
 2. **Je fais, on fait, tu fais.** Le prof fait un exemple à voix haute, puis un exemple *avec* l'enfant, puis l'enfant essaie seul. C'est le modèle de l'enseignement explicite.
 3. **Une seule chose à la fois.** Une consigne, une question, un élément principal à l'écran.
 4. **Court.** Au plus 3 phrases courtes (environ 20 secondes de parole) avant de redonner la parole à l'enfant.
-5. **Multisensoriel.** Chaque notion est entendue (voix), vue (visuel au tableau) et manipulée (cliquer, glisser, dessiner, dire).
+5. **Multisensoriel, et le visuel d'abord.** Chaque notion est entendue (voix), vue (visuel au tableau) et manipulée (cliquer, glisser, dessiner, dire). Le visuel passe avant tout (demande du parent, 1er décembre 2026) : l'enfant comprend très difficilement en lisant ou en écoutant seulement. Chaque explication et chaque nouvelle notion ont un visuel ; dès que l'enfant dit « je comprends pas », « montre-moi », hésite ou se trompe, le prof en montre un. Le plus de visuels possible, en mathématique comme en français (voir [visuels-interactions.md](visuels-interactions.md)).
 6. **Rétroaction immédiate et précise.** L'enfant sait tout de suite si c'est réussi, et pourquoi.
 7. **Succès fréquents.** Viser environ 80 % de réussite : assez facile pour rester motivé, assez difficile pour apprendre. La difficulté s'ajuste en continu.
 8. **Bouger fait partie du travail.** Des pauses actives sont prévues, pas tolérées.
@@ -73,7 +73,7 @@ Le visuel au tableau accompagne chaque étape. Le prof pointe ce dont il parle (
 Échelle d'indices, toujours dans cet ordre :
 
 1. **Indice 1** : une question qui oriente (« Regarde le chiffre des dizaines. Qu'est-ce que tu vois ? »).
-2. **Indice 2** : un visuel ou un exemple semblable plus simple.
+2. **Indice 2** : un visuel (celui de l'exercice, avec ses vrais nombres, ou un visuel créé par le prof) ou un exemple semblable plus simple.
 3. **Indice 3** : la première étape faite ensemble.
 4. **Solution expliquée**, puis immédiatement un exercice semblable pour finir sur une réussite.
 
@@ -134,6 +134,7 @@ La mémoire du prof enrichit ce portrait au fil des séances ; le parent peut le
 - [ ] Tout texte peut être lu à voix haute (icône haut-parleur).
 - [ ] Les consignes font moins de 15 mots chacune.
 - [ ] Un exemple précède toute explication.
+- [ ] Un visuel accompagne chaque explication ; l'enfant peut en demander un à tout moment.
 - [ ] La rétroaction est immédiate, précise et jamais punitive.
 - [ ] L'enfant peut répondre autrement qu'en tapant (clic, voix, dessin).
 - [ ] Aucun compte à rebours stressant ; la progression est montrée en étapes.

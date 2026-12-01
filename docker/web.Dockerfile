@@ -16,6 +16,8 @@ COPY apps/web/package.json apps/web/
 COPY packages/db/package.json packages/db/
 COPY packages/curriculum/package.json packages/curriculum/
 COPY packages/tutor/package.json packages/tutor/
+COPY packages/exercises/package.json packages/exercises/
+COPY packages/visuals/package.json packages/visuals/
 RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm build

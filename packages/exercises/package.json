@@ -1,0 +1,22 @@
+{
+  "name": "@mon-prof/exercises",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@mon-prof/visuals": "workspace:*"
+  },
+  "devDependencies": {
+    "@mon-prof/curriculum": "workspace:*",
+    "@types/node": "^22.20.7",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}

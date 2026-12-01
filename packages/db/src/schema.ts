@@ -5,6 +5,7 @@ import {
   check,
   date,
   index,
+  integer,
   jsonb,
   pgEnum,
   pgTable,
@@ -16,6 +17,7 @@ import {
 } from "drizzle-orm/pg-core";
 import {
   AI_TASKS,
+  ANSWER_CHANNELS,
   CHILD_SEXES,
   type ChildPreferences,
   DEFAULT_CHILD_PREFERENCES,
@@ -305,4 +307,58 @@ export const exams = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [uniqueIndex("exams_child_date_subject_idx").on(t.childId, t.examDate, t.subject)],
+);
+
+// ---------------------------------------------------------------------------
+// Exercices et tentatives (phase 4, étape 2)
+// ---------------------------------------------------------------------------
+
+export const answerChannel = pgEnum("answer_channel", ANSWER_CHANNELS);
+
+/**
+ * Exercice généré par le code (packages/exercises). La graine et le niveau suffisent à
+ * le régénérer à l'identique ; l'énoncé et la bonne réponse sont gardés pour le parent.
+ */
+export const exercises = pgTable(
+  "exercises",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    childId: uuid("child_id")
+      .notNull()
+      .references(() => children.id, { onDelete: "cascade" }),
+    sessionId: uuid("session_id").references(() => tutoringSessions.id, { onDelete: "set null" }),
+    objectiveId: text("objective_id").notNull(),
+    family: text("family").notNull(),
+    level: smallint("level").notNull(),
+    seed: integer("seed").notNull(),
+    theme: text("theme"),
+    statement: text("statement").notNull(),
+    answer: text("answer").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    check("exercises_level_range", sql`${t.level} between 1 and 3`),
+    index("exercises_child_created_idx").on(t.childId, t.createdAt),
+  ],
+);
+
+/** Réponse de l'enfant à un exercice, vérifiée par le code. Base des faits de progrès. */
+export const attempts = pgTable(
+  "attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    exerciseId: uuid("exercise_id")
+      .notNull()
+      .references(() => exercises.id, { onDelete: "cascade" }),
+    childId: uuid("child_id")
+      .notNull()
+      .references(() => children.id, { onDelete: "cascade" }),
+    answer: text("answer").notNull(),
+    correct: boolean("correct").notNull(),
+    /** 1 = premier essai de l'exercice. */
+    attemptNumber: smallint("attempt_number").notNull(),
+    channel: answerChannel("channel").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("attempts_child_created_idx").on(t.childId, t.createdAt)],
 );
