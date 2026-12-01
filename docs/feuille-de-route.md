@@ -16,9 +16,9 @@ But : prouver que les trois briques risquées fonctionnent ensemble, dans une se
 - [x] Compte Azure et ressource Speech F0 (`canadacentral`) ; voix choisies (`fr-CA-SylvieNeural`, `fr-CA-ThierryNeural`) ; visèmes et frontières de mots confirmés sur F0.
 - [x] Azure fr-CA : Sylvie et Thierry, phrase par phrase, avec visèmes et frontières de mots, dans le prototype (`pnpm tts:check`).
 - [x] Avatar VRM de test (VRoid) avec synchro des lèvres (visèmes, et repli sur le volume) : lèvres synchronisées avec la voix et les sous-titres, confirmé par le parent.
-- [x] Reconnaissance vocale au micro : Whisper `small` comprenait mal les mots seuls (« carré » → « câlin ») ; passage à `large-v3-turbo` par défaut, Azure fr-CA en option dans les réglages.
-- [ ] Mesurer Whisper sur le VPS avec une voix d'enfant (`bench.py`), puis confirmer le modèle ou passer à Azure.
-- [ ] Délai total d'un tour de parole à voix haute avec l'effort « high » : mesuré pour un tour écrit ; reste un tour au micro.
+- [x] Reconnaissance vocale au micro : Whisper `small` comprenait mal les mots seuls (« carré » → « câlin »). Après essais, **Azure fr-CA est le moteur par défaut** (choix du parent) ; Whisper `large-v3-turbo` sert de relais automatique.
+- [ ] Mesurer le relais Whisper sur le VPS avec une voix d'enfant (`bench.py`), pour confirmer le modèle `large-v3-turbo`.
+- [x] Délai total d'un tour de parole à voix haute : 4,35 s au micro (Azure, effort `medium`, mode Fast), 2,0 s pour un tour écrit.
 
 Critère de réussite : une conversation simple à voix haute avec l'avatar, jugée naturelle par le parent.
 
@@ -41,6 +41,10 @@ Critère de réussite : une conversation simple à voix haute avec l'avatar, jug
 | Whisper `small` sur le laptop (voix adulte, 3,5 à 5,4 s d'audio) | 1,0 s, mais mots seuls mal compris | ≤ 2 s |
 | Whisper `medium` / `large-v3-turbo` sur le laptop (énoncés courts) | 2,7 s / 4,1 s, justes | ≤ 2 s |
 | Reconnaissance Azure fr-CA (énoncés courts) | 0,5 à 0,8 s, justes | ≤ 2 s |
+| Tour au micro (Azure fr-CA, Terra effort `medium`, Fast, Sylvie) : reconnaissance d'une question | 1,43 s | ≤ 2 s |
+| Même tour : premier mot du modèle | 2,28 s | — |
+| Même tour : première phrase prête (modèle + voix) | 2,87 s | — |
+| Même tour : envoi → début de la voix (délai ressenti) | 4,35 s | — |
 | Image en entrée (photo de devoir de test) | Lue correctement | — |
 
 Constats :
@@ -48,7 +52,8 @@ Constats :
 - Le modèle « GPT Terra 6.2 » n'existe pas sur le compte ; le parent a choisi **GPT-6.1 Terra** comme défaut (voir [ia-modeles.md](ia-modeles.md)).
 - Les niveaux d'effort viennent du modèle (`low` à `ultra`) : la liste n'est pas codée en dur.
 - PyAV 19 casse faster-whisper 1.2.1 : versions Python épinglées dans `services/speech/requirements.txt`.
-- Piste pour réduire le délai : synthétiser la première phrase dès une virgule quand elle est longue (phase 4).
+- Au micro, la reconnaissance (l'audio part seulement à la fin de l'enregistrement) et le premier mot du modèle font l'essentiel du délai.
+- Pistes pour réduire le délai (phase 4) : reconnaissance Azure en continu pendant que l'enfant parle ; synthétiser la première phrase dès une virgule quand elle est longue.
 
 ## Phase 2 : Socle
 
