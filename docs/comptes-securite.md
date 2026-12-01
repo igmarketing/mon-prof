@@ -22,7 +22,7 @@ D'autres comptes parents pourront être ajoutés depuis l'espace parent (pas enc
 - **Mode parent protégé** : l'accès à l'espace parent redemande le mot de passe si la dernière authentification date de plus de 10 minutes. Ouvrir le profil d'un enfant, ou toucher « Quitter l'espace parent », le verrouille tout de suite.
 - Limitation des tentatives (en mémoire, un seul conteneur) : connexion, 10 échecs par 15 minutes par adresse IP et par compte ; installation, 10 par 15 minutes par adresse IP ; mot de passe de l'espace parent, 5 par 15 minutes ; NIP, 5 par 5 minutes par enfant.
 - Protection CSRF sur toutes les actions qui modifient des données : les actions serveur de Next comparent l'origine à l'hôte, et le proxy refuse les requêtes API (`POST`, `PUT`…) venant d'une autre origine. En-têtes de sécurité (CSP, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS en production) dans `next.config.ts`.
-- Le prototype de la phase 1 (`/proto` et ses routes) exige une session ; changer ses réglages exige l'espace parent déverrouillé.
+- Le prototype (`/proto` et ses routes, dont `/api/prof/tour`) exige une session ; changer ses réglages exige l'espace parent déverrouillé. La page « Suivi » d'un enfant (alertes, examens) et ses actions exigent l'espace parent déverrouillé.
 - Changer son mot de passe ferme les sessions des autres appareils.
 
 ## Mode enfant
@@ -76,4 +76,4 @@ Le dépôt est **public** (exigence du programme « Sign in with ChatGPT »). Do
 - Les secrets passent par les variables d'environnement de Coolify ; les identifiants ChatGPT sont des fichiers `0600` sur un volume privé.
 - La clé Azure reste sur le serveur. Pour la reconnaissance vocale en direct, le navigateur reçoit seulement un jeton Azure de 10 minutes, remis à un utilisateur connecté.
 - `.gitignore` exclut `.env*` (sauf `.env.example`), `data/`, `secrets/` et les fichiers d'identifiants.
-- Les journaux ne contiennent ni jetons, ni mots de passe, ni contenu de conversation complet.
+- Les journaux ne contiennent ni jetons, ni mots de passe, ni données d'enfant. Les conversations avec le prof, les alertes au parent, les observations et les examens annoncés vont **en base seulement** (tables `session_events`, `parent_alerts`, `exams`) ; l'orchestrateur du prof n'écrit rien dans la console, et un test vérifie qu'un tour complet (outils et erreurs compris) n'y laisse aucune de ces données. Les photos envoyées au prof ne sont pas gardées.

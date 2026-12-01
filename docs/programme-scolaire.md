@@ -131,7 +131,7 @@ elements:
 3. **Vérifier chaque ligne visuellement contre l'image de la page.** Fait pour toutes les pages (français p. 60 à 124 et 173, mathématique p. 5 à 22) ; les deux écarts trouvés (un mot coupé, un bloc de vocabulaire coupé par un saut de page) ont été corrigés. Les statuts par année ne doivent jamais être déduits du texte extrait seul.
 4. Faire passer la validation automatique : `pnpm curriculum:validate` et `pnpm test`.
 5. Faire relire par le parent, année par année (`a_valider` → `valide`). Pour la 3e et la 4e année (1er décembre 2026), le parent a délégué cette relecture à la vérification visuelle indépendante de l'étape 3 : les 15 fichiers sont passés à `valide` pour ces deux années. Toute nouvelle donnée (autre année, nouvelle version d'un document) repasse par les étapes 3 à 5.
-6. Charger en base au démarrage ; seules les données `valide` sont utilisées avec les enfants.
+6. Charger au démarrage de l'app (en mémoire, `objectivesForGrade()` de `packages/curriculum`) ; seules les données `valide` sont utilisées avec les enfants. Chaque objectif arrive au prof avec son énoncé exact, les titres parents (sans eux, « par bonds » ne veut rien dire), la borne du cycle quand le tableau en donne une, la page et le texte de la légende pour l'année.
 
 Particularités conservées telles quelles dans les énoncés (c'est le texte du PDF) : le tiret de la p. 85 est le caractère `─`, et quelques symboles phonétiques utilisent `Ʒ` et `ε` plutôt que `ʒ` et `ɛ`.
 
@@ -139,8 +139,9 @@ Si un énoncé est ambigu ou illisible dans le document : **on demande, on ne de
 
 ## S'aligner sur ce qui se fait en classe
 
-Les tableaux disent *quoi* apprendre dans l'année, pas *dans quel ordre* ni *quelle semaine*. Chaque école a son rythme, et en 2026-2027 la classe peut encore suivre l'ancien programme de français. Pour s'aligner :
+Les tableaux disent *quoi* apprendre dans l'année, pas *dans quel ordre* ni *quelle semaine*. Chaque école a son rythme, et en 2026-2027 la classe peut encore suivre l'ancien programme de français. Le seul repère officiel dans l'année, ce sont les trois bulletins. **On n'invente pas de calendrier** : la date du jour sert à connaître l'année scolaire et les jours avant un examen, jamais à deviner où la classe est rendue. Pour s'aligner :
 
+- L'enfant (ou le parent) **annonce un examen** au prof (« J'ai un examen mercredi sur… »), avec une photo de la feuille s'il en a une. Le prof rattache les notions aux objectifs validés de l'année (le code vérifie chaque identifiant) et l'examen est enregistré avec sa date ; jusqu'à l'examen, le prof pratique surtout ces notions. Phase 4, étape 1 (voir [tdah-pedagogie.md](tdah-pedagogie.md#préparer-un-examen)).
 - Le parent téléverse une photo du **plan de travail** ou des **devoirs de la semaine**.
 - La tâche `correction` lit la photo et en extrait les notions et les mots de vocabulaire.
 - Les notions sont rattachées aux éléments du programme ; le prof les met en priorité dans les séances de la semaine.

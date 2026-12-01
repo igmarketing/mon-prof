@@ -12,10 +12,13 @@
     "chatgpt:login": "tsx scripts/chatgpt-login.ts",
     "chatgpt:check": "tsx scripts/chatgpt-check.ts",
     "tts:check": "tsx scripts/tts-check.ts",
-    "admin:reset-password": "tsx scripts/admin-reset-password.ts"
+    "admin:reset-password": "tsx scripts/admin-reset-password.ts",
+    "tutor:eval": "tsx scripts/tutor-eval.ts"
   },
   "dependencies": {
+    "@mon-prof/curriculum": "workspace:*",
     "@mon-prof/db": "workspace:*",
+    "@mon-prof/tutor": "workspace:*",
     "@node-rs/argon2": "2.2.2",
     "@pixiv/three-vrm": "^3.6.0",
     "drizzle-orm": "0.45.4",

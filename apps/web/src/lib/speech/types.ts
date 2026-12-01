@@ -1,3 +1,5 @@
+import type { AvatarCue, PlacedCue, ToolEvent } from "@mon-prof/tutor";
+
 /** Types partagés entre le serveur (synthèse) et le navigateur (lecture, bouche, sous-titres). */
 
 /** Position de bouche Azure (identifiant 0 à 21) à un instant de l'audio, en ms. */
@@ -30,6 +32,8 @@ export interface SpokenSentence {
   playbackRate: number;
   /** Temps de synthèse Azure pour cette phrase. */
   ttsMs: number;
+  /** Gestes et émotions de l'avatar, à leur place dans la phrase (balises du prof). */
+  cues?: PlacedCue[];
 }
 
 /** Événements envoyés par le serveur pendant un tour de parole (flux SSE). */
@@ -38,7 +42,13 @@ export type TurnEvent =
   | { type: "delta"; text: string }
   | { type: "sentence"; sentence: SpokenSentence }
   | { type: "done"; text: string; metrics: TurnMetrics }
-  | { type: "error"; code: string; message: string };
+  | { type: "error"; code: string; message: string }
+  /** Prof (phase 4) : séance ouverte ou reprise. */
+  | { type: "session"; sessionId: string }
+  /** Prof : un outil a été exécuté par le code (aucun contenu sensible). */
+  | { type: "tool"; name: string; ok: boolean; event: ToolEvent }
+  /** Prof : geste ou émotion arrivé après la dernière phrase. */
+  | { type: "cue"; cue: AvatarCue };
 
 export interface TurnMetrics {
   model: string;
@@ -54,4 +64,7 @@ export interface TurnMetrics {
   firstAudioMs: number | null;
   sentences: number;
   characters: number;
+  /** Prof : appels au modèle dans le tour (plus d'un si des outils ont rappelé le modèle). */
+  modelCalls?: number;
+  toolCalls?: number;
 }

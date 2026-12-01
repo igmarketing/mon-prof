@@ -36,6 +36,27 @@ Durée par défaut : 20 à 25 minutes. Elle se règle dans le profil de chaque e
 
 Une barre de progression en étapes (pas un compte à rebours) montre en tout temps où on en est. Une pause bouge s'insère environ toutes les 8 à 10 minutes, ou plus tôt si l'enfant décroche.
 
+## Choisir quoi pratiquer
+
+Le prof ne force jamais l'enfant à travailler une notion précise (demande du parent, 1er décembre 2026). La structure de la séance reste la même ; ce qu'on y pratique se choisit dans cet ordre :
+
+1. **Ce que l'enfant demande**, si c'est de l'école (français ou mathématique).
+2. **Ce que l'école fait en ce moment** : examens annoncés, plan de travail, devoirs de la semaine. Un examen proche passe avant le reste.
+3. **Les révisions dues** (répétition espacée, phase 5).
+4. Sinon, **deux choix** tirés du programme de l'année (« On fait des fractions ou de l'orthographe ? »). Si l'enfant nomme un sujet large (« la conjugaison »), le prof lui offre deux choix précis.
+
+La date du jour sert à connaître l'année scolaire et le nombre de jours avant un examen. Le ministère ne donne pas de calendrier mois par mois (les tableaux disent quoi apprendre dans l'année, pas quand) : le prof ne devine jamais où la classe est rendue.
+
+### Préparer un examen
+
+1. L'enfant (ou le parent) dit au prof « J'ai un examen mercredi sur… ». Il peut aussi montrer une photo de sa feuille d'examen ou de révision.
+2. Le prof pose une ou deux questions courtes pour préciser la date et les notions.
+3. Le prof cherche les objectifs correspondants ; le code vérifie que chacun existe dans le programme validé de l'année, puis enregistre l'examen en base avec sa date et ses notions.
+4. Une notion qui ne correspond à aucun objectif (possible en français : la classe suit peut-être encore l'ancien programme) est **signalée au parent** au lieu d'être devinée. Le prof aide quand même avec ce que l'enfant apporte.
+5. À chaque échange, le prof connaît la date du jour et les examens à venir avec les jours restants. Il propose un petit plan (une courte séance aujourd'hui, une autre demain) et, jusqu'à l'examen, il pratique surtout ces notions.
+
+Le parent voit les examens annoncés dans l'espace parent (« Suivi ») et peut en retirer un.
+
 ## Expliquer une notion
 
 Format obligatoire pour toute nouvelle notion :

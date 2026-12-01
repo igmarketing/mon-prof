@@ -62,7 +62,7 @@ Test fait le 1er décembre 2026 avec la ressource F0 en `canadacentral` (SDK Spe
 - Le texte reconnu s'affiche ; l'enfant peut le corriger ou répondre autrement (clic, clavier, dessin).
 - Les nombres dits à voix haute sont convertis par le vérificateur de réponses (« trois et demi » → 3,5).
 - Le micro exige une page en **HTTPS** (fourni par Coolify).
-- Le navigateur capte le micro en **16 kHz mono** (processeur audio `AudioWorklet`) : format lu par Azure en direct, et envoyé en WAV à Whisper. Le contexte audio est créé à 16 kHz pour que le navigateur ré-échantillonne lui-même (Chrome, Edge, Safari) ; Firefox refuse, et un filtre passe-bas maison prend le relais (sans filtre, les aigus des « s » et des « ch » se replient dans la parole).
+- Le navigateur capte le micro en **16 kHz mono** (processeur audio `AudioWorklet`, fichier `apps/web/public/worklets/mon-prof-capture.js` : la politique de sécurité du contenu refuse les scripts chargés depuis un `blob:`) : format lu par Azure en direct, et envoyé en WAV à Whisper. Le contexte audio est créé à 16 kHz pour que le navigateur ré-échantillonne lui-même (Chrome, Edge, Safari) ; Firefox refuse, et un filtre passe-bas maison prend le relais (sans filtre, les aigus des « s » et des « ch » se replient dans la parole).
 - **Audio brut** : pas de filtre de bruit ni de gain automatique du navigateur, comme le recommandent les guides de reconnaissance vocale (Google Cloud, Deepgram) : ces traitements retirent des indices dont le modèle a besoin. L'annulation d'écho reste active (voix du prof dans les haut-parleurs du portable). Le prototype permet de réactiver les filtres pour comparer.
 - **Micro conseillé** : celui du portable, ou un casque branché par fil ou USB. Un micro Bluetooth passe en mode « mains libres » (qualité téléphone, 8 ou 16 kHz) et la reconnaissance en souffre ; le prototype affiche le micro utilisé et avertit dans ce cas.
 - Indice de contexte : la dernière phrase du prof est envoyée avec l'audio (`initial_prompt` pour Whisper, liste de phrases pour Azure).
@@ -121,4 +121,10 @@ Au chargement d'un modèle, le prototype liste les expressions requises qui manq
 
 ### Émotions et gestes
 
-Le modèle insère des balises (`<emotion nom="joie"/>`, `<geste nom="pointer"/>`) dans son texte. Le serveur les retire avant la voix et les envoie à l'avatar au bon moment dans la phrase (voir [ia-modeles.md](ia-modeles.md)).
+Le modèle insère des balises (`<emotion nom="joie"/>`, `<geste nom="pointer"/>`) dans son texte. Le serveur les retire avant la voix et les envoie à l'avatar avec leur phrase et leur place dans la phrase ; le navigateur les joue au début du mot qui suit (voir [ia-modeles.md](ia-modeles.md)).
+
+| Balise | Avatar (phase 4, étape 1) |
+|---|---|
+| `emotion` : `joie`, `calme`, `surprise`, `tristesse` | Expressions VRM `happy`, `relaxed`, `surprised`, `sad` : montée de 0,25 s, tenue de 1,2 s (1,5 s au plus), retour au neutre ; plus faibles en mouvements réduits, tristesse toujours légère |
+| `geste` : `saluer`, `pouce`, `applaudir`, `tape_main` | En attendant les animations VRMA : expression `happy` |
+| `geste` : `pointer`, `reflechir` | Rien encore (animations VRMA à venir) |

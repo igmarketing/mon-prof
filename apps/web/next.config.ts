@@ -44,7 +44,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   // Paquets de l'espace de travail livrés en TypeScript.
-  transpilePackages: ["@mon-prof/db"],
+  transpilePackages: ["@mon-prof/db", "@mon-prof/curriculum", "@mon-prof/tutor"],
   // Le SDK Speech d'Azure ouvre des WebSockets : on le garde hors du bundle serveur.
   serverExternalPackages: ["microsoft-cognitiveservices-speech-sdk"],
   poweredByHeader: false,

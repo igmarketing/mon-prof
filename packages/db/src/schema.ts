@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   boolean,
   check,
   date,
@@ -18,6 +19,9 @@ import {
   CHILD_SEXES,
   type ChildPreferences,
   DEFAULT_CHILD_PREFERENCES,
+  PARENT_ALERT_REASONS,
+  SESSION_EVENT_KINDS,
+  SUBJECTS,
   TUTOR_AVATARS,
   USER_ROLES,
 } from "./constants";
@@ -27,7 +31,9 @@ export * from "./constants";
 /**
  * Schéma de la base de l'app (voir docs/architecture.md, « Modèle de données »).
  * Phase 2 : comptes, sessions, profils enfants, années scolaires et réglages.
- * Les tables du programme, de la maîtrise et des séances viendront aux phases suivantes.
+ * Phase 4 : séances avec le prof, alertes au parent, examens annoncés.
+ * Les conversations, alertes et observations sont des données d'enfants : en base
+ * seulement, jamais dans les journaux ni dans le dépôt.
  */
 
 const createdAt = () =>
@@ -204,3 +210,99 @@ export const appSettings = pgTable("app_settings", {
   value: jsonb("value").notNull(),
   updatedAt: updatedAt(),
 });
+
+// ---------------------------------------------------------------------------
+// Séances avec le prof (phase 4)
+// ---------------------------------------------------------------------------
+
+export const subject = pgEnum("subject", SUBJECTS);
+export const sessionEventKind = pgEnum("session_event_kind", SESSION_EVENT_KINDS);
+export const parentAlertReason = pgEnum("parent_alert_reason", PARENT_ALERT_REASONS);
+
+/** Une séance avec le prof. `state` : compteurs et notion en cours, tenus par le code. */
+export const tutoringSessions = pgTable(
+  "tutoring_sessions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    childId: uuid("child_id")
+      .notNull()
+      .references(() => children.id, { onDelete: "cascade" }),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    lastActivityAt: timestamp("last_activity_at", { withTimezone: true }).notNull().defaultNow(),
+    endedAt: timestamp("ended_at", { withTimezone: true }),
+    /** Validé par Zod dans packages/tutor (`SessionState`). */
+    state: jsonb("state").notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("tutoring_sessions_child_started_idx").on(t.childId, t.startedAt)],
+);
+
+/**
+ * Ce qui se passe pendant une séance, dans l'ordre (`seq`) : messages de l'enfant et du prof,
+ * appels d'outils, observations pour la mémoire.
+ */
+export const sessionEvents = pgTable(
+  "session_events",
+  {
+    seq: bigint("seq", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    sessionId: uuid("session_id")
+      .notNull()
+      .references(() => tutoringSessions.id, { onDelete: "cascade" }),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+    kind: sessionEventKind("kind").notNull(),
+    /** Texte dit (enfant ou prof) ou observation. */
+    text: text("text"),
+    /** Détails d'un outil (nom, résultat) ; jamais de photo. */
+    data: jsonb("data"),
+  },
+  (t) => [index("session_events_session_seq_idx").on(t.sessionId, t.seq)],
+);
+
+/** Alerte visible dans l'espace parent (sujet sensible, contenu inapproprié répété, notion hors programme). */
+export const parentAlerts = pgTable(
+  "parent_alerts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    childId: uuid("child_id")
+      .notNull()
+      .references(() => children.id, { onDelete: "cascade" }),
+    sessionId: uuid("session_id").references(() => tutoringSessions.id, { onDelete: "set null" }),
+    reason: parentAlertReason("reason").notNull(),
+    summary: text("summary").notNull(),
+    createdAt: createdAt(),
+    /** Le parent l'a lue. */
+    seenAt: timestamp("seen_at", { withTimezone: true }),
+  },
+  (t) => [index("parent_alerts_child_created_idx").on(t.childId, t.createdAt)],
+);
+
+/**
+ * Examen annoncé par l'enfant ou le parent. Les objectifs sont des identifiants du programme
+ * validé de l'année, vérifiés par le code. Un nouvel examen le même jour dans la même matière
+ * remplace l'ancien.
+ */
+export const exams = pgTable(
+  "exams",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    childId: uuid("child_id")
+      .notNull()
+      .references(() => children.id, { onDelete: "cascade" }),
+    sessionId: uuid("session_id").references(() => tutoringSessions.id, { onDelete: "set null" }),
+    subject: subject("subject").notNull(),
+    examDate: date("exam_date", { mode: "string" }).notNull(),
+    description: text("description").notNull(),
+    objectiveIds: text("objective_ids")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    unmatchedNotions: text("unmatched_notions")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("exams_child_date_subject_idx").on(t.childId, t.examDate, t.subject)],
+);

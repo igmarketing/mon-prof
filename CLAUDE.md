@@ -57,6 +57,7 @@ Disponibles (à la racine) :
 - `pnpm chatgpt:login` : connexion au forfait ChatGPT (sur un laptop) ; `--out <fichier> --host-id <urn>` pour le VPS
 - `pnpm chatgpt:check` : modèles offerts, appel en streaming, délai (`--model`, `--effort`, `--tier priority` pour le mode Fast, `--runs 5` pour une médiane, `--image`, `--refresh`)
 - `pnpm tts:check` : synthèse Azure avec visèmes et mots (`--voice`, `--rate`, `--text`)
+- `pnpm tutor:eval` : scénarios d'essai du prof contre le vrai modèle, règles vérifiées par le code (`--only <ids>`, `--ton` pour la note du ton, `--voix` pour le délai avec la synthèse, `--runs 3`)
 - `pnpm curriculum:validate` : validation des données du programme (`curriculum/`) et, si les PDF sont dans `curriculum/pdf/`, de leur empreinte
 - Whisper : `docker build -f docker/speech.Dockerfile -t mon-prof-speech services/speech`, puis `docker run --rm -p 127.0.0.1:8100:8100 -v mon-prof-whisper-models:/models mon-prof-speech`
 

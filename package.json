@@ -14,6 +14,7 @@
     "chatgpt:login": "pnpm --filter web chatgpt:login",
     "chatgpt:check": "pnpm --filter web chatgpt:check",
     "tts:check": "pnpm --filter web tts:check",
+    "tutor:eval": "pnpm --filter web tutor:eval",
     "admin:reset-password": "pnpm --filter web admin:reset-password",
     "db:up": "docker compose --env-file .env -f docker/docker-compose.dev.yml up -d",
     "db:down": "docker compose --env-file .env -f docker/docker-compose.dev.yml down",

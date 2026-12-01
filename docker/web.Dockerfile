@@ -14,6 +14,8 @@ FROM base AS build
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/
 COPY packages/db/package.json packages/db/
+COPY packages/curriculum/package.json packages/curriculum/
+COPY packages/tutor/package.json packages/tutor/
 RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm build

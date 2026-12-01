@@ -26,7 +26,9 @@ Documentation officielle : <https://developers.openai.com/siwc/token-sharing-ope
 - Pas de message `role: "system"` : utiliser `instructions` ou des messages `developer`.
 - Champs refusés (ne jamais les envoyer) : `background`, `conversation`, `max_output_tokens`, `max_tool_calls`, `metadata`, `moderation`, `multi_agent`, `prompt`, `prompt_cache_retention`, `safety_identifier`, `temperature`, `top_logprobs`, `top_p`, `truncation`, `user`.
 - Effort de raisonnement : `reasoning: { effort: "<valeur>" }`.
-- Outils : outils de type fonction (function calling) acceptés.
+- Outils : outils de type fonction (function calling) acceptés. Vérifié le 1er décembre 2026 avec le prof (phase 4) :
+  - les outils sont envoyés avec `strict: false` : le schéma JSON guide le modèle, et c'est Zod qui décide (un appel invalide est refusé et l'erreur lui est renvoyée) ;
+  - comme rien n'est stocké (`store: false`), le deuxième appel d'un tour renvoie tout : l'appel de fonction (`function_call`, sans identifiant), son résultat (`function_call_output`) et le raisonnement chiffré, obtenu avec `include: ["reasoning.encrypted_content"]` (champ accepté).
 - Images en entrée : acceptées quand le modèle les supporte (confirmé avec le modèle principal choisi).
 - **Non disponibles** par cette voie : génération d'images, file search, Code Interpreter, MCP hébergé, audio en entrée, transcription. C'est pour ça que la voix passe par Azure et Whisper, et que les visuels sont dessinés par code.
 - Liste des modèles : `GET https://api.openai.com/v1/models`, en gardant les entrées où `visibility == "list"`.
@@ -39,7 +41,9 @@ Documentation officielle : <https://developers.openai.com/siwc/token-sharing-ope
 | Jeton expiré | Renouvellement automatique (verrouillé), puis nouvel essai |
 | Renouvellement impossible | Bannière parent « Reconnecter ChatGPT » |
 | Valeur d'effort refusée par le modèle | Erreur affichée dans les réglages au moment du test |
-| Coupure du flux | Nouvel essai une fois ; sinon le prof dit « Oups, je réfléchis encore… » et l'enfant peut relancer |
+| Coupure du flux | Nouvel essai une fois, si le prof n'a encore rien dit et qu'aucun outil n'a été exécuté ; sinon le prof dit « Oups, je réfléchis encore… » et l'enfant peut relancer |
+
+Ces phrases de secours (« Oups, je réfléchis encore. Tu peux me le redire ? », « Mon cerveau a besoin d'une petite pause… ») sont écrites dans le code (`apps/web/src/server/tutor/orchestrator.ts`), pas générées par le modèle. Elles servent aussi quand le modèle ne dit rien.
 
 ## Modèle et effort par tâche (contrôlés par l'admin)
 
@@ -71,14 +75,17 @@ L'effort « high » allonge le délai de réponse en conversation. Si l'enfant a
 
 L'ordre est stable pour profiter de la mise en cache automatique des préfixes : ce qui change le moins vient en premier. Le détail des couches (fichiers de consignes dans `packages/tutor`, données injectées) est dans [prof-personnalite.md](prof-personnalite.md#consignes-en-couches).
 
-1. **Consignes fixes** : identité et personnalité du prof, pédagogie TDAH ([tdah-pedagogie.md](tdah-pedagogie.md)), règles d'encouragement, règles pour garder le cap (détours, sujets sensibles), langue et oral, usage des outils.
-2. **Fiche de l'enfant** : prénom, sexe (pour les accords), âge, niveau, nom du prof, parcours (redoublement : à prendre en compte, jamais à mentionner), profil TDAH, intérêts.
-3. **Mémoire** : modèles mentaux Hindsight (lecture instantanée) + souvenirs pertinents (recherche).
-4. **Où il en est** : notions maîtrisées, en cours et à revoir ; **faits de progrès** calculés par le code ; devoirs de la semaine.
-5. **Notion en cours** : objectifs du programme concernés, avec leur énoncé officiel et les limites (ex. grandeur des nombres pour ce niveau).
+1. **Consignes fixes** (champ `instructions`, fichiers de `packages/tutor/consignes`) : identité et personnalité du prof, pédagogie TDAH ([tdah-pedagogie.md](tdah-pedagogie.md)), règles d'encouragement, règles pour garder le cap (détours, sujets sensibles), langue et oral, usage des outils. Les définitions des outils suivent, elles aussi identiques d'un appel à l'autre.
+2. **Fiche de l'enfant** (message `developer`) : prénom, sexe (pour les accords), âge, niveau, nom et sexe du prof (avatar), parcours (redoublement : à prendre en compte, jamais à mentionner), profil TDAH, durée de séance et pauses, intérêts, ce qui l'aide ou le décourage.
+3. **Mémoire** : modèles mentaux Hindsight (lecture instantanée) + souvenirs pertinents (recherche). Vide jusqu'à la phase 5.
+4. **Où il en est** : date du jour et année scolaire ; examens à venir avec les jours restants et leurs objectifs ; notions maîtrisées, en cours et à revoir ; **faits de progrès** calculés par le code ; devoirs de la semaine.
+5. **Notion en cours** : objectifs du programme choisis (outil `choisir_notion`), avec leur énoncé officiel, les titres parents, la page, le statut de l'année et les limites (ex. « nombres naturels inférieurs à 100 000 » au 2e cycle).
 6. **Plan de séance** et étape actuelle.
-7. **État du moment** (calculé par le code à chaque tour) : minutes écoulées, dernière pause bouge, erreurs et réussites de suite, nombre de détours, dernières formules d'encouragement utilisées.
-8. **Historique de la séance** : derniers tours complets + résumé glissant des tours plus anciens.
+7. **Historique de la séance** : les 30 derniers messages (résumé glissant des plus anciens : avec la mémoire).
+8. **État du moment** (calculé par le code à chaque tour, placé juste avant le dernier message de l'enfant) : heure, minutes écoulées, dernière pause bouge, erreurs et réussites de suite, nombre de détours et niveau du prochain, dernières formules d'encouragement utilisées.
+9. **Dernier message de l'enfant** (avec la photo, s'il y en a une), ou la consigne d'accueil en début de séance.
+
+Les sections 2 à 7 ne changent pas d'un tour à l'autre (l'historique s'allonge seulement par la fin) : elles restent dans le préfixe gardé en cache.
 
 ### Personnalité et comportement
 
@@ -92,24 +99,29 @@ Rôle, personnalité, rituels, encouragements, recentrage quand l'enfant sort du
 
 - Le texte produit par le modèle est **parlé**. Il doit donc être écrit pour l'oreille : « trois quarts », pas « 3/4 » ; « deux dollars cinquante », pas « 2,50 $ ».
 - La notation écrite va au **tableau**, par les outils.
-- Le modèle peut insérer des balises de geste et d'émotion dans le texte, par ex. `<geste nom="pointer"/>` ou `<emotion nom="joie"/>`. Le serveur les retire avant la synthèse vocale et les envoie à l'avatar. Les balises inconnues sont ignorées.
+- Le modèle peut insérer des balises de geste et d'émotion dans le texte : émotions `joie`, `calme`, `surprise`, `tristesse` (`<emotion nom="joie"/>`) ; gestes `saluer`, `pointer`, `pouce`, `reflechir`, `applaudir`, `tape_main` (`<geste nom="pointer"/>`). Le serveur les retire du flux, même coupées entre deux morceaux, avant la synthèse vocale, et les rattache à leur phrase pour l'avatar (`packages/tutor/src/speech.ts`). Les balises inconnues sont ignorées.
 
 ### Outils disponibles (function calling)
 
-| Outil | Rôle |
-|---|---|
-| `afficher_visuel` | Affiche un visuel au tableau, en maths ou en français (catalogue complet : [visuels-interactions.md](visuels-interactions.md)) |
-| `proposer_exercice` | Demande un exercice lié à un objectif du programme ; **le code génère l'exercice et calcule la réponse** |
-| `lancer_mini_examen` | Lance une courte évaluation sur un ou plusieurs objectifs |
-| `pause_bouge` | Déclenche une pause active guidée par l'avatar |
-| `changer_etape` | Fait avancer le plan de séance |
-| `noter_observation` | Note un fait utile pour la mémoire (traité en fin de séance) |
-| `noter_detour` | Signale que l'enfant sort du sujet (avec la catégorie) ; le code tient le compte et adapte l'escalade (voir [prof-personnalite.md](prof-personnalite.md)) |
-| `signaler_au_parent` | Sujet sensible (tristesse, peur, intimidation, quelqu'un lui fait du mal) ou contenu inapproprié répété : alerte visible dans l'espace parent |
-| `rappeler_memoire` | Cherche un souvenir précis dans Hindsight |
-| `terminer_seance` | Lance le bilan de fin |
+| Outil | Rôle | Depuis |
+|---|---|---|
+| `chercher_objectifs` | Cherche, par mots-clés, les objectifs du programme validé de l'année de l'enfant | Phase 4, étape 1 |
+| `choisir_notion` | Fixe la notion en cours ; le code rend les énoncés officiels et les garde dans le contexte | Phase 4, étape 1 |
+| `enregistrer_examen` | Enregistre un examen annoncé (date, matière, objectifs, notions sans objectif) ; le code vérifie chaque objectif et avertit le parent des notions sans objectif | Phase 4, étape 1 |
+| `noter_detour` | Signale que l'enfant sort du sujet (avec la catégorie) ; le code tient le compte et adapte l'escalade (voir [prof-personnalite.md](prof-personnalite.md)) | Phase 4, étape 1 |
+| `signaler_au_parent` | Sujet sensible (tristesse, peur, intimidation, quelqu'un lui fait du mal, santé) : alerte visible dans l'espace parent. Le contenu inapproprié répété est signalé par le code lui-même | Phase 4, étape 1 |
+| `pause_bouge` | Déclenche une pause active guidée par l'avatar | Phase 4, étape 1 (guidée par la voix ; animations à l'étape 5) |
+| `noter_observation` | Note un fait utile pour la mémoire (traité en fin de séance) | Phase 4, étape 1 (gardé en base ; mémoire en phase 5) |
+| `terminer_seance` | Termine la séance (au revoir : un progrès réel, un avant-goût) ; le bilan viendra avec la mémoire | Phase 4, étape 1 |
+| `proposer_exercice` | Demande un exercice lié à un objectif du programme ; **le code génère l'exercice et calcule la réponse** | Phase 4, étapes 2 et 3 |
+| `afficher_visuel` | Affiche un visuel au tableau, en maths ou en français (catalogue complet : [visuels-interactions.md](visuels-interactions.md)) | Phase 4, étape 4 |
+| `changer_etape` | Fait avancer le plan de séance | Phase 4, étape 5 |
+| `lancer_mini_examen` | Lance une courte évaluation sur un ou plusieurs objectifs | Phase 4, étape 6 |
+| `rappeler_memoire` | Cherche un souvenir précis dans Hindsight | Phase 5 |
 
 Chaque appel d'outil est validé par un schéma Zod. Un appel invalide est refusé et l'erreur est renvoyée au modèle pour qu'il corrige.
+
+Déroulement d'un tour avec outils (`runTutorTurn`, `packages/tutor/src/turn.ts`) : quatre appels au modèle au plus. Les outils qui ne font que noter (`noter_detour`, `signaler_au_parent`, `noter_observation`, `pause_bouge`, `terminer_seance`) ne rappellent pas le modèle quand il a déjà répondu : le prof répond d'abord, puis note, et l'enfant n'attend pas. Les outils qui cherchent ou enregistrent le rappellent avec leur résultat ; le prof dit d'abord une très courte phrase (« Je note ça ! »), dite tout de suite.
 
 ### Garde-fous
 

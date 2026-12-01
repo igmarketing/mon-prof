@@ -1,0 +1,374 @@
+import type { Objective } from "@mon-prof/curriculum";
+import { z } from "zod";
+import { addDays, daysBetween, formatDateFr, formatDaysFromNow, isIsoDate } from "./calendar";
+import { renderObjective, resolveObjectives, searchObjectives, summarizeObjective } from "./objectives";
+import { DetourCategory, escalationFor, Matiere, recordDetour, type SessionState } from "./state";
+
+/**
+ * Outils du prof (function calling). Chaque appel est validé par Zod ; un appel invalide
+ * est refusé et l'erreur est renvoyée au modèle pour qu'il corrige (docs/ia-modeles.md).
+ * Le code exécute, tient les compteurs et vérifie les objectifs : le modèle propose seulement.
+ */
+
+const ObjectiveId = z
+  .string()
+  .regex(/^(fr|ma)\.[A-Za-z0-9.-]+$/, "identifiant d'objectif mal formé (voir chercher_objectifs)")
+  .max(160);
+
+/** Motifs qu'un appel du modèle peut donner à `signaler_au_parent`. */
+export const ALERT_REASONS_FROM_MODEL = [
+  "tristesse",
+  "peur",
+  "intimidation",
+  "quelqu_un_lui_fait_du_mal",
+  "sante",
+  "autre",
+] as const;
+
+/** Tous les motifs d'alerte, y compris ceux que le code ajoute lui-même. */
+export const ALERT_REASONS = [
+  ...ALERT_REASONS_FROM_MODEL,
+  "contenu_inapproprie_repete",
+  "notion_hors_programme",
+] as const;
+export type AlertReason = (typeof ALERT_REASONS)[number];
+
+export const MOVE_BREAK_ACTIVITIES = ["etirements", "sauts", "respiration", "au_choix"] as const;
+export const END_REASONS = ["fin_prevue", "enfant_fatigue", "demande_enfant", "autre"] as const;
+
+export const TOOL_SCHEMAS = {
+  chercher_objectifs: z.strictObject({
+    matiere: Matiere,
+    mots_cles: z.string().trim().min(2).max(120).describe("Mots-clés simples, ex. « fractions », « accord du verbe »."),
+  }),
+  choisir_notion: z.strictObject({
+    matiere: Matiere,
+    objectifs: z.array(ObjectiveId).min(1).max(5).describe("Identifiants trouvés avec chercher_objectifs."),
+  }),
+  enregistrer_examen: z.strictObject({
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("Date de l'examen, AAAA-MM-JJ."),
+    matiere: Matiere,
+    description: z.string().trim().min(2).max(200).describe("Ce que l'enfant a dit de l'examen, en une phrase."),
+    objectifs: z.array(ObjectiveId).max(12).default([]).describe("Identifiants trouvés avec chercher_objectifs."),
+    notions_sans_objectif: z
+      .array(z.string().trim().min(2).max(120))
+      .max(8)
+      .default([])
+      .describe("Notions de l'examen qui ne correspondent à aucun objectif trouvé."),
+  }),
+  noter_detour: z.strictObject({ categorie: DetourCategory }),
+  signaler_au_parent: z.strictObject({
+    motif: z.enum(ALERT_REASONS_FROM_MODEL),
+    resume: z.string().trim().min(5).max(300).describe("Résumé court et factuel, sans jugement."),
+  }),
+  pause_bouge: z.strictObject({ activite: z.enum(MOVE_BREAK_ACTIVITIES) }),
+  noter_observation: z.strictObject({
+    observation: z.string().trim().min(5).max(300).describe("Un fait utile pour la prochaine fois."),
+  }),
+  terminer_seance: z.strictObject({ raison: z.enum(END_REASONS) }),
+} as const;
+
+export type ToolName = keyof typeof TOOL_SCHEMAS;
+export const TOOL_NAMES = Object.keys(TOOL_SCHEMAS) as ToolName[];
+
+const TOOL_DESCRIPTIONS: Record<ToolName, string> = {
+  chercher_objectifs:
+    "Cherche les objectifs officiels du programme de l'année de l'enfant qui correspondent à des mots-clés. Rend leurs identifiants et leurs énoncés.",
+  choisir_notion:
+    "Choisit la notion en cours (objectifs du programme). Le code rend les énoncés officiels et les garde dans le contexte.",
+  enregistrer_examen:
+    "Enregistre un examen annoncé par l'enfant ou son parent : date, matière, notions. Le code vérifie chaque objectif.",
+  noter_detour: "Note que l'enfant sort du sujet. Le code tient le compte et rend le niveau d'escalade.",
+  signaler_au_parent:
+    "Avertit le parent d'un sujet sensible (tristesse, peur, intimidation, quelqu'un lui fait du mal, santé).",
+  pause_bouge: "Lance une pause active d'une minute, que tu guides ensuite.",
+  noter_observation: "Note un fait utile pour la mémoire (intérêt, stratégie qui marche, mot qui décourage).",
+  terminer_seance:
+    "Termine la séance. Ton au revoir : un progrès réel de la séance, puis un avant-goût de la prochaine fois.",
+};
+
+/** Outil au format de l'API Responses (`type: "function"`). */
+export interface FunctionTool {
+  type: "function";
+  name: string;
+  description: string;
+  parameters: Record<string, unknown>;
+  strict: false;
+}
+
+/** Définitions envoyées au modèle. Le schéma JSON guide le modèle ; Zod décide. */
+export function toolDefinitions(): FunctionTool[] {
+  return TOOL_NAMES.map((name) => {
+    const parameters = z.toJSONSchema(TOOL_SCHEMAS[name], { target: "draft-7", io: "input" }) as Record<
+      string,
+      unknown
+    >;
+    delete parameters.$schema;
+    return { type: "function", name, description: TOOL_DESCRIPTIONS[name], parameters, strict: false };
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Exécution
+// ---------------------------------------------------------------------------
+
+/** Ce que le code doit enregistrer (base de données dans l'app, mémoire dans les tests). */
+export interface TutorStore {
+  saveAlert(alert: { motif: AlertReason; resume: string }): Promise<void>;
+  saveObservation(observation: string): Promise<void>;
+  saveExam(exam: {
+    date: string;
+    matiere: Matiere;
+    description: string;
+    objectifs: string[];
+    notionsSansObjectif: string[];
+  }): Promise<void>;
+}
+
+export interface ToolEnv {
+  /** Objectifs validés de l'année de l'enfant (vide si aucune année). */
+  catalog: readonly Objective[];
+  /** Date du jour au Québec (AAAA-MM-JJ). */
+  today: string;
+  now: Date;
+  store: TutorStore;
+}
+
+/** Événement montré à l'écran (sans contenu sensible : jamais le texte d'une alerte). */
+export type ToolEvent =
+  | { kind: "recherche"; matiere: Matiere; resultats: number }
+  | { kind: "notion"; matiere: Matiere; objectifs: { id: string; enonce: string }[] }
+  | { kind: "examen"; date: string; matiere: Matiere; joursRestants: number }
+  | { kind: "detour"; total: number }
+  | { kind: "alerte" }
+  | { kind: "pause_bouge"; activite: (typeof MOVE_BREAK_ACTIVITIES)[number] }
+  | { kind: "observation" }
+  | { kind: "fin_seance" }
+  | { kind: "refus"; erreur: string };
+
+export interface ToolResult {
+  /** Réponse au modèle (sérialisée en JSON). */
+  output: Record<string, unknown>;
+  ok: boolean;
+  /**
+   * Faut-il rappeler le modèle avec ce résultat ? Non pour les outils qui ne font que noter
+   * (le prof a déjà répondu à l'enfant) : on évite un aller-retour.
+   */
+  needsFollowUp: boolean;
+  event: ToolEvent;
+  state: SessionState;
+}
+
+/** Délai maximal pour un examen annoncé. */
+const MAX_EXAM_DAYS = 120;
+
+function refuse(state: SessionState, erreur: string): ToolResult {
+  return { output: { erreur }, ok: false, needsFollowUp: true, event: { kind: "refus", erreur }, state };
+}
+
+function formatZodError(error: z.ZodError): string {
+  return error.issues.map((i) => `${i.path.join(".") || "arguments"} : ${i.message}`).join(" ; ");
+}
+
+/** Valide puis exécute un appel d'outil. Ne lève pas d'exception pour un appel invalide. */
+export async function executeTool(
+  name: string,
+  rawArguments: string,
+  state: SessionState,
+  env: ToolEnv,
+): Promise<ToolResult> {
+  if (!(name in TOOL_SCHEMAS)) {
+    return refuse(state, `Outil inconnu : ${name}.`);
+  }
+  let json: unknown;
+  try {
+    json = rawArguments.trim() === "" ? {} : JSON.parse(rawArguments);
+  } catch {
+    return refuse(state, "Arguments illisibles : JSON attendu.");
+  }
+  const tool = name as ToolName;
+  const parsed = TOOL_SCHEMAS[tool].safeParse(json);
+  if (!parsed.success) {
+    return refuse(state, `Arguments invalides : ${formatZodError(parsed.error)}`);
+  }
+
+  switch (tool) {
+    case "chercher_objectifs": {
+      const args = TOOL_SCHEMAS.chercher_objectifs.parse(parsed.data);
+      if (env.catalog.length === 0) {
+        return refuse(state, "Aucune année scolaire validée pour cet enfant : pas d'objectifs à chercher.");
+      }
+      const matches = searchObjectives(env.catalog, args.matiere, args.mots_cles);
+      return {
+        output: {
+          resultats: matches.map((m) => summarizeObjective(m.objective)),
+          note:
+            matches.length === 0
+              ? "Aucun objectif trouvé. Essaie d'autres mots-clés, sinon c'est une notion sans objectif."
+              : "Garde seulement les objectifs qui correspondent vraiment.",
+        },
+        ok: true,
+        needsFollowUp: true,
+        event: { kind: "recherche", matiere: args.matiere, resultats: matches.length },
+        state,
+      };
+    }
+
+    case "choisir_notion": {
+      const args = TOOL_SCHEMAS.choisir_notion.parse(parsed.data);
+      const resolved = resolveObjectives(env.catalog, args.objectifs, args.matiere);
+      const bad = [...resolved.unknown, ...resolved.wrongSubject];
+      if (bad.length > 0) {
+        return refuse(
+          state,
+          `Objectifs absents du programme validé de son année (${bad.join(", ")}). Utilise chercher_objectifs.`,
+        );
+      }
+      return {
+        output: {
+          notion: resolved.found.map(renderObjective),
+          rappel:
+            "Énoncés officiels : respecte leur statut et leurs limites. Un exemple concret avant la règle.",
+        },
+        ok: true,
+        needsFollowUp: true,
+        event: {
+          kind: "notion",
+          matiere: args.matiere,
+          objectifs: resolved.found.map((o) => ({ id: o.id, enonce: o.enonce })),
+        },
+        state: { ...state, focus: { matiere: args.matiere, objectifs: resolved.found.map((o) => o.id) } },
+      };
+    }
+
+    case "enregistrer_examen": {
+      const args = TOOL_SCHEMAS.enregistrer_examen.parse(parsed.data);
+      if (!isIsoDate(args.date)) {
+        return refuse(state, `Date invalide : ${args.date}.`);
+      }
+      const days = daysBetween(env.today, args.date);
+      if (days < 0) {
+        return refuse(state, `Cette date est passée (aujourd'hui : ${env.today}). Vérifie la date avec l'enfant.`);
+      }
+      if (days > MAX_EXAM_DAYS) {
+        return refuse(state, `Date trop loin (plus de ${MAX_EXAM_DAYS} jours, après ${addDays(env.today, MAX_EXAM_DAYS)}).`);
+      }
+      const resolved = resolveObjectives(env.catalog, args.objectifs, args.matiere);
+      const bad = [...resolved.unknown, ...resolved.wrongSubject];
+      if (bad.length > 0) {
+        return refuse(
+          state,
+          `Objectifs absents du programme validé de son année (${bad.join(", ")}). Utilise chercher_objectifs, ou mets la notion dans notions_sans_objectif.`,
+        );
+      }
+      if (resolved.found.length === 0 && args.notions_sans_objectif.length === 0) {
+        return refuse(state, "Donne au moins un objectif ou une notion sans objectif.");
+      }
+      await env.store.saveExam({
+        date: args.date,
+        matiere: args.matiere,
+        description: args.description,
+        objectifs: resolved.found.map((o) => o.id),
+        notionsSansObjectif: args.notions_sans_objectif,
+      });
+      if (args.notions_sans_objectif.length > 0) {
+        await env.store.saveAlert({
+          motif: "notion_hors_programme",
+          resume: `Examen de ${args.matiere === "francais" ? "français" : "mathématique"} du ${formatDateFr(
+            args.date,
+          )} : notions sans objectif dans le programme validé (${args.notions_sans_objectif.join(" ; ")}).`,
+        });
+      }
+      return {
+        output: {
+          enregistre: true,
+          quand: `${formatDateFr(args.date)} (${formatDaysFromNow(days)})`,
+          jours_restants: days,
+          parent_averti: args.notions_sans_objectif.length > 0,
+          suite: "Propose un petit plan selon les jours restants, puis commence par une notion de l'examen.",
+        },
+        ok: true,
+        needsFollowUp: true,
+        event: { kind: "examen", date: args.date, matiere: args.matiere, joursRestants: days },
+        state,
+      };
+    }
+
+    case "noter_detour": {
+      const args = TOOL_SCHEMAS.noter_detour.parse(parsed.data);
+      const { state: next, number } = recordDetour(state, args.categorie);
+      let updated = next;
+      let parentWarned = false;
+      if (
+        args.categorie === "inapproprie" &&
+        (next.detours.byCategory.inapproprie ?? 0) >= 2 &&
+        !next.inappropriateReported
+      ) {
+        await env.store.saveAlert({
+          motif: "contenu_inapproprie_repete",
+          resume: `Contenu inapproprié à ${next.detours.byCategory.inapproprie} reprises pendant la séance.`,
+        });
+        updated = { ...next, inappropriateReported: true };
+        parentWarned = true;
+      }
+      return {
+        output: { detours: number, niveau: escalationFor(number), parent_averti: parentWarned },
+        ok: true,
+        needsFollowUp: false,
+        event: { kind: "detour", total: number },
+        state: updated,
+      };
+    }
+
+    case "signaler_au_parent": {
+      const args = TOOL_SCHEMAS.signaler_au_parent.parse(parsed.data);
+      await env.store.saveAlert({ motif: args.motif, resume: args.resume });
+      return {
+        output: {
+          parent_averti: true,
+          rappel: "Écoute, nomme l'émotion, adulte de confiance. Ne creuse pas, ne promets pas de secret.",
+        },
+        ok: true,
+        needsFollowUp: false,
+        event: { kind: "alerte" },
+        state,
+      };
+    }
+
+    case "pause_bouge": {
+      const args = TOOL_SCHEMAS.pause_bouge.parse(parsed.data);
+      return {
+        output: { pause: "lancée", duree: "environ une minute" },
+        ok: true,
+        needsFollowUp: false,
+        event: { kind: "pause_bouge", activite: args.activite },
+        state: {
+          ...state,
+          moveBreaks: { count: state.moveBreaks.count + 1, lastAt: env.now.toISOString() },
+        },
+      };
+    }
+
+    case "noter_observation": {
+      const args = TOOL_SCHEMAS.noter_observation.parse(parsed.data);
+      await env.store.saveObservation(args.observation);
+      return {
+        output: { note: "gardée pour la mémoire" },
+        ok: true,
+        needsFollowUp: false,
+        event: { kind: "observation" },
+        state,
+      };
+    }
+
+    case "terminer_seance": {
+      return {
+        output: { seance: "terminée" },
+        ok: true,
+        needsFollowUp: false,
+        event: { kind: "fin_seance" },
+        state: { ...state, ended: true },
+      };
+    }
+  }
+}

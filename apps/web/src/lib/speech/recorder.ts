@@ -36,35 +36,11 @@ export const PRE_ROLL_MAX_MS = 400;
 const PROCESSOR_NAME = "mon-prof-capture";
 
 /**
- * Processeur audio (fil audio du navigateur) : envoie l'audio brut du micro
- * par paquets d'environ 20 ms.
+ * Processeur audio (fil audio du navigateur) qui envoie l'audio brut du micro par paquets
+ * d'environ 20 ms. C'est un fichier de l'app (public/worklets) : la politique de sécurité
+ * du contenu refuse les scripts chargés depuis un `blob:`.
  */
-const PROCESSOR_SOURCE = `
-class MonProfCapture extends AudioWorkletProcessor {
-  constructor() {
-    super();
-    this.size = Math.max(128, Math.round(sampleRate / 50));
-    this.buffer = new Float32Array(this.size);
-    this.length = 0;
-  }
-  process(inputs) {
-    const channel = inputs[0] && inputs[0][0];
-    if (channel) {
-      for (let i = 0; i < channel.length; i++) {
-        this.buffer[this.length++] = channel[i];
-        if (this.length === this.size) {
-          const full = this.buffer;
-          this.port.postMessage(full, [full.buffer]);
-          this.buffer = new Float32Array(this.size);
-          this.length = 0;
-        }
-      }
-    }
-    return true;
-  }
-}
-registerProcessor("${PROCESSOR_NAME}", MonProfCapture);
-`;
+const PROCESSOR_URL = "/worklets/mon-prof-capture.js";
 
 /**
  * Crée le contexte audio à 16 kHz pour que le navigateur ré-échantillonne
@@ -238,12 +214,7 @@ export class PushToTalkRecorder {
     const { context, source } = createSource(stream);
     this.context = context;
     this.source = source;
-    const url = URL.createObjectURL(new Blob([PROCESSOR_SOURCE], { type: "text/javascript" }));
-    try {
-      await context.audioWorklet.addModule(url);
-    } finally {
-      URL.revokeObjectURL(url);
-    }
+    await context.audioWorklet.addModule(PROCESSOR_URL);
     // Aucune sortie : le processeur ne fait qu'écouter, rien ne joue dans les écouteurs.
     this.node = new AudioWorkletNode(context, PROCESSOR_NAME, { numberOfInputs: 1, numberOfOutputs: 0 });
     this.node.port.onmessage = (event: MessageEvent<Float32Array>) => this.receive(event.data);

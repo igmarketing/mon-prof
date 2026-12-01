@@ -1,0 +1,213 @@
+import type { Objective } from "@mon-prof/curriculum";
+import {
+  type Database,
+  exams,
+  type ParentAlertReason,
+  parentAlerts,
+  type SessionEventKind,
+  sessionEvents,
+  tutoringSessions,
+} from "@mon-prof/db";
+import {
+  type HistoryMessage,
+  initialSessionState,
+  parseSessionState,
+  type SessionState,
+  type TutorStore,
+  type UpcomingExam,
+} from "@mon-prof/tutor";
+import { and, asc, count, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
+
+/**
+ * Séances, événements, alertes au parent et examens. Ce sont des données d'enfants :
+ * elles vont en base seulement, jamais dans les journaux (aucun console.* ici).
+ */
+
+export interface OpenSession {
+  id: string;
+  startedAt: Date;
+  state: SessionState;
+  isNew: boolean;
+}
+
+/** Reprend la séance demandée (si elle est bien à cet enfant), sinon en ouvre une nouvelle. */
+export async function openSession(db: Database, childId: string, sessionId: string | null): Promise<OpenSession> {
+  if (sessionId !== null) {
+    const [row] = await db
+      .select()
+      .from(tutoringSessions)
+      .where(and(eq(tutoringSessions.id, sessionId), eq(tutoringSessions.childId, childId)))
+      .limit(1);
+    if (row !== undefined) {
+      return { id: row.id, startedAt: row.startedAt, state: parseSessionState(row.state), isNew: false };
+    }
+  }
+  const state = initialSessionState();
+  const [row] = await db
+    .insert(tutoringSessions)
+    .values({ childId, state })
+    .returning({ id: tutoringSessions.id, startedAt: tutoringSessions.startedAt });
+  return { id: row.id, startedAt: row.startedAt, state, isNew: true };
+}
+
+/** Messages de l'enfant et du prof, dans l'ordre. */
+export async function loadHistory(db: Database, sessionId: string): Promise<HistoryMessage[]> {
+  const rows = await db
+    .select({ kind: sessionEvents.kind, text: sessionEvents.text })
+    .from(sessionEvents)
+    .where(and(eq(sessionEvents.sessionId, sessionId), inArray(sessionEvents.kind, ["enfant", "prof"])))
+    .orderBy(asc(sessionEvents.seq));
+  return rows
+    .filter((r) => r.text !== null && r.text.trim() !== "")
+    .map((r) => ({ role: r.kind === "enfant" ? "user" : "assistant", text: r.text ?? "" }));
+}
+
+export async function appendEvent(
+  db: Database,
+  sessionId: string,
+  kind: SessionEventKind,
+  text: string | null,
+  data: Record<string, unknown> | null = null,
+): Promise<void> {
+  await db.insert(sessionEvents).values({ sessionId, kind, text, data });
+}
+
+export async function saveSessionState(db: Database, sessionId: string, state: SessionState, now: Date): Promise<void> {
+  await db
+    .update(tutoringSessions)
+    .set({ state, lastActivityAt: now, ...(state.ended ? { endedAt: sql`coalesce(${tutoringSessions.endedAt}, now())` } : {}) })
+    .where(eq(tutoringSessions.id, sessionId));
+}
+
+/** Ce que les outils du prof enregistrent, pour cet enfant et cette séance. */
+export function dbTutorStore(db: Database, childId: string, sessionId: string): TutorStore {
+  return {
+    saveAlert: async ({ motif, resume }) => {
+      await db.insert(parentAlerts).values({ childId, sessionId, reason: motif as ParentAlertReason, summary: resume });
+    },
+    saveObservation: async (observation) => {
+      await appendEvent(db, sessionId, "observation", observation);
+    },
+    saveExam: async (exam) => {
+      const values = {
+        childId,
+        sessionId,
+        subject: exam.matiere,
+        examDate: exam.date,
+        description: exam.description,
+        objectiveIds: exam.objectifs,
+        unmatchedNotions: exam.notionsSansObjectif,
+      };
+      await db
+        .insert(exams)
+        .values(values)
+        .onConflictDoUpdate({
+          target: [exams.childId, exams.examDate, exams.subject],
+          set: {
+            sessionId,
+            description: values.description,
+            objectiveIds: values.objectiveIds,
+            unmatchedNotions: values.unmatchedNotions,
+          },
+        });
+    },
+  };
+}
+
+/** Examens d'aujourd'hui et des jours suivants, avec leurs objectifs (ceux encore au catalogue). */
+export async function upcomingExams(
+  db: Database,
+  childId: string,
+  today: string,
+  catalog: readonly Objective[],
+  limit = 5,
+): Promise<UpcomingExam[]> {
+  const rows = await db
+    .select()
+    .from(exams)
+    .where(and(eq(exams.childId, childId), gte(exams.examDate, today)))
+    .orderBy(asc(exams.examDate))
+    .limit(limit);
+  const byId = new Map(catalog.map((o) => [o.id, o]));
+  return rows.map((r) => ({
+    date: r.examDate,
+    matiere: r.subject,
+    description: r.description,
+    objectifs: r.objectiveIds.map((id) => byId.get(id)).filter((o): o is Objective => o !== undefined),
+    notionsSansObjectif: r.unmatchedNotions,
+  }));
+}
+
+// ---------------------------------------------------------------------------
+// Espace parent
+// ---------------------------------------------------------------------------
+
+export interface ParentAlertView {
+  id: string;
+  reason: ParentAlertReason;
+  summary: string;
+  createdAt: Date;
+  seen: boolean;
+}
+
+export async function listAlerts(db: Database, childId: string, limit = 30): Promise<ParentAlertView[]> {
+  const rows = await db
+    .select()
+    .from(parentAlerts)
+    .where(eq(parentAlerts.childId, childId))
+    .orderBy(desc(parentAlerts.createdAt))
+    .limit(limit);
+  return rows.map((r) => ({
+    id: r.id,
+    reason: r.reason,
+    summary: r.summary,
+    createdAt: r.createdAt,
+    seen: r.seenAt !== null,
+  }));
+}
+
+export async function markAlertSeen(db: Database, childId: string, alertId: string): Promise<void> {
+  await db
+    .update(parentAlerts)
+    .set({ seenAt: new Date() })
+    .where(and(eq(parentAlerts.id, alertId), eq(parentAlerts.childId, childId), isNull(parentAlerts.seenAt)));
+}
+
+/** Nombre d'alertes non lues par enfant (accueil de l'espace parent). */
+export async function unseenAlertCounts(db: Database): Promise<Map<string, number>> {
+  const rows = await db
+    .select({ childId: parentAlerts.childId, n: count() })
+    .from(parentAlerts)
+    .where(isNull(parentAlerts.seenAt))
+    .groupBy(parentAlerts.childId);
+  return new Map(rows.map((r) => [r.childId, Number(r.n)]));
+}
+
+export interface ExamView {
+  id: string;
+  subject: "francais" | "mathematique";
+  examDate: string;
+  description: string;
+  objectiveIds: string[];
+  unmatchedNotions: string[];
+}
+
+export async function listUpcomingExams(db: Database, childId: string, today: string): Promise<ExamView[]> {
+  const rows = await db
+    .select()
+    .from(exams)
+    .where(and(eq(exams.childId, childId), gte(exams.examDate, today)))
+    .orderBy(asc(exams.examDate));
+  return rows.map((r) => ({
+    id: r.id,
+    subject: r.subject,
+    examDate: r.examDate,
+    description: r.description,
+    objectiveIds: r.objectiveIds,
+    unmatchedNotions: r.unmatchedNotions,
+  }));
+}
+
+export async function deleteExam(db: Database, childId: string, examId: string): Promise<void> {
+  await db.delete(exams).where(and(eq(exams.id, examId), eq(exams.childId, childId)));
+}

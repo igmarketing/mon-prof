@@ -1,9 +1,19 @@
 import { SseParser } from "@/lib/sse";
 import type { TurnEvent } from "./types";
 
+/** Test de voix (phase 1) : l'historique voyage avec chaque tour. */
 export interface TurnRequest {
   avatar: "femme" | "homme";
   messages: { role: "user" | "assistant"; text: string }[];
+  image?: string;
+}
+
+/** Tour avec le prof (phase 4) : la séance et son historique sont gardés par le serveur. */
+export interface TutorTurnRequest {
+  childId: string;
+  sessionId: string | null;
+  start?: boolean;
+  text?: string;
   image?: string;
 }
 
@@ -13,7 +23,24 @@ export async function runTurn(
   onEvent: (event: TurnEvent) => void,
   signal?: AbortSignal,
 ): Promise<void> {
-  const response = await fetch("/api/proto/turn", {
+  return postTurn("/api/proto/turn", request, onEvent, signal);
+}
+
+export async function runTutorTurn(
+  request: TutorTurnRequest,
+  onEvent: (event: TurnEvent) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  return postTurn("/api/prof/tour", request, onEvent, signal);
+}
+
+async function postTurn(
+  url: string,
+  request: TurnRequest | TutorTurnRequest,
+  onEvent: (event: TurnEvent) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  const response = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(request),

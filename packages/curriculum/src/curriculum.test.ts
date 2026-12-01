@@ -8,6 +8,7 @@ import {
   defaultCurriculumRoot,
   elementsForGrade,
   loadCurriculum,
+  objectivesForGrade,
   parentNumero,
   type Curriculum,
   type FrenchProgressionFile,
@@ -127,6 +128,35 @@ describe("elementsForGrade", () => {
     const out = elementsForGrade(copy, "4e");
     expect(out.length).toBeGreaterThan(0);
     expect(out.every((x) => x.file === f.path)).toBe(true);
+  });
+});
+
+describe("objectivesForGrade", () => {
+  it("a un objectif par élément validé de l'année, sans les données à valider", () => {
+    expect(objectivesForGrade(curriculum, "4e")).toHaveLength(elementsForGrade(curriculum, "4e").length);
+    expect(objectivesForGrade(curriculum, "5e")).toEqual([]);
+  });
+
+  it("donne le contexte des titres parents et le texte de la légende", () => {
+    const o = objectivesForGrade(curriculum, "4e").find((x) => x.id === "ma.arithmetique.sens-et-ecriture-des-nombres.A.1.c");
+    expect(o).toMatchObject({
+      enonce: "par bonds",
+      contexte: ["Nombres naturels inférieurs à… (2e cycle : 100 000)", "Compter ou réciter la comptine des nombres naturels"],
+      statut: "seul_fin_annee",
+      statutTexte: "L’élève le fait par lui-même à la fin de l’année scolaire.",
+    });
+    const fr = objectivesForGrade(curriculum, "3e").find((x) => x.id === "fr.grammaire-phrase.phrase.2.2.3");
+    expect(fr?.contexte).toEqual([
+      "Reconnaît et utilise des caractéristiques d’une phrase graphique",
+      "Une phrase graphique peut être formée de plus d’une phrase syntaxique",
+    ]);
+    expect(fr).toMatchObject({ statut: "appropriation", competences: ["L"], page: 84 });
+  });
+
+  it("présente un bloc de vocabulaire comme sa liste officielle", () => {
+    const o = objectivesForGrade(curriculum, "4e").find((x) => x.id === "ma.arithmetique.sens-et-ecriture-des-nombres.A.vocabulaire-2");
+    expect(o?.enonce).toMatch(/^Vocabulaire : Base dix, position/);
+    expect(o?.numero).toBeNull();
   });
 });
 
