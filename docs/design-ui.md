@@ -35,6 +35,17 @@ Disposition pour un écran de laptop (de 1366×768 à 1920×1080) :
 - **Barre du bas** : le gros bouton micro (un clic pour commencer, un clic pour envoyer ; ou maintenir le bouton ou la barre d'espace), et une alternative pour écrire. Elle reste **fixe** : les messages (« Je n'ai rien entendu », erreurs) ont un espace réservé et ne déplacent jamais le bouton. Le bouton garde la même taille quel que soit son libellé.
 - **Barre du haut** : progression en étapes (pas en minutes), bouton pause toujours visible.
 
+### Direction choisie : « Lumière douce »
+
+Le 1er décembre 2026, trois maquettes cliquables de cet écran ont été montrées à l'enfant : « Lumière douce », « Tableau vert » (tableau à craie, réponses sur papillons collants) et « Mission espace » (thème sombre, étoiles). Choix retenu : **« Lumière douce »**. C'est la référence pour l'écran de séance final (phase 4, étape 7) et pour les visuels du tableau.
+
+- Fond de page `--bg`, avatar à gauche sur un panneau bleu très pâle (`--prof-bg`).
+- Sous-titres dans une carte blanche, sous l'avatar ; le mot dit est surligné en jaune pâle (`--hl`).
+- Tableau : carte blanche, coins de 24 px, ombre très légère.
+- Progression : 7 pastilles ; les étapes faites sont pleines (`--primary`), l'étape en cours est un anneau plus gros.
+- Choix de réponse : gros boutons blancs à bordure grise. « Presque ! » : bordure `--almost`, fond orangé pâle, icône d'ampoule. Réussite : bordure `--success`, crochet, et une gerbe d'étoiles `--reward` (1,5 s au plus, rien avec `prefers-reduced-motion`).
+- Pause : le tableau est couvert d'un voile calme, avec un cercle qui respire et un seul bouton « Je continue ».
+
 ## Autres écrans enfant
 
 - **Choix du profil** : grandes cartes avec le prénom et l'avatar du prof choisi. NIP à 4 chiffres si le parent l'a activé (pavé numérique géant).
@@ -45,7 +56,7 @@ Disposition pour un écran de laptop (de 1366×768 à 1920×1080) :
 
 ### Couleurs
 
-Palette douce, peu saturée, avec des accents réservés aux moments importants. Valeurs de départ (à affiner au prototype) :
+Palette douce, peu saturée, avec des accents réservés aux moments importants. Palette « Lumière douce », retenue le 1er décembre 2026 (voir plus haut) :
 
 | Jeton | Usage | Valeur |
 |---|---|---|
@@ -54,10 +65,16 @@ Palette douce, peu saturée, avec des accents réservés aux moments importants.
 | `--ink` | Texte principal | `#1F2933` |
 | `--ink-soft` | Texte secondaire | `#52606D` |
 | `--primary` | Action principale, éléments du prof | `#3B7DD8` |
-| `--success` | Réussite | `#2F9E6E` |
-| `--almost` | « Presque ! » (jamais de rouge) | `#E8833A` |
+| `--success` | Réussite (bordures, icônes) | `#2F9E6E` |
+| `--success-ink` | Texte de réussite | `#1D6B49` |
+| `--almost` | « Presque ! » (bordures, icônes ; jamais de rouge) | `#E8833A` |
+| `--almost-ink` | Texte « Presque ! » | `#9A4708` |
 | `--reward` | Étoiles, célébrations | `#F5B83D` |
 | `--focus` | Contour de focus clavier | `#7B61FF` |
+| `--hl` | Mot surligné dans les sous-titres | `#FCE3A0` |
+| `--prof-bg` | Panneau de l'avatar | dégradé `#D9E6F8` → `#EDF2F9` |
+
+`--success` et `--almost` n'atteignent pas 4,5:1 sur le blanc : le texte utilise leur variante `-ink` (6,5:1 et 6,4:1), déjà définie dans `apps/web/src/app/globals.css`. `--hl` et `--prof-bg` y seront ajoutés avec l'écran de séance final.
 
 - Contraste du texte : au moins 4,5:1 (WCAG AA) partout, viser 7:1 pour les textes de lecture.
 - Un thème sombre est optionnel ; le thème clair est la référence.
