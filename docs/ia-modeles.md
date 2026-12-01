@@ -113,9 +113,9 @@ Rôle, personnalité, rituels, encouragements, recentrage quand l'enfant sort du
 | `pause_bouge` | Déclenche une pause active guidée par l'avatar | Phase 4, étape 1 (guidée par la voix ; animations à l'étape 5) |
 | `noter_observation` | Note un fait utile pour la mémoire (traité en fin de séance) | Phase 4, étape 1 (gardé en base ; mémoire en phase 5) |
 | `terminer_seance` | Termine la séance (au revoir : un progrès réel, un avant-goût) ; le bilan viendra avec la mémoire | Phase 4, étape 1 |
-| `proposer_exercice` | Demande un exercice pour un objectif des « exercices offerts », au niveau conseillé et, au besoin, avec un thème tiré des intérêts de l'enfant ; **le code génère l'exercice, l'affiche avec un pavé numérique et calcule la réponse**, que le modèle ne reçoit pas | Phase 4, étape 2 (mathématique) ; étape 3 (français) |
-| `montrer_aide_visuelle` | Dessine le visuel d'aide de l'exercice en cours (mêmes nombres, sans la réponse) | Phase 4, étape 2 |
-| `afficher_visuel` | Dessine au tableau un visuel créé par le prof ; le code valide la description (Zod) avant de la dessiner. Types et usages : [visuels-interactions.md](visuels-interactions.md#visuels-disponibles) | Phase 4, étape 2 (10 types en mathématique) ; français à l'étape 3 |
+| `proposer_exercice` | Demande un exercice pour un objectif des « exercices offerts », au niveau conseillé et, au besoin, avec un thème tiré des intérêts de l'enfant (mathématique) ou le temps choisi avec l'enfant (conjugaison) ; **le code génère l'exercice, l'affiche (pavé, boutons ou clavier) et calcule la réponse**, que le modèle ne reçoit pas | Phase 4, étape 2 (mathématique) ; étape 3 (français) |
+| `montrer_aide_visuelle` | Dessine le visuel d'aide de l'exercice en cours (mêmes nombres ou mêmes mots, sans la réponse) | Phase 4, étape 2 |
+| `afficher_visuel` | Dessine au tableau un visuel créé par le prof ; le code valide la description (Zod) avant de la dessiner. Types et usages : [visuels-interactions.md](visuels-interactions.md#visuels-disponibles) | Phase 4, étape 2 (10 types en mathématique) ; étape 3 (5 types en français) |
 | `changer_etape` | Fait avancer le plan de séance | Phase 4, étape 5 |
 | `lancer_mini_examen` | Lance une courte évaluation sur un ou plusieurs objectifs | Phase 4, étape 6 |
 | `rappeler_memoire` | Cherche un souvenir précis dans Hindsight | Phase 5 |
@@ -127,7 +127,7 @@ Déroulement d'un tour avec outils (`runTutorTurn`, `packages/tutor/src/turn.ts`
 ### Réponses aux exercices
 
 1. L'enfant répond au pavé (ou aux boutons), au clavier ou à voix haute. Un message écrit ou dit compte comme réponse s'il n'est pas une question (pas de « ? ») et fait dix mots au plus.
-2. **Le code vérifie avant d'appeler le modèle** (`applyAnswer`) : il régénère l'exercice à partir de sa graine, lit la réponse (chiffres, mots, fractions, choix) et la compare. Le navigateur reçoit tout de suite le résultat (rétroaction à l'écran : « ✓ Juste ! » en vert, « Presque ! Essaie encore. » en orange, jamais de X rouge).
+2. **Le code vérifie avant d'appeler le modèle** (`applyAnswer`) : il reprend la bonne réponse gardée avec l'exercice (un exercice d'avant l'étape 3 est régénéré à partir de sa graine), lit la réponse (chiffres, nombres en mots, fractions, choix, mots écrits) et la compare. En orthographe (dictée, pluriel, conjugaison, accord de l'adjectif), seule une réponse écrite compte : dite au micro, c'est la transcription qui l'écrirait. Le navigateur reçoit tout de suite le résultat (rétroaction à l'écran : « ✓ Juste ! » en vert, « Presque ! Essaie encore. » en orange, jamais de X rouge).
 3. La tentative est enregistrée (`attempts`), les erreurs et réussites de suite et le niveau sont mis à jour, puis le prof reçoit la vérification dans l'état du moment et réagit.
 4. Une réponse illisible (« je sais pas ») n'est pas une tentative : c'est un message ordinaire.
 
@@ -137,7 +137,7 @@ Déroulement d'un tour avec outils (`runTutorTurn`, `packages/tutor/src/turn.ts`
 - Vérification déterministe chaque fois que possible :
   - nombres (accepte `3,5` et `3.5`, et les nombres dits à voix haute comme « deux cent trente-quatre ») ;
   - fractions équivalentes ;
-  - orthographe exacte (avec rétroaction précise si seul un accent manque) ;
+  - orthographe exacte, graphie rectifiée acceptée (« boite » et « boîte »), avec une remarque précise du code : « il manque juste un accent », « une lettre est doublée en trop », « deux lettres sont inversées », ou l'erreur reconnue (« après -eau, on ajoute un x », « c'est la forme avec « j' » : regarde le pronom ») ;
   - choix multiples, ordre, glisser-déposer.
 - Le modèle n'évalue que les réponses ouvertes (expliquer une démarche, rédiger une phrase), avec une grille de correction fournie.
 - Tout contenu généré est rattaché à un ou plusieurs objectifs du programme. Pas d'objectif : pas d'exercice.
@@ -145,3 +145,5 @@ Déroulement d'un tour avec outils (`runTutorTurn`, `packages/tutor/src/turn.ts`
 - **Les progrès cités à l'enfant viennent du code** (faits de progrès calculés à partir des réponses vérifiées), jamais de l'imagination du modèle.
 - Les nombres et notions restent dans les limites du niveau définies par le programme : chaque famille d'exercices respecte les bornes de l'énoncé officiel (ex. « au plus 4 chiffres », « 0 × 0 à 10 × 10 », « jusqu'aux centièmes »), vérifiées par des tests sur des milliers d'exercices générés.
 - **Le modèle ne connaît pas la réponse d'un exercice** tant que l'enfant n'a pas raté deux essais : il ne peut ni la laisser échapper ni « corriger » à sa façon.
+- **Dictée** : le modèle ne reçoit jamais le mot dicté (ni dans le résultat de l'outil, ni dans l'état du moment, ni dans les événements enregistrés). La voix du prof le dit par une route à part (`/api/prof/dictee`), qui lit le mot dans l'état de la séance, côté serveur ; le navigateur ne reçoit que le son.
+- **Mots des exercices de français** : seulement ceux de la liste orthographique officielle de l'année et les formes conjuguées d'Usito ([programme-scolaire.md](programme-scolaire.md)). Pluriel : les règles du programme (5.1.1 à 5.1.2.3) ; les mots qui demandent une exception que le programme ne donne pas (-ou, -ail, bleu, bal…) sont écartés plutôt que devinés.

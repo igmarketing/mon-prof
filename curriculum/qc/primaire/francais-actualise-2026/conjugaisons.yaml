@@ -1,0 +1,204 @@
+# Formes conjuguées copiées d'Usito (Université de Sherbrooke) pour les verbes et les temps
+# de l'annexe 8 associés à la 3e et à la 4e année (verbes-temps.yaml).
+# NE PAS MODIFIER À LA MAIN sans refaire la vérification (chaque forme comparée à la page Usito).
+# Pronoms tels qu'Usito les affiche (je ou j', 3e personne : il, ils).
+
+type: conjugaisons
+document: usito-conjugaisons
+# Vérification (1er décembre 2026) : relecture indépendante par un sous-agent, page Usito téléchargée
+# et lue avec son propre lecteur, 497 valeurs comparées caractère par caractère : conforme.
+# Validation déléguée par le parent à cette vérification, comme en phase 3.
+validation:
+  3e: valide
+  4e: valide
+verbes:
+  - verbe: "Avoir"
+    url: "https://usito.usherbrooke.ca/d%C3%A9finitions/avoir_1"
+    consulte_le: "2026-12-01"
+    temps:
+      indicatif-present:
+        colonne: indicatif-present-passe-compose
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["ai", "as", "a", "avons", "avez", "ont"]
+      indicatif-passe-compose:
+        colonne: indicatif-present-passe-compose
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["ai eu", "as eu", "a eu", "avons eu", "avez eu", "ont eu"]
+      indicatif-imparfait:
+        colonne: indicatif-imparfait-plus-que-parfait
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["avais", "avais", "avait", "avions", "aviez", "avaient"]
+      indicatif-plus-que-parfait:
+        colonne: indicatif-imparfait-plus-que-parfait
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["avais eu", "avais eu", "avait eu", "avions eu", "aviez eu", "avaient eu"]
+      indicatif-futur-simple:
+        colonne: indicatif-futur-simple-futur-anterieur
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["aurai", "auras", "aura", "aurons", "aurez", "auront"]
+      indicatif-futur-anterieur:
+        colonne: indicatif-futur-simple-futur-anterieur
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["aurai eu", "auras eu", "aura eu", "aurons eu", "aurez eu", "auront eu"]
+      indicatif-conditionnel-present:
+        colonne: indicatif-conditionnel-present-passe
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["aurais", "aurais", "aurait", "aurions", "auriez", "auraient"]
+      indicatif-conditionnel-passe:
+        colonne: indicatif-conditionnel-present-passe
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["aurais eu", "aurais eu", "aurait eu", "aurions eu", "auriez eu", "auraient eu"]
+    participe_passe: ["eu", "eus", "eue", "eues"]
+    sha256_canonique: 08fb8c5dbdec7010ba8c19000c9f40481598a2bef558b2b8e5cc5f072be428c8
+  - verbe: "Être"
+    url: "https://usito.usherbrooke.ca/d%C3%A9finitions/%C3%AAtre_1"
+    consulte_le: "2026-12-01"
+    temps:
+      indicatif-present:
+        colonne: indicatif-present-passe-compose
+        pronoms: ["je", "tu", "il", "nous", "vous", "ils"]
+        formes: ["suis", "es", "est", "sommes", "êtes", "sont"]
+      indicatif-passe-compose:
+        colonne: indicatif-present-passe-compose
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["ai été", "as été", "a été", "avons été", "avez été", "ont été"]
+      indicatif-imparfait:
+        colonne: indicatif-imparfait-plus-que-parfait
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["étais", "étais", "était", "étions", "étiez", "étaient"]
+      indicatif-plus-que-parfait:
+        colonne: indicatif-imparfait-plus-que-parfait
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["avais été", "avais été", "avait été", "avions été", "aviez été", "avaient été"]
+      indicatif-futur-simple:
+        colonne: indicatif-futur-simple-futur-anterieur
+        pronoms: ["je", "tu", "il", "nous", "vous", "ils"]
+        formes: ["serai", "seras", "sera", "serons", "serez", "seront"]
+      indicatif-futur-anterieur:
+        colonne: indicatif-futur-simple-futur-anterieur
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["aurai été", "auras été", "aura été", "aurons été", "aurez été", "auront été"]
+      indicatif-conditionnel-present:
+        colonne: indicatif-conditionnel-present-passe
+        pronoms: ["je", "tu", "il", "nous", "vous", "ils"]
+        formes: ["serais", "serais", "serait", "serions", "seriez", "seraient"]
+      indicatif-conditionnel-passe:
+        colonne: indicatif-conditionnel-present-passe
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["aurais été", "aurais été", "aurait été", "aurions été", "auriez été", "auraient été"]
+    participe_passe: ["été"]
+    sha256_canonique: a8e2b3c14057c38fb6ca50a0638392c810d92d2898753c2732eefa601d9a1b60
+  - verbe: "Aimer"
+    url: "https://usito.usherbrooke.ca/d%C3%A9finitions/aimer"
+    consulte_le: "2026-12-01"
+    temps:
+      indicatif-present:
+        colonne: indicatif-present-passe-compose
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["aime", "aimes", "aime", "aimons", "aimez", "aiment"]
+      indicatif-passe-compose:
+        colonne: indicatif-present-passe-compose
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["ai aimé", "as aimé", "a aimé", "avons aimé", "avez aimé", "ont aimé"]
+      indicatif-imparfait:
+        colonne: indicatif-imparfait-plus-que-parfait
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["aimais", "aimais", "aimait", "aimions", "aimiez", "aimaient"]
+      indicatif-plus-que-parfait:
+        colonne: indicatif-imparfait-plus-que-parfait
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["avais aimé", "avais aimé", "avait aimé", "avions aimé", "aviez aimé", "avaient aimé"]
+      indicatif-futur-simple:
+        colonne: indicatif-futur-simple-futur-anterieur
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["aimerai", "aimeras", "aimera", "aimerons", "aimerez", "aimeront"]
+      indicatif-futur-anterieur:
+        colonne: indicatif-futur-simple-futur-anterieur
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["aurai aimé", "auras aimé", "aura aimé", "aurons aimé", "aurez aimé", "auront aimé"]
+      indicatif-conditionnel-present:
+        colonne: indicatif-conditionnel-present-passe
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["aimerais", "aimerais", "aimerait", "aimerions", "aimeriez", "aimeraient"]
+      indicatif-conditionnel-passe:
+        colonne: indicatif-conditionnel-present-passe
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["aurais aimé", "aurais aimé", "aurait aimé", "aurions aimé", "auriez aimé", "auraient aimé"]
+    participe_passe: ["aimé", "aimés", "aimée", "aimées"]
+    sha256_canonique: d86554fe5c7081a789870040033a37685b8193d570d4a7212eda26b0b235d8a4
+  - verbe: "Manger"
+    url: "https://usito.usherbrooke.ca/d%C3%A9finitions/manger_1"
+    consulte_le: "2026-12-01"
+    temps:
+      indicatif-present:
+        colonne: indicatif-present-passe-compose
+        pronoms: ["je", "tu", "il", "nous", "vous", "ils"]
+        formes: ["mange", "manges", "mange", "mangeons", "mangez", "mangent"]
+      indicatif-passe-compose:
+        colonne: indicatif-present-passe-compose
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["ai mangé", "as mangé", "a mangé", "avons mangé", "avez mangé", "ont mangé"]
+      indicatif-imparfait:
+        colonne: indicatif-imparfait-plus-que-parfait
+        pronoms: ["je", "tu", "il", "nous", "vous", "ils"]
+        formes: ["mangeais", "mangeais", "mangeait", "mangions", "mangiez", "mangeaient"]
+      indicatif-plus-que-parfait:
+        colonne: indicatif-imparfait-plus-que-parfait
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["avais mangé", "avais mangé", "avait mangé", "avions mangé", "aviez mangé", "avaient mangé"]
+      indicatif-futur-simple:
+        colonne: indicatif-futur-simple-futur-anterieur
+        pronoms: ["je", "tu", "il", "nous", "vous", "ils"]
+        formes: ["mangerai", "mangeras", "mangera", "mangerons", "mangerez", "mangeront"]
+      indicatif-futur-anterieur:
+        colonne: indicatif-futur-simple-futur-anterieur
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["aurai mangé", "auras mangé", "aura mangé", "aurons mangé", "aurez mangé", "auront mangé"]
+      indicatif-conditionnel-present:
+        colonne: indicatif-conditionnel-present-passe
+        pronoms: ["je", "tu", "il", "nous", "vous", "ils"]
+        formes: ["mangerais", "mangerais", "mangerait", "mangerions", "mangeriez", "mangeraient"]
+      indicatif-conditionnel-passe:
+        colonne: indicatif-conditionnel-present-passe
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["aurais mangé", "aurais mangé", "aurait mangé", "aurions mangé", "auriez mangé", "auraient mangé"]
+    participe_passe: ["mangé", "mangés", "mangée", "mangées"]
+    sha256_canonique: 1271157a54a718824b5ce8eaffdf9e2b3a6ef33868ae068e8e0b37f53d75785b
+  - verbe: "Commencer"
+    url: "https://usito.usherbrooke.ca/d%C3%A9finitions/commencer"
+    consulte_le: "2026-12-01"
+    temps:
+      indicatif-present:
+        colonne: indicatif-present-passe-compose
+        pronoms: ["je", "tu", "il", "nous", "vous", "ils"]
+        formes: ["commence", "commences", "commence", "commençons", "commencez", "commencent"]
+      indicatif-passe-compose:
+        colonne: indicatif-present-passe-compose
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["ai commencé", "as commencé", "a commencé", "avons commencé", "avez commencé", "ont commencé"]
+      indicatif-imparfait:
+        colonne: indicatif-imparfait-plus-que-parfait
+        pronoms: ["je", "tu", "il", "nous", "vous", "ils"]
+        formes: ["commençais", "commençais", "commençait", "commencions", "commenciez", "commençaient"]
+      indicatif-plus-que-parfait:
+        colonne: indicatif-imparfait-plus-que-parfait
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["avais commencé", "avais commencé", "avait commencé", "avions commencé", "aviez commencé", "avaient commencé"]
+      indicatif-futur-simple:
+        colonne: indicatif-futur-simple-futur-anterieur
+        pronoms: ["je", "tu", "il", "nous", "vous", "ils"]
+        formes: ["commencerai", "commenceras", "commencera", "commencerons", "commencerez", "commenceront"]
+      indicatif-futur-anterieur:
+        colonne: indicatif-futur-simple-futur-anterieur
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["aurai commencé", "auras commencé", "aura commencé", "aurons commencé", "aurez commencé", "auront commencé"]
+      indicatif-conditionnel-present:
+        colonne: indicatif-conditionnel-present-passe
+        pronoms: ["je", "tu", "il", "nous", "vous", "ils"]
+        formes: ["commencerais", "commencerais", "commencerait", "commencerions", "commenceriez", "commenceraient"]
+      indicatif-conditionnel-passe:
+        colonne: indicatif-conditionnel-present-passe
+        pronoms: ["j'", "tu", "il", "nous", "vous", "ils"]
+        formes: ["aurais commencé", "aurais commencé", "aurait commencé", "aurions commencé", "auriez commencé", "auraient commencé"]
+    participe_passe: ["commencé", "commencés", "commencée", "commencées"]
+    sha256_canonique: ec23f2982f6a9c0a3ffbc4749d8f82fb78f0242916b2aefa3377636754b51514

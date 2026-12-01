@@ -1,5 +1,5 @@
 import type { Objective } from "@mon-prof/curriculum";
-import { generateExercise } from "@mon-prof/exercises";
+import { CONJUGATION_CHOICES, type FrenchBank, generateExercise } from "@mon-prof/exercises";
 import { describeVisual, parseVisual, VISUAL_DESCRIPTIONS, VisualSpec } from "@mon-prof/visuals";
 import { z } from "zod";
 import { addDays, daysBetween, formatDateFr, formatDaysFromNow, isIsoDate } from "./calendar";
@@ -78,6 +78,10 @@ export const TOOL_SCHEMAS = {
       .regex(/^[\p{L}' -]{2,30}$/u, "quelques mots, sans chiffres (ex. « cartes Pokémon »)")
       .optional()
       .describe("Objets au pluriel tirés des intérêts de l'enfant, pour une situation (ex. « cartes Pokémon »)."),
+    temps: z
+      .enum(CONJUGATION_CHOICES)
+      .optional()
+      .describe("Conjugaison seulement : le temps choisi avec l'enfant (sinon, le code le choisit selon le niveau)."),
   }),
   montrer_aide_visuelle: z.strictObject({}),
   afficher_visuel: z.strictObject({ visuel: VisualSpec }),
@@ -101,7 +105,7 @@ const TOOL_DESCRIPTIONS: Record<ToolName, string> = {
   terminer_seance:
     "Termine la séance. Ton au revoir : un progrès réel de la séance, puis un avant-goût de la prochaine fois.",
   proposer_exercice:
-    "Le code génère un exercice pour un objectif de la liste « Exercices offerts », l'affiche au tableau avec un pavé numérique, et vérifiera chaque réponse.",
+    "Le code génère un exercice pour un objectif de la liste « Exercices offerts » (mathématique ou français), l'affiche au tableau avec le pavé, des boutons ou un clavier, et vérifiera chaque réponse.",
   montrer_aide_visuelle:
     "Montre au tableau le visuel d'aide de l'exercice en cours (mêmes nombres, sans la réponse).",
   afficher_visuel: `Dessine un visuel au tableau, quand tu expliques ou que l'enfant a besoin de voir. Types : ${Object.entries(
@@ -170,6 +174,8 @@ export interface ToolEnv {
   child: { prenom: string; fille: boolean };
   /** Graine d'un nouvel exercice (fixe dans les tests). */
   newSeed: () => number;
+  /** Données de français validées de l'année (mots de la liste, conjugaisons) ; null si aucune. */
+  francais?: FrenchBank | null;
 }
 
 /** Événement montré à l'écran (sans contenu sensible : jamais le texte d'une alerte). */
@@ -187,9 +193,11 @@ export type ToolEvent =
       id: string;
       consigne: string;
       enonce: string;
-      saisie: "pave" | "fraction" | "choix";
+      saisie: "pave" | "fraction" | "choix" | "texte";
       choix: string[] | null;
       niveau: 1 | 2 | 3;
+      /** Dictée : le tableau a un bouton 🔊 qui fait entendre le mot. */
+      ecoute: boolean;
     }
   | { kind: "visuel"; spec: VisualSpec; description: string }
   | { kind: "refus"; erreur: string };
@@ -421,7 +429,8 @@ export async function executeTool(
 
     case "proposer_exercice": {
       const args = TOOL_SCHEMAS.proposer_exercice.parse(parsed.data);
-      const family = practiceFor(env.catalog, args.objectif);
+      const francais = env.francais ?? null;
+      const family = practiceFor(env.catalog, args.objectif, francais);
       if (family === null) {
         return refuse(
           state,
@@ -431,8 +440,16 @@ export async function executeTool(
       const niveau = args.niveau ?? recommendedLevel(state, args.objectif);
       const theme = family.theme && args.theme !== undefined ? { objets: args.theme, prenom: env.child.prenom, fille: env.child.fille } : null;
       const graine = env.newSeed();
-      const exercise = generateExercise({ objectif: args.objectif, niveau, graine, theme });
-      if (exercise === null) return refuse(state, `Aucun exercice pour ${args.objectif}.`);
+      const exercise = generateExercise({ objectif: args.objectif, niveau, graine, theme, francais, temps: args.temps ?? null });
+      const matiere = env.catalog.find((o) => o.id === args.objectif)?.matiere ?? "mathematique";
+      if (exercise === null) {
+        return refuse(
+          state,
+          args.temps !== undefined
+            ? `Le temps ${args.temps} n'est pas au programme de l'année pour ces verbes. Choisis un autre temps ou laisse le code choisir.`
+            : `Aucun exercice pour ${args.objectif}.`,
+        );
+      }
       const id = await env.store.saveExercise({
         objectif: exercise.objectif,
         famille: exercise.famille,
@@ -448,8 +465,9 @@ export async function executeTool(
           exercice: { consigne: exercise.consigne, au_tableau: exercise.enonce, saisie: exercise.saisie },
           niveau,
           visuel_d_aide: exercise.visuel !== null ? describeVisual(exercise.visuel) : null,
-          rappel:
-            "Le tableau montre l'exercice et le pavé. Dis la consigne simplement, pour l'oreille. Tu ne connais pas la réponse : le code la vérifie.",
+          rappel: `Le tableau montre l'exercice et la zone de réponse. Dis la consigne simplement, pour l'oreille. Tu ne connais pas la réponse : le code la vérifie.${
+            exercise.aDire !== undefined ? " Dictée : le tableau fait entendre le mot. Ne le dis pas, ne l'épelle pas." : ""
+          }`,
         },
         ok: true,
         needsFollowUp: true,
@@ -461,15 +479,16 @@ export async function executeTool(
           saisie: exercise.saisie,
           choix: snapshot.choix,
           niveau,
+          ecoute: exercise.aDire !== undefined,
         },
         // L'objectif de l'exercice devient la notion en cours (pas besoin de choisir_notion).
-        state: { ...state, exercise: snapshot, focus: { matiere: "mathematique", objectifs: [args.objectif] } },
+        state: { ...state, exercise: snapshot, focus: { matiere, objectifs: [args.objectif] } },
       };
     }
 
     case "montrer_aide_visuelle": {
       if (state.exercise === null) return refuse(state, "Aucun exercice en cours : crée un visuel avec afficher_visuel.");
-      const visual = exerciseVisual(state.exercise);
+      const visual = exerciseVisual(state.exercise, env.francais ?? null);
       if (visual === null) return refuse(state, "Cet exercice n'a pas de visuel d'aide : crée-en un avec afficher_visuel.");
       const description = describeVisual(visual);
       return {

@@ -1,6 +1,7 @@
 import { parseVisual, type VisualSpec } from "@mon-prof/visuals";
-import { answerText, checkAnswer, type CheckResult } from "./answers";
-import { type Exercise, type FamilyId, familyForObjective, type Level, type Theme } from "./families";
+import { answerText, checkAnswer, type CheckResult, normalizeWord } from "./answers";
+import { type ConjugationChoice, type Exercise, type FamilyId, familyForObjective, type FrenchBank, type Level, type Theme } from "./families";
+import { MissingFrenchData } from "./francais";
 import { createRng } from "./rng";
 
 /** Exercice prêt à montrer : visuel validé, bonne réponse écrite. */
@@ -15,15 +16,32 @@ export interface ReadyExercise extends Omit<Exercise, "visuel"> {
  * Génère un exercice pour un objectif officiel. Rend null si aucune famille ne couvre
  * cet objectif. La même graine donne toujours le même exercice.
  */
-export function generateExercise(args: { objectif: string; niveau: Level; graine: number; theme?: Theme | null }): ReadyExercise | null {
+export function generateExercise(args: {
+  objectif: string;
+  niveau: Level;
+  graine: number;
+  theme?: Theme | null;
+  /** Données de français de l'année (obligatoires pour les familles de français). */
+  francais?: FrenchBank | null;
+  /** Conjugaison : temps demandé. */
+  temps?: ConjugationChoice | null;
+}): ReadyExercise | null {
   const family = familyForObjective(args.objectif);
   if (family === null) return null;
-  const exercise = family.generate({
-    objectif: args.objectif,
-    niveau: args.niveau,
-    rng: createRng(args.graine),
-    theme: family.theme ? (args.theme ?? null) : null,
-  });
+  let exercise: Exercise;
+  try {
+    exercise = family.generate({
+      objectif: args.objectif,
+      niveau: args.niveau,
+      rng: createRng(args.graine),
+      theme: family.theme ? (args.theme ?? null) : null,
+      francais: family.francais ? (args.francais ?? null) : null,
+      temps: args.temps ?? null,
+    });
+  } catch (error) {
+    if (error instanceof MissingFrenchData) return null;
+    throw error;
+  }
   let visuel: VisualSpec | null = null;
   if (exercise.visuel !== null) {
     const parsed = parseVisual(exercise.visuel);
@@ -32,7 +50,11 @@ export function generateExercise(args: { objectif: string; niveau: Level; graine
   }
   // Une « erreur connue » ne peut jamais être la bonne réponse.
   const answer = exercise.reponse;
-  const erreursConnues = exercise.erreursConnues.filter((e) => answer.kind !== "nombre" || e.centiemes !== answer.centiemes);
+  const erreursConnues = exercise.erreursConnues.filter((e) => {
+    if (answer.kind === "nombre") return e.centiemes !== answer.centiemes;
+    if (answer.kind === "mot") return e.texte === undefined || !answer.attendus.some((a) => normalizeWord(a) === normalizeWord(e.texte ?? ""));
+    return true;
+  });
   return { ...exercise, erreursConnues, graine: args.graine, visuel, reponseTexte: answerText(answer) };
 }
 

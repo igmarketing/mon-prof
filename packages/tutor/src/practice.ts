@@ -1,5 +1,14 @@
 import type { Objective } from "@mon-prof/curriculum";
-import { type CheckResult, checkExercise, FAMILIES, familyForObjective, generateExercise, type ReadyExercise } from "@mon-prof/exercises";
+import {
+  type CheckResult,
+  checkExercise,
+  FAMILIES,
+  familyForObjective,
+  type FrenchBank,
+  frenchFamilyReady,
+  generateExercise,
+  type ReadyExercise,
+} from "@mon-prof/exercises";
 import type { VisualSpec } from "@mon-prof/visuals";
 import type { ExerciseSnapshot, SessionState } from "./state";
 
@@ -35,6 +44,10 @@ export function snapshotOf(id: string, exercise: ReadyExercise, theme: ExerciseS
     saisie: exercise.saisie,
     choix: exercise.reponse.kind === "choix" ? exercise.reponse.options : null,
     reponseTexte: exercise.reponseTexte,
+    reponse: exercise.reponse,
+    erreursConnues: exercise.erreursConnues,
+    visuel: exercise.visuel,
+    ...(exercise.aDire !== undefined ? { aDire: exercise.aDire } : {}),
     aVisuel: exercise.visuel !== null,
     tentatives: 0,
     resolu: false,
@@ -43,18 +56,30 @@ export function snapshotOf(id: string, exercise: ReadyExercise, theme: ExerciseS
 }
 
 /** Régénère l'exercice en cours à partir de sa graine (mêmes nombres, même réponse). */
-export function regenerate(snapshot: ExerciseSnapshot): ReadyExercise | null {
+export function regenerate(snapshot: ExerciseSnapshot, francais: FrenchBank | null = null): ReadyExercise | null {
   return generateExercise({
     objectif: snapshot.objectif,
     niveau: snapshot.niveau,
     graine: snapshot.graine,
     theme: snapshot.theme,
+    francais,
   });
 }
 
+/** Réponse, erreurs connues et visuel de l'exercice en cours (régénérés pour un ancien exercice). */
+function storedExercise(
+  snapshot: ExerciseSnapshot,
+  francais: FrenchBank | null,
+): Pick<ReadyExercise, "reponse" | "erreursConnues" | "visuel"> | null {
+  if (snapshot.reponse !== undefined) {
+    return { reponse: snapshot.reponse, erreursConnues: snapshot.erreursConnues ?? [], visuel: snapshot.visuel ?? null };
+  }
+  return regenerate(snapshot, francais);
+}
+
 /** Visuel d'aide de l'exercice en cours. */
-export function exerciseVisual(snapshot: ExerciseSnapshot): VisualSpec | null {
-  return regenerate(snapshot)?.visuel ?? null;
+export function exerciseVisual(snapshot: ExerciseSnapshot, francais: FrenchBank | null = null): VisualSpec | null {
+  return storedExercise(snapshot, francais)?.visuel ?? null;
 }
 
 /**
@@ -79,10 +104,10 @@ export interface AppliedAnswer {
  * de suite, niveau). Rend null s'il n'y a pas d'exercice, s'il est déjà réussi, ou si la
  * réponse est illisible (le message est alors traité comme un message ordinaire).
  */
-export function applyAnswer(state: SessionState, raw: string): AppliedAnswer | null {
+export function applyAnswer(state: SessionState, raw: string, francais: FrenchBank | null = null): AppliedAnswer | null {
   const snapshot = state.exercise;
   if (snapshot === null || snapshot.resolu) return null;
-  const exercise = regenerate(snapshot);
+  const exercise = storedExercise(snapshot, francais);
   if (exercise === null) return null;
   const result = checkExercise(exercise, raw);
   if (result.statut === "illisible") return null;
@@ -118,6 +143,10 @@ export function renderExercise(state: SessionState, justAnswered: boolean): stri
     `- ${family?.titre ?? ex.famille}, niveau ${ex.niveau} [${ex.objectif}].`,
     `- Consigne : « ${ex.consigne} » Au tableau : « ${ex.enonce} ».`,
     ex.choix !== null ? `- Choix offerts : ${ex.choix.join(" / ")}.` : null,
+    ex.saisie === "texte" ? "- L'enfant écrit sa réponse au clavier du tableau (le code accepte la graphie rectifiée)." : null,
+    ex.aDire !== undefined
+      ? "- Dictée : le tableau fait entendre le mot (bouton 🔊). Tu ne connais pas le mot : ne le dis pas, ne l'épelle pas, ne le devine pas."
+      : null,
     `- Visuel d'aide : ${ex.aVisuel ? "disponible (outil montrer_aide_visuelle)" : "aucun pour cet exercice ; crée-en un avec afficher_visuel"}.`,
     `- Essais : ${ex.tentatives}.${ex.resolu ? " Réussi." : ""}`,
   ];
@@ -139,9 +168,13 @@ export function renderExercise(state: SessionState, justAnswered: boolean): stri
 }
 
 /** Section « Exercices offerts » : objectifs validés de l'année pour lesquels le code génère des exercices. */
-export function renderOfferedExercises(catalog: readonly Objective[], examObjectives: ReadonlySet<string>): string[] {
+export function renderOfferedExercises(
+  catalog: readonly Objective[],
+  examObjectives: ReadonlySet<string>,
+  francais: FrenchBank | null = null,
+): string[] {
   const byId = new Map(catalog.map((o) => [o.id, o]));
-  const offered = FAMILIES.flatMap((family) =>
+  const offered = FAMILIES.filter((family) => frenchFamilyReady(family, francais)).flatMap((family) =>
     family.objectifs
       .filter((id) => byId.has(id))
       .map((id) => ({ id, family, objective: byId.get(id) as Objective, exam: examObjectives.has(id) })),
@@ -160,7 +193,8 @@ export function renderOfferedExercises(catalog: readonly Objective[], examObject
 }
 
 /** Famille disponible pour un objectif du catalogue de l'enfant. */
-export function practiceFor(catalog: readonly Objective[], objectif: string) {
+export function practiceFor(catalog: readonly Objective[], objectif: string, francais: FrenchBank | null = null) {
   if (!catalog.some((o) => o.id === objectif)) return null;
-  return familyForObjective(objectif);
+  const family = familyForObjective(objectif);
+  return family !== null && frenchFamilyReady(family, francais) ? family : null;
 }

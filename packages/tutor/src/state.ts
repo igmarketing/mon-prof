@@ -1,3 +1,4 @@
+import { VisualSpec } from "@mon-prof/visuals";
 import { z } from "zod";
 
 /**
@@ -22,6 +23,19 @@ export type DetourCategory = z.infer<typeof DetourCategory>;
 
 export const Level = z.union([z.literal(1), z.literal(2), z.literal(3)]);
 
+/** Bonne réponse gardée avec l'exercice (même forme que `ExpectedAnswer` du paquet exercises). */
+const StoredAnswer = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("nombre"), centiemes: z.number().int() }),
+  z.object({ kind: z.literal("fraction"), num: z.number().int(), den: z.number().int(), equivalentes: z.boolean() }),
+  z.object({
+    kind: z.literal("choix"),
+    options: z.array(z.string()).min(1),
+    correct: z.number().int().min(0),
+    valeurs: z.array(z.number().nullable()).optional(),
+  }),
+  z.object({ kind: z.literal("mot"), attendus: z.array(z.string()).min(1) }),
+]);
+
 /** Ce que le code garde de l'exercice en cours. La bonne réponse n'est montrée au prof qu'après deux essais ratés. */
 export const ExerciseSnapshot = z.object({
   id: z.string(),
@@ -32,9 +46,20 @@ export const ExerciseSnapshot = z.object({
   theme: z.object({ objets: z.string(), prenom: z.string(), fille: z.boolean() }).nullable(),
   consigne: z.string(),
   enonce: z.string(),
-  saisie: z.enum(["pave", "fraction", "choix"]),
+  saisie: z.enum(["pave", "fraction", "choix", "texte"]),
   choix: z.array(z.string()).nullable(),
   reponseTexte: z.string(),
+  /**
+   * Réponse, erreurs connues et visuel gardés avec l'exercice : la vérification ne dépend plus
+   * d'une régénération (les données de français peuvent changer). Absents des anciens exercices.
+   */
+  reponse: StoredAnswer.optional(),
+  erreursConnues: z
+    .array(z.object({ centiemes: z.number().int().optional(), texte: z.string().optional(), remarque: z.string() }))
+    .optional(),
+  visuel: VisualSpec.nullable().optional(),
+  /** Dictée : ce que la voix dit. Jamais envoyé au modèle ni affiché. */
+  aDire: z.string().optional(),
   aVisuel: z.boolean(),
   tentatives: z.number().int().min(0),
   resolu: z.boolean(),

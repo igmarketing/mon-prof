@@ -139,6 +139,96 @@ export const Suite = z
   })
   .refine((s) => s.termes.filter((t) => t !== null).length >= 3, "au moins 3 termes connus");
 
+// ------------------------------------------------------------------ français (phase 4, étape 3)
+
+/** Texte en français : lettres, apostrophes, traits d'union, espaces. */
+/** Texte court autour d'un mot : lettres, apostrophes, espaces, traits d'union, soulignés (« ___ » = mot à trouver). */
+const FrenchLabel = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .regex(/^[\p{L}'’ _,/-]*$/u, "lettres, apostrophes, espaces, traits d'union et soulignés seulement");
+
+const FrenchText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .min(1)
+    .max(max)
+    .regex(/^[\p{L}'’ -]+$/u, "lettres, apostrophes, traits d'union et espaces seulement");
+
+export const WORD_CLASSES = ["nom", "adjectif", "verbe", "adverbe", "déterminant", "pronom"] as const;
+
+/** Un mot à ranger dans la boîte de sa classe. */
+export const BoitesClasses = z
+  .strictObject({
+    type: z.literal("boites_classes"),
+    mot: FrenchText(30),
+    boites: z.array(z.enum(WORD_CLASSES)).min(2).max(4),
+    /** Boîte où le mot est déjà rangé (correction), ou null. */
+    rangeDans: z.number().int().min(0).nullable().default(null),
+  })
+  .refine((b) => b.rangeDans === null || b.rangeDans < b.boites.length, "boîte inexistante")
+  .refine((b) => new Set(b.boites).size === b.boites.length, "boîtes en double");
+
+/** Un mot sur une étiquette, avec un mot avant ou après (ex. « ___ chapeau ») et une partie surlignée. */
+export const EtiquetteMot = z
+  .strictObject({
+    type: z.literal("etiquette_mot"),
+    avant: FrenchLabel(20).optional(),
+    mot: FrenchText(30),
+    apres: FrenchLabel(20).optional(),
+    /** Lettres surlignées dans le mot (ex. la finale « eau »). */
+    surligne: z.strictObject({ debut: z.number().int().min(0), fin: z.number().int().min(1) }).optional(),
+  })
+  .refine((e) => e.surligne === undefined || (e.surligne.debut < e.surligne.fin && e.surligne.fin <= e.mot.length), "lettres surlignées hors du mot");
+
+/** Cases de lettres : lettre montrée ou case vide (dictée, mot à compléter). */
+export const MotATrous = z.strictObject({
+  type: z.literal("mot_a_trous"),
+  cases: z
+    .array(z.string().regex(/^[\p{L}'’-]$/u, "une lettre par case").nullable())
+    .min(1)
+    .max(20),
+});
+
+/** Tableau de conjugaison d'un temps : pronoms et formes, case à trouver vide. */
+export const TableauConjugaison = z.strictObject({
+  type: z.literal("tableau_conjugaison"),
+  verbe: FrenchText(20),
+  temps: FrenchLabel(40).pipe(z.string().min(1)),
+  lignes: z
+    .array(
+      z.strictObject({
+        pronom: FrenchLabel(12).pipe(z.string().min(1)),
+        forme: FrenchText(30).nullable(),
+        surligne: z.boolean().default(false),
+      }),
+    )
+    .min(1)
+    .max(6),
+});
+
+/** Chaîne d'accords : flèches du donneur (nom) vers ses receveurs (déterminant, adjectif). */
+export const ChaineAccords = z
+  .strictObject({
+    type: z.literal("chaine_accords"),
+    mots: z
+      .array(
+        z.strictObject({
+          texte: FrenchLabel(25).pipe(z.string().min(1)),
+          role: z.enum(["donneur", "receveur", "autre"]),
+        }),
+      )
+      .min(2)
+      .max(6),
+    /** Genre et nombre transmis (ex. « masculin pluriel »). */
+    trait: FrenchLabel(30).optional(),
+  })
+  .refine((c) => c.mots.filter((m) => m.role === "donneur").length === 1, "un seul donneur")
+  .refine((c) => c.mots.some((m) => m.role === "receveur"), "au moins un receveur");
+
 export const VisualSpec = z.discriminatedUnion("type", [
   CadresDix,
   DroiteNumerique,
@@ -150,6 +240,11 @@ export const VisualSpec = z.discriminatedUnion("type", [
   FractionCollection,
   GrilleCent,
   Suite,
+  BoitesClasses,
+  EtiquetteMot,
+  MotATrous,
+  TableauConjugaison,
+  ChaineAccords,
 ]);
 export type VisualSpec = z.infer<typeof VisualSpec>;
 export type VisualSpecInput = z.input<typeof VisualSpec>;
@@ -166,6 +261,11 @@ export const VISUAL_TYPES: VisualType[] = [
   "fraction_collection",
   "grille_cent",
   "suite",
+  "boites_classes",
+  "etiquette_mot",
+  "mot_a_trous",
+  "tableau_conjugaison",
+  "chaine_accords",
 ];
 
 /** Ce que chaque visuel montre, pour le prof (consignes et description de l'outil). */
@@ -180,6 +280,11 @@ export const VISUAL_DESCRIPTIONS: Record<VisualType, string> = {
   fraction_collection: "groupe d'objets dont certains sont colorés (fraction d'un groupe)",
   grille_cent: "grille de cent cases, certaines colorées (dixièmes et centièmes)",
   suite: "suite de nombres en cases, avec la case à trouver et, au besoin, les écarts",
+  boites_classes: "un mot et des boîtes de classes (nom, adjectif, verbe…) où le ranger",
+  etiquette_mot: "un mot sur une étiquette, avec un mot avant ou après (« ___ chapeau ») et des lettres surlignées (ex. une finale)",
+  mot_a_trous: "les lettres d'un mot en cases, certaines vides (orthographe, dictée)",
+  tableau_conjugaison: "tableau d'un temps de conjugaison (pronoms et formes), case à trouver vide, ligne surlignée",
+  chaine_accords: "groupe de mots avec des flèches du nom (donneur) vers le déterminant et l'adjectif (receveurs), et le genre et le nombre transmis",
 };
 
 /** Valide une description de visuel ; rend le visuel ou les erreurs lisibles. */

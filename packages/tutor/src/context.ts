@@ -1,4 +1,5 @@
 import type { Objective } from "@mon-prof/curriculum";
+import type { FrenchBank } from "@mon-prof/exercises";
 import { daysBetween, formatDateFr, formatDaysFromNow, quebecTime, schoolYearOf } from "./calendar";
 import { type ChildSheet, renderChildSheet } from "./child";
 import { renderObjective } from "./objectives";
@@ -56,6 +57,8 @@ export interface TurnContextInput {
   focus: Objective[];
   /** Objectifs validés de l'année (pour la liste des exercices offerts). */
   catalog: readonly Objective[];
+  /** Données de français validées de l'année (exercices de français offerts seulement si présentes). */
+  francais?: FrenchBank | null;
   /** L'enfant vient de répondre à l'exercice en cours (vérifié par le code avant ce tour). */
   justAnswered: boolean;
   /** Faits de progrès calculés par le code (vide tant que les exercices n'existent pas). */
@@ -118,7 +121,7 @@ export function renderSessionContext(input: TurnContextInput): string {
   }
 
   const examObjectives = new Set(input.exams.flatMap((e) => e.objectifs.map((o) => o.id)));
-  lines.push(...renderOfferedExercises(input.catalog, examObjectives));
+  lines.push(...renderOfferedExercises(input.catalog, examObjectives, input.francais ?? null));
 
   lines.push(
     "",

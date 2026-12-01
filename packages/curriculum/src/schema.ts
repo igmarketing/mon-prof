@@ -191,3 +191,45 @@ export const SpellingListFile = z.strictObject({
   ),
 });
 export type SpellingListFile = z.infer<typeof SpellingListFile>;
+
+// ------------------------------------------------------------------ formes conjuguées (Usito)
+
+/** Clés des temps : chaque temps simple et son temps composé, rattachés à une colonne de l'annexe 8. */
+export const CONJUGATION_TENSES = [
+  "indicatif-present",
+  "indicatif-passe-compose",
+  "indicatif-imparfait",
+  "indicatif-plus-que-parfait",
+  "indicatif-futur-simple",
+  "indicatif-futur-anterieur",
+  "indicatif-conditionnel-present",
+  "indicatif-conditionnel-passe",
+] as const;
+export const ConjugationTense = z.enum(CONJUGATION_TENSES);
+export type ConjugationTense = z.infer<typeof ConjugationTense>;
+
+export const ConjugationFile = z.strictObject({
+  type: z.literal("conjugaisons"),
+  document: NonEmpty,
+  validation: Validation,
+  verbes: z
+    .array(
+      z.strictObject({
+        verbe: NonEmpty,
+        url: z.url(),
+        consulte_le: IsoDate,
+        temps: z.partialRecord(
+          ConjugationTense,
+          z.strictObject({
+            colonne: z.string().regex(/^[a-z-]+$/),
+            pronoms: z.array(NonEmpty).length(6),
+            formes: z.array(NonEmpty).length(6),
+          }),
+        ),
+        participe_passe: z.array(NonEmpty).min(1).max(4),
+        sha256_canonique: Sha256,
+      }),
+    )
+    .min(1),
+});
+export type ConjugationFile = z.infer<typeof ConjugationFile>;

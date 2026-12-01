@@ -1,4 +1,12 @@
-import { type Curriculum, type Grade, loadCurriculum, type Objective, objectivesForGrade } from "@mon-prof/curriculum";
+import {
+  type Curriculum,
+  type FrenchData,
+  frenchDataForGrade,
+  type Grade,
+  loadCurriculum,
+  type Objective,
+  objectivesForGrade,
+} from "@mon-prof/curriculum";
 import { loadInstructions } from "@mon-prof/tutor";
 import { curriculumDir, tutorConsignesDir } from "../paths";
 
@@ -11,6 +19,7 @@ import { curriculumDir, tutorConsignesDir } from "../paths";
 interface TutorResourcesCache {
   curriculum: Curriculum;
   catalogs: Map<Grade, Objective[]>;
+  french: Map<Grade, FrenchData>;
   instructions: string;
 }
 
@@ -21,6 +30,7 @@ function cache(): TutorResourcesCache {
     store.__monProfTutor = {
       curriculum: loadCurriculum(curriculumDir()),
       catalogs: new Map(),
+      french: new Map(),
       instructions: loadInstructions(tutorConsignesDir()),
     };
   }
@@ -46,6 +56,23 @@ export function catalogFor(grade: Grade | null): Objective[] {
     c.catalogs.set(grade, catalog);
   }
   return catalog;
+}
+
+/**
+ * Données de français validées de l'année (mots de la liste orthographique, conjugaisons
+ * d'Usito), ou null s'il n'y en a pas : les exercices de français ne sont alors pas offerts.
+ */
+export function frenchFor(grade: Grade | null): FrenchData | null {
+  if (grade === null) {
+    return null;
+  }
+  const c = cache();
+  let data = c.french.get(grade);
+  if (data === undefined) {
+    data = frenchDataForGrade(c.curriculum, grade);
+    c.french.set(grade, data);
+  }
+  return data.mots.length > 0 || data.verbes.length > 0 ? data : null;
 }
 
 /** Niveau du profil (1 à 6) → année du programme (« 1re », « 4e »). */

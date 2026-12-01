@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 import type { z } from "zod";
 import {
+  ConjugationFile,
   FrenchProgressionFile,
   MathProgressionFile,
   SourcesFile,
@@ -15,7 +16,8 @@ export type CurriculumFile =
   | { path: string; kind: "francais"; data: FrenchProgressionFile }
   | { path: string; kind: "mathematique"; data: MathProgressionFile }
   | { path: string; kind: "verbes-temps"; data: VerbTenseFile }
-  | { path: string; kind: "liste-orthographique"; data: SpellingListFile };
+  | { path: string; kind: "liste-orthographique"; data: SpellingListFile }
+  | { path: string; kind: "conjugaisons"; data: ConjugationFile };
 
 export type Curriculum = {
   root: string;
@@ -80,6 +82,10 @@ export function loadCurriculum(root: string = defaultCurriculumRoot()): Curricul
     } else if (type === "liste-orthographique") {
       const r = SpellingListFile.safeParse(raw);
       if (r.success) files.push({ path: rel, kind: "liste-orthographique", data: r.data });
+      else problems.push(...formatIssues(rel, r.error));
+    } else if (type === "conjugaisons") {
+      const r = ConjugationFile.safeParse(raw);
+      if (r.success) files.push({ path: rel, kind: "conjugaisons", data: r.data });
       else problems.push(...formatIssues(rel, r.error));
     } else {
       problems.push(`${rel} : type de fichier inconnu (${String(type)}, ${String(raw?.matiere)})`);

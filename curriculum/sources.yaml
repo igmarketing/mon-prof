@@ -25,6 +25,15 @@ documents:
     consulte_le: "2026-12-01"
     note: "L’annexe 5 du PDF (p. 150 à 156) renvoie à Usito pour la liste complète de chaque année. Les URL exactes et l’empreinte de chaque liste sont dans orthographe.yaml."
 
+  - id: usito-conjugaisons
+    type: web
+    titre: "Tableaux de conjugaison d’Usito pour les verbes et les temps de l’annexe 8 associés à la 3e et à la 4e année"
+    editeur: "Université de Sherbrooke (Usito)"
+    version: "Contenu Usito consulté le 2026-12-01"
+    url: "https://usito.usherbrooke.ca/"
+    consulte_le: "2026-12-01"
+    note: "L’annexe 8 (p. 173) dit quels verbes et quels temps enseigner ; Usito donne les formes. Choix du parent (1er décembre 2026). L’URL de chaque verbe et l’empreinte de ses formes sont dans conjugaisons.yaml."
+
   - id: mathematique-pfeq
     type: pdf
     titre: "Programme de formation de l’école québécoise – Enseignement primaire – Chapitre 6 : Domaine de la mathématique, de la science et de la technologie (Mathématique)"

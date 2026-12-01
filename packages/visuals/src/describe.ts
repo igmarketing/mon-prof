@@ -59,5 +59,20 @@ export function describeVisual(v: VisualSpec): string {
       return `Grille de cent cases, ${plural(v.colorees, "case colorée", "cases colorées")}.`;
     case "suite":
       return `Suite : ${v.termes.map((t) => (t === null ? "?" : n(t))).join(", ")}.`;
+    case "boites_classes":
+      return `Le mot « ${v.mot} » et les boîtes ${v.boites.join(", ")}${v.rangeDans !== null ? ` ; il est rangé dans la boîte ${v.boites[v.rangeDans] ?? ""}` : ""}.`;
+    case "etiquette_mot":
+      return `Étiquette : ${[v.avant, v.mot, v.apres].filter((x) => x !== undefined && x !== "").join(" ")}${
+        v.surligne ? ` (lettres « ${v.mot.slice(v.surligne.debut, v.surligne.fin)} » surlignées)` : ""
+      }.`;
+    case "mot_a_trous":
+      return `Mot en ${plural(v.cases.length, "case", "cases")} : ${v.cases.map((c) => c ?? "_").join(" ")}.`;
+    case "tableau_conjugaison":
+      return `Conjugaison du verbe ${v.verbe}, ${v.temps} : ${v.lignes.map((l) => `${l.pronom} ${l.forme ?? "?"}`).join(", ")}.`;
+    case "chaine_accords": {
+      const donneur = v.mots.find((m) => m.role === "donneur")?.texte ?? "";
+      const receveurs = v.mots.filter((m) => m.role === "receveur").map((m) => m.texte);
+      return `Chaîne d'accords : le nom « ${donneur} » donne son genre et son nombre${v.trait ? ` (${v.trait})` : ""} à ${receveurs.map((r) => `« ${r} »`).join(" et ")}.`;
+    }
   }
 }

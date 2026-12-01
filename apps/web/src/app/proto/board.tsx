@@ -2,11 +2,12 @@
 
 import type { VisualSpec } from "@mon-prof/visuals";
 import { Visual } from "@mon-prof/visuals/components";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 /**
- * Tableau du prototype (phase 4, étape 2) : l'exercice en cours avec un pavé numérique ou
- * des boutons (colonne de droite), et le visuel du moment (sous l'avatar). Rétroaction immédiate et jamais punitive :
+ * Tableau du prototype (phase 4, étapes 2 et 3) : l'exercice en cours avec un pavé numérique,
+ * des boutons ou un clavier avec les accents (colonne de droite), le bouton 🔊 d'une dictée,
+ * et le visuel du moment (sous l'avatar). Rétroaction immédiate et jamais punitive :
  * vert pour une réussite, orange chaud « Presque ! » pour une erreur, jamais de X rouge.
  * L'écran final viendra avec les enfants (docs/design-ui.md).
  */
@@ -15,9 +16,11 @@ export interface BoardExercise {
   id: string;
   consigne: string;
   enonce: string;
-  saisie: "pave" | "fraction" | "choix";
+  saisie: "pave" | "fraction" | "choix" | "texte";
   choix: string[] | null;
   niveau: 1 | 2 | 3;
+  /** Dictée : bouton 🔊 pour entendre le mot. */
+  ecoute: boolean;
   statut: "attente" | "juste" | "faux";
   tentatives: number;
 }
@@ -99,6 +102,75 @@ function Pad({ fraction, disabled, onSubmit }: { fraction: boolean; disabled: bo
   );
 }
 
+const ACCENTS = ["é", "è", "ê", "ë", "à", "â", "ç", "î", "ï", "ô", "û", "ù", "œ"] as const;
+
+/** Clavier pour écrire un mot (français) : champ sans correcteur, lettres accentuées à un clic. */
+function WordInput({ disabled, onSubmit }: { disabled: boolean; onSubmit: (value: string) => void }) {
+  const [value, setValue] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const insert = (letter: string) => {
+    const el = input.current;
+    const start = el?.selectionStart ?? value.length;
+    const end = el?.selectionEnd ?? value.length;
+    const next = (value.slice(0, start) + letter + value.slice(end)).slice(0, 40);
+    setValue(next);
+    requestAnimationFrame(() => {
+      el?.focus();
+      el?.setSelectionRange(start + letter.length, start + letter.length);
+    });
+  };
+  const submit = () => {
+    if (value.trim() === "" || disabled) return;
+    onSubmit(value.trim());
+    setValue("");
+  };
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit();
+      }}
+    >
+      <div className="flex flex-wrap items-center gap-3">
+        <input
+          ref={input}
+          value={value}
+          onChange={(e) => setValue(e.target.value.slice(0, 40))}
+          lang="fr-CA"
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          aria-label="Ta réponse"
+          placeholder="Écris ici"
+          className="h-14 min-w-0 flex-1 rounded-2xl border-2 border-primary/40 bg-white px-4 text-3xl font-semibold"
+        />
+        <button
+          type="submit"
+          disabled={value.trim() === "" || disabled}
+          className="h-14 rounded-2xl bg-primary px-6 text-lg font-semibold text-white shadow-sm disabled:opacity-40"
+        >
+          OK
+        </button>
+      </div>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Lettres accentuées">
+        {ACCENTS.map((letter) => (
+          <button
+            key={letter}
+            type="button"
+            onClick={() => insert(letter)}
+            aria-label={`Ajouter ${letter}`}
+            className="h-11 w-11 rounded-xl bg-bg text-xl font-semibold shadow-sm active:scale-95"
+          >
+            {letter}
+          </button>
+        ))}
+      </div>
+    </form>
+  );
+}
+
 function Feedback({ exercise }: { exercise: BoardExercise }) {
   if (exercise.statut === "juste") {
     return (
@@ -122,10 +194,13 @@ export function ExerciseCard({
   exercise,
   busy,
   onAnswer,
+  onListen,
 }: {
   exercise: BoardExercise | null;
   busy: boolean;
   onAnswer: (exerciseId: string, value: string) => void;
+  /** Dictée : fait entendre le mot. */
+  onListen: (exerciseId: string) => void;
 }) {
   if (exercise === null) return null;
   return (
@@ -134,9 +209,21 @@ export function ExerciseCard({
         <p className="text-ink-soft">{exercise.consigne}</p>
         <Feedback exercise={exercise} />
       </div>
-      <p className="text-3xl font-semibold leading-snug">{exercise.enonce}</p>
+      {exercise.ecoute ? (
+        <button
+          type="button"
+          onClick={() => onListen(exercise.id)}
+          className="flex h-16 items-center gap-3 self-start rounded-2xl bg-primary/10 px-5 text-2xl font-semibold text-primary shadow-sm active:scale-95"
+        >
+          <span aria-hidden="true">🔊</span> Écouter le mot
+        </button>
+      ) : (
+        <p className="text-3xl font-semibold leading-snug">{exercise.enonce}</p>
+      )}
       {exercise.statut !== "juste" &&
-        (exercise.saisie === "choix" && exercise.choix !== null ? (
+        (exercise.saisie === "texte" ? (
+          <WordInput key={`${exercise.id}-${exercise.tentatives}`} disabled={busy} onSubmit={(value) => onAnswer(exercise.id, value)} />
+        ) : exercise.saisie === "choix" && exercise.choix !== null ? (
           <div className="flex flex-wrap gap-3" role="group" aria-label="Choix de réponse">
             {exercise.choix.map((option) => (
               <button
@@ -170,7 +257,7 @@ export function VisualCard({ visual }: { visual: BoardState["visual"] }) {
       aria-label="Tableau"
       className="flex max-h-[45%] shrink-0 flex-col items-center justify-center overflow-hidden rounded-3xl bg-surface p-4 shadow-sm"
     >
-      <div className="flex w-full max-w-lg justify-center [&>svg]:max-h-[30vh]">
+      <div className="flex w-full max-w-lg justify-center [--visual-max-h:26vh]">
         <Visual spec={visual.spec} />
       </div>
       <figcaption className="sr-only">{visual.description}</figcaption>

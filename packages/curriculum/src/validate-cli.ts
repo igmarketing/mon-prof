@@ -18,6 +18,8 @@ function countItems(f: CurriculumFile): string {
       return Object.entries(f.data.annees)
         .map(([g, l]) => `${g} : ${l?.entrees.length ?? 0} entrées`)
         .join(", ");
+    case "conjugaisons":
+      return `${f.data.verbes.length} verbes conjugués`;
   }
 }
 

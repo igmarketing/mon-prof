@@ -38,6 +38,7 @@ Test fait le 1er décembre 2026 avec la ressource F0 en `canadacentral` (SDK Spe
 - SSML : débit légèrement ralenti par défaut (réglable), courtes pauses après les questions. Avec une voix HD, le ralentissement se fait à la lecture dans le navigateur (voir plus haut).
 - Événements récupérés : **visèmes** (pour la bouche) et **frontières de mots** (pour surligner les sous-titres).
 - **Cache audio** des phrases qui reviennent souvent (« Bravo ! », « On recommence ? »), indexé par texte + voix + débit.
+- **Dictée** (phase 4, étape 3) : le bouton « 🔊 Écouter le mot » du tableau appelle `/api/prof/dictee`, qui synthétise « un piano » avec la voix et le débit du prof de l'enfant. Le mot est lu dans l'état de la séance, côté serveur : il n'est jamais envoyé au navigateur en texte. Un mot de la liste ne coûte qu'une fois par voix (cache en mémoire).
 - **Compteur de caractères** mensuel en base, affiché au parent. À 95 % du quota, bascule automatique sur la voix de secours jusqu'au mois suivant.
 - Le palier F0 limite aussi le nombre de requêtes par minute (valeur à confirmer) : on regroupe par phrase, jamais par mot.
 

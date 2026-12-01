@@ -44,6 +44,8 @@ Les numéros de page sont ceux du PDF (la pagination imprimée diffère de 6).
 
 **Liste orthographique (annexe 5)** : chaque lien « liste complète » du PDF (p. 151 à 156) ouvre une recherche filtrée dans [Usito](https://usito.usherbrooke.ca/mots) (dictionnaire de l'Université de Sherbrooke), liste du MEQ `MEQ_LISTE_PRIMAIRE_03` pour la 3e année, `_04` pour la 4e. Usito donne une entrée par mot **et par classe** (« adulte » adjectif et nom) et ajoute les graphies rectifiées (« boite » à côté de « boîte ») : 454 entrées en 3e (388 graphies distinctes hors rectifications) et 555 en 4e (491). Ces nombres ne recoupent pas exactement les 400 et 500 mots prescrits de la p. 150 : la façon de compter du ministère (homographes, classes) n'est pas précisée. Les listes sont gardées telles qu'Usito les affiche.
 
+**Formes conjuguées** (phase 4, étape 3, choix du parent le 1er décembre 2026) : l'annexe 8 dit quels verbes et quels temps enseigner chaque année, mais pas les formes. Elles sont copiées des pages d'Usito de chaque verbe (`conjugaisons.yaml`), pour les verbes et les temps que l'annexe 8 associe à la 3e ou à la 4e année : avoir, être et aimer (3e), manger et commencer (4e), aux huit temps de l'indicatif enseignés (présent, passé composé, imparfait, plus-que-parfait, futur simple, futur antérieur, conditionnel présent et passé), avec le participe passé. Chaque page a été relue par un sous-agent indépendant (497 valeurs comparées caractère par caractère) ; l'empreinte des formes de chaque verbe est vérifiée par `pnpm curriculum:validate`.
+
 ### Mathématique
 
 - Page du ministère : <https://www.quebec.ca/education/prescolaire-primaire-et-secondaire/programmes-formations-evaluation/programme-formation-ecole-quebecoise/primaire/mathematique>
@@ -78,6 +80,7 @@ curriculum/
         │   ├── elements-verbaux-paraverbaux-non-verbaux.yaml  # p. 120 à 122
         │   ├── outils-soutien-apprentissage.yaml    # p. 123 et 124
         │   ├── verbes-temps.yaml                    # annexe 8, p. 173
+        │   ├── conjugaisons.yaml                    # formes conjuguées d'Usito (verbes de l'annexe 8, 3e et 4e)
         │   └── orthographe.yaml                     # annexe 5 : listes Usito de 3e et 4e année
         └── mathematique-pda/
             ├── arithmetique.yaml                    # p. 5 à 13
@@ -117,6 +120,8 @@ elements:
 - En mathématique (`matiere: mathematique`), la progression suit la légende du PDA : `avec_intervention` (→), `seul_fin_annee` (★), `reutilisation` (case bleue). Les numéros combinent section, numéro et lettre (`A.11.a`) ; les blocs « Vocabulaire / Symboles » ont `genre: vocabulaire` avec les listes `vocabulaire` et `symboles` ; les en-têtes de section gardent `bornes_par_cycle`.
 - `verbes-temps.yaml` (annexe 8) : pour chaque verbe, l'année associée à chaque colonne (`"3e"`, `"3e-4e"`, `"4e"`, `"5e"`, `"6e"`) ; `null` = case grise, non enseigné. Chaque colonne de l'indicatif regroupe un temps simple et le temps composé correspondant.
 - `orthographe.yaml` : par année, les entrées d'Usito (`mot`, `classe`, `genre`, `nombre`, `ro: true` pour une graphie rectifiée), l'URL exacte et l'empreinte de la liste.
+- `conjugaisons.yaml` : par verbe, l'URL de la page Usito, la date de consultation, et pour chaque temps sa colonne de l'annexe 8, les six pronoms tels qu'Usito les affiche (`je` ou `j'`, `il`, `ils`) et les six formes ; le participe passé ; l'empreinte des formes. Le code vérifie que chaque verbe et chaque colonne existent dans l'annexe 8, sans case grise.
+- `frenchDataForGrade()` donne aux exercices de français les mots de la liste de l'année et les formes des verbes et des temps que l'annexe 8 associe à l'année ou aux années précédentes (« 3e-4e » compte dès la 3e), seulement si les fichiers sont validés pour l'année.
 - `enonce` est une **citation exacte** (les appels de note sont retirés et rapportés dans `notes`). Les reformulations destinées à l'enfant sont générées à partir de l'énoncé, jamais l'inverse.
 - `progression` permet au prof de savoir ce qui est nouveau pour l'enfant (appropriation), ce qu'il doit solidifier (consolidation) et ce qu'il est censé réutiliser seul. Il ne présente jamais comme acquis ce que le programme place encore en appropriation.
 - `packages/curriculum` valide chaque fichier avec Zod et vérifie la cohérence : documents et légendes connus, pages existantes, identifiants uniques, parent de chaque numéro présent, notes définies, empreinte des listes de mots. `elementsForGrade()` ne renvoie que les éléments des fichiers validés pour l'année demandée.

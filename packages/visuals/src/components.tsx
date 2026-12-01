@@ -15,6 +15,8 @@ const C = {
   line: "var(--ink-soft, #52606d)",
   a: "var(--primary, #3b7dd8)",
   b: "var(--almost, #e8833a)",
+  /** Texte orange lisible sur blanc (contraste 4,5:1, direction « Lumière douce »). */
+  bInk: "var(--almost-ink, #9a4708)",
   fill: "var(--reward, #f5b83d)",
   paper: "var(--surface, #ffffff)",
 };
@@ -27,7 +29,8 @@ function Frame({ width, height, label, children }: { width: number; height: numb
       viewBox={`0 0 ${width} ${height}`}
       role="img"
       aria-label={label}
-      style={{ width: "100%", height: "auto", maxHeight: 320, fontFamily: FONT }}
+      // Hauteur maximale réglable par la page (variable CSS `--visual-max-h`), 320 px par défaut.
+      style={{ width: "100%", height: "auto", maxHeight: "var(--visual-max-h, 320px)", fontFamily: FONT }}
     >
       <title>{label}</title>
       {children}
@@ -117,7 +120,7 @@ function DroiteNumerique({ v }: { v: Extract<VisualSpec, { type: "droite_numeriq
             <path d={`M${xa} ${y - 8} Q${(xa + xb) / 2} ${top} ${xb} ${y - 8}`} fill="none" stroke={C.b} strokeWidth={3} />
             <path d={`M${xb} ${y - 8} l${xb > xa ? -9 : 9} -6 M${xb} ${y - 8} l${xb > xa ? -3 : 3} -11`} stroke={C.b} strokeWidth={3} />
             {b.etiquette && (
-              <text x={(xa + xb) / 2} y={top + 6} textAnchor="middle" fontSize={18} fontWeight={700} fill={C.b}>
+              <text x={(xa + xb) / 2} y={top + 6} textAnchor="middle" fontSize={18} fontWeight={700} fill={C.bInk}>
                 {b.etiquette}
               </text>
             )}
@@ -281,7 +284,7 @@ function OperationPosee({ v }: { v: Extract<VisualSpec, { type: "operation_posee
       {v.montrerRetenues &&
         layout.marks.map((m, i) =>
           m === null ? null : (
-            <text key={i} x={xOf(i)} y={rows.marks} textAnchor="middle" fontSize={20} fontWeight={700} fill={C.b}>
+            <text key={i} x={xOf(i)} y={rows.marks} textAnchor="middle" fontSize={20} fontWeight={700} fill={C.bInk}>
               {m}
             </text>
           ),
@@ -457,14 +460,14 @@ function Suite({ v }: { v: Extract<VisualSpec, { type: "suite" }> }) {
               strokeWidth={t === null ? 3 : 2}
               strokeDasharray={t === null ? "6 4" : undefined}
             />
-            <text x={x + box / 2} y={y + 42} textAnchor="middle" fontSize={30} fontWeight={600} fill={t === null ? C.b : C.ink}>
+            <text x={x + box / 2} y={y + 42} textAnchor="middle" fontSize={30} fontWeight={600} fill={t === null ? C.bInk : C.ink}>
               {t === null ? "?" : fmt(t)}
             </text>
             {i < v.termes.length - 1 && (
               <g>
                 <path d={`M${x + box * 0.6} ${y - 4} Q${x + box + gap / 2} ${y - 46} ${x + box + gap + box * 0.4} ${y - 4}`} fill="none" stroke={C.soft} strokeWidth={2.5} />
                 {v.montrerEcarts && t !== null && next !== null && next !== undefined && (
-                  <text x={x + box + gap / 2} y={y - 34} textAnchor="middle" fontSize={20} fontWeight={700} fill={C.b}>
+                  <text x={x + box + gap / 2} y={y - 34} textAnchor="middle" fontSize={20} fontWeight={700} fill={C.bInk}>
                     {next - t >= 0 ? `+${fmt(Math.round((next - t) * 100) / 100)}` : `−${fmt(Math.round((t - next) * 100) / 100)}`}
                   </text>
                 )}
@@ -473,6 +476,235 @@ function Suite({ v }: { v: Extract<VisualSpec, { type: "suite" }> }) {
           </g>
         );
       })}
+    </Frame>
+  );
+}
+
+// ------------------------------------------------------------------ français
+
+/** Largeur approximative d'un texte (le SVG est dessiné côté serveur, sans mesure). */
+const textWidth = (text: string, size: number) => [...text].length * size * 0.6;
+
+/** Des soulignés (« ___ ») marquent un mot à trouver. */
+const isBlank = (text: string | undefined) => text !== undefined && /^_+$/.test(text);
+
+const CLASS_LABELS: Record<string, string> = {
+  nom: "Nom",
+  adjectif: "Adjectif",
+  verbe: "Verbe",
+  adverbe: "Adverbe",
+  déterminant: "Déterminant",
+  pronom: "Pronom",
+};
+
+function WordTag({ x, y, text, size, color }: { x: number; y: number; text: string; size: number; color: string }) {
+  const w = textWidth(text, size) + 36;
+  return (
+    <g>
+      <rect x={x - w / 2} y={y - size - 8} width={w} height={size + 30} rx={12} fill={C.paper} stroke={color} strokeWidth={3} />
+      <text x={x} y={y + 6} textAnchor="middle" fontSize={size} fontWeight={700} fill={C.ink}>
+        {text}
+      </text>
+    </g>
+  );
+}
+
+function BoitesClasses({ v }: { v: Extract<VisualSpec, { type: "boites_classes" }> }) {
+  const box = 170;
+  const gap = 24;
+  const width = Math.max(v.boites.length * box + (v.boites.length - 1) * gap, textWidth(v.mot, 34) + 60) + 8;
+  const x0 = (width - (v.boites.length * box + (v.boites.length - 1) * gap)) / 2;
+  const top = 110;
+  return (
+    <Frame width={width} height={top + 150} label={describeVisual(v)}>
+      {v.rangeDans === null && <WordTag x={width / 2} y={50} text={v.mot} size={34} color={C.b} />}
+      {v.boites.map((b, i) => {
+        const x = x0 + i * (box + gap);
+        const filled = v.rangeDans === i;
+        return (
+          <g key={b}>
+            <path
+              d={`M${x} ${top} L${x + 12} ${top + 120} H${x + box - 12} L${x + box} ${top}`}
+              fill={filled ? C.a : C.paper}
+              fillOpacity={filled ? 0.15 : 1}
+              stroke={C.ink}
+              strokeWidth={3}
+              strokeLinejoin="round"
+            />
+            <text x={x + box / 2} y={top + 108} textAnchor="middle" fontSize={22} fontWeight={700} fill={C.soft}>
+              {CLASS_LABELS[b] ?? b}
+            </text>
+            {filled && (
+              <text x={x + box / 2} y={top + 58} textAnchor="middle" fontSize={Math.min(30, (box - 20) / ([...v.mot].length * 0.6))} fontWeight={700} fill={C.ink}>
+                {v.mot}
+              </text>
+            )}
+          </g>
+        );
+      })}
+    </Frame>
+  );
+}
+
+function EtiquetteMot({ v }: { v: Extract<VisualSpec, { type: "etiquette_mot" }> }) {
+  const size = 40;
+  const blank = "_____";
+  const parts = [v.avant, v.mot, v.apres].filter((p): p is string => p !== undefined && p !== "");
+  const shown = parts.map((p) => (isBlank(p) ? blank : p)).join(" ");
+  const width = textWidth(shown, size) + 80;
+  const { debut, fin } = v.surligne ?? { debut: 0, fin: 0 };
+  const letters = [...v.mot];
+  const piece = (text: string, key: string) =>
+    isBlank(text) ? (
+      <tspan key={key} fill={C.bInk} fontWeight={700}>
+        {blank}
+      </tspan>
+    ) : (
+      <tspan key={key}>{text}</tspan>
+    );
+  return (
+    <Frame width={width} height={110} label={describeVisual(v)}>
+      <rect x={6} y={8} width={width - 12} height={94} rx={16} fill={C.paper} stroke={C.b} strokeWidth={3} />
+      <text x={width / 2} y={70} textAnchor="middle" fontSize={size} fill={C.ink}>
+        {v.avant && v.avant !== "" && piece(v.avant, "avant")}
+        {v.avant && v.avant !== "" && " "}
+        <tspan fontWeight={700}>
+          {v.surligne ? letters.slice(0, debut).join("") : v.mot}
+          {v.surligne && (
+            <tspan fill={C.bInk} fontWeight={800} textDecoration="underline">
+              {letters.slice(debut, fin).join("")}
+            </tspan>
+          )}
+          {v.surligne && letters.slice(fin).join("")}
+        </tspan>
+        {v.apres && v.apres !== "" && " "}
+        {v.apres && v.apres !== "" && piece(v.apres, "apres")}
+      </text>
+    </Frame>
+  );
+}
+
+function MotATrous({ v }: { v: Extract<VisualSpec, { type: "mot_a_trous" }> }) {
+  const cell = 58;
+  const gap = 8;
+  const width = v.cases.length * (cell + gap) - gap + 8;
+  return (
+    <Frame width={width} height={cell + 8} label={describeVisual(v)}>
+      {v.cases.map((c, i) => {
+        const x = 4 + i * (cell + gap);
+        return (
+          <g key={i}>
+            <rect
+              x={x}
+              y={4}
+              width={cell}
+              height={cell}
+              rx={8}
+              fill={c === null ? C.paper : C.a}
+              fillOpacity={c === null ? 1 : 0.12}
+              stroke={c === null ? C.b : C.ink}
+              strokeWidth={c === null ? 3 : 2}
+              strokeDasharray={c === null ? "6 4" : undefined}
+            />
+            {c !== null && (
+              <text x={x + cell / 2} y={4 + cell / 2 + 12} textAnchor="middle" fontSize={34} fontWeight={600} fill={C.ink}>
+                {c}
+              </text>
+            )}
+          </g>
+        );
+      })}
+    </Frame>
+  );
+}
+
+function TableauConjugaison({ v }: { v: Extract<VisualSpec, { type: "tableau_conjugaison" }> }) {
+  const row = 52;
+  const size = 28;
+  const pronomW = Math.max(...v.lignes.map((l) => textWidth(l.pronom, size))) + 30;
+  const formeW = Math.max(160, ...v.lignes.map((l) => textWidth(l.forme ?? "", size) + 40));
+  const title = `${v.verbe} · ${v.temps}`;
+  const width = Math.max(pronomW + formeW, textWidth(title, 24) + 20) + 8;
+  const top = 50;
+  return (
+    <Frame width={width} height={top + v.lignes.length * row + 8} label={describeVisual(v)}>
+      <text x={width / 2} y={32} textAnchor="middle" fontSize={24} fontWeight={700} fill={C.soft}>
+        {title}
+      </text>
+      {v.lignes.map((l, i) => {
+        const y = top + i * row;
+        return (
+          <g key={i}>
+            {l.surligne && <rect x={4} y={y} width={width - 8} height={row} rx={10} fill={C.fill} opacity={0.3} />}
+            <text x={4 + pronomW - 14} y={y + row / 2 + 10} textAnchor="end" fontSize={size} fill={C.soft}>
+              {l.pronom}
+            </text>
+            {l.forme === null ? (
+              <g>
+                <rect x={4 + pronomW} y={y + 7} width={formeW - 20} height={row - 14} rx={8} fill={C.paper} stroke={C.b} strokeWidth={3} strokeDasharray="6 4" />
+                <text x={4 + pronomW + (formeW - 20) / 2} y={y + row / 2 + 10} textAnchor="middle" fontSize={size} fontWeight={700} fill={C.bInk}>
+                  ?
+                </text>
+              </g>
+            ) : (
+              <text x={4 + pronomW} y={y + row / 2 + 10} fontSize={size} fontWeight={l.surligne ? 700 : 400} fill={C.ink}>
+                {l.forme}
+              </text>
+            )}
+          </g>
+        );
+      })}
+    </Frame>
+  );
+}
+
+function ChaineAccords({ v }: { v: Extract<VisualSpec, { type: "chaine_accords" }> }) {
+  const size = 32;
+  const gap = 22;
+  const widths = v.mots.map((m) => Math.max(70, textWidth(m.texte, size) + 32));
+  const xs = widths.map((_, i) => 4 + widths.slice(0, i).reduce((a, b) => a + b + gap, 0));
+  const width = (xs.at(-1) ?? 0) + (widths.at(-1) ?? 0) + 4;
+  const y = 110;
+  const h = 62;
+  const donneur = v.mots.findIndex((m) => m.role === "donneur");
+  const center = (i: number) => (xs[i] ?? 0) + (widths[i] ?? 0) / 2;
+  return (
+    <Frame width={width} height={y + h + (v.trait ? 54 : 12)} label={describeVisual(v)}>
+      {v.mots.map((m, i) => {
+        if (m.role !== "receveur") return null;
+        const xa = center(donneur);
+        const xb = center(i);
+        const peak = y - 30 - Math.min(60, Math.abs(xb - xa) / 3);
+        return (
+          <g key={`f${i}`}>
+            <path d={`M${xa} ${y - 4} Q${(xa + xb) / 2} ${peak} ${xb} ${y - 4}`} fill="none" stroke={C.b} strokeWidth={3.5} />
+            <path d={`M${xb} ${y - 4} l${xb > xa ? -11 : 11} -7 M${xb} ${y - 4} l${xb > xa ? -3 : 3} -13`} stroke={C.b} strokeWidth={3.5} strokeLinecap="round" />
+          </g>
+        );
+      })}
+      {v.mots.map((m, i) => (
+        <g key={i}>
+          <rect
+            x={xs[i]}
+            y={y}
+            width={widths[i]}
+            height={h}
+            rx={12}
+            fill={m.role === "donneur" ? C.a : m.role === "receveur" ? C.b : C.paper}
+            fillOpacity={m.role === "autre" ? 1 : 0.15}
+            stroke={m.role === "donneur" ? C.a : m.role === "receveur" ? C.b : C.line}
+            strokeWidth={m.role === "autre" ? 1.5 : 3}
+          />
+          <text x={center(i)} y={y + h / 2 + 11} textAnchor="middle" fontSize={size} fontWeight={m.role === "autre" ? 400 : 700} fill={C.ink}>
+            {m.texte}
+          </text>
+        </g>
+      ))}
+      {v.trait && (
+        <text x={center(donneur)} y={y + h + 36} textAnchor="middle" fontSize={22} fontWeight={700} fill={C.a}>
+          {v.trait}
+        </text>
+      )}
     </Frame>
   );
 }
@@ -500,5 +732,15 @@ export function Visual({ spec }: { spec: VisualSpec }) {
       return <GrilleCent v={spec} />;
     case "suite":
       return <Suite v={spec} />;
+    case "boites_classes":
+      return <BoitesClasses v={spec} />;
+    case "etiquette_mot":
+      return <EtiquetteMot v={spec} />;
+    case "mot_a_trous":
+      return <MotATrous v={spec} />;
+    case "tableau_conjugaison":
+      return <TableauConjugaison v={spec} />;
+    case "chaine_accords":
+      return <ChaineAccords v={spec} />;
   }
 }

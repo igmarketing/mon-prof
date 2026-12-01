@@ -318,6 +318,30 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
   });
   const [metrics, setMetrics] = useState<Metrics>({});
   const [notice, setNotice] = useState<string | null>(null);
+  /** Dictée : le son du mot vient du serveur ; le mot n'arrive jamais au navigateur en texte. */
+  const dictationAudioRef = useRef<HTMLAudioElement | null>(null);
+  const playDictation = useCallback(async (exerciseId: string) => {
+    const sessionId = tutorSessionRef.current;
+    if (sessionId === null) return;
+    playerRef.current?.stop();
+    try {
+      const response = await fetch(`/api/prof/dictee?${new URLSearchParams({ sessionId, exerciseId }).toString()}`);
+      if (!response.ok) {
+        setNotice("Je n'arrive pas à faire entendre le mot. Réessaie dans un instant.");
+        return;
+      }
+      const rate = Number(response.headers.get("X-Playback-Rate") ?? "1");
+      const url = URL.createObjectURL(await response.blob());
+      dictationAudioRef.current?.pause();
+      const audio = new Audio(url);
+      audio.playbackRate = Number.isFinite(rate) && rate > 0 ? rate : 1;
+      audio.onended = () => URL.revokeObjectURL(url);
+      dictationAudioRef.current = audio;
+      await audio.play();
+    } catch {
+      setNotice("Je n'arrive pas à faire entendre le mot. Réessaie dans un instant.");
+    }
+  }, []);
   const [snapshot, setSnapshot] = useState<SettingsSnapshot | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
@@ -550,6 +574,7 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
                   saisie: shown.saisie,
                   choix: shown.choix,
                   niveau: shown.niveau,
+                  ecoute: shown.ecoute,
                   statut: "attente",
                   tentatives: 0,
                 },
@@ -1184,6 +1209,7 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
               setMetrics({});
               void sendTurn(value, null, { answer: { exerciseId, value } });
             }}
+            onListen={(exerciseId) => void playDictation(exerciseId)}
           />
           <div className="relative flex min-h-32 flex-1 flex-col rounded-3xl bg-surface shadow-sm">
             <div ref={conversationRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-5">

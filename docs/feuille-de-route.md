@@ -118,7 +118,7 @@ Découpage convenu avec le parent le 1er décembre 2026 : une étape livrée et 
 
 1. **Le prof sait qui il est et à qui il parle** (orchestrateur, consignes en couches) ✅
 2. **Exercices de mathématique corrigés par le code, avec leurs visuels** ✅
-3. Exercices de français corrigés par le code, avec leurs visuels
+3. **Exercices de français corrigés par le code, avec leurs visuels** ✅
 4. Visuels interactifs et animés
 5. La séance TDAH
 6. Mini-examens
@@ -203,14 +203,47 @@ Choix faits en cours de route :
 - L'objectif d'un exercice devient la notion en cours : le prof n'a pas besoin de chercher ni de choisir la notion avant (2 appels au modèle au lieu de 4).
 - La monnaie, les conversions d'unités (longueur, temps) et l'horloge restent pour plus tard.
 
-### Étape 3 : exercices de français corrigés par le code, avec leurs visuels
+### Étape 3 : exercices de français corrigés par le code, avec leurs visuels ✅
 
-- [ ] La bonne réponse vient du code, jamais du modèle : classes de mots et accords construits à partir des données officielles (`orthographe.yaml` : classe, genre, nombre, graphie rectifiée).
-- [ ] Orthographe avec rétroaction précise (« il manque juste l'accent »).
-- [ ] Conjugaison selon l'annexe 8 ; source des formes conjuguées à confirmer avec le parent (Usito les affiche).
-- [ ] Visuels de français dès cette étape (mot décomposé, classes de mots en boîtes, chaîne d'accords, tableau de conjugaison), selon « le visuel d'abord ».
+Choix du parent (1er décembre 2026) : les six sortes d'exercices, et les formes conjuguées copiées d'Usito.
+
+- [x] Formes conjuguées : `conjugaisons.yaml`, copiées des pages Usito des verbes de l'annexe 8 associés à la 3e et à la 4e année (avoir, être, aimer ; manger et commencer en 4e), huit temps de l'indicatif et participe passé. Relecture indépendante par un sous-agent (497 valeurs conformes), empreinte vérifiée par `pnpm curriculum:validate`. `frenchDataForGrade()` donne aux exercices les mots et les formes de l'année, données validées seulement.
+- [x] `packages/exercises` : 6 familles rattachées à 13 objectifs validés de 3e et 4e année, 3 niveaux chacune :
+  - classes de mots (nom, adjectif, verbe, adverbe ; seulement des mots qui n'ont qu'une classe dans la liste), boutons ;
+  - genre du nom (« un » ou « une » ; niveau 3 : noms qui commencent par une voyelle) ;
+  - dictée de mots de la liste (la voix dit « un piano ») ;
+  - pluriel des noms selon les règles du programme (+ s ; rien après s, x, z ; + x après -au, -eau, -eu ; -al → -aux) ;
+  - conjugaison (niveau 1 : présent ; 2 : imparfait, futur simple ; 3 : conditionnel, temps composés ; ou le temps choisi avec l'enfant) ;
+  - accords dans le groupe du nom (choisir le déterminant ; accorder l'adjectif avec le nom).
+- [x] Vérification des mots écrits : majuscules et apostrophes sans importance, graphie rectifiée acceptée (« boite » et « boîte »), remarque précise du code (« il manque juste un accent », « une lettre est doublée en trop », « deux lettres sont inversées ») ou erreur reconnue (« après -eau, on ajoute un x », « c'est la forme avec « il » : regarde le pronom », « le nom est au pluriel : l'adjectif aussi »). Un choix dit dans une phrase (« c'est un adjectif ») est compris.
+- [x] `packages/visuals` : 5 visuels de français (boîtes des classes de mots, étiquette de mot avec la finale surlignée, mot à trous, tableau de conjugaison, chaîne d'accords). Leurs textes n'acceptent que des lettres (pas de balises) et la case à trouver reste vide.
+- [x] Prof : l'exercice garde sa bonne réponse, ses erreurs connues et son visuel (plus de régénération) ; le français n'est offert qu'avec les données validées de l'année ; la notion en cours prend la bonne matière ; consignes de dictée (ne jamais dire ni épeler le mot) ; `proposer_exercice` accepte le temps choisi avec l'enfant.
+- [x] Dictée : le modèle ne reçoit jamais le mot (ni résultat d'outil, ni état du moment, ni événement enregistré). Le bouton « 🔊 Écouter le mot » appelle `/api/prof/dictee`, qui lit le mot dans l'état de la séance et renvoie seulement le son, avec la voix du prof.
+- [x] Tableau de `/proto` : clavier avec les lettres accentuées à un clic, sans correcteur du navigateur. En orthographe, une réponse dite au micro ne compte pas (la transcription l'écrirait).
+- [x] Correction en passant : la hauteur maximale des visuels écrite dans le dessin (320 px) l'emportait sur celle du tableau, et un grand visuel était coupé ; elle se règle maintenant par une variable CSS (`--visual-max-h`).
+- [x] Tests : 29 en exercices (des milliers d'exercices de français générés et vérifiés, en 3e et en 4e), 69 pour le prof, 12 pour les visuels, 23 pour le programme. `pnpm tutor:eval` : 19 scénarios (plus dictée ratée de peu, conjugaison au temps choisi, « montre-moi les accords »).
+
+Mesures (1er décembre 2026, GPT-6.1 Terra, effort `medium`, mode Fast, Sylvie) :
+
+| Mesure | Résultat |
+|---|---|
+| `pnpm tutor:eval`, scénarios de français, 2 passages | 8 sur 8 conformes ; premier mot 1,26 s, première phrase 1,51 s (médianes) |
+| `/proto`, son de la dictée (« 🔊 Écouter le mot ») | 0,49 s |
+| `/proto`, réponse écrite au tableau, puis réaction du prof (délai ressenti) | 1,57 à 1,78 s |
+| `/proto`, « conjugaison au futur simple » (2 appels au modèle) | 1,72 s |
+| Consignes fixes | 18 640 caractères + 11 outils |
+
+Choix faits en cours de route :
+
+- Pour un sujet large (« la conjugaison »), le prof offre deux choix précis (règle « Choisir quoi pratiquer »), par exemple « présent ou futur simple ? ». Pour tenir cette promesse, `proposer_exercice` accepte le temps choisi ; un temps qui n'est pas au programme de l'année est refusé par le code.
+- Pluriel : les mots qui demandent une exception que le programme ne donne pas sont écartés plutôt que devinés (-ou, -ail, mots composés, bleu, pneu, landau, bal, festival, œil, ciel…). Le programme nomme « certains noms en -ou » et « -ail/-aux » sans en donner la liste.
+- Dictée : on écarte les mots qui se disent comme un autre mot de la liste (« fin » et « faim », « cour » et « cours ») : un mot seul serait ambigu. 389 entrées dictables sur les 555 de la liste de 4e année. Les noms sont dits avec « un » ou « une ».
+- Accords : le code ne connaît pas le sens des mots ; certaines paires sont étranges (« des bureaux méchants »). À revoir si ça dérange l'enfant (phrases d'exemple écrites à l'avance, par exemple).
+- Les visuels créés par le prof pour expliquer (`afficher_visuel`) peuvent utiliser d'autres mots que ceux de la liste (« des chats noirs ») ; les exercices, jamais.
 
 ### Étapes 4 à 7
+
+Direction visuelle choisie avec l'enfant le 1er décembre 2026 : « Lumière douce » (voir [design-ui.md](design-ui.md)).
 
 - [ ] Visuels interactifs et animés du [catalogue](visuels-interactions.md), en mathématique et en français (manipulations, glisser-déposer, animations au rythme de la voix, lecture à voix haute, etc.).
 - [ ] Structure de séance TDAH (7 étapes), pauses bouge guidées, échelle d'indices, signaux de décrochage, rituels complets (phrase signature, célébration), étoiles et série de jours (avancé de la phase 7, contre le décrochage).

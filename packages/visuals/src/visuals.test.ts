@@ -88,6 +88,27 @@ const SAMPLES: VisualSpec[] = [
   { type: "fraction_collection", total: 8, colores: 3, objet: "etoile" },
   { type: "grille_cent", colorees: 45 },
   { type: "suite", termes: [2, 5, 8, 11, null], montrerEcarts: true },
+  { type: "boites_classes", mot: "rapide", boites: ["nom", "adjectif", "verbe"], rangeDans: null },
+  { type: "etiquette_mot", avant: "___", mot: "chapeau", surligne: { debut: 4, fin: 7 } },
+  { type: "mot_a_trous", cases: ["m", null, "i", "s", null, "n"] },
+  {
+    type: "tableau_conjugaison",
+    verbe: "aimer",
+    temps: "indicatif présent",
+    lignes: [
+      { pronom: "j'", forme: "aime", surligne: false },
+      { pronom: "tu", forme: null, surligne: true },
+    ],
+  },
+  {
+    type: "chaine_accords",
+    mots: [
+      { texte: "des", role: "receveur" },
+      { texte: "chats", role: "donneur" },
+      { texte: "noirs", role: "receveur" },
+    ],
+    trait: "masculin pluriel",
+  },
 ];
 
 describe("dessins", () => {
@@ -114,7 +135,39 @@ describe("dessins", () => {
     expect(suite).toContain(">+3<");
   });
 
+  it("dessine les visuels de français sans donner la case à trouver", () => {
+    const boites = renderToStaticMarkup(createElement(Visual, { spec: SAMPLES[11] as VisualSpec }));
+    expect(boites).toContain(">rapide<");
+    expect(boites).toContain(">Adjectif<");
+    const etiquette = renderToStaticMarkup(createElement(Visual, { spec: SAMPLES[12] as VisualSpec }));
+    expect(etiquette).toContain(">_____<");
+    expect(etiquette).toContain(">eau<");
+    const trous = renderToStaticMarkup(createElement(Visual, { spec: SAMPLES[13] as VisualSpec }));
+    expect(trous.match(/stroke-dasharray/g)).toHaveLength(2);
+    const tableau = renderToStaticMarkup(createElement(Visual, { spec: SAMPLES[14] as VisualSpec }));
+    expect(tableau).toContain(">aime<");
+    expect(tableau).toContain(">?<");
+    const chaine = renderToStaticMarkup(createElement(Visual, { spec: SAMPLES[15] as VisualSpec }));
+    expect(chaine).toContain(">masculin pluriel<");
+    expect(chaine.match(/<path/g)).toHaveLength(4);
+  });
+
+  it("refuse un visuel de français incohérent", () => {
+    expect(parseVisual({ type: "boites_classes", mot: "rapide", boites: ["nom", "nom"] }).ok).toBe(false);
+    expect(parseVisual({ type: "boites_classes", mot: "rapide", boites: ["nom", "verbe"], rangeDans: 2 }).ok).toBe(false);
+    expect(parseVisual({ type: "etiquette_mot", mot: "chat", surligne: { debut: 2, fin: 9 } }).ok).toBe(false);
+    expect(parseVisual({ type: "mot_a_trous", cases: ["ch", null] }).ok).toBe(false);
+    expect(parseVisual({ type: "chaine_accords", mots: [{ texte: "le", role: "receveur" }, { texte: "chat", role: "receveur" }] }).ok).toBe(false);
+    expect(parseVisual({ type: "etiquette_mot", mot: "<script>" }).ok).toBe(false);
+    expect(parseVisual({ type: "etiquette_mot", avant: "<b>", mot: "chat" }).ok).toBe(false);
+    expect(parseVisual({ type: "chaine_accords", mots: [{ texte: "<i>le</i>", role: "receveur" }, { texte: "chat", role: "donneur" }] }).ok).toBe(false);
+  });
+
   it("décrit le visuel en français", () => {
+    expect(describeVisual(SAMPLES[15] as VisualSpec)).toBe(
+      "Chaîne d'accords : le nom « chats » donne son genre et son nombre (masculin pluriel) à « des » et « noirs ».",
+    );
+    expect(describeVisual(SAMPLES[12] as VisualSpec)).toBe("Étiquette : ___ chapeau (lettres « eau » surlignées).");
     expect(describeVisual(SAMPLES[0] as VisualSpec)).toBe("Cadres de dix : 7 jetons bleus et 5 jetons orange, dont 2 barrés.");
     expect(describeVisual(SAMPLES[2] as VisualSpec)).toBe("Blocs base 10 : 2 gros cubes, 3 plaques, 4 bâtonnets, 5 petits cubes.");
     expect(describeVisual(SAMPLES[4] as VisualSpec)).toBe("Addition posée : 4 527 plus 1 386, résultat à trouver.");

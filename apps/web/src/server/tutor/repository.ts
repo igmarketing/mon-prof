@@ -77,6 +77,30 @@ export async function appendEvent(
   await db.insert(sessionEvents).values({ sessionId, kind, text, data });
 }
 
+/**
+ * Ce que la voix doit dire pour la dictée en cours de cette séance (« un piano »), ou null.
+ * Le mot reste côté serveur : il n'est jamais dans les événements ni envoyé au modèle.
+ */
+export async function dictationToSpeak(
+  db: Database,
+  sessionId: string,
+  exerciseId: string,
+): Promise<{ childId: string; text: string } | null> {
+  const [row] = await db
+    .select({ childId: tutoringSessions.childId, state: tutoringSessions.state })
+    .from(tutoringSessions)
+    .where(eq(tutoringSessions.id, sessionId))
+    .limit(1);
+  if (row === undefined) {
+    return null;
+  }
+  const exercise = parseSessionState(row.state).exercise;
+  if (exercise === null || exercise.id !== exerciseId || exercise.aDire === undefined) {
+    return null;
+  }
+  return { childId: row.childId, text: exercise.aDire };
+}
+
 export async function saveSessionState(db: Database, sessionId: string, state: SessionState, now: Date): Promise<void> {
   await db
     .update(tutoringSessions)

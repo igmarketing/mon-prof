@@ -1,6 +1,12 @@
 export {
   BlocsBase10,
+  BoitesClasses,
   CadresDix,
+  ChaineAccords,
+  EtiquetteMot,
+  MotATrous,
+  TableauConjugaison,
+  WORD_CLASSES,
   DispositionRectangulaire,
   DroiteNumerique,
   FractionCollection,

@@ -4,10 +4,26 @@ export {
   type CheckResult,
   type ExpectedAnswer,
   type KnownError,
+  normalizeWord,
   parseFraction,
   parseNumber,
+  spellingRemark,
   wordsToNumber,
 } from "./answers";
-export { type Exercise, FAMILIES, FAMILY_IDS, type Family, type FamilyId, familyForObjective, type Level, type Theme } from "./families";
+export { FRENCH_FAMILIES, frenchFamilyReady, type Plural, type PluralRule, pluralOf, soundKey } from "./francais";
+export {
+  CONJUGATION_CHOICES,
+  type ConjugationChoice,
+  type Exercise,
+  FAMILIES,
+  FAMILY_IDS,
+  type Family,
+  type FamilyId,
+  familyForObjective,
+  type FrenchBank,
+  type FrenchWord,
+  type Level,
+  type Theme,
+} from "./families";
 export { checkExercise, generateExercise, type ReadyExercise } from "./generate";
 export { createRng, newSeed, type Rng } from "./rng";
