@@ -25,8 +25,17 @@ interface CachedToken {
 
 /** Marge avant l'expiration du jeton : on en demande un neuf. */
 const TOKEN_MARGIN_MS = 60_000;
-/** Délai maximal pour confirmer la fin de la phrase après le relâchement. */
-const FINISH_TIMEOUT_MS = 8_000;
+/**
+ * Délai maximal pour confirmer la fin de la phrase après le relâchement. Au-delà, on garde
+ * le texte déjà reconnu (morceau en cours compris) ; sans aucun texte, Whisper prend le relais.
+ */
+const FINISH_TIMEOUT_MS = 3_000;
+/**
+ * Après le relâchement, un résultat final d'Azure suivi de ce délai sans nouveau mot suffit :
+ * pour une phrase longue (avec des pauses), Azure n'envoie pas toujours « fin de session »,
+ * et on attendait pour rien (essais du 1er décembre 2026 : texte complet en 0,38 s, puis 8 s d'attente).
+ */
+const SETTLE_MS = 200;
 
 let sdkPromise: Promise<Sdk> | null = null;
 let tokenPromise: Promise<CachedToken> | null = null;
@@ -88,6 +97,88 @@ function toArrayBuffer(pcm: Int16Array): ArrayBuffer {
   return pcm.buffer.slice(pcm.byteOffset, pcm.byteOffset + pcm.byteLength) as ArrayBuffer;
 }
 
+export type FinishOutcome = "stopped" | "settled" | "timeout";
+
+/**
+ * Décide quand la phrase est finie, après le relâchement : à la fin de session d'Azure, ou dès
+ * qu'un résultat final est suivi de `settleMs` sans nouveau mot, ou au bout du délai maximal.
+ */
+export class FinishWaiter {
+  readonly outcome: Promise<FinishOutcome>;
+  private resolve: (outcome: FinishOutcome) => void = () => undefined;
+  private finishing = false;
+  private settleMs = SETTLE_MS;
+  private hasFinal = false;
+  private pendingPartial = false;
+  private settleTimer: ReturnType<typeof setTimeout> | null = null;
+  private timeoutTimer: ReturnType<typeof setTimeout> | null = null;
+  private done = false;
+
+  constructor() {
+    this.outcome = new Promise((resolve) => {
+      this.resolve = resolve;
+    });
+  }
+
+  /** Tout l'audio est envoyé (silence de fin compris) : on attend la fin. */
+  start(timeoutMs = FINISH_TIMEOUT_MS, settleMs = SETTLE_MS): void {
+    if (this.done) {
+      return;
+    }
+    this.finishing = true;
+    this.settleMs = settleMs;
+    this.timeoutTimer = setTimeout(() => this.end("timeout"), timeoutMs);
+    // L'enfant s'était déjà tu avant de relâcher : le dernier résultat est final.
+    if (this.hasFinal && !this.pendingPartial) {
+      this.scheduleSettle();
+    }
+  }
+
+  /** Mot en cours (`recognizing`). */
+  partial(): void {
+    this.pendingPartial = true;
+    if (this.settleTimer !== null) {
+      clearTimeout(this.settleTimer);
+      this.settleTimer = null;
+    }
+  }
+
+  /** Résultat final d'un morceau (`recognized`). */
+  final(): void {
+    this.hasFinal = true;
+    this.pendingPartial = false;
+    if (this.finishing) {
+      this.scheduleSettle();
+    }
+  }
+
+  /** Fin de session, annulation, erreur ou fermeture. */
+  stopped(): void {
+    this.end("stopped");
+  }
+
+  private scheduleSettle(): void {
+    if (this.settleTimer !== null) {
+      clearTimeout(this.settleTimer);
+    }
+    this.settleTimer = setTimeout(() => this.end("settled"), this.settleMs);
+  }
+
+  private end(outcome: FinishOutcome): void {
+    if (this.done) {
+      return;
+    }
+    this.done = true;
+    if (this.settleTimer !== null) {
+      clearTimeout(this.settleTimer);
+    }
+    if (this.timeoutTimer !== null) {
+      clearTimeout(this.timeoutTimer);
+    }
+    this.resolve(outcome);
+  }
+}
+
 export interface LiveAzureOptions {
   /** Mots attendus (ex. la question du prof), pour aider la reconnaissance. */
   phrases: readonly string[];
@@ -98,21 +189,19 @@ export interface LiveAzureOptions {
 export class LiveAzureRecognizer {
   private readonly options: LiveAzureOptions;
   private readonly parts: string[] = [];
+  /** Morceau en cours, pas encore confirmé par Azure. */
+  private partialText = "";
+  private readonly waiter = new FinishWaiter();
   private pending: Int16Array[] = [];
   private stream: SpeechSdk.PushAudioInputStream | null = null;
   private recognizer: SpeechSdk.SpeechRecognizer | null = null;
   private failure: Error | null = null;
   private closed = false;
-  private resolveStopped: () => void = () => undefined;
-  private readonly stopped: Promise<void>;
   private readonly ready: Promise<void>;
 
   /** Ouvre la session tout de suite ; l'audio reçu entre-temps est gardé en attente. */
   constructor(options: LiveAzureOptions) {
     this.options = options;
-    this.stopped = new Promise((resolve) => {
-      this.resolveStopped = resolve;
-    });
     this.ready = this.open().catch((error: unknown) => this.fail(error));
   }
 
@@ -139,22 +228,20 @@ export class LiveAzureRecognizer {
     }
     stream.write(toArrayBuffer(new Int16Array(samplesForMs(END_SILENCE_MS))));
     stream.close();
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    const timedOut = await Promise.race([
-      this.stopped.then(() => false),
-      new Promise<boolean>((resolve) => {
-        timer = setTimeout(() => resolve(true), timeoutMs);
-      }),
-    ]);
-    if (timer !== null) {
-      clearTimeout(timer);
-    }
+    this.waiter.start(timeoutMs);
+    const outcome = await this.waiter.outcome;
+    const partial = this.partialText;
     this.close();
     if (this.failure !== null) {
       throw this.failure;
     }
-    if (timedOut) {
-      throw new Error("Azure n'a pas répondu à temps.");
+    if (outcome === "timeout") {
+      // Mieux vaut le texte presque complet d'Azure que d'attendre Whisper.
+      const text = joinTranscript(this.parts, partial);
+      if (text === "") {
+        throw new Error("Azure n'a pas répondu à temps.");
+      }
+      return text;
     }
     return joinTranscript(this.parts);
   }
@@ -182,6 +269,8 @@ export class LiveAzureRecognizer {
       }
     }
     recognizer.recognizing = (_sender, event) => {
+      this.partialText = event.result.text;
+      this.waiter.partial();
       if (!this.closed) {
         this.options.onText(joinTranscript(this.parts, event.result.text));
       }
@@ -190,6 +279,8 @@ export class LiveAzureRecognizer {
       if (event.result.reason === sdk.ResultReason.RecognizedSpeech && event.result.text) {
         this.parts.push(event.result.text);
       }
+      this.partialText = "";
+      this.waiter.final();
       if (!this.closed) {
         this.options.onText(joinTranscript(this.parts));
       }
@@ -198,9 +289,9 @@ export class LiveAzureRecognizer {
       if (event.reason === sdk.CancellationReason.Error) {
         this.fail(new Error(`Azure : ${event.errorDetails}`));
       }
-      this.resolveStopped();
+      this.waiter.stopped();
     };
-    recognizer.sessionStopped = () => this.resolveStopped();
+    recognizer.sessionStopped = () => this.waiter.stopped();
     this.stream = stream;
     this.recognizer = recognizer;
     for (const pcm of this.pending) {
@@ -214,7 +305,7 @@ export class LiveAzureRecognizer {
 
   private fail(error: unknown): void {
     this.failure ??= error instanceof Error ? error : new Error(String(error));
-    this.resolveStopped();
+    this.waiter.stopped();
   }
 
   private close(): void {
@@ -231,6 +322,6 @@ export class LiveAzureRecognizer {
         () => recognizer.close(),
       );
     }
-    this.resolveStopped();
+    this.waiter.stopped();
   }
 }

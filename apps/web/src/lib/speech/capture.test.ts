@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { joinTranscript } from "./live-azure";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { FinishWaiter, joinTranscript } from "./live-azure";
 import { SampleRing, StreamResampler } from "./resample";
 import { concatSamples, floatToPcm16, samplesForMs } from "./wav";
 
@@ -113,5 +113,67 @@ describe("joinTranscript", () => {
 
   it("ignore les morceaux vides", () => {
     expect(joinTranscript(["", "  Salut. "], " ")).toBe("Salut.");
+  });
+});
+
+describe("FinishWaiter (fin de phrase après le relâchement)", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  async function outcomeAfter(waiter: FinishWaiter, ms: number): Promise<string | null> {
+    let result: string | null = null;
+    void waiter.outcome.then((o) => {
+      result = o;
+    });
+    await vi.advanceTimersByTimeAsync(ms);
+    return result;
+  }
+
+  it("rend la phrase dès que le résultat final est suivi d'un court silence, sans attendre la fin de session", async () => {
+    vi.useFakeTimers();
+    const waiter = new FinishWaiter();
+    waiter.partial();
+    waiter.start(3000, 200);
+    waiter.partial();
+    expect(await outcomeAfter(waiter, 380)).toBeNull();
+    waiter.final();
+    expect(await outcomeAfter(waiter, 150)).toBeNull();
+    expect(await outcomeAfter(waiter, 60)).toBe("settled");
+  });
+
+  it("attend encore si de nouveaux mots arrivent après un résultat final", async () => {
+    vi.useFakeTimers();
+    const waiter = new FinishWaiter();
+    waiter.start(3000, 200);
+    waiter.final();
+    await vi.advanceTimersByTimeAsync(100);
+    waiter.partial();
+    expect(await outcomeAfter(waiter, 500)).toBeNull();
+    waiter.final();
+    expect(await outcomeAfter(waiter, 210)).toBe("settled");
+  });
+
+  it("termine tout de suite si l'enfant s'était tu avant de relâcher", async () => {
+    vi.useFakeTimers();
+    const waiter = new FinishWaiter();
+    waiter.partial();
+    waiter.final();
+    waiter.start(3000, 200);
+    expect(await outcomeAfter(waiter, 210)).toBe("settled");
+  });
+
+  it("préfère la fin de session d'Azure, et s'arrête au délai maximal", async () => {
+    vi.useFakeTimers();
+    const stopped = new FinishWaiter();
+    stopped.start(3000, 200);
+    stopped.stopped();
+    expect(await outcomeAfter(stopped, 0)).toBe("stopped");
+
+    const silent = new FinishWaiter();
+    silent.partial();
+    silent.start(3000, 200);
+    expect(await outcomeAfter(silent, 2990)).toBeNull();
+    expect(await outcomeAfter(silent, 20)).toBe("timeout");
   });
 });
