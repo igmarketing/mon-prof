@@ -12,7 +12,10 @@ export {
   FractionCollection,
   FractionForme,
   GrilleCent,
+  Manipulation,
+  type ManipulationInput,
   OperationPosee,
+  parseManipulation,
   parseVisual,
   Suite,
   TableauNumeration,
@@ -24,4 +27,5 @@ export {
 } from "./schema";
 export { decimalsOf, formatNumber, fromHundredths, THOUSANDS_SEPARATOR, toHundredths } from "./format";
 export { type ColumnLayout, columnLayout, digitsByPlace, PLACE_NAMES, PLACE_SHORT, type PlaceName, placesFor } from "./layout";
-export { describeVisual } from "./describe";
+export { describeManipulation, describeVisual } from "./describe";
+export { blockPlaces, conjugationStem, VISUAL_STEPS, visualSteps } from "./steps";

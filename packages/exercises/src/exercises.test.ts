@@ -160,6 +160,10 @@ describe("familles d'exercices", () => {
             }
             if (ex.saisie === "choix") expect(ex.reponse.kind, label).toBe("choix");
             if (ex.saisie === "texte") expect(ex.reponse.kind, label).toBe("mot");
+            if (ex.saisie === "manipuler") {
+              expect(["nombre", "ensemble"], label).toContain(ex.reponse.kind);
+              expect(ex.manipulation, label).not.toBeNull();
+            }
           }
         }
       }

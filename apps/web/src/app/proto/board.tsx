@@ -1,7 +1,8 @@
 "use client";
 
-import type { VisualSpec } from "@mon-prof/visuals";
+import type { Manipulation, VisualSpec } from "@mon-prof/visuals";
 import { Visual } from "@mon-prof/visuals/components";
+import { Manipulate } from "@mon-prof/visuals/interactive";
 import { useRef, useState } from "react";
 
 /**
@@ -16,18 +17,21 @@ export interface BoardExercise {
   id: string;
   consigne: string;
   enonce: string;
-  saisie: "pave" | "fraction" | "choix" | "texte";
+  saisie: "pave" | "fraction" | "choix" | "texte" | "manipuler";
   choix: string[] | null;
   niveau: 1 | 2 | 3;
   /** Dictée : bouton 🔊 pour entendre le mot. */
   ecoute: boolean;
+  /** Ce que l'enfant manipule pour répondre (colorier, placer, construire, ranger, toucher). */
+  manipulation: Manipulation | null;
   statut: "attente" | "juste" | "faux";
   tentatives: number;
 }
 
 export interface BoardState {
   exercise: BoardExercise | null;
-  visual: { spec: VisualSpec; description: string } | null;
+  /** Visuel du moment ; `step` : étapes montrées (null = tout). */
+  visual: { spec: VisualSpec; description: string; etapes: number; step: number | null } | null;
 }
 
 export const EMPTY_BOARD: BoardState = { exercise: null, visual: null };
@@ -221,7 +225,15 @@ export function ExerciseCard({
         <p className="text-3xl font-semibold leading-snug">{exercise.enonce}</p>
       )}
       {exercise.statut !== "juste" &&
-        (exercise.saisie === "texte" ? (
+        (exercise.manipulation !== null ? (
+          <Manipulate
+            // Ranger : le mot revient sur son étiquette après une erreur ; ailleurs, l'enfant garde son travail.
+            key={exercise.manipulation.kind === "ranger" ? `${exercise.id}-${exercise.tentatives}` : exercise.id}
+            m={exercise.manipulation}
+            disabled={busy}
+            onSubmit={(value) => onAnswer(exercise.id, value)}
+          />
+        ) : exercise.saisie === "texte" ? (
           <WordInput key={`${exercise.id}-${exercise.tentatives}`} disabled={busy} onSubmit={(value) => onAnswer(exercise.id, value)} />
         ) : exercise.saisie === "choix" && exercise.choix !== null ? (
           <div className="flex flex-wrap gap-3" role="group" aria-label="Choix de réponse">
@@ -249,16 +261,16 @@ export function ExerciseCard({
   );
 }
 
-/** Visuel du moment, dessiné par le code (un seul à la fois). */
-export function VisualCard({ visual }: { visual: BoardState["visual"] }) {
+/** Visuel du moment, dessiné par le code (un seul à la fois), étape par étape au rythme de la voix. */
+export function VisualCard({ visual, calm }: { visual: BoardState["visual"]; calm: boolean }) {
   if (visual === null) return null;
   return (
     <figure
       aria-label="Tableau"
       className="flex max-h-[45%] shrink-0 flex-col items-center justify-center overflow-hidden rounded-3xl bg-surface p-4 shadow-sm"
     >
-      <div className="flex w-full max-w-lg justify-center [--visual-max-h:26vh]">
-        <Visual spec={visual.spec} />
+      <div className={`flex w-full max-w-lg justify-center [--visual-max-h:26vh] ${calm ? "[--visual-anim:0ms]" : ""}`}>
+        <Visual spec={visual.spec} step={visual.step} />
       </div>
       <figcaption className="sr-only">{visual.description}</figcaption>
     </figure>

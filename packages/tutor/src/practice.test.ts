@@ -341,3 +341,33 @@ describe("exercices de français", () => {
     expect(applyAnswer(state, ex.reponseTexte)?.result.statut).toBe("juste");
   });
 });
+
+describe("manipuler et montrer étape par étape", () => {
+  const COLORIER = "ma.arithmetique.sens-et-ecriture-des-nombres.B.2";
+
+  it("l'exercice à manipuler arrive au tableau sans sa réponse, et le prof sait quoi faire faire", async () => {
+    const { result } = await propose(initialSessionState(), { objectif: COLORIER, niveau: 1 });
+    expect(result.ok).toBe(true);
+    const ex = result.state.exercise;
+    expect(ex?.saisie).toBe("manipuler");
+    expect(result.event).toMatchObject({ kind: "exercice", saisie: "manipuler", manipulation: { kind: "colorier" } });
+    expect(JSON.stringify(result.event)).not.toContain('"centiemes"');
+    const context = renderExercise(result.state, false).join("\n");
+    expect(context).toContain("l'enfant répond en manipulant : colorier des parts");
+    expect(context).toContain("Seule sa réponse au tableau compte");
+    // La bonne quantité, envoyée par le tableau, est juste.
+    const answer = String((ex?.reponse?.kind === "nombre" ? ex.reponse.centiemes : 0) / 100);
+    expect(applyAnswer(result.state, answer)?.result.statut).toBe("juste");
+  });
+
+  it("dit au tableau combien d'étapes a le visuel, et au prof ce qu'est une étape", async () => {
+    const { result } = await propose(initialSessionState(), { objectif: ADDITION, niveau: 2 });
+    const { env: e } = env();
+    const shown = await executeTool("montrer_aide_visuelle", "{}", result.state, e);
+    expect(shown.event).toMatchObject({ kind: "visuel", etapes: 4 });
+    const tool = toolDefinitions().find((t) => t.name === "afficher_visuel");
+    expect(tool?.description).toContain("<etape/>");
+    expect(tool?.description).toContain("operation_posee (");
+    expect(tool?.description).toMatch(/étape : chaque colonne, des unités vers la gauche/);
+  });
+});

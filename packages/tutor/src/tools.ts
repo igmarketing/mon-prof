@@ -1,6 +1,6 @@
 import type { Objective } from "@mon-prof/curriculum";
 import { CONJUGATION_CHOICES, type FrenchBank, generateExercise } from "@mon-prof/exercises";
-import { describeVisual, parseVisual, VISUAL_DESCRIPTIONS, VisualSpec } from "@mon-prof/visuals";
+import { describeVisual, type Manipulation, parseVisual, VISUAL_DESCRIPTIONS, VISUAL_STEPS, VisualSpec, visualSteps } from "@mon-prof/visuals";
 import { z } from "zod";
 import { addDays, daysBetween, formatDateFr, formatDaysFromNow, isIsoDate } from "./calendar";
 import { renderObjective, resolveObjectives, searchObjectives, summarizeObjective } from "./objectives";
@@ -107,11 +107,11 @@ const TOOL_DESCRIPTIONS: Record<ToolName, string> = {
   proposer_exercice:
     "Le code génère un exercice pour un objectif de la liste « Exercices offerts » (mathématique ou français), l'affiche au tableau avec le pavé, des boutons ou un clavier, et vérifiera chaque réponse.",
   montrer_aide_visuelle:
-    "Montre au tableau le visuel d'aide de l'exercice en cours (mêmes nombres, sans la réponse).",
-  afficher_visuel: `Dessine un visuel au tableau, quand tu expliques ou que l'enfant a besoin de voir. Types : ${Object.entries(
+    "Montre au tableau le visuel d'aide de l'exercice en cours (mêmes nombres, sans la réponse). Il peut apparaître étape par étape avec <etape/>.",
+  afficher_visuel: `Dessine un visuel au tableau, quand tu expliques ou que l'enfant a besoin de voir. Il peut apparaître étape par étape : place <etape/> dans ta phrase juste avant les mots qui montrent l'étape. Types (et ce qu'est une étape) : ${Object.entries(
     VISUAL_DESCRIPTIONS,
   )
-    .map(([type, description]) => `${type} (${description})`)
+    .map(([type, description]) => `${type} (${description} ; étape : ${VISUAL_STEPS[type as keyof typeof VISUAL_STEPS]})`)
     .join(" ; ")}.`,
 };
 
@@ -193,13 +193,23 @@ export type ToolEvent =
       id: string;
       consigne: string;
       enonce: string;
-      saisie: "pave" | "fraction" | "choix" | "texte";
+      saisie: "pave" | "fraction" | "choix" | "texte" | "manipuler";
       choix: string[] | null;
       niveau: 1 | 2 | 3;
       /** Dictée : le tableau a un bouton 🔊 qui fait entendre le mot. */
       ecoute: boolean;
+      /** Ce que l'enfant manipule au tableau pour répondre (sans la réponse), ou null. */
+      manipulation: Manipulation | null;
     }
-  | { kind: "visuel"; spec: VisualSpec; description: string }
+  | {
+      kind: "visuel";
+      spec: VisualSpec;
+      description: string;
+      /** Nombre d'étapes d'animation du visuel (0 : il s'affiche d'un coup). */
+      etapes: number;
+      /** Le prof a placé des `<etape/>` dans ce tour : le visuel part de l'étape 0 (ajouté par l'orchestrateur). */
+      anime?: boolean;
+    }
   | { kind: "refus"; erreur: string };
 
 export interface ToolResult {
@@ -480,6 +490,7 @@ export async function executeTool(
           choix: snapshot.choix,
           niveau,
           ecoute: exercise.aDire !== undefined,
+          manipulation: exercise.manipulation,
         },
         // L'objectif de l'exercice devient la notion en cours (pas besoin de choisir_notion).
         state: { ...state, exercise: snapshot, focus: { matiere, objectifs: [args.objectif] } },
@@ -495,7 +506,7 @@ export async function executeTool(
         output: { montre: description },
         ok: true,
         needsFollowUp: false,
-        event: { kind: "visuel", spec: visual, description },
+        event: { kind: "visuel", spec: visual, description, etapes: visualSteps(visual) },
         state,
       };
     }
@@ -509,7 +520,7 @@ export async function executeTool(
         output: { montre: description },
         ok: true,
         needsFollowUp: false,
-        event: { kind: "visuel", spec: visual.visual, description },
+        event: { kind: "visuel", spec: visual.visual, description, etapes: visualSteps(visual.visual) },
         state,
       };
     }

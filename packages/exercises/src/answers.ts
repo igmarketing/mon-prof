@@ -14,7 +14,9 @@ export type ExpectedAnswer =
   /** Choix parmi des boutons ; `valeurs` : valeur numérique de chaque option (pour la voix). */
   | { kind: "choix"; options: string[]; correct: number; valeurs?: (number | null)[] }
   /** Mot ou forme écrite (français) ; plusieurs graphies acceptées (ex. graphie rectifiée). */
-  | { kind: "mot"; attendus: string[] };
+  | { kind: "mot"; attendus: string[] }
+  /** Plusieurs éléments à toucher parmi `elements` (ex. les mots qui reçoivent l'accord). */
+  | { kind: "ensemble"; elements: string[]; attendus: number[] };
 
 /** Réponse d'un type que le code reconnaît : une erreur fréquente, détectée par le calcul. */
 export interface KnownError {
@@ -363,6 +365,14 @@ export function spellingRemark(given: string, expected: string): string | null {
 }
 
 export function checkAnswer(expected: ExpectedAnswer, raw: string, known: readonly KnownError[] = []): CheckResult {
+  if (expected.kind === "ensemble") {
+    const picked = readSelection(expected.elements, raw);
+    if (picked === null) return { statut: "illisible", lu: null, remarque: null };
+    const lu = picked.map((i) => expected.elements[i] ?? "").join(", ");
+    if (sameSet(picked, expected.attendus)) return { statut: "juste", lu, remarque: null };
+    const hit = known.find((k) => k.texte !== undefined && sameSet(readSelection(expected.elements, k.texte) ?? [-1], picked));
+    return { statut: "faux", lu, remarque: hit?.remarque ?? null };
+  }
   if (expected.kind === "mot") {
     const given = normalizeWord(raw);
     if (given === "") return { statut: "illisible", lu: null, remarque: null };
@@ -415,5 +425,29 @@ export function answerText(expected: ExpectedAnswer): string {
   if (expected.kind === "nombre") return formatNumber(expected.centiemes / 100);
   if (expected.kind === "fraction") return `${expected.num}/${expected.den}`;
   if (expected.kind === "mot") return expected.attendus[0] ?? "";
+  if (expected.kind === "ensemble") return expected.attendus.map((i) => expected.elements[i] ?? "").join(", ");
   return expected.options[expected.correct] ?? "";
+}
+
+/** Éléments nommés dans une réponse (« des, noirs », « des et noirs »), par leur position ; null si un nom est inconnu. */
+export function readSelection(elements: readonly string[], raw: string): number[] | null {
+  const parts = raw
+    .split(/[,;]|\bet\b/)
+    .map(normalizeWord)
+    .filter((p) => p !== "");
+  if (parts.length === 0) return null;
+  const names = elements.map(normalizeWord);
+  const used = new Set<number>();
+  for (const part of parts) {
+    const i = names.findIndex((name, j) => name === part && !used.has(j));
+    if (i === -1) return null;
+    used.add(i);
+  }
+  return [...used].sort((a, b) => a - b);
+}
+
+function sameSet(a: readonly number[], b: readonly number[]): boolean {
+  const x = [...new Set(a)].sort((p, q) => p - q);
+  const y = [...new Set(b)].sort((p, q) => p - q);
+  return x.length === y.length && x.every((v, i) => v === y[i]);
 }

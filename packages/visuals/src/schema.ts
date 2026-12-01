@@ -141,7 +141,6 @@ export const Suite = z
 
 // ------------------------------------------------------------------ français (phase 4, étape 3)
 
-/** Texte en français : lettres, apostrophes, traits d'union, espaces. */
 /** Texte court autour d'un mot : lettres, apostrophes, espaces, traits d'union, soulignés (« ___ » = mot à trouver). */
 const FrenchLabel = (max: number) =>
   z
@@ -150,6 +149,7 @@ const FrenchLabel = (max: number) =>
     .max(max)
     .regex(/^[\p{L}'’ _,/-]*$/u, "lettres, apostrophes, espaces, traits d'union et soulignés seulement");
 
+/** Texte en français : lettres, apostrophes, traits d'union, espaces. */
 const FrenchText = (max: number) =>
   z
     .string()
@@ -294,5 +294,54 @@ export function parseVisual(value: unknown): { ok: true; visual: VisualSpec } | 
   return {
     ok: false,
     error: parsed.error.issues.map((i) => `${i.path.join(".") || "visuel"} : ${i.message}`).join(" ; "),
+  };
+}
+
+// ------------------------------------------------------------------ manipulations (phase 4, étape 4)
+
+/**
+ * Ce que l'enfant manipule au tableau pour répondre : colorier des parts, placer un nombre sur
+ * une droite, construire un nombre avec des blocs, ranger un mot dans sa boîte, toucher des mots.
+ * Jamais la réponse : le code la garde et vérifie ce que l'enfant envoie.
+ */
+export const Manipulation = z.discriminatedUnion("kind", [
+  z.strictObject({
+    kind: z.literal("colorier"),
+    /** Forme, collection ou grille à colorier, d'abord vide. */
+    visuel: z.union([FractionForme, FractionCollection, GrilleCent]),
+  }),
+  z.strictObject({
+    kind: z.literal("placer"),
+    /** Droite graduée sans points ni bonds. */
+    visuel: DroiteNumerique,
+  }),
+  z.strictObject({
+    kind: z.literal("construire"),
+    /** Positions offertes (2 : dizaines et unités … 4 : jusqu'aux milliers). */
+    chiffres: z.number().int().min(1).max(4),
+  }),
+  z.strictObject({
+    kind: z.literal("ranger"),
+    mot: FrenchText(30),
+    boites: z.array(z.enum(WORD_CLASSES)).min(2).max(4),
+  }),
+  z
+    .strictObject({
+      kind: z.literal("toucher"),
+      mots: z.array(FrenchLabel(25).pipe(z.string().min(1))).min(2).max(6),
+      /** Le nom (donneur), montré en bleu. */
+      donneur: z.number().int().min(0),
+    })
+    .refine((t) => t.donneur < t.mots.length, "donneur hors des mots"),
+]);
+export type Manipulation = z.infer<typeof Manipulation>;
+export type ManipulationInput = z.input<typeof Manipulation>;
+
+export function parseManipulation(value: unknown): { ok: true; manipulation: Manipulation } | { ok: false; error: string } {
+  const parsed = Manipulation.safeParse(value);
+  if (parsed.success) return { ok: true, manipulation: parsed.data };
+  return {
+    ok: false,
+    error: parsed.error.issues.map((i) => `${i.path.join(".") || "manipulation"} : ${i.message}`).join(" ; "),
   };
 }

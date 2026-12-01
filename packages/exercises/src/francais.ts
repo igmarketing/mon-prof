@@ -247,6 +247,8 @@ const classesDeMots: Family = {
       enonce: word,
       reponse: { kind: "choix", options: boxes.map((b) => CLASS_LABEL[b] ?? b), correct: correct === -1 ? 0 : correct },
       saisie: "choix",
+      // Au tableau : l'enfant range le mot dans sa boîte (la voix et les mots restent possibles).
+      manipulation: { kind: "ranger", mot: word, boites: boxes as ("nom" | "adjectif" | "verbe" | "adverbe")[] },
       visuel: { type: "boites_classes", mot: word, boites: boxes as ("nom" | "adjectif" | "verbe" | "adverbe")[], rangeDans: null },
       erreursConnues: [],
     };
@@ -488,6 +490,7 @@ const accordsGroupeNom: Family = {
     const nouns = genderedNouns(bank)
       .map((n) => ({ noun: n, plural: pluralOf(n.mot) }))
       .filter((x): x is { noun: Noun; plural: Plural } => x.plural !== null && x.plural.regle !== "sxz");
+    if (rng.chance(1 / 3)) return touchReceivers({ objectif, niveau, rng, bank, nouns });
     if (objectif === `${AC}1.1.1`) {
       // Le déterminant reçoit le genre et le nombre du nom. Niveau 3 : le, la, les (sans élision).
       const pool = niveau === 3 ? nouns.filter((x) => !startsWithVowelSound(x.noun.mot)) : nouns;
@@ -554,6 +557,46 @@ const accordsGroupeNom: Family = {
     };
   },
 };
+
+/**
+ * Variante à manipuler (phase 4, étape 4) : dans « des chats noirs », l'enfant touche les mots
+ * qui reçoivent le genre et le nombre du nom (le déterminant et l'adjectif).
+ */
+function touchReceivers(args: {
+  objectif: string;
+  niveau: Level;
+  rng: Parameters<Family["generate"]>[0]["rng"];
+  bank: FrenchBank;
+  nouns: { noun: Noun; plural: Plural }[];
+}): ReturnType<Family["generate"]> {
+  const { objectif, niveau, rng, bank, nouns } = args;
+  const masc = regularAdjectives(bank, "masculin");
+  const epicene = regularAdjectives(bank, "épicène");
+  const { noun, plural } = rng.pick(need(nouns, "nom"));
+  const adjective = rng.pick(need(noun.genre === "masculin" && masc.length > 0 ? masc : epicene, "adjectif"));
+  const pluriel = niveau > 1 && rng.chance(0.5);
+  const mots = [pluriel ? "des" : article(noun), pluriel ? plural.forme : noun.mot, pluriel ? `${adjective}s` : adjective];
+  const [det, nom, adj] = mots as [string, string, string];
+  return {
+    famille: "accords-gn",
+    objectif,
+    niveau,
+    consigne: "Touche les mots qui reçoivent le genre et le nombre du nom.",
+    enonce: mots.join(" "),
+    reponse: { kind: "ensemble", elements: mots, attendus: [0, 2] },
+    saisie: "manipuler",
+    manipulation: { kind: "toucher", mots, donneur: 1 },
+    visuel: null,
+    erreursConnues: [
+      { texte: `${det}, ${nom}, ${adj}`, remarque: `« ${nom} » est le donneur : il donne, il ne reçoit pas` },
+      { texte: `${det}, ${nom}`, remarque: `« ${nom} » est le donneur : il donne, il ne reçoit pas` },
+      { texte: `${nom}, ${adj}`, remarque: `« ${nom} » est le donneur : il donne, il ne reçoit pas` },
+      { texte: nom, remarque: `« ${nom} » est le donneur : il donne, il ne reçoit pas` },
+      { texte: det, remarque: "il manque un receveur : regarde l'adjectif" },
+      { texte: adj, remarque: "il manque un receveur : regarde le déterminant" },
+    ],
+  };
+}
 
 export const FRENCH_FAMILIES: readonly Family[] = [classesDeMots, genreNom, dictee, plurielNoms, conjugaison, accordsGroupeNom];
 

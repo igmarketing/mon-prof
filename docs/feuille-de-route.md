@@ -119,7 +119,7 @@ Découpage convenu avec le parent le 1er décembre 2026 : une étape livrée et 
 1. **Le prof sait qui il est et à qui il parle** (orchestrateur, consignes en couches) ✅
 2. **Exercices de mathématique corrigés par le code, avec leurs visuels** ✅
 3. **Exercices de français corrigés par le code, avec leurs visuels** ✅
-4. Visuels interactifs et animés
+4. **Visuels interactifs et animés** ✅
 5. La séance TDAH
 6. Mini-examens
 7. Écran de séance final
@@ -241,11 +241,38 @@ Choix faits en cours de route :
 - Accords : le code ne connaît pas le sens des mots ; certaines paires sont étranges (« des bureaux méchants »). À revoir si ça dérange l'enfant (phrases d'exemple écrites à l'avance, par exemple).
 - Les visuels créés par le prof pour expliquer (`afficher_visuel`) peuvent utiliser d'autres mots que ceux de la liste (« des chats noirs ») ; les exercices, jamais.
 
-### Étapes 4 à 7
+### Étape 4 : visuels animés au rythme de la voix, et réponses en manipulant ✅
+
+Choix du parent (1er décembre 2026) : les deux volets, sur les 15 visuels existants ; les nouveaux visuels du catalogue (horloge, monnaie, lecture avec surlignage…) plus tard.
+
+- [x] Étapes d'animation pour les 15 visuels (`packages/visuals/src/steps.ts`) : une étape par colonne d'une opération posée, par bond, par flèche d'accord, par ligne de conjugaison, etc. La terminaison des verbes est en couleur (radical commun calculé par le code). Fondus de 0,45 s en CSS ; aucun mouvement en mode calme (réglage de l'enfant) ni avec `prefers-reduced-motion`.
+- [x] Balise `<etape/>` : le prof la place dans sa phrase, juste avant les mots qui montrent l'étape ; elle est retirée de la voix et la partie apparaît au mot près. Le visuel reste à l'étape où le prof s'arrête (il ne montre jamais plus que ce qui a été dit) ; le tour suivant peut le faire avancer.
+- [x] Répondre en manipulant, vérifié par le code (`packages/visuals/src/interactive.tsx`) : colorier des parts, des objets ou des cases ; placer un nombre sur la droite ; construire un nombre avec des blocs base 10 (avec l'échange 10 contre 1) ; ranger un mot dans sa boîte ; toucher les mots qui reçoivent l'accord. Gros éléments, clavier partout, aucune valeur affichée qui donnerait la réponse.
+- [x] 3 familles d'exercices à manipuler, rattachées à 4 objectifs validés de 3e et 4e année : colorier une fraction (B.2) ou un nombre décimal sur la grille de cent (C.1), situer un nombre sur la droite (A.10), construire un nombre avec l'échange (A.4.b). Les classes de mots se font en rangeant le mot, et une fois sur trois, l'accord se fait en touchant les receveurs. Erreurs fréquentes reconnues (la partie qui reste, 2 objets au lieu de 2 groupes, une graduation à côté, chiffres à l'envers, donneur touché).
+- [x] Pour un exercice à manipuler, seule la réponse du tableau compte (dire « 247 » n'est pas construire 247).
+- [x] Consignes : « une démarche s'explique étape par étape » avec un exemple ; la règle des balises (« une ou deux par réponse ») ne vaut plus que pour les gestes et les émotions.
+- [x] Tests : 20 pour les visuels, 34 pour les exercices, 72 pour le prof. `pnpm tutor:eval` : 21 scénarios (plus « montre-moi la retenue, étape par étape » et « je veux colorier des fractions »).
+
+Mesures (1er décembre 2026, GPT-6.1 Terra, effort `medium`, mode Fast, Sylvie) :
+
+| Mesure | Résultat |
+|---|---|
+| `pnpm tutor:eval`, « étape par étape », 3 passages après correction des consignes | `<etape/>` placée 2 fois sur 3 (0 sur 2 avant) ; autres scénarios de visuels : 8 sur 8 conformes |
+| `/proto`, réponse en coloriant, puis réaction du prof (délai ressenti) | 2,0 s |
+| `/proto`, « je veux colorier des fractions » (2 appels au modèle) | première phrase 1,4 à 2,2 s |
+| Consignes fixes | 20 100 caractères + 11 outils |
+
+Choix faits en cours de route :
+
+- Pas de nouvelle bibliothèque : des transitions CSS suffisent pour les fondus et les traits qui se dessinent. On touche plutôt que de glisser (plus simple pour un enfant au laptop) ; la droite accepte aussi le glisser.
+- Premier essai au navigateur : à la fin de la phrase, le tableau montrait tout le visuel. Avec un résultat prévu, ça aurait donné la réponse que le prof gardait pour l'enfant. Corrigé : le visuel garde l'étape atteinte.
+- Le prof ne connaît toujours pas la réponse d'un exercice à manipuler : la manipulation envoyée au tableau est vide (rien de colorié, aucun point, aucun bloc).
+- Quand le prof explique une notion qu'il n'a pas encore choisie, il cherche et choisit d'abord l'objectif (3 appels au modèle, 5 à 7 s) : à surveiller avec les enfants.
+
+### Étapes 5 à 7
 
 Direction visuelle choisie avec l'enfant le 1er décembre 2026 : « Lumière douce » (voir [design-ui.md](design-ui.md)).
 
-- [ ] Visuels interactifs et animés du [catalogue](visuels-interactions.md), en mathématique et en français (manipulations, glisser-déposer, animations au rythme de la voix, lecture à voix haute, etc.).
 - [ ] Structure de séance TDAH (7 étapes), pauses bouge guidées, échelle d'indices, signaux de décrochage, rituels complets (phrase signature, célébration), étoiles et série de jours (avancé de la phase 7, contre le décrochage).
 - [ ] Mini-examens (`lancer_mini_examen`).
 - [ ] Écran de séance final (avatar + tableau), design complet, avec les enfants.
@@ -270,5 +297,6 @@ Direction visuelle choisie avec l'enfant le 1er décembre 2026 : « Lumière dou
 
 ## Plus tard
 
+- Nouveaux visuels du [catalogue](visuels-interactions.md), avec leurs exercices : horloge, monnaie canadienne, lecture avec surlignage, lecture à voix haute de l'enfant, figures et solides, plan cartésien, diagrammes, mesure (reportés par le parent le 1er décembre 2026).
 - Autres années du primaire.
 - Nouveau programme de mathématique, si le ministère en publie un.

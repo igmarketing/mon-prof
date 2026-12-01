@@ -7,6 +7,7 @@ export {
   normalizeWord,
   parseFraction,
   parseNumber,
+  readSelection,
   spellingRemark,
   wordsToNumber,
 } from "./answers";

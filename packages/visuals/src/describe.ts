@@ -1,5 +1,5 @@
 import { formatNumber } from "./format";
-import type { VisualSpec } from "./schema";
+import type { Manipulation, VisualSpec } from "./schema";
 
 const n = (x: number) => formatNumber(x, { separator: " " });
 
@@ -74,5 +74,23 @@ export function describeVisual(v: VisualSpec): string {
       const receveurs = v.mots.filter((m) => m.role === "receveur").map((m) => m.texte);
       return `Chaîne d'accords : le nom « ${donneur} » donne son genre et son nombre${v.trait ? ` (${v.trait})` : ""} à ${receveurs.map((r) => `« ${r} »`).join(" et ")}.`;
     }
+  }
+}
+
+/** Ce que l'enfant manipule au tableau, dit simplement (pour le prof et les lecteurs d'écran). */
+export function describeManipulation(m: Manipulation): string {
+  switch (m.kind) {
+    case "colorier":
+      if (m.visuel.type === "grille_cent") return "colorier des cases de la grille de cent (toucher une case colore jusqu'à elle)";
+      if (m.visuel.type === "fraction_collection") return `colorier des objets d'une collection de ${n(m.visuel.total)}`;
+      return `colorier des parts d'un ${m.visuel.forme} partagé en ${plural(m.visuel.parts, "part", "parts")}`;
+    case "placer":
+      return `placer un point sur une droite graduée de ${n(m.visuel.min)} à ${n(m.visuel.max)}, de ${n(m.visuel.pas)} en ${n(m.visuel.pas)}`;
+    case "construire":
+      return "construire un nombre avec des blocs base 10 (ajouter, enlever, échanger 10 contre 1)";
+    case "ranger":
+      return `ranger le mot « ${m.mot} » dans une boîte : ${m.boites.join(", ")}`;
+    case "toucher":
+      return `toucher, dans « ${m.mots.join(" ")} », les mots qui reçoivent le genre et le nombre du nom « ${m.mots[m.donneur] ?? ""} »`;
   }
 }

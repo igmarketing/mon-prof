@@ -102,6 +102,9 @@ export function childSheetOf(child: ChildProfile, today: string): ChildSheet {
   };
 }
 
+/** Une balise `<etape/>` dans le texte du prof (voir `parseCue`). */
+const STEP_TAG_IN_TEXT = /<\s*[ée]tape\s*\/?\s*>/iu;
+
 export async function runTutorTurnForChild(
   request: TutorTurnRequest,
   deps: TutorTurnDeps,
@@ -141,8 +144,14 @@ export async function runTutorTurnForChild(
   // Orthographe (dictée, pluriel, conjugaison…) : une réponse dite à voix haute ne compte pas,
   // c'est la transcription qui l'écrirait. Seul le clavier compte.
   const spellingExercise = state.exercise?.saisie === "texte";
+  // Manipulation (colorier, placer, construire, toucher) : seule la réponse du tableau compte.
+  const boardOnly = state.exercise?.saisie === "manipuler";
   const spokenAnswer =
-    !padAnswer && request.text !== undefined && looksLikeAnswer(request.text) && !(spellingExercise && request.via === "voix");
+    !padAnswer &&
+    !boardOnly &&
+    request.text !== undefined &&
+    looksLikeAnswer(request.text) &&
+    !(spellingExercise && request.via === "voix");
   if (latest.kind === "message" && (padAnswer || spokenAnswer)) {
     const applied = applyAnswer(state, latest.text, francais);
     if (applied !== null) {
@@ -252,6 +261,8 @@ export async function runTutorTurnForChild(
 
   const attempt = async () => {
     const stream = new SpokenTextStream();
+    // Texte brut du tour (avec balises) : des `<etape/>` disent au tableau d'animer le visuel.
+    let raw = "";
     const pushOut = (out: ReturnType<SpokenTextStream["push"]>) => {
       if (out.display !== "") {
         spoken += out.display;
@@ -275,11 +286,14 @@ export async function runTutorTurnForChild(
     })) {
       if (out.type === "text_delta") {
         if (firstTokenMs === null) firstTokenMs = Math.round(performance.now() - t0);
+        raw += out.delta;
         pushOut(stream.push(out.delta));
       } else if (out.type === "tool") {
         toolsRan = true;
-        send({ type: "tool", name: out.name, ok: out.ok, event: out.event });
-        await appendEvent(db, session.id, "outil", null, { name: out.name, ok: out.ok, event: out.event });
+        const event =
+          out.event.kind === "visuel" ? { ...out.event, anime: out.event.etapes > 0 && STEP_TAG_IN_TEXT.test(raw) } : out.event;
+        send({ type: "tool", name: out.name, ok: out.ok, event });
+        await appendEvent(db, session.id, "outil", null, { name: out.name, ok: out.ok, event });
       } else {
         finalState = out.state;
         modelCalls = out.rounds;

@@ -203,6 +203,9 @@ describe("balises de geste et d'émotion", () => {
     expect(parseCue('<geste nom="tape-main"/>')).toEqual({ kind: "geste", name: "tape_main" });
     expect(parseCue('<geste nom="danser"/>')).toBeNull();
     expect(parseCue("<pause/>")).toBeNull();
+    expect(parseCue("<etape/>")).toEqual({ kind: "etape" });
+    expect(parseCue("<étape />")).toEqual({ kind: "etape" });
+    expect(parseCue("<etape nom='2'/>")).toBeNull();
   });
 
   it("retire les balises même coupées entre deux morceaux, et garde « 3 < 5 »", () => {
@@ -238,6 +241,24 @@ describe("balises de geste et d'émotion", () => {
     const c = stream.flush();
     expect(c.sentences).toEqual([{ text: "Puis dis-moi", cues: [] }]);
     expect(c.looseCues).toEqual([]);
+  });
+
+  it("place les étapes du visuel au mot près, au milieu de la phrase", () => {
+    const stream = new SpokenTextStream();
+    const out = stream.push("Regarde <etape/>les unités, puis <etape/>les dizaines. Fin");
+    expect(out.display).toBe("Regarde les unités, puis les dizaines. Fin");
+    expect(out.sentences).toEqual([
+      {
+        text: "Regarde les unités, puis les dizaines.",
+        cues: [
+          { cue: { kind: "etape" }, at: 7 },
+          { cue: { kind: "etape" }, at: 24 },
+        ],
+      },
+    ]);
+    expect(checkTutorText("D'abord les unités <etape/>, puis les dizaines.", { afterWrongAnswer: false }).map((i) => i.rule)).not.toContain(
+      "balise inconnue",
+    );
   });
 
   it("garde une balise placée en fin de texte", () => {

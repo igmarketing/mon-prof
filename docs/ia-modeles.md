@@ -100,6 +100,7 @@ Rôle, personnalité, rituels, encouragements, recentrage quand l'enfant sort du
 - Le texte produit par le modèle est **parlé**. Il doit donc être écrit pour l'oreille : « trois quarts », pas « 3/4 » ; « deux dollars cinquante », pas « 2,50 $ ».
 - La notation écrite va au **tableau**, par les outils.
 - Le modèle peut insérer des balises de geste et d'émotion dans le texte : émotions `joie`, `calme`, `surprise`, `tristesse` (`<emotion nom="joie"/>`) ; gestes `saluer`, `pointer`, `pouce`, `reflechir`, `applaudir`, `tape_main` (`<geste nom="pointer"/>`). Le serveur les retire du flux, même coupées entre deux morceaux, avant la synthèse vocale, et les rattache à leur phrase pour l'avatar (`packages/tutor/src/speech.ts`). Les balises inconnues sont ignorées.
+- **Étapes du tableau** (phase 4, étape 4) : `<etape/>`, placée juste avant les mots qui montrent la partie suivante d'un visuel (« <etape/>Les unités : 7 plus 5, ça fait 12 »). Comme les gestes, elle est retirée de la voix et rattachée au mot qui la suit ; au moment où ce mot est dit, le visuel montre son étape suivante. Le code décide ce qu'est une étape pour chaque visuel (`visualSteps`, `VISUAL_STEPS`) et le dit au modèle dans la description de `afficher_visuel`. L'orchestrateur marque le visuel du tour comme animé s'il a vu une balise ; sans balise, il s'affiche d'un coup. Le visuel reste à l'étape où le prof s'arrête : il ne montre jamais plus que ce qui a été dit.
 
 ### Outils disponibles (function calling)
 
@@ -113,7 +114,7 @@ Rôle, personnalité, rituels, encouragements, recentrage quand l'enfant sort du
 | `pause_bouge` | Déclenche une pause active guidée par l'avatar | Phase 4, étape 1 (guidée par la voix ; animations à l'étape 5) |
 | `noter_observation` | Note un fait utile pour la mémoire (traité en fin de séance) | Phase 4, étape 1 (gardé en base ; mémoire en phase 5) |
 | `terminer_seance` | Termine la séance (au revoir : un progrès réel, un avant-goût) ; le bilan viendra avec la mémoire | Phase 4, étape 1 |
-| `proposer_exercice` | Demande un exercice pour un objectif des « exercices offerts », au niveau conseillé et, au besoin, avec un thème tiré des intérêts de l'enfant (mathématique) ou le temps choisi avec l'enfant (conjugaison) ; **le code génère l'exercice, l'affiche (pavé, boutons ou clavier) et calcule la réponse**, que le modèle ne reçoit pas | Phase 4, étape 2 (mathématique) ; étape 3 (français) |
+| `proposer_exercice` | Demande un exercice pour un objectif des « exercices offerts », au niveau conseillé et, au besoin, avec un thème tiré des intérêts de l'enfant (mathématique) ou le temps choisi avec l'enfant (conjugaison) ; **le code génère l'exercice, l'affiche (pavé, boutons, clavier ou manipulation : colorier, placer, construire, ranger, toucher) et calcule la réponse**, que le modèle ne reçoit pas | Phase 4, étape 2 (mathématique) ; étape 3 (français) ; étape 4 (manipulations) |
 | `montrer_aide_visuelle` | Dessine le visuel d'aide de l'exercice en cours (mêmes nombres ou mêmes mots, sans la réponse) | Phase 4, étape 2 |
 | `afficher_visuel` | Dessine au tableau un visuel créé par le prof ; le code valide la description (Zod) avant de la dessiner. Types et usages : [visuels-interactions.md](visuels-interactions.md#visuels-disponibles) | Phase 4, étape 2 (10 types en mathématique) ; étape 3 (5 types en français) |
 | `changer_etape` | Fait avancer le plan de séance | Phase 4, étape 5 |
@@ -126,7 +127,7 @@ Déroulement d'un tour avec outils (`runTutorTurn`, `packages/tutor/src/turn.ts`
 
 ### Réponses aux exercices
 
-1. L'enfant répond au pavé (ou aux boutons), au clavier ou à voix haute. Un message écrit ou dit compte comme réponse s'il n'est pas une question (pas de « ? ») et fait dix mots au plus.
+1. L'enfant répond au pavé (ou aux boutons), au clavier, à voix haute, ou en manipulant au tableau (il colorie des parts, place un point sur la droite, construit le nombre avec des blocs, range un mot, touche des mots, puis appuie sur « OK »). Un message écrit ou dit compte comme réponse s'il n'est pas une question (pas de « ? ») et fait dix mots au plus. Pour un exercice à manipuler, seule la réponse du tableau compte : dire « 247 » n'est pas construire 247.
 2. **Le code vérifie avant d'appeler le modèle** (`applyAnswer`) : il reprend la bonne réponse gardée avec l'exercice (un exercice d'avant l'étape 3 est régénéré à partir de sa graine), lit la réponse (chiffres, nombres en mots, fractions, choix, mots écrits) et la compare. En orthographe (dictée, pluriel, conjugaison, accord de l'adjectif), seule une réponse écrite compte : dite au micro, c'est la transcription qui l'écrirait. Le navigateur reçoit tout de suite le résultat (rétroaction à l'écran : « ✓ Juste ! » en vert, « Presque ! Essaie encore. » en orange, jamais de X rouge).
 3. La tentative est enregistrée (`attempts`), les erreurs et réussites de suite et le niveau sont mis à jour, puis le prof reçoit la vérification dans l'état du moment et réagit.
 4. Une réponse illisible (« je sais pas ») n'est pas une tentative : c'est un message ordinaire.

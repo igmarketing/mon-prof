@@ -1,4 +1,4 @@
-import { VisualSpec } from "@mon-prof/visuals";
+import { Manipulation, VisualSpec } from "@mon-prof/visuals";
 import { z } from "zod";
 
 /**
@@ -34,6 +34,7 @@ const StoredAnswer = z.discriminatedUnion("kind", [
     valeurs: z.array(z.number().nullable()).optional(),
   }),
   z.object({ kind: z.literal("mot"), attendus: z.array(z.string()).min(1) }),
+  z.object({ kind: z.literal("ensemble"), elements: z.array(z.string()).min(1), attendus: z.array(z.number().int().min(0)) }),
 ]);
 
 /** Ce que le code garde de l'exercice en cours. La bonne réponse n'est montrée au prof qu'après deux essais ratés. */
@@ -46,7 +47,7 @@ export const ExerciseSnapshot = z.object({
   theme: z.object({ objets: z.string(), prenom: z.string(), fille: z.boolean() }).nullable(),
   consigne: z.string(),
   enonce: z.string(),
-  saisie: z.enum(["pave", "fraction", "choix", "texte"]),
+  saisie: z.enum(["pave", "fraction", "choix", "texte", "manipuler"]),
   choix: z.array(z.string()).nullable(),
   reponseTexte: z.string(),
   /**
@@ -60,6 +61,8 @@ export const ExerciseSnapshot = z.object({
   visuel: VisualSpec.nullable().optional(),
   /** Dictée : ce que la voix dit. Jamais envoyé au modèle ni affiché. */
   aDire: z.string().optional(),
+  /** Ce que l'enfant manipule au tableau pour répondre (phase 4, étape 4), sans la réponse. */
+  manipulation: Manipulation.nullable().optional(),
   aVisuel: z.boolean(),
   tentatives: z.number().int().min(0),
   resolu: z.boolean(),

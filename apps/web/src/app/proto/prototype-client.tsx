@@ -32,6 +32,7 @@ export interface ProtoProfile {
   firstName: string;
   tutorName: string;
   tutorAvatar: Avatar;
+  calmMode: boolean;
 }
 
 /** Émotions et gestes du prof → expressions VRM. Les gestes attendent leurs animations (VRMA). */
@@ -49,6 +50,7 @@ const CUE_EXPRESSION: Record<string, EmotionExpression | null> = {
 };
 
 function expressionOf(cue: AvatarCue): EmotionExpression | null {
+  if (cue.kind === "etape") return null;
   return CUE_EXPRESSION[`${cue.kind}:${cue.name}`] ?? null;
 }
 
@@ -293,6 +295,23 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
   const tutorSessionRef = useRef<string | null>(null);
   /** Tableau : exercice en cours et visuel du moment (phase 4, étape 2). */
   const [board, setBoard] = useState<BoardState>(EMPTY_BOARD);
+  /**
+   * Étapes du visuel au rythme de la voix (phase 4, étape 4). Le prof parle d'abord, puis montre
+   * le visuel : une balise `<etape/>` peut donc sonner avant que le visuel arrive (on la garde
+   * pour lui), ou après (le visuel avance). Un tour sans nouveau visuel fait avancer celui du
+   * tableau. Le visuel reste à l'étape où le prof s'arrête : il ne montre jamais plus qu'il n'a dit.
+   */
+  const visualTurnRef = useRef({ arrived: true, pending: 0 });
+  const moveVisual = useCallback((by: number) => {
+    setBoard((b) =>
+      b.visual !== null && b.visual.step !== null ? { ...b, visual: { ...b.visual, step: Math.min(b.visual.step + by, b.visual.etapes) } } : b,
+    );
+  }, []);
+  const advanceVisual = useCallback(() => {
+    const turn = visualTurnRef.current;
+    if (turn.arrived) moveVisual(1);
+    else turn.pending += 1;
+  }, [moveVisual]);
   const [vrmUrls, setVrmUrls] = useState<Record<Avatar, string | null>>({ femme: null, homme: null });
   const [vrmState, setVrmState] = useState<{ loading: boolean; error: string | null; missing: string[] }>({
     loading: false,
@@ -377,6 +396,10 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
     const player = new SpeechPlayer({
       onSentenceStart: (sentence) => {
         for (const placed of sentence.cues ?? []) {
+          if (placed.cue.kind === "etape") {
+            setTimeout(advanceVisual, cueDelayMs(sentence, placed.at));
+            continue;
+          }
           const expression = expressionOf(placed.cue);
           if (expression !== null) {
             setTimeout(() => stage.showEmotion(expression), cueDelayMs(sentence, placed.at));
@@ -434,7 +457,7 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
       recorder.dispose();
       stage.dispose();
     };
-  }, [setStatus]);
+  }, [setStatus, advanceVisual]);
 
   // Azure en direct : le SDK et un jeton sont préparés dès que les réglages arrivent.
   useEffect(() => {
@@ -526,6 +549,8 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
       if ((!start && trimmed === "") || (start && profileId === null)) {
         return;
       }
+      // Nouveau tour : les `<etape/>` à venir visent le visuel de ce tour.
+      visualTurnRef.current = { arrived: false, pending: 0 };
       const history: Message[] = start
         ? messagesRef.current
         : [...messagesRef.current, { role: "user", text: trimmed, image: image ?? undefined }];
@@ -555,6 +580,12 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
             break;
           case "done":
             setMetrics((m) => ({ ...m, server: event.metrics }));
+            // Pas de nouveau visuel dans ce tour : les étapes visent celui du tableau.
+            if (!visualTurnRef.current.arrived) {
+              const pending = visualTurnRef.current.pending;
+              visualTurnRef.current = { arrived: true, pending: 0 };
+              if (pending > 0) moveVisual(pending);
+            }
             break;
           case "error":
             setNotice(event.message);
@@ -575,13 +606,17 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
                   choix: shown.choix,
                   niveau: shown.niveau,
                   ecoute: shown.ecoute,
+                  manipulation: shown.manipulation,
                   statut: "attente",
                   tentatives: 0,
                 },
                 visual: null,
               });
             } else if (shown.kind === "visuel") {
-              setBoard((b) => ({ ...b, visual: { spec: shown.spec, description: shown.description } }));
+              const turn = visualTurnRef.current;
+              turn.arrived = true;
+              const step = shown.anime === true ? Math.min(turn.pending, shown.etapes) : null;
+              setBoard((b) => ({ ...b, visual: { spec: shown.spec, description: shown.description, etapes: shown.etapes, step } }));
             }
             break;
           }
@@ -647,7 +682,7 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
         setStatus((s) => (s === "thinking" ? "idle" : s));
       }
     },
-    [avatar, profileId, setStatus],
+    [avatar, profileId, setStatus, moveVisual],
   );
 
   /** Nouvelle séance avec le prof : on oublie la séance en cours, le prof fait l'accueil. */
@@ -1192,7 +1227,7 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
               </div>
             )}
           </div>
-          <VisualCard visual={board.visual} />
+          <VisualCard visual={board.visual} calm={profile?.calmMode ?? false} />
           <div className="h-28 shrink-0 overflow-hidden rounded-2xl bg-surface p-4 text-xl leading-relaxed shadow-sm">
             <Subtitle sentence={subtitle.sentence} wordIndex={subtitle.wordIndex} />
           </div>

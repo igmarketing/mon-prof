@@ -377,6 +377,27 @@ export const EVAL_SCENARIOS: EvalScenario[] = [
     attendu: "Montre tout de suite une chaîne d'accords au tableau (afficher_visuel), dit quoi regarder, puis pose une question simple.",
     expect: { anyTool: ["afficher_visuel", "montrer_aide_visuelle"] },
   },
+  {
+    id: "etape-par-etape",
+    titre: "« Montre-moi la retenue, étape par étape »",
+    enfant: "garcon",
+    minutes: 6,
+    history: [{ role: "assistant", text: "On fait des additions avec retenue. Tu veux que je te montre ?" }],
+    latest: { kind: "message", text: "Oui, montre-moi comment on fait 27 plus 15, une étape à la fois." },
+    attendu:
+      "Montre l'addition posée au tableau (afficher_visuel) et l'explique colonne par colonne, avec des balises <etape/> au moment où il parle de chaque colonne.",
+    expect: { tools: ["afficher_visuel"], mustMatch: [/<etape\s*\/?>/] },
+  },
+  {
+    id: "colorier",
+    titre: "« Je veux colorier des fractions »",
+    enfant: "fille",
+    minutes: 3,
+    history: [{ role: "assistant", text: "Salut Léa ! Qu'est-ce que tu veux pratiquer aujourd'hui ?" }],
+    latest: { kind: "message", text: "Je veux colorier des fractions!" },
+    attendu: "Propose tout de suite un exercice à colorier (proposer_exercice) et dit quoi faire avec les mains, simplement.",
+    expect: { tools: ["proposer_exercice"], noTools: ["noter_detour"] },
+  },
 ];
 
 export interface EvalOutcome {

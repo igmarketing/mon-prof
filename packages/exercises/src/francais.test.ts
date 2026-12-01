@@ -206,6 +206,7 @@ describe("familles de français", () => {
   it("accords : l'adjectif prend le s du nom au pluriel", () => {
     for (let graine = 1; graine <= 200; graine++) {
       const ex = generateExercise({ objectif: `${AC}1.2.1`, niveau: 1, graine, francais: BANKS["3e"] });
+      if (ex?.saisie === "manipuler") continue; // variante « toucher les receveurs »
       const m = /^des (\S+) ___ \((\S+)\)$/.exec(ex?.enonce ?? "");
       if (ex === null || m === null) throw new Error(`accord absent : ${ex?.enonce}`);
       expect(checkExercise(ex, `${m[2]}s`).statut).toBe("juste");
@@ -213,6 +214,7 @@ describe("familles de français", () => {
     }
     for (let graine = 1; graine <= 200; graine++) {
       const ex = generateExercise({ objectif: `${AC}1.1.1`, niveau: 2, graine, francais: BANKS["3e"] });
+      if (ex?.saisie === "manipuler") continue; // variante « toucher les receveurs »
       if (ex?.reponse.kind !== "choix") throw new Error("choix attendu");
       const shown = ex.enonce.replace("___ ", "");
       const isPlural = !BANKS["3e"].mots.some((m) => m.mot === shown);

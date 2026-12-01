@@ -11,12 +11,19 @@ export type Emotion = (typeof EMOTIONS)[number];
 export const GESTURES = ["saluer", "pointer", "pouce", "reflechir", "applaudir", "tape_main"] as const;
 export type Gesture = (typeof GESTURES)[number];
 
-export type AvatarCue = { kind: "emotion"; name: Emotion } | { kind: "geste"; name: Gesture };
+/**
+ * Indication placée dans la phrase : émotion ou geste de l'avatar, ou `<etape/>` (phase 4,
+ * étape 4) : au mot qui suit, le visuel du tableau montre son étape suivante.
+ */
+export type AvatarCue = { kind: "emotion"; name: Emotion } | { kind: "geste"; name: Gesture } | { kind: "etape" };
+
+const STEP_TAG = /^<\s*[ée]tape\s*\/?\s*>$/iu;
 
 const TAG = /^<\s*(emotion|geste)\s+nom\s*=\s*["'“”«]?\s*([\p{L}_ -]+?)\s*["'“”»]?\s*\/?\s*>$/iu;
 
 /** Balise connue → indication pour l'avatar ; toute autre balise est ignorée. */
 export function parseCue(tag: string): AvatarCue | null {
+  if (STEP_TAG.test(tag)) return { kind: "etape" };
   const m = TAG.exec(tag);
   if (m === null) return null;
   const kind = normalizeText(m[1] ?? "");

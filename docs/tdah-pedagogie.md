@@ -66,7 +66,7 @@ Format obligatoire pour toute nouvelle notion :
 3. **Un exemple fait ensemble**, l'enfant fait une étape.
 4. **Un essai seul**, tout de suite.
 
-Le visuel au tableau accompagne chaque étape. Le prof pointe ce dont il parle (geste de l'avatar + surbrillance au tableau).
+Le visuel au tableau accompagne chaque étape. Le prof pointe ce dont il parle (geste de l'avatar + surbrillance au tableau) ; une démarche apparaît étape par étape, au mot près (`<etape/>`, phase 4, étape 4) : une seule chose nouvelle à la fois, et rien de plus que ce qui a été dit.
 
 ## Quand l'enfant se trompe ou bloque
 

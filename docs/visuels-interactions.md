@@ -47,14 +47,51 @@ Les retenues et les emprunts de l'opération posée sont calculés par le code (
 
 **Répondre en français, au tableau** (prototype) : un clavier avec les lettres accentuées à un clic (é, è, ê, ë, à, â, ç, î, ï, ô, û, ù, œ), sans correcteur du navigateur ; des boutons pour les choix (« Nom », « un » ou « une ») ; pour une dictée, un bouton « 🔊 Écouter le mot » (la voix du prof dit « un piano » ; le mot n'arrive jamais à l'écran en texte). En orthographe, seule la réponse écrite compte : une réponse dite au micro serait écrite par la transcription.
 
+## Étape par étape, au rythme de la voix
+
+Phase 4, étape 4. Chacun des 15 visuels peut apparaître morceau par morceau. Le prof place `<etape/>` dans sa phrase, juste avant les mots qui montrent la partie suivante ; au moment où la voix dit ces mots (frontières de mots d'Azure), la partie apparaît. Le code décide ce qu'est une étape :
+
+| Visuel | Une étape |
+|---|---|
+| `cadres_dix` | un groupe de jetons, puis les jetons barrés |
+| `droite_numerique` | un bond |
+| `blocs_base10` | les milliers, les centaines, les dizaines, puis les unités |
+| `tableau_numeration` | une colonne, de la plus grande position à la plus petite (surlignée) |
+| `operation_posee` | une colonne, des unités vers la gauche : surlignée, retenue écrite, chiffre du résultat s'il est montré |
+| `disposition_rectangulaire` | une rangée |
+| `fraction_forme`, `fraction_collection` | une part ou un objet colorié |
+| `grille_cent` | une rangée de dix cases |
+| `suite` | une flèche entre deux nombres |
+| `boites_classes` | le mot va dans sa boîte |
+| `etiquette_mot` | les lettres surlignées s'allument |
+| `mot_a_trous` | une lettre montrée |
+| `tableau_conjugaison` | une ligne ; la terminaison est toujours en couleur (radical commun calculé par le code) |
+| `chaine_accords` | une flèche du donneur vers un receveur, puis le genre et le nombre |
+
+Le visuel reste à l'étape où le prof s'arrête (il ne montre jamais plus que ce qui a été dit) ; le tour suivant peut le faire avancer. Sans balise, le visuel s'affiche d'un coup, comme avant.
+
+## Répondre en manipulant
+
+Phase 4, étape 4. Certains exercices se font avec les mains, au tableau ; le code vérifie ce que l'enfant envoie en appuyant sur « OK » (une réponse dite ou écrite dans la conversation ne compte pas, sauf pour ranger un mot) :
+
+| Manipulation | Ce que fait l'enfant | Exercices (objectifs officiels) |
+|---|---|---|
+| Colorier | Touche les parts d'un rectangle ou d'un cercle, les objets d'une collection, ou les cases d'une grille de cent (une case colorie jusqu'à elle ; boutons +1, +10) | « Colorie 3/4 du rectangle », « 2/3 des 9 étoiles », « 0,45 de la grille » (représenter une fraction, B.2 ; un nombre décimal, C.1) |
+| Placer | Touche la droite graduée (ou glisse) ; flèches ◀ ▶ pour ajuster d'une graduation ; aucune valeur affichée sous le repère | « Place 47 sur la droite » (situer des nombres naturels, A.10) |
+| Construire | Ajoute ou enlève des blocs base 10 ; à 10 petits cubes, « Échanger 10 petits cubes contre 1 bâtonnet » | « Construis 247 avec les blocs » (l'échange avec du matériel, A.4.b) |
+| Ranger | Touche la boîte de la classe du mot ; le mot glisse dedans | Classes de mots (étape 3) |
+| Toucher | Touche les mots qui reçoivent le genre et le nombre du nom (le nom, donneur, est en bleu) | Accords dans le groupe du nom (étape 3), une fois sur trois |
+
+Le code reconnaît aussi les erreurs fréquentes : la partie qui reste coloriée, 2 objets au lieu de 2 groupes, une graduation à côté (« tout près »), les chiffres à l'envers, le donneur touché.
+
 ## Principes communs
 
 - Un seul visuel actif à la fois au tableau (règle TDAH).
 - Chaque visuel peut être **animé étape par étape**, synchronisé avec les frontières de mots de la voix.
 - Chaque visuel interactif renvoie un **résultat vérifiable** (ce que l'enfant a cliqué, placé ou écrit), vérifié par le code.
-- Gros éléments manipulables (cibles d'au moins 48 px), glisser-déposer tolérant.
-- Animations courtes ; mode calme et `prefers-reduced-motion` respectés.
-- Technologies : React, SVG, Motion pour les animations, `dnd-kit` pour le glisser-déposer.
+- Gros éléments manipulables (cibles d'au moins 48 px) ; toucher plutôt que glisser, et le clavier marche partout (Tab, Entrée, flèches ◀ ▶).
+- Animations courtes (fondus de 0,45 s) ; en mode calme (réglage de l'enfant) et avec `prefers-reduced-motion`, les étapes apparaissent sans mouvement.
+- Technologies : React et SVG ; pour l'instant, de simples transitions CSS suffisent (pas de Motion ni de `dnd-kit`, à ajouter si un visuel en a besoin)
 
 ## Mathématique
 
@@ -129,6 +166,6 @@ Pour le vocabulaire ou les histoires, on utilise une **bibliothèque libre de pi
 ## Ajouter un nouveau visuel
 
 1. Définir son schéma (Zod) dans `packages/visuals/src/schema.ts`, avec les vérifications de cohérence, et sa description pour le prof (`VISUAL_DESCRIPTIONS`) : l'outil `afficher_visuel` l'accepte alors tout seul.
-2. Écrire son dessin SVG (`components.tsx`) et sa description pour les lecteurs d'écran (`describe.ts`) ; plus tard, ses étapes d'animation et, s'il est interactif, sa fonction de vérification.
+2. Écrire son dessin SVG (`components.tsx`), avec ses étapes (`step`), sa description pour les lecteurs d'écran (`describe.ts`), et ce qu'est une étape (`steps.ts` : `visualSteps`, `VISUAL_STEPS`). S'il se manipule : son schéma `Manipulation`, son composant (`interactive.tsx`) et la réponse texte qu'il envoie, vérifiée par `packages/exercises`.
 3. Ajouter des tests de validation et de rendu (`visuals.test.ts`).
 4. Le documenter dans le tableau « Visuels disponibles » ci-dessus.

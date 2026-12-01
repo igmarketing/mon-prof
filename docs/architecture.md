@@ -80,7 +80,7 @@ mon-prof/
 ├── packages/
 │   ├── tutor/                # Orchestration du prof : prompts, outils, règles TDAH
 │   ├── curriculum/           # Schéma, chargement et validation du programme
-│   ├── visuals/              # Visuels et interactions pédagogiques (voir visuels-interactions.md)
+│   ├── visuals/              # Visuels (SVG, étapes) et manipulations au tableau (voir visuels-interactions.md)
 │   ├── exercises/            # Générateurs d'exercices et vérification déterministe
 │   └── db/                   # Schéma Drizzle, migrations
 ├── services/

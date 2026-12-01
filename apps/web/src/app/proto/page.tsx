@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Loading } from "@/components/ui";
 import { requireSession } from "@/server/auth/current";
-import { listChildren } from "@/server/children/repository";
+import { getChild, listChildren } from "@/server/children/repository";
 import { getDb } from "@/server/db";
 import { PrototypeClient } from "./prototype-client";
 
@@ -24,11 +24,16 @@ export default function PrototypePage() {
 
 async function PrototypeGate() {
   await requireSession("/proto");
-  const profiles = (await listChildren(getDb())).map(({ id, firstName, tutorName, tutorAvatar }) => ({
-    id,
-    firstName,
-    tutorName,
-    tutorAvatar,
-  }));
+  const db = getDb();
+  const profiles = await Promise.all(
+    (await listChildren(db)).map(async ({ id, firstName, tutorName, tutorAvatar }) => ({
+      id,
+      firstName,
+      tutorName,
+      tutorAvatar,
+      // Mode calme : les visuels apparaissent sans mouvement.
+      calmMode: (await getChild(db, id))?.preferences.calmMode ?? false,
+    })),
+  );
   return <PrototypeClient profiles={profiles} />;
 }

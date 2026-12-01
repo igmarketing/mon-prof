@@ -9,7 +9,7 @@ import {
   generateExercise,
   type ReadyExercise,
 } from "@mon-prof/exercises";
-import type { VisualSpec } from "@mon-prof/visuals";
+import { describeManipulation, type VisualSpec } from "@mon-prof/visuals";
 import type { ExerciseSnapshot, SessionState } from "./state";
 
 /**
@@ -48,6 +48,7 @@ export function snapshotOf(id: string, exercise: ReadyExercise, theme: ExerciseS
     erreursConnues: exercise.erreursConnues,
     visuel: exercise.visuel,
     ...(exercise.aDire !== undefined ? { aDire: exercise.aDire } : {}),
+    manipulation: exercise.manipulation,
     aVisuel: exercise.visuel !== null,
     tentatives: 0,
     resolu: false,
@@ -144,6 +145,11 @@ export function renderExercise(state: SessionState, justAnswered: boolean): stri
     `- Consigne : « ${ex.consigne} » Au tableau : « ${ex.enonce} ».`,
     ex.choix !== null ? `- Choix offerts : ${ex.choix.join(" / ")}.` : null,
     ex.saisie === "texte" ? "- L'enfant écrit sa réponse au clavier du tableau (le code accepte la graphie rectifiée)." : null,
+    ex.manipulation !== undefined && ex.manipulation !== null
+      ? `- Au tableau, l'enfant répond en manipulant : ${describeManipulation(ex.manipulation)}.${
+          ex.saisie === "manipuler" ? " Seule sa réponse au tableau compte (pas une réponse dite ou écrite dans la conversation)." : ""
+        }`
+      : null,
     ex.aDire !== undefined
       ? "- Dictée : le tableau fait entendre le mot (bouton 🔊). Tu ne connais pas le mot : ne le dis pas, ne l'épelle pas, ne le devine pas."
       : null,

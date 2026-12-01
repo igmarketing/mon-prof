@@ -1,4 +1,4 @@
-import { formatNumber, type VisualSpecInput } from "@mon-prof/visuals";
+import { formatNumber, type ManipulationInput, type VisualSpecInput } from "@mon-prof/visuals";
 import type { ExpectedAnswer, KnownError } from "./answers";
 import { FRENCH_FAMILIES } from "./francais";
 import type { Rng } from "./rng";
@@ -51,8 +51,13 @@ export interface Exercise {
   /** Ce qui s'affiche au tableau, en notation québécoise (ex. « 4 527 + 1 386 = ? »). */
   enonce: string;
   reponse: ExpectedAnswer;
-  /** Pavé numérique, pavé avec barre de fraction, boutons de choix ou clavier (français). */
-  saisie: "pave" | "fraction" | "choix" | "texte";
+  /**
+   * Pavé numérique, pavé avec barre de fraction, boutons de choix, clavier (français), ou
+   * manipulation au tableau (colorier, placer, construire, toucher : seule la réponse du tableau compte).
+   */
+  saisie: "pave" | "fraction" | "choix" | "texte" | "manipuler";
+  /** Ce que l'enfant manipule au tableau pour répondre (sans la réponse). */
+  manipulation?: ManipulationInput;
   /** Ce que la voix dit pour une dictée (jamais affiché ni envoyé au modèle). */
   aDire?: string;
   /** Visuel d'aide (mêmes nombres), ou null s'il n'y en a pas de juste. */
@@ -111,6 +116,9 @@ export const FAMILY_IDS = [
   "fractions-equivalentes",
   "decimaux-comparer",
   "decimaux-addition",
+  "colorier-fraction",
+  "placer-droite",
+  "construire-nombre",
   "classes-de-mots",
   "genre-nom",
   "dictee",
@@ -740,6 +748,133 @@ const decimauxAddition: Family = {
   },
 };
 
+// ------------------------------------------------------------------ manipuler (phase 4, étape 4)
+
+const colorierFraction: Family = {
+  id: "colorier-fraction",
+  titre: "Colorier une fraction ou un nombre décimal, au tableau (niveau 1 : un tout ; 2 : une collection ; 3 : parts plus petites)",
+  objectifs: [`${SENS}B.2`, `${SENS}C.1`],
+  theme: false,
+  generate({ objectif, niveau, rng }) {
+    if (objectif === `${SENS}C.1`) {
+      // Nombre décimal sur la grille de cent : dixièmes au niveau 1, centièmes ensuite.
+      const cents = niveau === 1 ? rng.int(1, 9) * 10 : niveau === 2 ? rng.pick([...Array(89).keys()].map((i) => i + 11).filter((c) => c % 10 !== 0)) : rng.int(1, 99);
+      const value = cents / 100;
+      const reversed = (cents % 10) * 10 + Math.floor(cents / 10);
+      return {
+        famille: "colorier-fraction",
+        objectif,
+        niveau,
+        consigne: "Colorie la grille pour montrer ce nombre.",
+        enonce: `Colorie ${f(value)} de la grille.`,
+        reponse: nombre(cents),
+        saisie: "manipuler",
+        manipulation: { kind: "colorier", visuel: { type: "grille_cent", colorees: 0 } },
+        visuel: { type: "tableau_numeration", nombres: [value] },
+        erreursConnues: errors(
+          cents % 10 === 0 ? knownIf(true, cents / 10, `${f(value)}, c'est ${cents / 10} dixièmes : ${cents / 10} rangées de 10 cases`) : null,
+          cents % 10 !== 0 ? knownIf(reversed !== cents, reversed, "regarde l'ordre des chiffres : les dixièmes, puis les centièmes") : null,
+        ),
+      };
+    }
+    if (niveau === 2) {
+      // Fraction d'une collection : « 2/3 des 9 étoiles » (6 étoiles).
+      const den = rng.int(2, 4);
+      const k = rng.int(2, Math.floor(12 / den));
+      const num = rng.int(1, den - 1);
+      const c = rng.pick(COLLECTIONS);
+      return {
+        famille: "colorier-fraction",
+        objectif,
+        niveau,
+        consigne: "Colorie la bonne quantité d'objets.",
+        enonce: `Colorie ${num}/${den} des ${den * k} ${c.objets}.`,
+        reponse: nombre(num * k),
+        saisie: "manipuler",
+        manipulation: { kind: "colorier", visuel: { type: "fraction_collection", total: den * k, colores: 0, objet: c.forme } },
+        visuel: { type: "disposition_rectangulaire", rangees: den, colonnes: k },
+        erreursConnues: errors(knownIf(k > 1, num, `${num}/${den} : fais ${den} groupes égaux, puis colorie ${num} ${num > 1 ? "groupes" : "groupe"}`)),
+      };
+    }
+    // Un tout : rectangle ou cercle. Niveau 3 : les parts sont plus petites que la fraction (1/2 d'un cercle en 8).
+    const den = rng.int(2, 4);
+    const k = niveau === 1 ? 1 : rng.int(2, Math.floor(12 / den));
+    const num = rng.int(1, den - 1);
+    const forme = rng.pick(["rectangle", "cercle"] as const);
+    const parts = den * k;
+    const nom = forme === "rectangle" ? "du rectangle" : "du cercle";
+    return {
+      famille: "colorier-fraction",
+      objectif,
+      niveau,
+      consigne: "Touche les parts pour colorier la fraction.",
+      enonce: `Colorie ${num}/${den} ${nom}.`,
+      reponse: nombre(num * k),
+      saisie: "manipuler",
+      manipulation: { kind: "colorier", visuel: { type: "fraction_forme", forme, parts, colorees: 0 } },
+      visuel: k > 1 ? { type: "fraction_forme", forme, parts: den, colorees: num, montrerFraction: true } : null,
+      erreursConnues: errors(
+        knownIf(parts - num * k !== num * k, parts - num * k, "tu as colorié la partie qui reste"),
+        knownIf(k > 1, num, `les parts sont plus petites : ${num}/${den}, c'est plus de ${num} ${num > 1 ? "parts" : "part"}`),
+      ),
+    };
+  },
+};
+
+const placerDroite: Family = {
+  id: "placer-droite",
+  titre: "Situer un nombre sur la droite numérique, au tableau (niveau 1 : 0 à 20 ; 2 : graduée de 1 en 1 ; 3 : de 10 en 10)",
+  objectifs: [`${SENS}A.10`],
+  theme: false,
+  generate({ objectif, niveau, rng }) {
+    const pas = niveau === 3 ? 10 : 1;
+    const min = niveau === 1 ? 0 : niveau === 2 ? rng.int(1, 98) * 10 : rng.int(1, 98) * 100;
+    const max = min + 20 * pas;
+    // Un nombre entre deux étiquettes : il faut compter les graduations.
+    const offsets = [...Array(19).keys()].map((i) => i + 1).filter((i) => i % 5 !== 0);
+    const target = min + rng.pick(offsets) * pas;
+    return {
+      famille: "placer-droite",
+      objectif,
+      niveau,
+      consigne: "Touche la droite là où va ce nombre.",
+      enonce: `Place ${f(target)} sur la droite.`,
+      reponse: nombre(target),
+      saisie: "manipuler",
+      manipulation: { kind: "placer", visuel: { type: "droite_numerique", min, max, pas, etiquetteChaque: 5 } },
+      visuel: null,
+      erreursConnues: errors(
+        knownIf(true, target - pas, "tout près : compte les graduations une à une"),
+        knownIf(true, target + pas, "tout près : compte les graduations une à une"),
+      ),
+    };
+  },
+};
+
+const construireNombre: Family = {
+  id: "construire-nombre",
+  titre: "Construire un nombre avec les blocs base 10, au tableau (niveau 1 : 2 chiffres ; 2 : 3 ; 3 : 4)",
+  objectifs: [`${SENS}A.4.b`],
+  theme: false,
+  generate({ objectif, niveau, rng }) {
+    const digits = niveau + 1;
+    const target = rng.int(10 ** (digits - 1), 10 ** digits - 1);
+    const reversed = Number(String(target).split("").reverse().join(""));
+    return {
+      famille: "construire-nombre",
+      objectif,
+      niveau,
+      consigne: "Construis ce nombre avec les blocs.",
+      enonce: `Construis ${f(target)} avec les blocs.`,
+      reponse: nombre(target),
+      saisie: "manipuler",
+      manipulation: { kind: "construire", chiffres: digits },
+      visuel: { type: "tableau_numeration", nombres: [target] },
+      erreursConnues: errors(knownIf(reversed !== target, reversed, "les chiffres sont à l'envers : regarde la valeur de chaque position")),
+    };
+  },
+};
+
 export const FAMILIES: readonly Family[] = [
   faitsAddition,
   faitsMultiplication,
@@ -754,6 +889,9 @@ export const FAMILIES: readonly Family[] = [
   fractionsEquivalentes,
   decimauxComparer,
   decimauxAddition,
+  colorierFraction,
+  placerDroite,
+  construireNombre,
   ...FRENCH_FAMILIES,
 ];
 
