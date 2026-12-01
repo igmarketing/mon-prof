@@ -97,19 +97,25 @@ Gestionnaire de paquets : **pnpm** (workspaces). Node.js : version LTS active.
 
 ## Modèle de données (aperçu)
 
+Schéma Drizzle dans [`packages/db/src/schema.ts`](../packages/db/src/schema.ts), migrations SQL dans `packages/db/drizzle` (appliquées au démarrage de `web`). Les tables marquées ✅ existent depuis la phase 2 ; les autres viendront avec leur phase.
+
 | Table | Contenu principal |
 |---|---|
-| `users` | Comptes parents (admin) : nom d'utilisateur, hash Argon2id, rôle |
-| `auth_sessions` | Sessions (jeton haché, expiration) |
-| `children` | Profil enfant : prénom, sexe, date de naissance, parcours (redoublement), notes TDAH, intérêts, avatar du prof choisi, NIP optionnel, préférences |
-| `school_years` | Une année scolaire d'un enfant : niveau (ex. 4e), année civile (2026-2027), version du programme par matière, active ou non |
+| `users` ✅ | Comptes parents (admin) : nom d'utilisateur (minuscules), hash Argon2id, rôle, mot de passe temporaire à changer |
+| `install_tokens` ✅ | Empreinte du jeton d'installation, tant qu'aucun compte n'existe |
+| `auth_sessions` ✅ | Sessions (jeton haché, expiration, dernière saisie du mot de passe pour le mode parent, profil enfant ouvert sur l'appareil) |
+| `children` ✅ | Profil enfant : prénom, sexe, date de naissance, parcours (années reprises), TDAH, durée de séance et pauses, ce qui aide ou décourage, intérêts, avatar et nom du prof, NIP haché optionnel, préférences (JSON validé par Zod) |
+| `school_years` ✅ | Une année scolaire d'un enfant : niveau (ex. 4e), année civile (2026-2027), version du programme par matière, active ou non (une seule active par enfant) |
 | `curriculum_objectives` | Objectifs du programme chargés depuis `curriculum/` (avec source et page) |
 | `mastery` | Maîtrise par enfant, année et objectif : état FSRS, réussites, erreurs, dernière pratique |
 | `tutoring_sessions` | Séances : début, fin, matière, plan, résumé |
 | `session_events` | Tours de parole, exercices, réponses, indices, pauses |
 | `exercises` / `attempts` | Exercices générés (paramètres + réponse calculée) et tentatives |
 | `homework_uploads` | Photos de devoirs ou plans de travail, et notions extraites |
-| `settings` | Réglages globaux : modèle et effort par tâche, voix, durées de séance |
+| `ai_task_settings` ✅ | Modèle, effort et mode Fast par tâche (`conversation`, `generation`, `correction`, `bilan`) |
+| `app_settings` ✅ | Autres réglages globaux en JSON validé par Zod : voix (`voice`), reconnaissance vocale (`speech`) |
+
+L'extension pgvector est offerte par l'image PostgreSQL, mais pas encore activée dans la base de l'app : aucune table n'en a besoin pour l'instant (Hindsight l'active dans sa propre base). Les tests utilisent PGlite (PostgreSQL en mémoire) avec les vraies migrations.
 
 ## Décisions techniques
 
@@ -119,7 +125,7 @@ Gestionnaire de paquets : **pnpm** (workspaces). Node.js : version LTS active.
 | Framework web | Next.js (App Router) | UI + API dans un seul service, streaming SSE natif |
 | UI | Tailwind CSS, shadcn/ui (Radix), Motion, Lucide | Composants accessibles, design moderne, animations contrôlées |
 | Base de données | PostgreSQL + pgvector, ORM Drizzle | Requis par Hindsight, migrations typées |
-| Authentification | Implémentation maison minimale (Argon2id + sessions en base) | Un ou deux comptes parents seulement, contrôle total, pas de dépendance lourde |
+| Authentification | Implémentation maison minimale (Argon2id avec `@node-rs/argon2` + sessions en base), actions serveur de Next | Un ou deux comptes parents seulement, contrôle total, pas de dépendance lourde |
 | IA | OpenAI Responses API avec les jetons « Sign in with ChatGPT » | Seul coût : le forfait ChatGPT Pro |
 | Voix | Azure Speech (palier gratuit F0), voix fr-CA ; secours Pocket TTS | Vraies voix québécoises, gratuites |
 | Reconnaissance vocale | **Azure fr-CA** (choix du parent, 1er décembre 2026) ; faster-whisper sur le VPS en relais automatique (`large-v3-turbo`) | Azure : plus rapide et entraîné sur le français du Canada, 5 h gratuites par mois, une requête à la fois. Whisper : gratuit et illimité, quand Azure refuse |

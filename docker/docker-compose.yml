@@ -1,0 +1,67 @@
+# Mon Prof : services de base pour Coolify (phase 2).
+# Hindsight s'ajoutera à la phase 5 (voir docs/deploiement.md et docs/memoire.md).
+#
+# Variables à définir dans Coolify (jamais dans le dépôt) :
+#   POSTGRES_PASSWORD   lettres et chiffres seulement (il entre dans DATABASE_URL)
+#   APP_URL             ex. https://prof.example.ca
+#   AZURE_SPEECH_KEY, AZURE_SPEECH_REGION
+#
+# Seul `web` est exposé (domaine associé dans Coolify, port 3000). PostgreSQL et
+# `speech` restent sur le réseau interne.
+
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: docker/web.Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://monprof:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant}@postgres:5432/monprof
+      APP_URL: ${APP_URL:-}
+      APP_DATA_DIR: /data
+      AZURE_SPEECH_KEY: ${AZURE_SPEECH_KEY:-}
+      AZURE_SPEECH_REGION: ${AZURE_SPEECH_REGION:-canadacentral}
+      SPEECH_URL: http://speech:8100
+    volumes:
+      - app-data:/data
+    expose:
+      - "3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    # Version épinglée : PostgreSQL 17 avec pgvector (requis par Hindsight à la phase 5).
+    image: pgvector/pgvector:0.8.2-pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: monprof
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant}
+      POSTGRES_DB: monprof
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U monprof -d monprof"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  speech:
+    build:
+      context: ../services/speech
+      dockerfile: ../../docker/speech.Dockerfile
+    restart: unless-stopped
+    environment:
+      WHISPER_MODEL: ${WHISPER_MODEL:-large-v3-turbo}
+      WHISPER_ALLOWED_MODELS: ${WHISPER_ALLOWED_MODELS:-small,medium,large-v3-turbo}
+      WHISPER_COMPUTE_TYPE: ${WHISPER_COMPUTE_TYPE:-int8}
+      WHISPER_BEAM_SIZE: ${WHISPER_BEAM_SIZE:-1}
+    volumes:
+      - speech-models:/models
+    expose:
+      - "8100"
+
+volumes:
+  pgdata:
+  app-data:
+  speech-models:

@@ -11,10 +11,14 @@
     "test": "vitest run",
     "chatgpt:login": "tsx scripts/chatgpt-login.ts",
     "chatgpt:check": "tsx scripts/chatgpt-check.ts",
-    "tts:check": "tsx scripts/tts-check.ts"
+    "tts:check": "tsx scripts/tts-check.ts",
+    "admin:reset-password": "tsx scripts/admin-reset-password.ts"
   },
   "dependencies": {
+    "@mon-prof/db": "workspace:*",
+    "@node-rs/argon2": "2.2.2",
     "@pixiv/three-vrm": "^3.6.0",
+    "drizzle-orm": "0.45.4",
     "jose": "^6.2.18",
     "microsoft-cognitiveservices-speech-sdk": "^1.53.0",
     "next": "16.4.6",

@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { sessionForApi } from "@/server/auth/current";
+import { getDb } from "@/server/db";
 import { loadSettings, type SpeechEngine } from "@/server/settings";
 import { phrasesFromHint, recognizeWithAzure } from "@/server/voice/azure-stt";
 import { azureConfigFromEnv } from "@/server/voice/azure-tts";
@@ -95,6 +97,9 @@ async function runAzure(wav: Blob, hint: string): Promise<EngineResult> {
  * et le texte du moteur choisi est utilisé. Rien n'est conservé.
  */
 export async function POST(request: Request): Promise<Response> {
+  if ((await sessionForApi()) === null) {
+    return Response.json({ error: "Connexion requise." }, { status: 401 });
+  }
   const form = await request.formData().catch(() => null);
   const audio = form?.get("audio");
   if (!(audio instanceof Blob) || audio.size <= 44 || audio.size > MAX_AUDIO_BYTES) {
@@ -103,7 +108,7 @@ export async function POST(request: Request): Promise<Response> {
   const rawHint = form?.get("hint");
   const hint = typeof rawHint === "string" ? rawHint.slice(0, MAX_HINT_CHARS) : "";
 
-  const { speech } = await loadSettings();
+  const { speech } = await loadSettings(getDb());
   const engines: SpeechEngine[] = speech.compare
     ? ["whisper", "azure"]
     : [speech.engine];

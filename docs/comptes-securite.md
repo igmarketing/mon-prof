@@ -4,29 +4,31 @@
 
 Au premier lancement, tant qu'aucun compte n'existe, toutes les pages redirigent vers `/installation`.
 
-1. Au démarrage, si aucun compte n'existe, le serveur génère un **jeton d'installation** à usage unique et l'écrit dans les journaux du conteneur (visibles dans Coolify). Raison : l'app est sur Internet ; sans ce jeton, n'importe qui tombant sur la page avant le parent pourrait créer le compte.
+1. Au démarrage, si aucun compte n'existe, le serveur génère un **jeton d'installation** à usage unique et l'écrit dans les journaux du conteneur (visibles dans Coolify, ou dans le terminal de `pnpm dev`). Seule son empreinte SHA-256 est gardée en base (`install_tokens`) ; chaque démarrage remplace l'ancien jeton. Raison : l'app est sur Internet ; sans ce jeton, n'importe qui tombant sur la page avant le parent pourrait créer le compte.
 2. La page `/installation` demande :
    - le jeton d'installation ;
    - le nom d'utilisateur ;
    - le mot de passe (12 caractères minimum) et sa confirmation.
-3. La création se fait dans une transaction qui vérifie qu'aucun compte n'existe encore. Le jeton est ensuite invalidé.
+3. La création se fait dans une transaction qui verrouille la table des comptes et vérifie qu'aucun compte n'existe encore. Le jeton est ensuite invalidé. Le nom d'utilisateur est gardé en minuscules (3 à 32 caractères : lettres sans accents, chiffres, `.`, `_`, `-`).
 4. Le parent est connecté et arrive à la création du premier profil enfant.
 
-D'autres comptes parents pourront être ajoutés depuis l'espace parent.
+D'autres comptes parents pourront être ajoutés depuis l'espace parent (pas encore d'écran : un seul compte pour l'instant).
 
 ## Authentification
 
-- Mots de passe hachés avec **Argon2id**.
-- Sessions : jeton aléatoire de 32 octets, stocké **haché** (SHA-256) en base. Cookie `httpOnly`, `Secure`, `SameSite=Lax`.
-- Durée : 30 jours glissants sur l'appareil de l'enfant, pour qu'il n'ait pas à attendre le parent.
-- **Mode parent protégé** : l'accès à l'espace parent redemande le mot de passe si la dernière authentification date de plus de 10 minutes.
-- Limitation des tentatives sur la connexion, l'installation et la saisie du NIP.
-- Protection CSRF sur toutes les actions qui modifient des données ; en-têtes de sécurité (CSP, etc.).
+- Mots de passe hachés avec **Argon2id** (19 Mio, 2 passes, 1 fil : recommandation de l'OWASP). Un compte inexistant prend le même temps de vérification, pour ne pas révéler les noms d'utilisateur.
+- Sessions : jeton aléatoire de 32 octets, stocké **haché** (SHA-256) en base (`auth_sessions`). Témoin `monprof_session`, `httpOnly`, `Secure` (en production), `SameSite=Lax`.
+- Durée : 30 jours glissants sur l'appareil de l'enfant, pour qu'il n'ait pas à attendre le parent. La base prolonge la session au plus une fois par jour ; le proxy prolonge le témoin à chaque page.
+- **Mode parent protégé** : l'accès à l'espace parent redemande le mot de passe si la dernière authentification date de plus de 10 minutes. Ouvrir le profil d'un enfant, ou toucher « Quitter l'espace parent », le verrouille tout de suite.
+- Limitation des tentatives (en mémoire, un seul conteneur) : connexion, 10 échecs par 15 minutes par adresse IP et par compte ; installation, 10 par 15 minutes par adresse IP ; mot de passe de l'espace parent, 5 par 15 minutes ; NIP, 5 par 5 minutes par enfant.
+- Protection CSRF sur toutes les actions qui modifient des données : les actions serveur de Next comparent l'origine à l'hôte, et le proxy refuse les requêtes API (`POST`, `PUT`…) venant d'une autre origine. En-têtes de sécurité (CSP, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS en production) dans `next.config.ts`.
+- Le prototype de la phase 1 (`/proto` et ses routes) exige une session ; changer ses réglages exige l'espace parent déverrouillé.
+- Changer son mot de passe ferme les sessions des autres appareils.
 
 ## Mode enfant
 
 - Le parent se connecte une fois sur le laptop. L'app affiche ensuite le **choix du profil** (grandes cartes).
-- **NIP à 4 chiffres optionnel** par enfant (pour que chaque enfant ouvre seulement son profil). Haché comme un mot de passe.
+- **NIP à 4 chiffres optionnel** par enfant (pour que chaque enfant ouvre seulement son profil). Haché comme un mot de passe (Argon2id). Saisie sur un grand pavé numérique ; message d'erreur doux (« Ce n'est pas le bon NIP. Essaie encore ! »).
 - Un enfant n'a pas accès à l'espace parent ni au profil de l'autre enfant.
 
 ## Profil d'un enfant
@@ -36,7 +38,7 @@ D'autres comptes parents pourront être ajoutés depuis l'espace parent.
 | Prénom | oui | Le prof l'appelle par son prénom |
 | Sexe | oui | **Accords grammaticaux** du prof (« Tu es prêt / prête ? ») et pronoms |
 | Date de naissance | oui | Âge pour adapter le ton et les exemples ; le prof souhaite bon anniversaire |
-| Niveau et année scolaire | oui | Ex. 4e année, 2026-2027 ; détermine le programme (3e ou 4e année pour l'instant) |
+| Niveau et année scolaire | oui | Ex. 4e année, 2026-2027 ; détermine le programme (3e ou 4e année pour l'instant). Table `school_years` : une année active par enfant ; les années passées sont gardées |
 | Parcours scolaire | non | Année(s) reprise(s). Le prof en tient compte pour la confiance en soi et la remédiation, **sans jamais en parler** à l'enfant |
 | TDAH | oui (par défaut : oui) | Active les réglages ci-dessous |
 | Durée de séance et fréquence des pauses | oui (valeurs par défaut) | Structure des séances |
@@ -46,6 +48,8 @@ D'autres comptes parents pourront être ajoutés depuis l'espace parent.
 | Nom du prof | oui | Choisi à la création, ne change plus ensuite (pour la relation) |
 | NIP | non | Accès au profil |
 | Préférences | non | Mode calme, vitesse de la voix, taille du texte, espacement des lettres |
+
+Valeurs par défaut : TDAH oui, séance de 20 minutes, pause bouge toutes les 8 minutes (la pause doit revenir avant la fin de la séance). En base, le sexe est `female` ou `male`, l'avatar `femme` ou `homme`, le parcours une liste d'années reprises (0 = maternelle). Le nom du prof ne se modifie pas dans l'écran de modification.
 
 Pourquoi un champ « parcours » plutôt que déduire de l'âge : l'âge seul ne dit pas pourquoi un enfant est dans un niveau donné. Le champ explicite évite que l'IA fasse des suppositions.
 
@@ -57,7 +61,7 @@ Il n'y a **pas de service de courriel**. La réinitialisation se fait par une co
 pnpm admin:reset-password <nom_utilisateur>
 ```
 
-- Elle génère un mot de passe temporaire, affiché une seule fois dans le terminal.
+- Elle génère un mot de passe temporaire (4 groupes de 4 caractères, ex. `k7mx-2qhd-v9tr-c4np`), affiché une seule fois dans le terminal.
 - Ce mot de passe doit être changé à la connexion suivante.
 - Toutes les sessions existantes du compte sont fermées.
 

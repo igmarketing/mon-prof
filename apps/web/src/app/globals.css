@@ -11,6 +11,9 @@
   --almost: #e8833a;
   --reward: #f5b83d;
   --focus: #7b61ff;
+  /* Variantes foncées pour du texte lisible (contraste AA sur fond clair). */
+  --success-ink: #1d6b49;
+  --almost-ink: #9a4708;
 }
 
 @theme inline {
@@ -23,6 +26,8 @@
   --color-almost: var(--almost);
   --color-reward: var(--reward);
   --color-focus: var(--focus);
+  --color-success-ink: var(--success-ink);
+  --color-almost-ink: var(--almost-ink);
   --font-sans: var(--font-lexend);
 }
 

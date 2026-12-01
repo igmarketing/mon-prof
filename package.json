@@ -13,6 +13,11 @@
     "typecheck": "pnpm -r --if-present typecheck",
     "chatgpt:login": "pnpm --filter web chatgpt:login",
     "chatgpt:check": "pnpm --filter web chatgpt:check",
-    "tts:check": "pnpm --filter web tts:check"
+    "tts:check": "pnpm --filter web tts:check",
+    "admin:reset-password": "pnpm --filter web admin:reset-password",
+    "db:up": "docker compose --env-file .env -f docker/docker-compose.dev.yml up -d",
+    "db:down": "docker compose --env-file .env -f docker/docker-compose.dev.yml down",
+    "db:generate": "pnpm --filter @mon-prof/db generate",
+    "db:migrate": "pnpm --filter @mon-prof/db migrate"
   }
 }

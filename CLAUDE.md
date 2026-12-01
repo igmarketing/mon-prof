@@ -49,8 +49,10 @@ docs/                Documentation de conception
 
 Disponibles (à la racine) :
 
-- `pnpm dev` : serveur de développement sur <http://127.0.0.1:3000> (prototype : `/proto`)
-- `pnpm test` : tests unitaires (Vitest)
+- `pnpm dev` : serveur de développement sur <http://127.0.0.1:3000> (prototype : `/proto`, connexion requise). Au premier lancement, le jeton d'installation s'affiche dans le terminal.
+- `pnpm db:up` / `pnpm db:down` : PostgreSQL de développement dans Docker (lit `.env`) ; `pnpm db:migrate` ; `pnpm db:generate` après un changement de `packages/db/src/schema.ts`
+- `pnpm admin:reset-password <utilisateur>` : mot de passe temporaire, sans courriel (aussi dans le conteneur `web`)
+- `pnpm test` : tests unitaires (Vitest ; base PGlite en mémoire pour les tests qui touchent PostgreSQL)
 - `pnpm lint` et `pnpm typecheck`
 - `pnpm chatgpt:login` : connexion au forfait ChatGPT (sur un laptop) ; `--out <fichier> --host-id <urn>` pour le VPS
 - `pnpm chatgpt:check` : modèles offerts, appel en streaming, délai (`--model`, `--effort`, `--tier priority` pour le mode Fast, `--runs 5` pour une médiane, `--image`, `--refresh`)
@@ -61,7 +63,6 @@ Prévues :
 
 - `pnpm test:e2e` : tests de bout en bout (Playwright)
 - `pnpm curriculum:validate` : validation des fichiers du programme
-- `pnpm admin:reset-password <utilisateur>` : réinitialisation sans courriel
 
 Next.js 16 : lire `apps/web/node_modules/next/dist/docs/` avant d'écrire du code Next (API différentes ; « middleware » s'appelle maintenant `proxy`).
 

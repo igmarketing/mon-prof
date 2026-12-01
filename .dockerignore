@@ -1,0 +1,17 @@
+# Jamais dans l'image : secrets, données locales, dépendances et builds de la machine hôte.
+**/node_modules
+**/.next
+**/.turbo
+.git
+.claude
+.env
+.env.*
+!.env.example
+data
+secrets
+**/*credentials*.json
+apps/web/public/avatars/*.vrm
+services/speech/.venv
+coverage
+playwright-report
+test-results
