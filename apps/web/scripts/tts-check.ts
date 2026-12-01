@@ -11,8 +11,8 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { dataDir } from "../src/server/paths";
 import { AzureTtsSession, azureConfigFromEnv } from "../src/server/voice/azure-tts";
-import { loadSettings } from "../src/server/settings";
 import { loadRootEnv } from "./load-env";
+import { loadScriptSettings } from "./script-settings";
 
 const SAMPLE = [
   "Salut ! Aujourd'hui, on regarde les fractions ensemble.",
@@ -29,7 +29,7 @@ async function main(): Promise<void> {
       text: { type: "string" },
     },
   });
-  const settings = await loadSettings();
+  const settings = await loadScriptSettings();
   const voices = values.voice ?? [settings.voice.femme, settings.voice.homme];
   const rate = values.rate !== undefined ? Number(values.rate) : settings.voice.ratePercent;
   const sentences = values.text !== undefined ? [values.text] : SAMPLE;

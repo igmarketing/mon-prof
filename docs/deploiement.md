@@ -11,13 +11,17 @@
 | Service | Image | Mémoire estimée | Exposé sur Internet |
 |---|---|---|---|
 | `web` | Construite depuis `docker/web.Dockerfile` | 0,5 à 1 Go | Oui (via le proxy de Coolify) |
-| `postgres` | `pgvector/pgvector` (version épinglée) | 1 à 2 Go | Non |
-| `hindsight` | `ghcr.io/vectorize-io/hindsight` (version épinglée, image complète) | 1,5 à 2 Go | Non |
+| `postgres` | `pgvector/pgvector:0.8.2-pg17` | 1 à 2 Go | Non |
+| `hindsight` | `ghcr.io/vectorize-io/hindsight` (version épinglée, image complète ; phase 5) | 1,5 à 2 Go | Non |
 | `speech` | Construite depuis `docker/speech.Dockerfile` (contexte `services/speech`) | 2 à 4 Go selon le modèle Whisper | Non |
 
 Total estimé : moins de 10 Go de RAM. Le VPS a une large marge.
 
 Toutes les images sont **épinglées à une version précise** (jamais `latest` en production).
+
+Fichiers : [`docker/docker-compose.yml`](../docker/docker-compose.yml) (services de base : `web`, `postgres`, `speech` ; Hindsight s'ajoutera à la phase 5) et [`docker/web.Dockerfile`](../docker/web.Dockerfile). L'image `web` garde l'espace de travail complet pour que `pnpm admin:reset-password` fonctionne dans le conteneur ; elle tourne avec l'utilisateur `node` et se vérifie par `/api/sante` (app et base).
+
+En développement, [`docker/docker-compose.dev.yml`](../docker/docker-compose.dev.yml) lance seulement PostgreSQL, sur 127.0.0.1 (`pnpm db:up`).
 
 ## Volumes
 
@@ -32,7 +36,9 @@ Toutes les images sont **épinglées à une version précise** (jamais `latest` 
 
 | Variable | Service | Rôle |
 |---|---|---|
-| `DATABASE_URL` | web | Connexion PostgreSQL |
+| `POSTGRES_PASSWORD` | postgres, web | Mot de passe de la base (lettres et chiffres seulement : il entre dans `DATABASE_URL`) |
+| `DATABASE_URL` | web | Connexion PostgreSQL (construite par le compose à partir de `POSTGRES_PASSWORD`) |
+| `DB_MIGRATIONS_DIR` | web | Facultatif ; par défaut `packages/db/drizzle` |
 | `APP_URL` | web | URL publique de l'app |
 | `APP_DATA_DIR` | web | Dossier du volume `app-data` |
 | `AZURE_SPEECH_KEY` | web | Clé Azure Speech (palier F0) |
@@ -40,7 +46,6 @@ Toutes les images sont **épinglées à une version précise** (jamais `latest` 
 | `HINDSIGHT_URL` | web | URL interne de Hindsight (ex. `http://hindsight:8888`) |
 | `SPEECH_URL` | web | URL interne du service `speech` (ex. `http://speech:8100`) |
 | `CHATGPT_CREDENTIALS_FILE` | web | Facultatif ; par défaut `$APP_DATA_DIR/chatgpt/credentials.json` |
-| `PROTOTYPE_PASSWORD` | web | Prototype de la phase 1 seulement ; sans valeur, il est désactivé en production |
 | `HINDSIGHT_API_*` | hindsight | Voir [memoire.md](memoire.md) |
 | `WHISPER_MODEL` | speech | Modèle chargé au démarrage (défaut `large-v3-turbo`) |
 | `WHISPER_ALLOWED_MODELS` | speech | Modèles que le parent peut choisir (défaut `small,medium,large-v3-turbo`) |
@@ -60,14 +65,14 @@ Le fichier [`.env.example`](../.env.example) documente ces variables, sans aucun
 
 ### 2. Déploiement dans Coolify
 
-1. Nouvelle ressource « Docker Compose » pointant sur le dépôt GitHub public.
-2. Renseigner les variables d'environnement.
-3. Associer le domaine au service `web`.
-4. Déployer.
+1. Nouvelle ressource « Docker Compose » pointant sur le dépôt GitHub public, fichier `docker/docker-compose.yml`. Les chemins de construction sont relatifs à ce fichier (`context: ..` = racine du dépôt) : vérifier que Coolify les résout ainsi.
+2. Renseigner les variables d'environnement : `POSTGRES_PASSWORD`, `APP_URL`, `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`.
+3. Associer le domaine au service `web` (port 3000).
+4. Déployer. Au démarrage, `web` applique les migrations ; s'il n'y arrive pas (base injoignable), il s'arrête et Coolify le relance.
 
 ### 3. Création du compte administrateur
 
-1. Ouvrir les journaux du service `web` dans Coolify et copier le **jeton d'installation**.
+1. Ouvrir les journaux du service `web` dans Coolify et copier le **jeton d'installation**. Un nouveau jeton est créé à chaque démarrage tant qu'aucun compte n'existe : prendre le dernier.
 2. Aller sur l'URL de l'app : la page `/installation` s'affiche.
 3. Créer le compte (voir [comptes-securite.md](comptes-securite.md)).
 
@@ -77,7 +82,7 @@ La connexion OAuth revient vers `127.0.0.1`, donc elle doit se faire sur un ordi
 
 1. Le VPS crée son propre identifiant d'hôte au premier démarrage (`app-data/chatgpt/host.json`, forme `urn:uuid:…`). L'espace parent l'affiche. **On ne copie jamais celui du laptop.**
 2. Sur le laptop : `pnpm chatgpt:login --fresh --out vps-credentials.json --host-id <identifiant du VPS>`. Le navigateur s'ouvre, on se connecte avec le compte ChatGPT Pro. Le script vérifie le jeton d'identité et la permission `chatgpt.tokens.use.direct`.
-3. Dans l'espace parent, page « Connexion ChatGPT », téléverser ce fichier. Le serveur le range dans `app-data/chatgpt/credentials.json` avec les permissions `0600`, puis s'occupe lui-même des renouvellements.
+3. Dans l'espace parent, page « Connexion ChatGPT » (`/parent/chatgpt`), téléverser ce fichier. La page refuse un fichier créé pour un autre hôte, sans jeton de renouvellement ou sans la permission `chatgpt.tokens.use.direct`, puis fait un essai (liste des modèles). Le serveur le range dans `app-data/chatgpt/credentials.json` avec les permissions `0600`, puis s'occupe lui-même des renouvellements.
 4. Supprimer `vps-credentials.json` du laptop : les jetons de renouvellement sont à usage unique, deux machines ne doivent jamais renouveler les mêmes.
 
 Pour reconnecter le VPS plus tard (jetons refusés), refaire les étapes 2 à 4 sans `--fresh` en partant du fichier existant, pour garder le même identifiant client.
@@ -102,5 +107,5 @@ Terminal Coolify du service `web` : `pnpm admin:reset-password <nom_utilisateur>
 
 ## Mises à jour
 
-- Les migrations de base de données s'appliquent au démarrage du service `web`.
+- Les migrations de base de données s'appliquent au démarrage du service `web` (Drizzle, dossier `packages/db/drizzle`). Nouvelle migration : modifier `packages/db/src/schema.ts`, puis `pnpm db:generate`.
 - Mettre à jour Hindsight : changer la version épinglée, lire les notes de version, sauvegarder avant.

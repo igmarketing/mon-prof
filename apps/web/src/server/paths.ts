@@ -14,6 +14,18 @@ export function dataDir(): string {
   return path.resolve(process.cwd(), "..", "..", "data");
 }
 
+/**
+ * Migrations de la base (`packages/db/drizzle`). Le processus tourne dans `apps/web`,
+ * en développement comme dans le conteneur ; `DB_MIGRATIONS_DIR` permet de le changer.
+ */
+export function migrationsDir(): string {
+  const fromEnv = process.env.DB_MIGRATIONS_DIR;
+  if (fromEnv !== undefined && fromEnv.trim() !== "") {
+    return path.resolve(fromEnv);
+  }
+  return path.resolve(process.cwd(), "..", "..", "packages", "db", "drizzle");
+}
+
 export function chatgptDir(): string {
   return path.join(dataDir(), "chatgpt");
 }

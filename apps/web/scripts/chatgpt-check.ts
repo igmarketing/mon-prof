@@ -22,8 +22,9 @@ import {
   streamResponse,
 } from "../src/server/chatgpt/responses";
 import { getValidCredentials } from "../src/server/chatgpt/token-provider";
-import { loadSettings, resolveModel } from "../src/server/settings";
+import { resolveModel } from "../src/server/settings";
 import { loadRootEnv } from "./load-env";
+import { loadScriptSettings } from "./script-settings";
 
 const MIME_BY_EXT: Record<string, string> = {
   ".jpg": "image/jpeg",
@@ -92,7 +93,7 @@ async function main(): Promise<void> {
     }
   }
 
-  const settings = await loadSettings();
+  const settings = await loadScriptSettings();
   const model = values.model ?? resolveModel(settings, "conversation", models);
   if (model === null) {
     throw new Error("Aucun modèle choisi. Utilise --model <slug> (voir la liste ci-dessus).");

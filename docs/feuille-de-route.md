@@ -11,7 +11,7 @@ Vision, architecture, pédagogie TDAH, design, et `CLAUDE.md`.
 But : prouver que les trois briques risquées fonctionnent ensemble, dans une seule page.
 
 - [x] Connexion « Sign in with ChatGPT » sur le laptop : jetons obtenus, renouvellement verrouillé, liste des modèles, appel au modèle en streaming (`pnpm chatgpt:login`, `pnpm chatgpt:check`).
-- [ ] Transfert des identifiants vers le VPS (avec l'identifiant d'hôte du VPS) : à faire au déploiement (phase 2).
+- [ ] Transfert des identifiants vers le VPS (avec l'identifiant d'hôte du VPS) : page prête (espace parent → « Connexion ChatGPT », phase 2) ; reste à le faire une fois l'app déployée sur le VPS.
 - [x] Image en entrée (photo d'un devoir) avec le modèle principal.
 - [x] Compte Azure et ressource Speech F0 (`canadacentral`) ; voix choisies (`fr-CA-SylvieNeural`, `fr-CA-ThierryNeural`) ; visèmes et frontières de mots confirmés sur F0.
 - [x] Azure fr-CA : Sylvie et Thierry, phrase par phrase, avec visèmes et frontières de mots, dans le prototype (`pnpm tts:check`).
@@ -27,12 +27,14 @@ But : prouver que les trois briques risquées fonctionnent ensemble, dans une se
 
 Critère de réussite : une conversation simple à voix haute avec l'avatar, jugée naturelle par le parent.
 
-### Lancer le prototype (sur le laptop)
+### Lancer l'app et le prototype (sur le laptop)
 
-1. `pnpm install`, puis `.env` à la racine (voir `.env.example`).
-2. `pnpm chatgpt:login` (une seule fois), puis `pnpm chatgpt:check`.
-3. Whisper : `docker build -f docker/speech.Dockerfile -t mon-prof-speech services/speech`, puis `docker run --rm -p 127.0.0.1:8100:8100 -v mon-prof-whisper-models:/models mon-prof-speech`.
-4. `pnpm dev`, puis ouvrir <http://127.0.0.1:3000/proto>. Choisir un fichier `.vrm` exporté de VRoid Studio (ou le déposer dans `apps/web/public/avatars/femme.vrm` et `homme.vrm`).
+1. `pnpm install`, puis `.env` à la racine (voir `.env.example`) : clés Azure, `POSTGRES_PASSWORD` (lettres et chiffres) et `DATABASE_URL` avec ce même mot de passe.
+2. `pnpm db:up` : PostgreSQL dans Docker, sur 127.0.0.1 seulement. Les migrations s'appliquent toutes seules au démarrage de l'app (ou `pnpm db:migrate`).
+3. `pnpm chatgpt:login` (une seule fois), puis `pnpm chatgpt:check`.
+4. Whisper : `docker build -f docker/speech.Dockerfile -t mon-prof-speech services/speech`, puis `docker run --rm -p 127.0.0.1:8100:8100 -v mon-prof-whisper-models:/models mon-prof-speech`.
+5. `pnpm dev`. Au premier lancement, le terminal affiche un **jeton d'installation** : ouvrir <http://127.0.0.1:3000>, qui mène à `/installation`, et créer le compte du parent. Les réglages du prototype (`data/settings.json`) sont repris dans la base.
+6. Prototype : espace parent → « Prototype de la phase 1 » (<http://127.0.0.1:3000/proto>, connexion requise). Choisir un fichier `.vrm` exporté de VRoid Studio (ou le déposer dans `apps/web/public/avatars/femme.vrm` et `homme.vrm`).
 
 ### Mesures (1er décembre 2026)
 
@@ -67,12 +69,30 @@ Constats :
 
 ## Phase 2 : Socle
 
-- [ ] Monorepo pnpm, Docker Compose, déploiement Coolify.
-- [ ] PostgreSQL, Drizzle, migrations.
-- [ ] Installation (jeton + compte admin), authentification, mode parent protégé.
-- [ ] Profils enfants (tous les champs), choix de l'avatar et du nom du prof, NIP.
-- [ ] Réglages IA par tâche (modèle et effort) dans l'espace parent.
-- [ ] Mot de passe oublié : commande `pnpm admin:reset-password`.
+- [x] Monorepo pnpm (`apps/web`, `packages/db`), `docker/docker-compose.yml` (web, postgres, speech) et `docker/web.Dockerfile` : image construite et démarrée en local contre PostgreSQL (santé `/api/sante`, migrations, `pnpm admin:reset-password` dans le conteneur).
+- [ ] Déploiement sur Coolify : à faire par le parent (voir « Reste pour Coolify » plus bas).
+- [x] PostgreSQL (pgvector 0.8.2, PostgreSQL 17), Drizzle, migrations appliquées au démarrage.
+- [x] Installation (jeton dans les journaux + compte admin), authentification (Argon2id, sessions de 30 jours glissants), mode parent protégé (mot de passe redemandé après 10 minutes).
+- [x] Profils enfants (tous les champs), étape « Choisis ton prof » avec écoute des deux voix, nom du prof fixé à la création, NIP à 4 chiffres et pavé numérique.
+- [x] Réglages IA par tâche (modèle, effort et mode Fast pris dans la liste des modèles du compte) dans l'espace parent ; réglages du prototype déplacés du fichier vers la base.
+- [x] Mot de passe oublié : commande `pnpm admin:reset-password`.
+- [x] Page « Connexion ChatGPT » : identifiant d'hôte et téléversement du fichier d'identifiants (pour le VPS).
+- [x] Tests Vitest : authentification, sessions, NIP, profils, réglages, validation Zod des formulaires (base PGlite en mémoire).
+
+### Reste pour Coolify (parent)
+
+1. Nouvelle ressource « Docker Compose » sur le dépôt, fichier `docker/docker-compose.yml`. Vérifier que Coolify résout les chemins de construction par rapport à ce fichier (`context: ..`).
+2. Variables : `POSTGRES_PASSWORD` (lettres et chiffres), `APP_URL`, `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`.
+3. Domaine HTTPS sur le service `web`, port 3000. Sauvegarde planifiée de PostgreSQL.
+4. Déployer, copier le jeton d'installation des journaux de `web`, créer le compte sur `/installation`.
+5. Espace parent → « Connexion ChatGPT » : faire la connexion sur le laptop avec l'identifiant affiché, téléverser le fichier, puis le supprimer du laptop.
+6. Mesures restantes de la phase 1 sur le VPS (Whisper avec une voix d'enfant, tour au micro).
+
+Choix faits en cours de route :
+
+- L'extension pgvector n'est pas activée dans la base de l'app : aucune table n'en a besoin pour l'instant. Hindsight l'activera dans sa propre base (phase 5).
+- D'autres comptes parents « pourront être ajoutés » : pas encore d'écran pour ça (un seul compte suffit pour l'instant).
+- Bouton « Tester » par tâche dans les réglages IA : pas encore fait (`pnpm chatgpt:check --model … --effort …` en attendant).
 
 ## Phase 3 : Programme de 3e et 4e année
 

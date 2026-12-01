@@ -43,7 +43,7 @@ Documentation officielle : <https://developers.openai.com/siwc/token-sharing-ope
 
 ## Modèle et effort par tâche (contrôlés par l'admin)
 
-Le parent choisit, dans l'espace parent, **le modèle et l'effort de raisonnement pour chaque type de tâche** :
+Le parent choisit, dans l'espace parent (« Réglages IA », `/parent/reglages`), **le modèle et l'effort de raisonnement pour chaque type de tâche**. Les choix sont stockés dans PostgreSQL (table `ai_task_settings` ; voix et reconnaissance vocale dans `app_settings`). Au premier démarrage avec la base, les réglages du prototype (`data/settings.json`) y sont repris :
 
 | Tâche | Ce qu'elle couvre | Défaut |
 |---|---|---|
@@ -58,9 +58,9 @@ Choix du parent le 1er décembre 2026, après mesure au prototype (une phrase co
 - Le modèle par défaut est désigné par son **nom affiché** (« GPT-6.1 Terra ») tant que l'admin n'a rien choisi ; son identifiant vient de la liste.
 - **Mode rapide (« Fast »)**, réglable par tâche : certains modèles offrent un niveau de service plus rapide (champ `service_tiers` de la liste, par exemple `{ id: "priority", name: "Fast", description: "1.5x speed" }` pour GPT-6.1 Terra). Activé, l'app envoie `service_tier` avec cet identifiant ; si le modèle n'en offre pas, le réglage est ignoré. **Activé par défaut pour `conversation`**, désactivé pour les autres tâches. Mesure du 1er décembre 2026 (Terra, effort high, 5 essais × 2) : premier mot 1,06 à 1,15 s au lieu de 1,16 à 1,30 s ; réponse complète 1,42 à 1,44 s au lieu de 1,71 à 1,92 s. Pour Terra, OpenAI ne mentionne pas d'utilisation accrue du forfait (contrairement à GPT-6.2-Sol : « increased usage »).
 - L'identifiant exact du modèle par défaut est fixé au premier démarrage à partir de cette liste. **Aucun identifiant de modèle n'est codé en dur** ailleurs que dans la valeur par défaut des réglages.
-- Bouton « Tester » par tâche : envoie une courte requête et affiche le délai avant le premier mot.
+- Bouton « Tester » par tâche : envoie une courte requête et affiche le délai avant le premier mot. *Pas encore fait* : en attendant, `pnpm chatgpt:check --model <slug> --effort <niveau>`.
 - Les réglages sont relus à chaque requête (cache de 30 s) : un changement s'applique sans redémarrage.
-- Si le modèle choisi disparaît de la liste : bannière pour le parent et utilisation d'un modèle de secours choisi dans les réglages. L'enfant n'est jamais bloqué.
+- Si le modèle choisi disparaît de la liste : bannière pour le parent (écran « Réglages IA ») et utilisation du modèle par défaut, sinon du premier modèle de la liste. L'enfant n'est jamais bloqué. L'enregistrement refuse un modèle absent de la liste ou un effort que le modèle n'accepte pas.
 - Le modèle et l'effort utilisés par Hindsight se règlent à part, par variables d'environnement (voir [memoire.md](memoire.md)).
 
 L'effort « high » allonge le délai de réponse en conversation. Si l'enfant attend trop, on baisse seulement la tâche `conversation` ; le reste garde « high ».

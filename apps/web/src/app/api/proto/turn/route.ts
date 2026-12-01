@@ -4,6 +4,8 @@ import { fastTierOf, getModels } from "@/server/chatgpt/models-cache";
 import { type ContentPart, type InputMessage, streamResponse } from "@/server/chatgpt/responses";
 import { describeError } from "@/server/prototype/errors";
 import { PROTOTYPE_INSTRUCTIONS } from "@/server/prototype/instructions";
+import { sessionForApi } from "@/server/auth/current";
+import { getDb } from "@/server/db";
 import { loadSettings, resolveModel } from "@/server/settings";
 import { AzureTtsSession, azureConfigFromEnv } from "@/server/voice/azure-tts";
 import { SentenceSplitter } from "@/server/voice/sentence-splitter";
@@ -34,6 +36,9 @@ const bodySchema = z.object({
  * est synthétisée par Azure dès qu'elle est complète, et tout part au navigateur en SSE.
  */
 export async function POST(request: Request): Promise<Response> {
+  if ((await sessionForApi()) === null) {
+    return Response.json({ error: "Connexion requise." }, { status: 401 });
+  }
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return Response.json({ error: "Requête invalide." }, { status: 400 });
@@ -55,7 +60,7 @@ export async function POST(request: Request): Promise<Response> {
       let tts: AzureTtsSession | null = null;
 
       try {
-        const settings = await loadSettings();
+        const settings = await loadSettings(getDb());
         const models = await getModels();
         const model = resolveModel(settings, "conversation", models);
         if (model === null) {

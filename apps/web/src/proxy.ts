@@ -1,46 +1,55 @@
 import { type NextRequest, NextResponse } from "next/server";
 
-/** Comparaison en temps constant (évite de deviner le mot de passe au chronomètre). */
-function safeEqual(a: string, b: string): boolean {
-  let diff = a.length ^ b.length;
-  for (let i = 0; i < Math.max(a.length, b.length); i++) {
-    diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+/**
+ * Vérifications rapides avant chaque requête (aucun accès à la base ici : chaque page,
+ * action et route vérifie elle-même la session).
+ *
+ * 1. Routes API qui modifient des données : l'en-tête `Origin` doit être celui de l'app
+ *    (protection CSRF ; les actions serveur de Next le vérifient déjà d'elles-mêmes).
+ * 2. Session de 30 jours glissants : à chaque page, le témoin est prolongé dans le navigateur.
+ *    La base garde sa propre date d'expiration, qui fait foi.
+ */
+
+const SESSION_COOKIE = "monprof_session";
+const SESSION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+
+function sameOrigin(request: NextRequest): boolean {
+  const origin = request.headers.get("origin");
+  if (origin === null) {
+    // Pas d'en-tête Origin : requête hors navigateur ou même origine sur un vieux navigateur.
+    // Le témoin SameSite=Lax n'est de toute façon pas envoyé par un autre site.
+    return true;
   }
-  return diff === 0;
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
 }
 
-/**
- * Le prototype de la phase 1 utilise le forfait ChatGPT et la clé Azure :
- * il ne doit jamais être ouvert à tous. En développement (127.0.0.1), il est libre.
- * Ailleurs, il exige PROTOTYPE_PASSWORD (authentification HTTP Basic),
- * sinon il est désactivé.
- */
 export function proxy(request: NextRequest): NextResponse {
-  const password = process.env.PROTOTYPE_PASSWORD;
-  if (password === undefined || password === "") {
-    if (process.env.NODE_ENV === "production") {
-      return new NextResponse(null, { status: 404 });
-    }
-    return NextResponse.next();
+  const { pathname } = request.nextUrl;
+  if (pathname.startsWith("/api/") && !SAFE_METHODS.has(request.method) && !sameOrigin(request)) {
+    return NextResponse.json({ error: "Origine refusée." }, { status: 403 });
   }
-  const header = request.headers.get("authorization");
-  if (header?.startsWith("Basic ")) {
-    try {
-      const decoded = atob(header.slice(6));
-      const given = decoded.slice(decoded.indexOf(":") + 1);
-      if (safeEqual(given, password)) {
-        return NextResponse.next();
-      }
-    } catch {
-      // En-tête mal formé : on redemande.
-    }
+
+  const response = NextResponse.next();
+  const token = request.cookies.get(SESSION_COOKIE)?.value;
+  if (token && request.method === "GET" && !pathname.startsWith("/api/")) {
+    response.cookies.set(SESSION_COOKIE, token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: SESSION_MAX_AGE_SECONDS,
+    });
   }
-  return new NextResponse("Accès protégé", {
-    status: 401,
-    headers: { "WWW-Authenticate": 'Basic realm="Mon Prof", charset="UTF-8"' },
-  });
+  return response;
 }
 
 export const config = {
-  matcher: ["/proto/:path*", "/api/proto/:path*"],
+  // Tout sauf les fichiers statiques (scripts, images, avatars VRM).
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|avatars/).*)"],
 };

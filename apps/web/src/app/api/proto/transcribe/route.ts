@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { phrasesFromHint } from "@/lib/speech/phrases";
+import { sessionForApi } from "@/server/auth/current";
+import { getDb } from "@/server/db";
 import { loadSettings, SPEECH_ENGINES, type SpeechEngine } from "@/server/settings";
 import { recognizeWithAzure } from "@/server/voice/azure-stt";
 import { azureConfigFromEnv } from "@/server/voice/azure-tts";
@@ -98,6 +100,9 @@ async function runAzure(wav: Blob, hint: string): Promise<EngineResult> {
  * Rien n'est conservé.
  */
 export async function POST(request: Request): Promise<Response> {
+  if ((await sessionForApi()) === null) {
+    return Response.json({ error: "Connexion requise." }, { status: 401 });
+  }
   const form = await request.formData().catch(() => null);
   const audio = form?.get("audio");
   if (!(audio instanceof Blob) || audio.size <= 44 || audio.size > MAX_AUDIO_BYTES) {
@@ -107,7 +112,7 @@ export async function POST(request: Request): Promise<Response> {
   const hint = typeof rawHint === "string" ? rawHint.slice(0, MAX_HINT_CHARS) : "";
   const forced = z.enum(SPEECH_ENGINES).safeParse(form?.get("engine"));
 
-  const { speech } = await loadSettings();
+  const { speech } = await loadSettings(getDb());
   const preferred: SpeechEngine = forced.success ? forced.data : speech.engine;
   const engines: SpeechEngine[] = forced.success
     ? [forced.data]
