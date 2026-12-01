@@ -108,11 +108,11 @@ Schéma Drizzle dans [`packages/db/src/schema.ts`](../packages/db/src/schema.ts)
 | `school_years` ✅ | Une année scolaire d'un enfant : niveau (ex. 4e), année civile (2026-2027), version du programme par matière, active ou non (une seule active par enfant) |
 | (pas de table du programme) | Les objectifs sont lus en mémoire depuis `curriculum/` au démarrage (`objectivesForGrade()`, données validées seulement) ; les tables gardent leurs identifiants (ex. `ma.arithmetique.sens-et-ecriture-des-nombres.B.3`) |
 | `mastery` | Maîtrise par enfant, année et objectif : état FSRS, réussites, erreurs, dernière pratique |
-| `tutoring_sessions` ✅ | Séances : enfant, début, dernière activité, fin, état tenu par le code (JSON validé par Zod : détours, pauses, erreurs et réussites de suite, notion en cours) ; plan et résumé viendront |
+| `tutoring_sessions` ✅ | Séances : enfant, début, dernière activité, fin, état tenu par le code (JSON validé par Zod : détours, pauses, erreurs et réussites de suite, notion en cours, exercice en cours avec sa bonne réponse et, pour une dictée, le mot à dire) ; plan et résumé viendront |
 | `session_events` ✅ | Ce qui se passe pendant une séance, dans l'ordre : messages de l'enfant et du prof, outils exécutés, observations pour la mémoire (exercices, réponses et indices viendront) |
 | `parent_alerts` ✅ | Alertes au parent : sujet sensible, contenu inapproprié répété, notion d'examen sans objectif ; lue ou non |
 | `exams` ✅ | Examens annoncés : matière, date, description, objectifs vérifiés, notions sans objectif (un par jour et par matière) |
-| `exercises` ✅ | Exercices générés par le code (phase 4, étape 2) : objectif, famille, niveau, graine (pour le régénérer à l'identique), thème, énoncé et bonne réponse |
+| `exercises` ✅ | Exercices générés par le code (phase 4, étapes 2 et 3, mathématique et français) : objectif, famille, niveau, graine, thème, énoncé et bonne réponse. La vérification se fait avec la réponse gardée dans l'état de la séance (les données de français peuvent changer entre deux versions du programme) |
 | `attempts` ✅ | Réponses de l'enfant, vérifiées par le code : juste ou non, numéro d'essai, pavé, écrit ou voix. Base des faits de progrès |
 | `homework_uploads` | Photos de devoirs ou plans de travail, et notions extraites |
 | `ai_task_settings` ✅ | Modèle, effort et mode Fast par tâche (`conversation`, `generation`, `correction`, `bilan`) |

@@ -1,6 +1,18 @@
 import { createHash } from "node:crypto";
 import type { Curriculum } from "./load";
-import type { WordEntry } from "./schema";
+import { CONJUGATION_TENSES, type ConjugationFile, type WordEntry } from "./schema";
+
+/** Empreinte des formes d'un verbe (lignes « temps|pronom|forme » puis « participe-passe||forme »). */
+export function canonicalConjugationSha256(verb: ConjugationFile["verbes"][number]): string {
+  const lines: string[] = [];
+  for (const key of CONJUGATION_TENSES) {
+    const tense = verb.temps[key];
+    if (!tense) continue;
+    tense.pronoms.forEach((p, i) => lines.push(`${key}|${p}|${tense.formes[i] ?? ""}`));
+  }
+  for (const f of verb.participe_passe) lines.push(`participe-passe||${f}`);
+  return createHash("sha256").update(lines.join("\n"), "utf8").digest("hex");
+}
 
 /** Ligne canonique d'une entrée de liste orthographique, telle qu'affichée par Usito (sert à l'empreinte). */
 export function canonicalWordLine(e: WordEntry): string {
@@ -93,6 +105,24 @@ export function checkCurriculum(c: Curriculum): string[] {
       }
     } else if (f.kind === "verbes-temps") {
       checkPage(f.path, f.data.document, f.data.page, "tableau des verbes");
+    } else if (f.kind === "conjugaisons") {
+      // Les verbes et les colonnes doivent exister dans l'annexe 8, avec une année pour la 3e ou la 4e.
+      const annexe = c.files.find((x) => x.kind === "verbes-temps");
+      const columns = annexe?.kind === "verbes-temps" ? new Set(annexe.data.colonnes.map((col) => col.cle)) : new Set<string>();
+      for (const v of f.data.verbes) {
+        const row = annexe?.kind === "verbes-temps" ? annexe.data.verbes.find((r) => r.verbe === v.verbe) : undefined;
+        if (!row) {
+          problems.push(`${f.path} : ${v.verbe} absent de l'annexe 8`);
+          continue;
+        }
+        for (const [key, tense] of Object.entries(v.temps)) {
+          if (!tense) continue;
+          if (!columns.has(tense.colonne)) problems.push(`${f.path} : ${v.verbe} : ${key} : colonne inconnue ${tense.colonne}`);
+          else if (row.annees[tense.colonne] === null) problems.push(`${f.path} : ${v.verbe} : ${key} : case grise dans l'annexe 8`);
+        }
+        const sha = canonicalConjugationSha256(v);
+        if (sha !== v.sha256_canonique) problems.push(`${f.path} : ${v.verbe} : empreinte des formes modifiée (${sha})`);
+      }
     } else {
       for (const [grade, list] of Object.entries(f.data.annees)) {
         if (!list) continue;

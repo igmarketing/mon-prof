@@ -7,6 +7,7 @@ import {
   checkCurriculum,
   defaultCurriculumRoot,
   elementsForGrade,
+  frenchDataForGrade,
   loadCurriculum,
   objectivesForGrade,
   parentNumero,
@@ -39,8 +40,9 @@ describe("données du programme", () => {
     expect(paths).toContain("qc/primaire/francais-actualise-2026/grammaire-phrase.yaml");
     expect(paths).toContain("qc/primaire/francais-actualise-2026/orthographe.yaml");
     expect(paths).toContain("qc/primaire/francais-actualise-2026/verbes-temps.yaml");
+    expect(paths).toContain("qc/primaire/francais-actualise-2026/conjugaisons.yaml");
     expect(paths).toContain("qc/primaire/mathematique-pda/arithmetique.yaml");
-    expect(paths).toHaveLength(15);
+    expect(paths).toHaveLength(16);
   });
 
   it("sont validées pour la 3e et la 4e année dans chaque fichier, et seulement pour ces années", () => {
@@ -91,6 +93,36 @@ describe("données du programme", () => {
     expect(aimer?.annees["indicatif-present-passe-compose"]).toBe("3e-4e");
     const pouvoir = f.data.verbes.find((v) => v.verbe === "Pouvoir");
     expect(pouvoir?.annees["imperatif-present"]).toBeNull();
+  });
+
+  it("gardent les formes conjuguées d'Usito des verbes de 3e et de 4e année", () => {
+    const f = curriculum.files.find((x) => x.kind === "conjugaisons");
+    if (f?.kind !== "conjugaisons") throw new Error("conjugaisons absentes");
+    expect(f.data.verbes.map((v) => v.verbe)).toEqual(["Avoir", "Être", "Aimer", "Manger", "Commencer"]);
+    const avoir = f.data.verbes.find((v) => v.verbe === "Avoir");
+    expect(avoir?.temps["indicatif-present"]?.formes).toEqual(["ai", "as", "a", "avons", "avez", "ont"]);
+    const commencer = f.data.verbes.find((v) => v.verbe === "Commencer");
+    expect(commencer?.temps["indicatif-present"]?.formes[3]).toBe("commençons");
+    expect(commencer?.temps["indicatif-imparfait"]?.formes[0]).toBe("commençais");
+    const manger = f.data.verbes.find((v) => v.verbe === "Manger");
+    expect(manger?.temps["indicatif-present"]?.formes[3]).toBe("mangeons");
+  });
+});
+
+describe("frenchDataForGrade", () => {
+  it("donne les mots de la liste de l'année et les verbes que l'annexe 8 associe à l'année", () => {
+    const third = frenchDataForGrade(curriculum, "3e");
+    const fourth = frenchDataForGrade(curriculum, "4e");
+    expect(third.mots).toHaveLength(454);
+    expect(fourth.mots).toHaveLength(555);
+    expect(third.verbes.map((v) => v.infinitif)).toEqual(["avoir", "être", "aimer"]);
+    expect(fourth.verbes.map((v) => v.infinitif)).toEqual(["avoir", "être", "aimer", "manger", "commencer"]);
+    expect(Object.keys(third.verbes[0]?.temps ?? {})).toHaveLength(8);
+    expect(third.verbes[0]?.participePasse).toEqual(["eu", "eus", "eue", "eues"]);
+  });
+
+  it("ne donne rien pour une année non validée", () => {
+    expect(frenchDataForGrade(curriculum, "5e")).toEqual({ mots: [], verbes: [] });
   });
 });
 
@@ -192,6 +224,15 @@ describe("détection des erreurs", () => {
     const src = readFileSync(join(defaultCurriculumRoot(), "qc/primaire/francais-actualise-2026/orthographe.yaml"), "utf8");
     writeFileSync(join(dir, "qc/orthographe.yaml"), src.replace('{mot: "achat"', '{mot: "achats"'));
     expect(checkCurriculum(loadCurriculum(dir)).join("\n")).toMatch(/empreinte de la liste modifiée/);
+  });
+
+  it("repère une forme conjuguée modifiée", () => {
+    const dir = tempCopy();
+    const root = join(defaultCurriculumRoot(), "qc/primaire/francais-actualise-2026");
+    cpSync(join(root, "verbes-temps.yaml"), join(dir, "qc/verbes-temps.yaml"));
+    const src = readFileSync(join(root, "conjugaisons.yaml"), "utf8");
+    writeFileSync(join(dir, "qc/conjugaisons.yaml"), src.replace('"avons", "avez"', '"avont", "avez"'));
+    expect(checkCurriculum(loadCurriculum(dir)).join("\n")).toMatch(/Avoir : empreinte des formes modifiée/);
   });
 
   it("repère une page qui n'existe pas dans le document", () => {

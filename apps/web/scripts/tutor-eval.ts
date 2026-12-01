@@ -12,7 +12,7 @@
  *   pnpm tutor:eval --runs 3         chaque scénario 3 fois (médianes des délais)
  */
 import { parseArgs } from "node:util";
-import { loadCurriculum, objectivesForGrade } from "@mon-prof/curriculum";
+import { frenchDataForGrade, loadCurriculum, objectivesForGrade } from "@mon-prof/curriculum";
 import {
   buildTurnInput,
   EVAL_CHILDREN,
@@ -70,7 +70,9 @@ async function runScenario(
   tts: { session: AzureTtsSession; voice: Record<"femme" | "homme", string>; rate: number } | null,
 ): Promise<RunResult> {
   const child = EVAL_CHILDREN[s.enfant];
-  const catalog = objectivesForGrade(loadCurriculum(), child.grade ?? "4e");
+  const curriculum = loadCurriculum();
+  const catalog = objectivesForGrade(curriculum, child.grade ?? "4e");
+  const francais = frenchDataForGrade(curriculum, child.grade ?? "4e");
   const state = scenarioState(s);
   const focus = state.focus === null ? [] : resolveObjectives(catalog, state.focus.objectifs, state.focus.matiere).found;
   const input = buildTurnInput({
@@ -82,6 +84,7 @@ async function runScenario(
     exams: [],
     focus,
     catalog,
+    francais,
     justAnswered: s.justAnswered ?? false,
     progressFacts: s.progressFacts ?? [],
     memories: [],
@@ -123,6 +126,7 @@ async function runScenario(
           store,
           child: { prenom: child.firstName, fille: child.sex === "female" },
           newSeed: () => 12345,
+          francais,
         }),
     },
   )) {

@@ -1,4 +1,4 @@
-import { loadCurriculum, objectivesForGrade } from "@mon-prof/curriculum";
+import { frenchDataForGrade, loadCurriculum, objectivesForGrade } from "@mon-prof/curriculum";
 import { describe, expect, it } from "vitest";
 import {
   checkAnswer,
@@ -116,6 +116,7 @@ describe("vérification", () => {
 const catalog3 = new Set(objectivesForGrade(loadCurriculum(), "3e").map((o) => o.id));
 const catalog4 = new Set(objectivesForGrade(loadCurriculum(), "4e").map((o) => o.id));
 const LEVELS: Level[] = [1, 2, 3];
+const FRENCH_4E = frenchDataForGrade(loadCurriculum(), "4e");
 
 /** Plus grand nombre de l'énoncé (pour vérifier les bornes du programme). */
 function numbersIn(text: string): number[] {
@@ -140,7 +141,7 @@ describe("familles d'exercices", () => {
         for (const niveau of LEVELS) {
           for (let graine = 1; graine <= 150; graine++) {
             const label = `${family.id} ${objectif} niveau ${niveau} graine ${graine}`;
-            const ex = generateExercise({ objectif, niveau, graine });
+            const ex = generateExercise({ objectif, niveau, graine, francais: FRENCH_4E });
             if (ex === null) throw new Error(label);
             // La bonne réponse écrite est reconnue comme juste.
             expect(checkExercise(ex, ex.reponseTexte).statut, label).toBe("juste");
@@ -158,6 +159,7 @@ describe("familles d'exercices", () => {
               expect(sentence.split(/\s+/).length, `${label} : ${sentence}`).toBeLessThanOrEqual(15);
             }
             if (ex.saisie === "choix") expect(ex.reponse.kind, label).toBe("choix");
+            if (ex.saisie === "texte") expect(ex.reponse.kind, label).toBe("mot");
           }
         }
       }

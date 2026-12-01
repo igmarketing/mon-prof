@@ -12,11 +12,16 @@ export type ExpectedAnswer =
   /** Fraction ; `equivalentes` : 2/4 accepté pour 1/2. */
   | { kind: "fraction"; num: number; den: number; equivalentes: boolean }
   /** Choix parmi des boutons ; `valeurs` : valeur numérique de chaque option (pour la voix). */
-  | { kind: "choix"; options: string[]; correct: number; valeurs?: (number | null)[] };
+  | { kind: "choix"; options: string[]; correct: number; valeurs?: (number | null)[] }
+  /** Mot ou forme écrite (français) ; plusieurs graphies acceptées (ex. graphie rectifiée). */
+  | { kind: "mot"; attendus: string[] };
 
 /** Réponse d'un type que le code reconnaît : une erreur fréquente, détectée par le calcul. */
 export interface KnownError {
-  centiemes: number;
+  /** Réponse numérique reconnue (en centièmes)… */
+  centiemes?: number;
+  /** …ou réponse écrite reconnue (français, comparée sans tenir compte de la casse). */
+  texte?: string;
   remarque: string;
 }
 
@@ -281,11 +286,93 @@ function readChoice(expected: Extract<ExpectedAnswer, { kind: "choix" }>, raw: s
   for (const [pattern, index] of ORDINALS) {
     if (pattern.test(text) && index < options.length) return index;
   }
+  // Une seule des options dite dans la phrase (« c'est un adjectif », « je dirais une »).
+  const said = options.filter((o) => o !== "" && new RegExp(`(?:^|[^\\p{L}\\d])${escapeRegExp(o)}(?:$|[^\\p{L}\\d])`, "u").test(text));
+  if (said.length === 1 && said[0] !== undefined) return options.indexOf(said[0]);
   return null;
 }
 
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+}
+
 /** Vérifie la réponse de l'enfant ; `known` : erreurs fréquentes calculées par le générateur. */
+// ---------------------------------------------------------------------------
+// Réponses écrites (français)
+// ---------------------------------------------------------------------------
+
+/** Écriture comparable : minuscules, apostrophe droite, espaces simples, sans ponctuation autour. */
+export function normalizeWord(raw: string): string {
+  return raw
+    .normalize("NFC")
+    .toLocaleLowerCase("fr-CA")
+    .replace(/[’‘`´]/g, "'")
+    .replace(/[«»"!?.,;:()]/g, " ")
+    .replace(/\s*'\s*/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function withoutAccents(text: string): string {
+  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").normalize("NFC");
+}
+
+/** Distance d'édition (insertion, suppression, remplacement, échange de deux lettres voisines). */
+function editDistance(a: string, b: string): number {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)));
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      const row = d[i] as number[];
+      const prev = d[i - 1] as number[];
+      row[j] = Math.min((prev[j] ?? 0) + 1, (row[j - 1] ?? 0) + 1, (prev[j - 1] ?? 0) + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        row[j] = Math.min(row[j] ?? 0, ((d[i - 2] as number[])[j - 2] ?? 0) + 1);
+      }
+    }
+  }
+  return (d[a.length] as number[])[b.length] ?? 0;
+}
+
+/** Ce qui ne va pas dans un mot presque juste, dit simplement (pour l'indice du prof). */
+export function spellingRemark(given: string, expected: string): string | null {
+  if (given === expected) return null;
+  if (withoutAccents(given) === withoutAccents(expected)) {
+    const missing = [...withoutAccents(expected)].length === [...given].length && given === withoutAccents(given);
+    return missing ? "il manque juste un accent" : "un accent n'est pas le bon ou pas à la bonne place";
+  }
+  const single = (w: string) => w.replace(/([a-zà-ÿ])\1/g, "$1");
+  if (single(given) === single(expected)) {
+    return given.length < expected.length ? "il manque une lettre double" : "une lettre est doublée en trop";
+  }
+  const distance = editDistance(given, expected);
+  if (given.length === expected.length) {
+    const diff = [...given].flatMap((c, i) => (c === expected[i] ? [] : [i]));
+    const [i, j] = diff;
+    if (diff.length === 2 && i !== undefined && j === i + 1 && given[i] === expected[j] && given[j] === expected[i]) {
+      return "deux lettres sont inversées";
+    }
+  }
+  if (distance === 1) {
+    if (given.length < expected.length) return "il manque une lettre";
+    if (given.length > expected.length) return "il y a une lettre en trop";
+    return "une lettre n'est pas la bonne";
+  }
+  if (distance === 2 && given.length === expected.length) return "deux lettres à revoir";
+  return null;
+}
+
 export function checkAnswer(expected: ExpectedAnswer, raw: string, known: readonly KnownError[] = []): CheckResult {
+  if (expected.kind === "mot") {
+    const given = normalizeWord(raw);
+    if (given === "") return { statut: "illisible", lu: null, remarque: null };
+    const accepted = expected.attendus.map(normalizeWord);
+    if (accepted.includes(given)) return { statut: "juste", lu: given, remarque: null };
+    const hit = known.find((k) => k.texte !== undefined && normalizeWord(k.texte) === given);
+    if (hit) return { statut: "faux", lu: given, remarque: hit.remarque };
+    const remarks = accepted.map((a) => spellingRemark(given, a)).filter((r): r is string => r !== null);
+    return { statut: "faux", lu: given, remarque: remarks[0] ?? null };
+  }
   if (expected.kind === "nombre") {
     const value = parseNumber(raw);
     if (value === null) {
@@ -327,5 +414,6 @@ export function checkAnswer(expected: ExpectedAnswer, raw: string, known: readon
 export function answerText(expected: ExpectedAnswer): string {
   if (expected.kind === "nombre") return formatNumber(expected.centiemes / 100);
   if (expected.kind === "fraction") return `${expected.num}/${expected.den}`;
+  if (expected.kind === "mot") return expected.attendus[0] ?? "";
   return expected.options[expected.correct] ?? "";
 }

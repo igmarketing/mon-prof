@@ -1,4 +1,4 @@
-import { loadCurriculum, objectivesForGrade } from "@mon-prof/curriculum";
+import { frenchDataForGrade, loadCurriculum, objectivesForGrade } from "@mon-prof/curriculum";
 import { describe, expect, it } from "vitest";
 import {
   applyAnswer,
@@ -10,6 +10,8 @@ import {
   looksLikeAnswer,
   recommendedLevel,
   regenerate,
+  renderExercise,
+  renderOfferedExercises,
   type SessionState,
   type ToolEnv,
   toolDefinitions,
@@ -265,5 +267,77 @@ describe("faits de progrès", () => {
 
   it("ne cite rien sans réponse vérifiée", () => {
     expect(computeProgressFacts({ today: "2026-12-01", streak: 1, practiceDays: ["2026-12-01"], titleOf, attempts: [] })).toEqual([]);
+  });
+});
+
+describe("exercices de français", () => {
+  const francais = frenchDataForGrade(loadCurriculum(), "4e");
+  const DICTEE = "fr.code-graphique.systeme-orthographique.1.2";
+  const CONJUGAISON = "fr.grammaire-phrase.classes-de-mots.1.5.3";
+
+  async function proposeFr(state: SessionState, args: object) {
+    const { env: e } = env();
+    return executeTool("proposer_exercice", JSON.stringify(args), state, { ...e, francais });
+  }
+
+  it("dictée : le prof ne reçoit jamais le mot, le tableau a un bouton pour l'entendre", async () => {
+    for (const seed of [3, 7, 11, 19, 23]) {
+      const { env: e } = env();
+      const result = await executeTool("proposer_exercice", JSON.stringify({ objectif: DICTEE, niveau: 1 }), initialSessionState(), {
+        ...e,
+        francais,
+        newSeed: () => seed,
+      });
+      expect(result.ok).toBe(true);
+      const ex = result.state.exercise;
+      const word = ex?.reponse?.kind === "mot" ? (ex.reponse.attendus[0] ?? "?") : "?";
+      expect(ex?.aDire).toContain(word);
+      expect(result.event).toMatchObject({ kind: "exercice", saisie: "texte", ecoute: true });
+      expect(JSON.stringify(result.output)).not.toMatch(new RegExp(`(?<!\\p{L})${word}(?!\\p{L})`, "u"));
+      expect(JSON.stringify(result.event)).not.toMatch(new RegExp(`(?<!\\p{L})${word}(?!\\p{L})`, "u"));
+      expect(result.state.focus).toEqual({ matiere: "francais", objectifs: [DICTEE] });
+      // L'état du moment non plus ne contient pas le mot.
+      const state = result.state;
+      const context = renderExercise(state, false).join("\n");
+      expect(context).toContain("Dictée : le tableau fait entendre le mot");
+      expect(context).not.toMatch(new RegExp(`(?<!\\p{L})${word}(?!\\p{L})`, "u"));
+    }
+  });
+
+  it("vérifie la réponse avec la réponse gardée, sans régénérer l'exercice", async () => {
+    const result = await proposeFr(initialSessionState(), { objectif: CONJUGAISON, niveau: 1 });
+    const ex = result.state.exercise;
+    if (ex === null || ex.reponse?.kind !== "mot") throw new Error("conjugaison attendue");
+    // Une graine changée ne change rien : la réponse vient de l'exercice gardé.
+    const state = { ...result.state, exercise: { ...ex, graine: ex.graine + 1 } };
+    expect(applyAnswer(state, ex.reponse.attendus[0] ?? "")?.result.statut).toBe("juste");
+    const wrong = applyAnswer(state, "zzz");
+    expect(wrong?.result.statut).toBe("faux");
+  });
+
+  it("conjugaison : donne le temps choisi avec l'enfant", async () => {
+    const result = await proposeFr(initialSessionState(), { objectif: CONJUGAISON, temps: "futur-simple" });
+    expect(result.ok).toBe(true);
+    expect(result.state.exercise?.consigne).toMatch(/à l'indicatif futur simple\.$/);
+    expect((await proposeFr(initialSessionState(), { objectif: CONJUGAISON, temps: "passe-simple" })).ok).toBe(false);
+  });
+
+  it("ne propose le français qu'avec les données validées de l'année", async () => {
+    expect((await proposeFr(initialSessionState(), { objectif: CONJUGAISON })).ok).toBe(true);
+    const { env: e } = env();
+    expect((await executeTool("proposer_exercice", JSON.stringify({ objectif: CONJUGAISON }), initialSessionState(), e)).ok).toBe(false);
+    const withFrench = renderOfferedExercises(catalog, new Set(), francais).join("\n");
+    const without = renderOfferedExercises(catalog, new Set()).join("\n");
+    expect(withFrench).toContain(`[${DICTEE}]`);
+    expect(without).not.toContain(`[${DICTEE}]`);
+  });
+
+  it("garde un ancien exercice (sans réponse gardée) vérifiable par régénération", async () => {
+    const result = await propose(initialSessionState(), { objectif: ADDITION, niveau: 1 });
+    const ex = result.result.state.exercise;
+    if (ex === null) throw new Error("exercice absent");
+    const { reponse: _r, erreursConnues: _e, visuel: _v, ...old } = ex;
+    const state = { ...result.result.state, exercise: old };
+    expect(applyAnswer(state, ex.reponseTexte)?.result.statut).toBe("juste");
   });
 });

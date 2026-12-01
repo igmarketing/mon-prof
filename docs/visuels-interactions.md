@@ -23,7 +23,7 @@ Ce qui reste interdit : les images générées par IA. Le visuel est toujours de
 
 ## Visuels disponibles
 
-Phase 4, étape 2 : `packages/visuals` (schémas Zod, dessins SVG, descriptions pour les lecteurs d'écran). Dans le prototype, le visuel s'affiche sous l'avatar, et l'exercice à côté.
+Phase 4, étapes 2 et 3 : `packages/visuals` (schémas Zod, dessins SVG, descriptions pour les lecteurs d'écran). Dans le prototype, le visuel s'affiche sous l'avatar, et l'exercice à côté.
 
 | Type | Ce qu'il montre | Sert à |
 |---|---|---|
@@ -37,8 +37,15 @@ Phase 4, étape 2 : `packages/visuals` (schémas Zod, dessins SVG, descriptions 
 | `fraction_collection` | Groupe d'objets (ronds, carrés, étoiles, cœurs), certains colorés | Fraction d'un groupe |
 | `grille_cent` | Grille de cent cases | Dixièmes et centièmes |
 | `suite` | Suite de nombres en cases, case à trouver, écarts | Régularités, suites |
+| `boites_classes` | Un mot sur une étiquette et 2 à 4 boîtes (nom, adjectif, verbe, adverbe…) ; le mot peut être rangé | Classes de mots |
+| `etiquette_mot` | Un mot sur une étiquette, un mot avant ou après (« ___ chapeau », « un bureau ») et des lettres surlignées (la finale) | Genre du nom, pluriel |
+| `mot_a_trous` | Les lettres d'un mot en cases, certaines vides (la première est montrée) | Dictée, orthographe |
+| `tableau_conjugaison` | Pronoms et formes d'un temps, case à trouver vide, ligne surlignée | Conjugaison |
+| `chaine_accords` | Groupe du nom avec des flèches du nom (donneur) vers le déterminant et l'adjectif (receveurs), genre et nombre transmis | Accords dans le groupe du nom |
 
-Les retenues et les emprunts de l'opération posée sont calculés par le code (`columnLayout`), jamais par le modèle.
+Les retenues et les emprunts de l'opération posée sont calculés par le code (`columnLayout`), jamais par le modèle. Les visuels de français n'acceptent que des lettres (pas de balises) et montrent la case à trouver vide : jamais la réponse.
+
+**Répondre en français, au tableau** (prototype) : un clavier avec les lettres accentuées à un clic (é, è, ê, ë, à, â, ç, î, ï, ô, û, ù, œ), sans correcteur du navigateur ; des boutons pour les choix (« Nom », « un » ou « une ») ; pour une dictée, un bouton « 🔊 Écouter le mot » (la voix du prof dit « un piano » ; le mot n'arrive jamais à l'écran en texte). En orthographe, seule la réponse écrite compte : une réponse dite au micro serait écrite par la transcription.
 
 ## Principes communs
 

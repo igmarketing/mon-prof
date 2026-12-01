@@ -1,5 +1,6 @@
 import { formatNumber, type VisualSpecInput } from "@mon-prof/visuals";
 import type { ExpectedAnswer, KnownError } from "./answers";
+import { FRENCH_FAMILIES } from "./francais";
 import type { Rng } from "./rng";
 
 /**
@@ -22,6 +23,25 @@ export interface Theme {
   fille: boolean;
 }
 
+/** Mot de la liste orthographique (Usito), tel que le donne `frenchDataForGrade`. */
+export interface FrenchWord {
+  mot: string;
+  classe: string;
+  genre?: "masculin" | "féminin" | "épicène";
+  nombre?: "singulier" | "pluriel" | "invariable";
+  ro?: true;
+}
+
+/** Données de français validées pour l'année (mots de la liste, formes conjuguées d'Usito). */
+export interface FrenchBank {
+  mots: readonly FrenchWord[];
+  verbes: readonly {
+    infinitif: string;
+    temps: Partial<Record<string, { pronoms: string[]; formes: string[] }>>;
+    participePasse: string[];
+  }[];
+}
+
 export interface Exercise {
   famille: FamilyId;
   objectif: string;
@@ -31,8 +51,10 @@ export interface Exercise {
   /** Ce qui s'affiche au tableau, en notation québécoise (ex. « 4 527 + 1 386 = ? »). */
   enonce: string;
   reponse: ExpectedAnswer;
-  /** Pavé numérique, pavé avec barre de fraction, ou boutons de choix. */
-  saisie: "pave" | "fraction" | "choix";
+  /** Pavé numérique, pavé avec barre de fraction, boutons de choix ou clavier (français). */
+  saisie: "pave" | "fraction" | "choix" | "texte";
+  /** Ce que la voix dit pour une dictée (jamais affiché ni envoyé au modèle). */
+  aDire?: string;
   /** Visuel d'aide (mêmes nombres), ou null s'il n'y en a pas de juste. */
   visuel: VisualSpecInput | null;
   /** Erreurs fréquentes reconnues par le code (ex. retenue oubliée). */
@@ -44,7 +66,24 @@ interface GenerateArgs {
   niveau: Level;
   rng: Rng;
   theme: Theme | null;
+  /** Données de français de l'année (null en mathématique ou si elles manquent). */
+  francais: FrenchBank | null;
+  /** Conjugaison : temps demandé (sinon, selon le niveau). */
+  temps?: ConjugationChoice | null;
 }
+
+/** Temps qu'on peut demander pour un exercice de conjugaison (indicatif, annexe 8). */
+export const CONJUGATION_CHOICES = [
+  "present",
+  "passe-compose",
+  "imparfait",
+  "plus-que-parfait",
+  "futur-simple",
+  "futur-anterieur",
+  "conditionnel-present",
+  "conditionnel-passe",
+] as const;
+export type ConjugationChoice = (typeof CONJUGATION_CHOICES)[number];
 
 export interface Family {
   id: FamilyId;
@@ -53,6 +92,8 @@ export interface Family {
   objectifs: readonly string[];
   /** Accepte un thème (situation avec les intérêts de l'enfant). */
   theme: boolean;
+  /** A besoin des données de français de l'année. */
+  francais?: boolean;
   generate(args: GenerateArgs): Exercise;
 }
 
@@ -70,6 +111,12 @@ export const FAMILY_IDS = [
   "fractions-equivalentes",
   "decimaux-comparer",
   "decimaux-addition",
+  "classes-de-mots",
+  "genre-nom",
+  "dictee",
+  "pluriel-noms",
+  "conjugaison",
+  "accords-gn",
 ] as const;
 export type FamilyId = (typeof FAMILY_IDS)[number];
 
@@ -707,6 +754,7 @@ export const FAMILIES: readonly Family[] = [
   fractionsEquivalentes,
   decimauxComparer,
   decimauxAddition,
+  ...FRENCH_FAMILIES,
 ];
 
 /** Famille qui sait faire des exercices pour cet objectif officiel. */

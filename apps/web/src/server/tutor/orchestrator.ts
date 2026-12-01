@@ -34,7 +34,7 @@ import {
   saveSessionState,
   upcomingExams,
 } from "./repository";
-import { catalogFor, gradeOf } from "./resources";
+import { catalogFor, frenchFor, gradeOf } from "./resources";
 
 /**
  * Un tour de parole avec le vrai prof : contexte construit par le code (fiche, date,
@@ -118,6 +118,7 @@ export async function runTutorTurnForChild(
   const today = quebecDate(now);
   const sheet = childSheetOf(child, today);
   const catalog = catalogFor(sheet.grade);
+  const francais = frenchFor(sheet.grade);
   const session = await openSession(db, child.id, request.sessionId);
   send({ type: "session", sessionId: session.id });
 
@@ -137,9 +138,13 @@ export async function runTutorTurnForChild(
   let state = session.state;
   let justAnswered = false;
   const padAnswer = request.answer !== undefined && state.exercise?.id === request.answer.exerciseId;
-  const spokenAnswer = !padAnswer && request.text !== undefined && looksLikeAnswer(request.text);
+  // Orthographe (dictée, pluriel, conjugaison…) : une réponse dite à voix haute ne compte pas,
+  // c'est la transcription qui l'écrirait. Seul le clavier compte.
+  const spellingExercise = state.exercise?.saisie === "texte";
+  const spokenAnswer =
+    !padAnswer && request.text !== undefined && looksLikeAnswer(request.text) && !(spellingExercise && request.via === "voix");
   if (latest.kind === "message" && (padAnswer || spokenAnswer)) {
-    const applied = applyAnswer(state, latest.text);
+    const applied = applyAnswer(state, latest.text, francais);
     if (applied !== null) {
       state = applied.state;
       justAnswered = true;
@@ -181,6 +186,7 @@ export async function runTutorTurnForChild(
     exams: await upcomingExams(db, child.id, today, catalog),
     focus,
     catalog,
+    francais,
     justAnswered,
     progressFacts,
     memories: [],
@@ -264,6 +270,7 @@ export async function runTutorTurnForChild(
           store,
           child: { prenom: child.firstName, fille: child.sex === "female" },
           newSeed: deps.newSeed ?? newSeed,
+          francais,
         }),
     })) {
       if (out.type === "text_delta") {
