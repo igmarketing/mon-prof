@@ -8,8 +8,8 @@ legende: francais-actualise-2026
 matiere: francais
 domaine: "Outils de soutien à l’apprentissage"
 validation:
-  3e: a_valider
-  4e: a_valider
+  3e: valide
+  4e: valide
 elements:
   - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.1
     tableau: "Outils de soutien à l’apprentissage"

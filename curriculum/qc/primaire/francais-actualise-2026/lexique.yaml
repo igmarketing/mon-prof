@@ -8,8 +8,8 @@ legende: francais-actualise-2026
 matiere: francais
 domaine: "Lexique"
 validation:
-  3e: a_valider
-  4e: a_valider
+  3e: valide
+  4e: valide
 elements:
   - id: fr.lexique.connaissance-du-mot.1
     tableau: "Connaissance du mot"

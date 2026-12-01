@@ -8,8 +8,8 @@ legende: francais-actualise-2026
 matiere: francais
 domaine: "Grammaire de la phrase"
 validation:
-  3e: a_valider
-  4e: a_valider
+  3e: valide
+  4e: valide
 notes:
   "6": "La formule et cela se passe est également très courante. Toutefois, étant donné que cette manipulation est généralement utilisée oralement par les élèves, une formule d’usage plus courant a été privilégiée."
   "7": "Cette définition de la phrase de base est adaptée aux contenus qui sont à enseigner au primaire. Au secondaire, les élèves découvriront que la phrase de base est également de formes active, neutre et personnelle."

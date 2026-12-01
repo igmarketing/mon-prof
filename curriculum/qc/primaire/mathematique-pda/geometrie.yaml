@@ -7,8 +7,8 @@ document: mathematique-pda-2009
 legende: mathematique-pda-2009
 matiere: mathematique
 validation:
-  3e: a_valider
-  4e: a_valider
+  3e: valide
+  4e: valide
 elements:
   - id: ma.geometrie.geometrie.A
     domaine: "Géométrie"

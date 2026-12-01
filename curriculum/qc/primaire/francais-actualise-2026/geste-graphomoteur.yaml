@@ -8,8 +8,8 @@ legende: francais-actualise-2026
 matiere: francais
 domaine: "Geste graphomoteur"
 validation:
-  3e: a_valider
-  4e: a_valider
+  3e: valide
+  4e: valide
 elements:
   - id: fr.geste-graphomoteur.ecriture-manuscrite.1
     tableau: "Écriture manuscrite"

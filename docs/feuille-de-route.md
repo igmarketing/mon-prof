@@ -94,14 +94,14 @@ Choix faits en cours de route :
 - D'autres comptes parents « pourront être ajoutés » : pas encore d'écran pour ça (un seul compte suffit pour l'instant).
 - Bouton « Tester » par tâche dans les réglages IA : pas encore fait (`pnpm chatgpt:check --model … --effort …` en attendant).
 
-## Phase 3 : Programme de 3e et 4e année
+## Phase 3 : Programme de 3e et 4e année ✅
 
 - [x] `curriculum/sources.yaml` (4 PDF avec empreinte SHA-256, Usito, texte des légendes) et paquet `packages/curriculum` : schéma Zod, chargement, vérifications de cohérence, `elementsForGrade()` (données validées seulement), `pnpm curriculum:validate`, 15 tests.
 - [x] Français : tableaux par année des ressources langagières et culturelles (p. 60 à 124), toutes les colonnes de 1re à 6e : 703 éléments dans 9 fichiers. Vérification visuelle de chaque page : conforme.
 - [x] Français : tableau des verbes et des temps (annexe 8, p. 173), 21 verbes.
 - [x] Français : liste orthographique (annexe 5) de 3e et 4e année, depuis Usito (454 et 555 entrées), copie confirmée par empreinte.
 - [x] Mathématique : tableaux de la Progression des apprentissages (p. 5 à 22), toutes les colonnes : 292 éléments dans 4 fichiers. Vérification visuelle de chaque page : 2 écarts trouvés et corrigés.
-- [ ] Relecture et validation par le parent, année par année (`a_valider` → `valide` dans chaque fichier).
+- [x] Validation de la 3e et de la 4e année : le parent a délégué la relecture à la vérification visuelle indépendante (sous-agents, chaque rangée comparée à l'image de sa page) ; les 15 fichiers sont `valide` pour ces deux années.
 - [ ] Plus tard : tableaux de savoir-faire des compétences (p. 24 à 58 du programme de français), listes de mots des autres années.
 
 Choix faits en cours de route :

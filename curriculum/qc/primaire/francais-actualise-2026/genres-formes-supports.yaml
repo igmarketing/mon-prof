@@ -8,8 +8,8 @@ legende: francais-actualise-2026
 matiere: francais
 domaine: "Genres, formes et supports"
 validation:
-  3e: a_valider
-  4e: a_valider
+  3e: valide
+  4e: valide
 elements:
   - id: fr.genres-formes-supports.genres-a-dominante-narrative.1
     sous_domaine: "Genres"

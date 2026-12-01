@@ -8,8 +8,8 @@ legende: francais-actualise-2026
 matiere: francais
 domaine: "Éléments verbaux, paraverbaux et non verbaux"
 validation:
-  3e: a_valider
-  4e: a_valider
+  3e: valide
+  4e: valide
 notes:
   "14": "La prononciation peut faire l’objet d’une rétroaction à l’élève, mais ne doit pas être considérée au moment de constituer le résultat au bulletin."
 elements:

@@ -42,10 +42,9 @@ describe("données du programme", () => {
     expect(paths).toHaveLength(15);
   });
 
-  it("couvrent la 3e et la 4e année dans chaque fichier, encore à valider", () => {
+  it("sont validées pour la 3e et la 4e année dans chaque fichier, et seulement pour ces années", () => {
     for (const f of curriculum.files) {
-      expect(f.data.validation["3e"], f.path).toBeDefined();
-      expect(f.data.validation["4e"], f.path).toBeDefined();
+      expect(f.data.validation, f.path).toEqual({ "3e": "valide", "4e": "valide" });
     }
   });
 
@@ -95,19 +94,33 @@ describe("données du programme", () => {
 });
 
 describe("elementsForGrade", () => {
-  it("ne renvoie rien tant que le parent n'a pas validé l'année", () => {
-    expect(elementsForGrade(curriculum, "4e")).toEqual([]);
+  /** Copie du programme où plus rien n'est validé pour cette année. */
+  function unvalidated(grade: "3e" | "4e"): Curriculum {
+    const copy = structuredClone(curriculum);
+    for (const f of copy.files) f.data.validation[grade] = "a_valider";
+    return copy;
+  }
+
+  it("renvoie les éléments validés de l'année, en français et en mathématique", () => {
+    const out = elementsForGrade(curriculum, "4e");
+    expect(out.length).toBeGreaterThan(300);
+    expect(out.every((x) => x.element.progression?.["4e"] && x.validation === "valide")).toBe(true);
+    expect(out.some((x) => x.matiere === "mathematique")).toBe(true);
+    expect(out.some((x) => x.matiere === "francais")).toBe(true);
+  });
+
+  it("ne renvoie rien pour une année non validée", () => {
+    expect(elementsForGrade(curriculum, "5e")).toEqual([]);
+    expect(elementsForGrade(unvalidated("4e"), "4e")).toEqual([]);
   });
 
   it("renvoie les éléments non validés seulement sur demande explicite", () => {
-    const all = elementsForGrade(curriculum, "4e", { includeUnvalidated: true });
-    expect(all.length).toBeGreaterThan(300);
-    expect(all.every((x) => x.element.progression?.["4e"])).toBe(true);
-    expect(all.some((x) => x.matiere === "mathematique")).toBe(true);
+    const all = elementsForGrade(unvalidated("4e"), "4e", { includeUnvalidated: true });
+    expect(all).toHaveLength(elementsForGrade(curriculum, "4e").length);
   });
 
-  it("renvoie les éléments d'un fichier validé", () => {
-    const copy = structuredClone(curriculum);
+  it("ne garde que les fichiers validés", () => {
+    const copy = unvalidated("4e");
     const f = copy.files.find((x) => x.path.endsWith("/grammaire-phrase.yaml"));
     if (!f) throw new Error("fichier absent");
     f.data.validation["4e"] = "valide";

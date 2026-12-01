@@ -130,7 +130,7 @@ elements:
    - Liste orthographique : copiée de la page Usito affichée, puis comparée à l'empreinte SHA-256 calculée dans la page (identique).
 3. **Vérifier chaque ligne visuellement contre l'image de la page.** Fait pour toutes les pages (français p. 60 à 124 et 173, mathématique p. 5 à 22) ; les deux écarts trouvés (un mot coupé, un bloc de vocabulaire coupé par un saut de page) ont été corrigés. Les statuts par année ne doivent jamais être déduits du texte extrait seul.
 4. Faire passer la validation automatique : `pnpm curriculum:validate` et `pnpm test`.
-5. Faire relire par le parent, année par année (`a_valider` → `valide`).
+5. Faire relire par le parent, année par année (`a_valider` → `valide`). Pour la 3e et la 4e année (1er décembre 2026), le parent a délégué cette relecture à la vérification visuelle indépendante de l'étape 3 : les 15 fichiers sont passés à `valide` pour ces deux années. Toute nouvelle donnée (autre année, nouvelle version d'un document) repasse par les étapes 3 à 5.
 6. Charger en base au démarrage ; seules les données `valide` sont utilisées avec les enfants.
 
 Particularités conservées telles quelles dans les énoncés (c'est le texte du PDF) : le tiret de la p. 85 est le caractère `─`, et quelques symboles phonétiques utilisent `Ʒ` et `ε` plutôt que `ʒ` et `ɛ`.

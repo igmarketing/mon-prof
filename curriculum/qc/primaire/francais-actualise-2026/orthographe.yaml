@@ -8,8 +8,8 @@ document: liste-orthographique-usito
 # Une entrée par mot et par classe de mots (ex. « adulte » adjectif et nom) ; « ro: true » = graphie rectifiée.
 # sha256_canonique : empreinte des lignes « mot|RO|classe|genre|nombre » telles qu'affichées par Usito.
 validation:
-  3e: a_valider
-  4e: a_valider
+  3e: valide
+  4e: valide
 annees:
   3e:
     liste_meq: MEQ_LISTE_PRIMAIRE_03

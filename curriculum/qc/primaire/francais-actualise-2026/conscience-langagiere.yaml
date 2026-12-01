@@ -8,8 +8,8 @@ legende: francais-actualise-2026
 matiere: francais
 domaine: "Conscience langagière"
 validation:
-  3e: a_valider
-  4e: a_valider
+  3e: valide
+  4e: valide
 notes:
   "13": "La majorité des élèves développent leur conscience syllabique avant leur entrée au primaire. Il s’avère toutefois pertinent d’y revenir en début de 1re année afin d’activer les connaissances antérieures des élèves. Néanmoins, c’est le développement de leur conscience phonémique qui nourrira leur capacité à décoder et à encoder la langue écrite."
 elements:

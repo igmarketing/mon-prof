@@ -8,8 +8,8 @@ legende: francais-actualise-2026
 matiere: francais
 domaine: "Code graphique"
 validation:
-  3e: a_valider
-  4e: a_valider
+  3e: valide
+  4e: valide
 notes:
   "11": "Comme un phonème peut correspondre à différents graphèmes (ex. : /s/ peut être représenté par c, s, sc, ss, t ou x), il est normal que les élèves ne soient pas en mesure de choisir le graphème correspondant au phonème à transcrire si la forme écrite du mot à encoder ne leur est pas connue. Toutefois, une fois les correspondances graphèmes-phonèmes enseignées, il est attendu que les élèves soient en mesure de choisir un graphème plausible afin d’écrire de manière phonologiquement acceptable les mots qu’ils n’ont pas déjà étudiés (ex. : *bato correspond à une façon phonologiquement acceptable d’écrire le mot bateau si ce dernier n’a pas été enseigné)."
   "12": "Certaines régularités sont surtout associées à l’identification des mots écrits, d’autres à leur production. Par exemple, la régularité du c doux est associée à la réception, car elle permet toujours d’associer le bon phonème au graphème c dans cette posture. En production, cette connaissance ne permet pas à l’élève d’encoder le mot en respectant la norme (ex. : silence). L’élève doit toutefois l’utiliser en production pour émettre des hypothèses plausibles."

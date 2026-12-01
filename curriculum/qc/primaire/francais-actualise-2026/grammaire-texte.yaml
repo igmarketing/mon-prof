@@ -8,8 +8,8 @@ legende: francais-actualise-2026
 matiere: francais
 domaine: "Grammaire du texte"
 validation:
-  3e: a_valider
-  4e: a_valider
+  3e: valide
+  4e: valide
 elements:
   - id: fr.grammaire-texte.unite-du-sujet.1
     tableau: "Unité du sujet"

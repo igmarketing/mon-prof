@@ -7,8 +7,8 @@ document: mathematique-pda-2009
 legende: mathematique-pda-2009
 matiere: mathematique
 validation:
-  3e: a_valider
-  4e: a_valider
+  3e: valide
+  4e: valide
 notes:
   "1": "Le développement du répertoire mémorisé demande davantage que la seule « mémorisation des tables »."
   "2": "Les faits numériques de base relatifs à l’addition (en lien avec les soustractions correspondantes) et à la multiplication (en lien avec les divisions correspondantes) regroupent les opérations dont les termes et les facteurs sont inférieurs à 11."

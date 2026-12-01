@@ -9,8 +9,8 @@ page: 173
 # Chaque colonne de l'indicatif regroupe un temps simple et le temps composé correspondant (même case).
 # null = case grise : non enseigné au primaire.
 validation:
-  3e: a_valider
-  4e: a_valider
+  3e: valide
+  4e: valide
 colonnes:
   - {cle: infinitif-present, temps: ["infinitif présent"]}
   - {cle: indicatif-present-passe-compose, temps: ["indicatif présent", "indicatif passé composé"]}
