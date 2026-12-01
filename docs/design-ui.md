@@ -1,0 +1,118 @@
+# Design de l'interface
+
+Objectif : une interface **moderne, jolie et calme**, pensée pour des enfants de 9-10 ans avec un TDAH, utilisée sur un laptop. Les règles de [tdah-pedagogie.md](tdah-pedagogie.md) s'appliquent à tous les écrans enfant.
+
+Deux univers visuels distincts :
+
+- **Espace enfant** : chaleureux, aéré, gros éléments, l'avatar au centre de l'attention.
+- **Espace parent (admin)** : sobre et efficace, plus dense en information.
+
+## Écran de séance (le plus important)
+
+Disposition pour un écran de laptop (de 1366×768 à 1920×1080) :
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│  ● ● ● ○ ○ ○ ○   Étape 3 sur 7 : Notion du jour     [⏸ Pause] │
+├───────────────────────┬──────────────────────────────────────┤
+│                       │                                      │
+│                       │             LE TABLEAU               │
+│      AVATAR 3D        │   (visuel, exercice ou texte actif)  │
+│      du prof          │                                      │
+│                       │                                      │
+│  « Regarde les        │                                      │
+│    dizaines… »        │                                      │
+│  (sous-titre, mot     │                                      │
+│   surligné en direct) │                                      │
+├───────────────────────┴──────────────────────────────────────┤
+│        [ 🎤  Maintiens pour parler ]     [ Écrire ma réponse ] │
+└──────────────────────────────────────────────────────────────┘
+```
+
+- **Avatar** : environ 35 à 40 % de la largeur. Il cligne des yeux, respire, réagit. Il pointe le tableau quand il en parle.
+- **Tableau** : la zone de travail. Un seul élément actif à la fois.
+- **Sous-titres** : ce que dit le prof, mot surligné au fil de la voix (aide aussi à la lecture).
+- **Barre du bas** : le gros bouton micro (maintenir la barre d'espace fonctionne aussi), et une alternative pour écrire.
+- **Barre du haut** : progression en étapes (pas en minutes), bouton pause toujours visible.
+
+## Autres écrans enfant
+
+- **Choix du profil** : grandes cartes avec le prénom et l'avatar du prof choisi. NIP à 4 chiffres si le parent l'a activé (pavé numérique géant).
+- **Accueil** : l'avatar salue l'enfant par son prénom, puis 2 choix maximum (ex. « Mes devoirs de la semaine » ou « Continuer ma mission »).
+- **Mes étoiles** : collection de badges, série de jours, notions maîtrisées en images.
+
+## Système visuel
+
+### Couleurs
+
+Palette douce, peu saturée, avec des accents réservés aux moments importants. Valeurs de départ (à affiner au prototype) :
+
+| Jeton | Usage | Valeur |
+|---|---|---|
+| `--bg` | Fond de page (jamais blanc pur) | `#F7F5F0` |
+| `--surface` | Tableau, cartes | `#FFFFFF` |
+| `--ink` | Texte principal | `#1F2933` |
+| `--ink-soft` | Texte secondaire | `#52606D` |
+| `--primary` | Action principale, éléments du prof | `#3B7DD8` |
+| `--success` | Réussite | `#2F9E6E` |
+| `--almost` | « Presque ! » (jamais de rouge) | `#E8833A` |
+| `--reward` | Étoiles, célébrations | `#F5B83D` |
+| `--focus` | Contour de focus clavier | `#7B61FF` |
+
+- Contraste du texte : au moins 4,5:1 (WCAG AA) partout, viser 7:1 pour les textes de lecture.
+- Un thème sombre est optionnel ; le thème clair est la référence.
+
+### Typographie
+
+- **Lexend** pour l'interface (conçue pour faciliter la lecture).
+- **Andika** pour les textes de lecture et les exercices de français (lettres très lisibles, « a » à une seule boucle comme à l'école).
+- Taille du texte : 20 à 24 px pour les consignes, 28 px et plus pour l'élément principal du tableau.
+- Interligne 1,5 ; au plus 60 caractères par ligne.
+- Option d'espacement des lettres augmenté dans les préférences de l'enfant.
+
+Les deux polices sont sous licence SIL OFL et peuvent être auto-hébergées.
+
+### Formes et espacement
+
+- Coins arrondis généreux (16 à 24 px).
+- Cibles cliquables d'au moins 48 px, idéalement 56 à 64 px pour les boutons principaux.
+- Beaucoup d'espace vide autour de l'élément actif.
+- Icônes Lucide, toujours accompagnées d'un mot.
+
+### Mouvement et son
+
+- Animations courtes et utiles seulement (apparition d'un élément, célébration de 1,5 s maximum).
+- Rien ne bouge en continu à côté du tableau, sauf l'avatar (mouvements subtils).
+- `prefers-reduced-motion` et le **mode calme** du profil réduisent animations et sons.
+- Sons doux, optionnels, volume réglable.
+
+### Notation québécoise à l'écran
+
+- Virgule décimale : `3,5`.
+- Espace comme séparateur de milliers : `12 450`.
+- Argent : `2,50 $` (symbole après le nombre). Monnaie canadienne seulement : 5 ¢, 10 ¢, 25 ¢, 1 $, 2 $ et billets ; pas de pièce de 1 ¢.
+- Heure : `14 h 30`.
+
+## Espace parent
+
+- **Tableau de bord** : dernière séance de chaque enfant, temps passé, notions travaillées, points d'attention.
+- **Profils** : création et modification des profils enfants (voir [comptes-securite.md](comptes-securite.md)).
+- **Progression** : maîtrise par notion du programme, avec historique.
+- **Mémoire** : ce que le prof retient de chaque enfant, consultable et corrigeable.
+- **Devoirs** : téléversement de photos de devoirs ou du plan de travail de la semaine.
+- **Réglages IA** : modèle et effort de raisonnement par tâche (voir [ia-modeles.md](ia-modeles.md)).
+- **Voix et avatar** : choix de la voix fr-CA, vitesse, test d'écoute.
+- **Programme** : années scolaires disponibles et leur statut de validation.
+
+Accès protégé : retour à l'espace parent = mot de passe redemandé si la dernière authentification date de plus de 10 minutes.
+
+## Accessibilité
+
+- Navigation complète au clavier, focus toujours visible.
+- Rôles ARIA corrects (composants Radix).
+- Tout texte peut être lu à voix haute.
+- Rien n'est transmis uniquement par la couleur (toujours une icône ou un mot en plus).
+
+## Technologies
+
+Tailwind CSS, shadcn/ui (basé sur Radix), Motion (animations), Lucide (icônes), polices auto-hébergées.

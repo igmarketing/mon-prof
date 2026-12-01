@@ -1,0 +1,52 @@
+# Dépendances et builds
+node_modules/
+.pnpm-store/
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Python (service speech)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets : JAMAIS dans le dépôt public
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+credentials.json
+*credentials*.json
+auth.json
+.codex/
+.hindsight/
+
+# Données locales (profils, conversations, photos, voix, cache audio)
+data/
+uploads/
+voices/
+audio-cache/
+
+# Documents sources du programme (on garde l'URL et l'empreinte, pas le PDF)
+curriculum/**/*.pdf
+
+# Tests
+playwright-report/
+test-results/
+
+# Journaux et fichiers système
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

@@ -1,0 +1,81 @@
+# CLAUDE.md : Mon Prof
+
+Professeur virtuel propulsé par IA pour des enfants du primaire au **Québec**, **adapté au TDAH**. Un avatar 3D qui parle avec une voix québécoise explique, montre des exemples, fait faire des exercices et des mini-examens, et se souvient de chaque enfant. Utilisé sur un laptop, auto-hébergé sur un VPS (Coolify). Dépôt **public** sur GitHub.
+
+Utilisateurs : les deux enfants du propriétaire (les deux ont un TDAH ; l'un est en 4e année avec des difficultés en français et en mathématique). Portée actuelle : **4e année, français et mathématique**.
+
+## Règles non négociables
+
+1. **Programme officiel seulement.** Aucun objectif, mot de vocabulaire ou notion inventé. Chaque objectif vient d'un document du ministère de l'Éducation du Québec, avec la page. En cas de doute : demander, ne pas deviner. → [docs/programme-scolaire.md](docs/programme-scolaire.md)
+2. **TDAH d'abord.** Toute fonctionnalité visible par un enfant respecte la liste de vérification de [docs/tdah-pedagogie.md](docs/tdah-pedagogie.md) : explications simples, un exemple avant chaque règle, une chose à la fois, rétroaction immédiate et jamais punitive.
+3. **Français québécois.** Interface et prof en français du Québec. Notation : virgule décimale (`3,5`), espace pour les milliers (`12 450`), argent `2,50 $`, monnaie canadienne (pas de pièce de 1 ¢), `14 h 30`. Vocabulaire scolaire québécois (« 4e année », « 2e cycle », « plan de travail »). Jamais de termes propres à la France (CE2, CM1, euros, « collège » pour le secondaire, « petit-déjeuner » pour « déjeuner »).
+4. **Les maths sont calculées par le code.** Le modèle choisit les paramètres d'un exercice ; le code calcule la réponse et vérifie celle de l'enfant.
+5. **Les visuels sont dessinés par code** (composants SVG à partir de spécifications JSON validées). Pas de génération d'images par IA.
+6. **Dépôt public.** Jamais de secrets (clés, jetons, identifiants ChatGPT, `.env`) ni de données d'enfants (profils, conversations, photos, voix) dans le dépôt ou les journaux.
+7. **Contraintes de « Sign in with ChatGPT »** pour tout appel au modèle : `POST /v1/responses` avec `store: false` et `stream: true` ; jamais `temperature`, `max_output_tokens`, `top_p`, `previous_response_id`, `metadata`, `user` ni les autres champs refusés ; pas de rôle `system` (utiliser `instructions` ou `developer`). → [docs/ia-modeles.md](docs/ia-modeles.md)
+8. **Jamais d'identifiant de modèle codé en dur.** Le modèle et l'effort de raisonnement viennent des réglages par tâche (`conversation`, `generation`, `correction`, `bilan`), modifiables par l'admin. Défaut : GPT Terra 6.2, effort `high`.
+9. **Mémoire** : Hindsight pour le narratif (banque `profil` permanente + une banque par année scolaire) ; PostgreSQL pour la maîtrise des objectifs (FSRS). La maîtrise n'est jamais déduite par l'IA. → [docs/memoire.md](docs/memoire.md)
+10. **Le prof ne mentionne jamais** un redoublement, l'âge ou une comparaison avec d'autres enfants, et ne dit jamais « c'est facile ».
+
+## Stack
+
+- **web** : Next.js (App Router), React, TypeScript strict, Tailwind CSS, shadcn/ui, Motion, Lucide, Drizzle ORM, Zod.
+- **Avatar** : three.js, @pixiv/three-vrm, @pixiv/three-vrm-animation ; modèles VRM créés avec VRoid Studio (femme et homme).
+- **Voix** : Azure Speech F0, voix fr-CA (`fr-CA-SylvieNeural` pour la femme, `fr-CA-ThierryNeural` par défaut pour l'homme) ; secours Pocket TTS.
+- **Reconnaissance vocale** : faster-whisper (service Python `speech`).
+- **Données** : PostgreSQL + pgvector ; Hindsight (Docker) avec le fournisseur `chatgpt`.
+- **Courriel** (optionnel) : Cloudflare Email Service.
+- **Tests** : Vitest, Playwright. **Paquets** : pnpm (workspaces). **Déploiement** : Docker Compose sur Coolify.
+
+Détails et raisons : [docs/architecture.md](docs/architecture.md).
+
+## Structure du dépôt
+
+```
+apps/web/            Next.js : UI enfant, UI parent, API, orchestrateur
+packages/tutor/      Prompts, outils, règles TDAH du prof
+packages/curriculum/ Schéma et chargement du programme
+packages/visuals/    Composants SVG pédagogiques
+packages/exercises/  Générateurs d'exercices, vérification des réponses
+packages/db/         Schéma Drizzle, migrations
+services/speech/     Python : Whisper + Pocket TTS
+curriculum/          Données du programme (YAML) + sources.yaml
+docker/              Dockerfiles, docker-compose
+docs/                Documentation de conception
+```
+
+## Commandes
+
+À compléter lors de la mise en place du monorepo (phase 2). Prévues :
+
+- `pnpm dev` : environnement de développement
+- `pnpm test` : tests unitaires (Vitest)
+- `pnpm test:e2e` : tests de bout en bout (Playwright)
+- `pnpm lint` et `pnpm typecheck`
+- `pnpm curriculum:validate` : validation des fichiers du programme
+- `pnpm chatgpt:login` : connexion au forfait ChatGPT (sur un laptop)
+- `pnpm admin:reset-password <utilisateur>` : réinitialisation sans courriel
+
+## Conventions
+
+- **Code** (identifiants, noms de fichiers, commits) en anglais. **Interface, textes du prof, documentation et commentaires** en français québécois.
+- TypeScript strict, pas de `any`. Toute donnée externe (réponse du modèle, appel d'outil, fichier YAML, formulaire) est validée par Zod.
+- Composants accessibles (clavier, focus visible, ARIA) ; respecter `prefers-reduced-motion` et le mode calme.
+- Les textes destinés à l'enfant sont courts (15 mots maximum par phrase) et accordés selon le sexe de l'enfant.
+- Une décision de conception qui change → mettre à jour le fichier concerné dans `docs/` dans le même changement.
+- Tester en priorité : vérification des réponses, générateurs d'exercices, validation du programme, authentification.
+
+## Documentation
+
+| Fichier | Sujet |
+|---|---|
+| [docs/architecture.md](docs/architecture.md) | Composants, flux, modèle de données, décisions |
+| [docs/tdah-pedagogie.md](docs/tdah-pedagogie.md) | Pédagogie TDAH, structure de séance, langage du prof |
+| [docs/design-ui.md](docs/design-ui.md) | Interface, système visuel, écrans |
+| [docs/ia-modeles.md](docs/ia-modeles.md) | Connexion ChatGPT, modèles par tâche, outils, garde-fous |
+| [docs/voix-avatar.md](docs/voix-avatar.md) | Voix fr-CA, Whisper, avatars VRM, synchro des lèvres |
+| [docs/memoire.md](docs/memoire.md) | Hindsight, banques, maîtrise FSRS |
+| [docs/programme-scolaire.md](docs/programme-scolaire.md) | Sources officielles, format, ajout d'une année |
+| [docs/comptes-securite.md](docs/comptes-securite.md) | Installation, comptes, profils enfants, secrets |
+| [docs/deploiement.md](docs/deploiement.md) | Coolify, services, variables, connexions |
+| [docs/feuille-de-route.md](docs/feuille-de-route.md) | Phases et état d'avancement |

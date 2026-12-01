@@ -1,0 +1,114 @@
+# IA : connexion, modèles et orchestration du prof
+
+## Connexion au forfait ChatGPT (« Sign in with ChatGPT »)
+
+Mon Prof n'utilise **pas de clé API OpenAI**. Il utilise le forfait ChatGPT Pro du parent grâce au programme « Sign in with ChatGPT » d'OpenAI, volet *ChatGPT plan usage pour applications open source*. La documentation d'OpenAI couvre explicitement le cas d'une application open source auto-hébergée sur une machine virtuelle distante. **C'est pour ça que le dépôt doit être public.**
+
+Documentation officielle : <https://developers.openai.com/siwc/token-sharing-open-source> (le programme est en *preview* : les règles peuvent changer).
+
+### Authentification
+
+- OAuth avec PKCE. Rappel (callback) sur `127.0.0.1` : la connexion se fait donc dans le navigateur d'un ordinateur local, pas sur le VPS.
+- Portées demandées : `openid profile email offline_access resource.invoke chatgpt.tokens.use.direct`. L'app doit vérifier que `chatgpt.tokens.use.direct` est bien accordée.
+- Première connexion : enregistrement dynamique (`client_id=dynamic_agent_client`), sans secret client ni clé de partenaire.
+- Le VPS a un identifiant d'hôte stable et opaque (`ext_agent_host_id`, ex. `urn:uuid:…`), persistant.
+- Sur un serveur sans navigateur (notre cas), la procédure documentée : faire la connexion sur le laptop, puis transférer le fichier d'identifiants protégé vers le VPS. Ensuite, **c'est le VPS qui gère les renouvellements**. La procédure pas à pas est dans [deploiement.md](deploiement.md).
+- Stockage : fichier sur un volume privé, écrit de façon atomique, permissions `0600`. Jamais en base, jamais dans les journaux, jamais dans le dépôt.
+- Renouvellement : `POST https://auth.openai.com/api/accounts/oauth/token` avec `grant_type=refresh_token`, le `client_id` enregistré, le `refresh_token` et `resource=https://api.openai.com/v1`. **Un seul renouvellement à la fois** (verrou) : les jetons de renouvellement sont à usage unique.
+- Erreurs `invalid_grant` ou `refresh_token_reused` : effacer les jetons et refaire la connexion (bannière dans l'espace parent).
+- **L'app et Hindsight ont chacun leur propre connexion.** S'ils partageaient le même fichier, leurs renouvellements entreraient en conflit.
+
+### Appels au modèle
+
+- `POST https://api.openai.com/v1/responses` avec `Authorization: Bearer <access_token>`.
+- Obligatoires : `store: false` et `stream: true`.
+- Pas de `previous_response_id` : l'historique est renvoyé dans `input` à chaque appel.
+- Pas de message `role: "system"` : utiliser `instructions` ou des messages `developer`.
+- Champs refusés (ne jamais les envoyer) : `background`, `conversation`, `max_output_tokens`, `max_tool_calls`, `metadata`, `moderation`, `multi_agent`, `prompt`, `prompt_cache_retention`, `safety_identifier`, `temperature`, `top_logprobs`, `top_p`, `truncation`, `user`.
+- Effort de raisonnement : `reasoning: { effort: "<valeur>" }`.
+- Outils : outils de type fonction (function calling) acceptés.
+- Images en entrée : acceptées quand le modèle les supporte (confirmé avec le modèle principal choisi).
+- **Non disponibles** par cette voie : génération d'images, file search, Code Interpreter, MCP hébergé, audio en entrée, transcription. C'est pour ça que la voix passe par Azure et Whisper, et que les visuels sont dessinés par code.
+- Liste des modèles : `GET https://api.openai.com/v1/models`, en gardant les entrées où `visibility == "list"`.
+
+### Erreurs à gérer
+
+| Erreur | Comportement |
+|---|---|
+| `subscription_sharing_usage_limit_exceeded` (HTTP 429) | Le prof annonce une pause gentiment à l'enfant ; bannière pour le parent. Aucun basculement silencieux vers une autre facturation. |
+| Jeton expiré | Renouvellement automatique (verrouillé), puis nouvel essai |
+| Renouvellement impossible | Bannière parent « Reconnecter ChatGPT » |
+| Valeur d'effort refusée par le modèle | Erreur affichée dans les réglages au moment du test |
+| Coupure du flux | Nouvel essai une fois ; sinon le prof dit « Oups, je réfléchis encore… » et l'enfant peut relancer |
+
+## Modèle et effort par tâche (contrôlés par l'admin)
+
+Le parent choisit, dans l'espace parent, **le modèle et l'effort de raisonnement pour chaque type de tâche** :
+
+| Tâche | Ce qu'elle couvre | Défaut |
+|---|---|---|
+| `conversation` | Le prof en direct avec l'enfant | GPT Terra 6.2, effort high |
+| `generation` | Plans de séance, exercices, mini-examens, explications préparées | GPT Terra 6.2, effort high |
+| `correction` | Réponses ouvertes, dictées, analyse des photos de devoirs | GPT Terra 6.2, effort high |
+| `bilan` | Résumés de séance, rapport au parent, notes pour la mémoire | GPT Terra 6.2, effort high |
+
+- La liste des modèles vient **en direct** de `/v1/models` (cache d'une heure, bouton « Actualiser »). Un nouveau modèle apparaît sans modification du code.
+- L'identifiant exact du modèle par défaut est fixé au premier démarrage à partir de cette liste. **Aucun identifiant de modèle n'est codé en dur** ailleurs que dans la valeur par défaut des réglages.
+- Bouton « Tester » par tâche : envoie une courte requête et affiche le délai avant le premier mot.
+- Les réglages sont relus à chaque requête (cache de 30 s) : un changement s'applique sans redémarrage.
+- Si le modèle choisi disparaît de la liste : bannière pour le parent et utilisation d'un modèle de secours choisi dans les réglages. L'enfant n'est jamais bloqué.
+- Le modèle et l'effort utilisés par Hindsight se règlent à part, par variables d'environnement (voir [memoire.md](memoire.md)).
+
+L'effort « high » allonge le délai de réponse en conversation. Si l'enfant attend trop, on baisse seulement la tâche `conversation` ; le reste garde « high ».
+
+## Orchestration du prof
+
+### Contexte envoyé au modèle (dans cet ordre)
+
+L'ordre est stable pour profiter de la mise en cache automatique des préfixes : ce qui change le moins vient en premier.
+
+1. **Instructions fixes** : rôle, personnalité, règles TDAH ([tdah-pedagogie.md](tdah-pedagogie.md)), règles de langue, règles d'usage des outils.
+2. **Profil de l'enfant** : prénom, sexe (pour les accords), âge, niveau, parcours (redoublement : à prendre en compte, jamais à mentionner), profil TDAH, intérêts.
+3. **Mémoire** : modèles mentaux Hindsight (lecture instantanée) + souvenirs pertinents (recherche).
+4. **Notion en cours** : objectifs du programme concernés, avec leur énoncé officiel et les limites (ex. grandeur des nombres pour ce niveau).
+5. **Plan de séance** et étape actuelle.
+6. **Historique de la séance** : derniers tours complets + résumé glissant des tours plus anciens.
+
+### Personnalité
+
+- Deux avatars au choix (femme ou homme), même personnalité pédagogique. Le nom du prof est choisi à la création du profil et ne change pas ensuite, pour que la relation se construise.
+- Le prof garde ses rituels et ses expressions d'une séance à l'autre (stockés dans la mémoire du profil).
+- Il se souvient des intérêts, des réussites passées, des blagues partagées, et s'en sert.
+
+### Ce que le prof dit vs ce qu'il affiche
+
+- Le texte produit par le modèle est **parlé**. Il doit donc être écrit pour l'oreille : « trois quarts », pas « 3/4 » ; « deux dollars cinquante », pas « 2,50 $ ».
+- La notation écrite va au **tableau**, par les outils.
+- Le modèle peut insérer des balises de geste et d'émotion dans le texte, par ex. `<geste nom="pointer"/>` ou `<emotion nom="joie"/>`. Le serveur les retire avant la synthèse vocale et les envoie à l'avatar. Les balises inconnues sont ignorées.
+
+### Outils disponibles (function calling)
+
+| Outil | Rôle |
+|---|---|
+| `afficher_visuel` | Affiche un visuel au tableau (fraction, droite numérique, blocs base 10, tableau de numération, horloge, monnaie, figure géométrique, diagramme, texte à lire, mot décomposé, analyse de phrase) |
+| `proposer_exercice` | Demande un exercice lié à un objectif du programme ; **le code génère l'exercice et calcule la réponse** |
+| `lancer_mini_examen` | Lance une courte évaluation sur un ou plusieurs objectifs |
+| `pause_bouge` | Déclenche une pause active guidée par l'avatar |
+| `changer_etape` | Fait avancer le plan de séance |
+| `noter_observation` | Note un fait utile pour la mémoire (traité en fin de séance) |
+| `rappeler_memoire` | Cherche un souvenir précis dans Hindsight |
+| `terminer_seance` | Lance le bilan de fin |
+
+Chaque appel d'outil est validé par un schéma Zod. Un appel invalide est refusé et l'erreur est renvoyée au modèle pour qu'il corrige.
+
+### Garde-fous
+
+- **Les réponses mathématiques sont calculées par le code**, jamais par le modèle. Le modèle choisit les paramètres d'un exercice ; le générateur calcule la solution.
+- Vérification déterministe chaque fois que possible :
+  - nombres (accepte `3,5` et `3.5`, et les nombres dits à voix haute comme « deux cent trente-quatre ») ;
+  - fractions équivalentes ;
+  - orthographe exacte (avec rétroaction précise si seul un accent manque) ;
+  - choix multiples, ordre, glisser-déposer.
+- Le modèle n'évalue que les réponses ouvertes (expliquer une démarche, rédiger une phrase), avec une grille de correction fournie.
+- Tout contenu généré est rattaché à un ou plusieurs objectifs du programme. Pas d'objectif : pas d'exercice.
+- Les nombres et notions restent dans les limites du niveau définies par le programme.

@@ -1,0 +1,117 @@
+# Pédagogie adaptée au TDAH
+
+Les deux enfants qui utiliseront Mon Prof ont un TDAH. **Ce document a priorité sur toute autre considération de design.** Toute fonctionnalité visible par un enfant doit respecter la liste de vérification à la fin.
+
+Le point de départ du projet : lire des astuces avant de faire les devoirs ne suffisait pas, même avec les explications sous les yeux. L'enfant a besoin que quelqu'un **lui explique, lui montre des exemples et fasse avec lui**. Le prof virtuel existe pour ça.
+
+## Principes
+
+1. **Montrer avant d'expliquer.** Toujours un exemple concret avant la règle. Jamais un bloc de théorie.
+2. **Je fais, on fait, tu fais.** Le prof fait un exemple à voix haute, puis un exemple *avec* l'enfant, puis l'enfant essaie seul. C'est le modèle de l'enseignement explicite.
+3. **Une seule chose à la fois.** Une consigne, une question, un élément principal à l'écran.
+4. **Court.** Au plus 3 phrases courtes (environ 20 secondes de parole) avant de redonner la parole à l'enfant.
+5. **Multisensoriel.** Chaque notion est entendue (voix), vue (visuel au tableau) et manipulée (cliquer, glisser, dessiner, dire).
+6. **Rétroaction immédiate et précise.** L'enfant sait tout de suite si c'est réussi, et pourquoi.
+7. **Succès fréquents.** Viser environ 80 % de réussite : assez facile pour rester motivé, assez difficile pour apprendre. La difficulté s'ajuste en continu.
+8. **Bouger fait partie du travail.** Des pauses actives sont prévues, pas tolérées.
+9. **Routine prévisible.** Chaque séance suit la même structure ; l'enfant sait toujours où il en est.
+10. **Choix et autonomie.** Offrir 2 options quand c'est possible (« On commence par les fractions ou par la dictée ? »).
+11. **L'effort est félicité, pas le talent.** « Tu as persévéré » plutôt que « Tu es bon ».
+
+## Structure d'une séance
+
+Durée par défaut : 20 à 25 minutes. Elle se règle dans le profil de chaque enfant.
+
+| Étape | Durée | Contenu |
+|---|---|---|
+| 1. Accueil | 1 min | Salutation personnalisée (grâce à la mémoire), météo de l'humeur (3 choix en images) |
+| 2. Réchauffement | 2-3 min | 2 ou 3 questions de révision prévues par la répétition espacée : succès rapide pour démarrer |
+| 3. Notion du jour | 5-7 min | Je fais → on fait → tu fais, avec un visuel au tableau |
+| 4. Pause bouge | 1 min | Mouvement guidé par l'avatar (étirements, sauts, respiration) |
+| 5. Pratique | 5-7 min | Exercices courts, difficulté adaptative |
+| 6. Défi | 2-3 min | Mini-jeu ou défi lié à la notion |
+| 7. Bilan | 1 min | L'enfant dit ce qu'il a appris, étoiles gagnées, au revoir |
+
+Une barre de progression en étapes (pas un compte à rebours) montre en tout temps où on en est. Une pause bouge s'insère environ toutes les 8 à 10 minutes, ou plus tôt si l'enfant décroche.
+
+## Expliquer une notion
+
+Format obligatoire pour toute nouvelle notion :
+
+1. **Un exemple concret**, idéalement lié aux intérêts de l'enfant (sa mémoire les connaît).
+2. **La règle en une phrase**, avec des mots de son âge.
+3. **Un exemple fait ensemble**, l'enfant fait une étape.
+4. **Un essai seul**, tout de suite.
+
+Le visuel au tableau accompagne chaque étape. Le prof pointe ce dont il parle (geste de l'avatar + surbrillance au tableau).
+
+## Quand l'enfant se trompe ou bloque
+
+Échelle d'indices, toujours dans cet ordre :
+
+1. **Indice 1** : une question qui oriente (« Regarde le chiffre des dizaines. Qu'est-ce que tu vois ? »).
+2. **Indice 2** : un visuel ou un exemple semblable plus simple.
+3. **Indice 3** : la première étape faite ensemble.
+4. **Solution expliquée**, puis immédiatement un exercice semblable pour finir sur une réussite.
+
+Signaux à surveiller et réactions :
+
+| Signal | Réaction |
+|---|---|
+| 2 erreurs de suite | Simplifier (plus petits nombres, moins d'étapes) |
+| 3 erreurs de suite | Changer de représentation (autre visuel, manipulation) |
+| Silence de 20 à 30 s | Relance douce, reformuler la consigne autrement |
+| Mots de découragement (« je suis nul », « c'est trop dur ») | Reconnaître l'émotion, recadrer sans minimiser, offrir un choix : pause ou plus facile |
+| Réponses au hasard, très rapides | Ralentir, proposer une pause bouge |
+| Fin de séance prévue mais l'enfant est en plein succès | Terminer sur ce succès, ne pas prolonger |
+
+Les erreurs ne sont jamais présentées comme des échecs : pas de X rouge, pas de son négatif. On utilise « Presque ! » avec une couleur chaude et un indice.
+
+## Langage du prof
+
+- Tutoiement, ton chaleureux, énergique mais calme. Humour léger bienvenu.
+- Phrases de 15 mots maximum. Vocabulaire d'un enfant de 9-10 ans.
+- Verbes d'action explicites : « Clique sur… », « Dis-moi… », « Glisse… ».
+- **Accords selon le sexe de l'enfant** (« Tu es prêt ? » / « Tu es prête ? »). C'est une des raisons d'être du champ sexe dans le profil.
+- Français québécois naturel, sans régionalismes de France (voir [CLAUDE.md](../CLAUDE.md)).
+- Le prof ne prétend pas être un humain s'il est questionné directement. Il reste un personnage attachant, comme un personnage de dessin animé que l'enfant aime retrouver.
+
+### Phrases interdites
+
+- « C'est facile », « C'est simple », « C'est de base », « Tu devrais savoir ça ».
+- Toute comparaison avec d'autres enfants, avec l'âge ou avec le niveau scolaire.
+- Toute mention d'un redoublement. Le profil sert au prof à adapter son approche, jamais à en parler.
+- « Non » sec, « Faux », « Mauvaise réponse ».
+
+## Récompenses et motivation
+
+- Étoiles gagnées pour chaque étape complétée (effort), pas seulement pour les bonnes réponses.
+- Collection de badges dans le profil, liés à des notions maîtrisées ou à la persévérance.
+- Série de jours consécutifs **sans punition** : manquer une journée ne fait rien perdre.
+- Célébrations courtes (1,5 s maximum) : l'avatar sourit, petit son, animation discrète.
+- Pas de récompenses aléatoires de type loterie, pas de mécaniques qui poussent à rester plus longtemps.
+
+## Profil TDAH de chaque enfant
+
+Réglé par le parent dans le profil, transmis au prof et à la mémoire :
+
+- Durée cible d'une séance et fréquence des pauses bouge.
+- « Ce qui l'aide » et « Ce qui le décourage » (texte libre).
+- Moments où il est le plus disponible (ex. « plus concentré après une collation »).
+- Mode calme (moins d'animations et de sons).
+
+La mémoire du prof enrichit ce portrait au fil des séances ; le parent peut le consulter et le corriger.
+
+## Liste de vérification (toute fonctionnalité visible par l'enfant)
+
+- [ ] Une seule action principale à l'écran ; au plus 3 choix.
+- [ ] Tout texte peut être lu à voix haute (icône haut-parleur).
+- [ ] Les consignes font moins de 15 mots chacune.
+- [ ] Un exemple précède toute explication.
+- [ ] La rétroaction est immédiate, précise et jamais punitive.
+- [ ] L'enfant peut répondre autrement qu'en tapant (clic, voix, dessin).
+- [ ] Aucun compte à rebours stressant ; la progression est montrée en étapes.
+- [ ] Aucune animation qui bouge en continu à côté de la zone de travail.
+- [ ] Le mode calme et `prefers-reduced-motion` sont respectés.
+- [ ] Les accords (masculin/féminin) suivent le profil.
+- [ ] Rien ne compare l'enfant à son âge, son niveau ou d'autres enfants.

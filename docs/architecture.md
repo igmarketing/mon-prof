@@ -1,0 +1,132 @@
+# Architecture
+
+Ce document décrit les composants de Mon Prof, comment ils communiquent et les décisions techniques prises. Les détails par domaine sont dans les autres fichiers de `docs/`.
+
+## Vue d'ensemble
+
+```mermaid
+flowchart LR
+  subgraph Laptop["Laptop de l'enfant (navigateur)"]
+    UI["Interface enfant<br/>React"]
+    AV["Avatar 3D VRM<br/>three.js + three-vrm"]
+    MIC["Micro<br/>(appuyer pour parler)"]
+  end
+  subgraph VPS["VPS (Coolify, Docker)"]
+    WEB["web : Next.js<br/>UI + API + orchestrateur du prof"]
+    PG[("PostgreSQL + pgvector")]
+    HS["Hindsight<br/>mémoire narrative"]
+    SP["speech : Python<br/>Whisper (STT) + Pocket TTS (secours)"]
+  end
+  OAI["OpenAI Responses API<br/>forfait ChatGPT (Sign in with ChatGPT)"]
+  AZ["Azure Speech F0<br/>voix fr-CA"]
+  CF["Cloudflare Email Service<br/>(optionnel)"]
+
+  UI <-->|SSE + POST| WEB
+  MIC --> UI
+  UI --- AV
+  WEB --> SP
+  WEB <--> PG
+  WEB <--> HS
+  HS --> PG
+  HS --> OAI
+  WEB --> OAI
+  WEB --> AZ
+  WEB -.-> CF
+```
+
+| Composant | Rôle | Techno |
+|---|---|---|
+| `web` | Interface enfant, interface parent (admin), API, orchestrateur du prof, appels IA et voix | Next.js (App Router), React, TypeScript |
+| `postgres` | Données de l'app (comptes, profils, programme, progression, séances) + base séparée pour Hindsight | PostgreSQL + extension pgvector |
+| `hindsight` | Mémoire narrative évolutive par enfant et par année | Image Docker officielle de Hindsight |
+| `speech` | Reconnaissance de la voix de l'enfant (Whisper) et voix de secours (Pocket TTS) | Python, faster-whisper, Pocket TTS |
+| Navigateur | Rendu de l'avatar 3D, lecture audio, synchro des lèvres, micro | three.js, @pixiv/three-vrm, Web Audio |
+
+Aucun composant n'a besoin d'une carte graphique : l'IA passe par le forfait ChatGPT, l'avatar est rendu sur le laptop.
+
+## Déroulement d'un tour de parole
+
+1. L'enfant appuie sur le bouton micro, parle, relâche. Le navigateur envoie l'audio à `web`.
+2. `web` transmet l'audio à `speech` (Whisper) et reçoit le texte. Le texte s'affiche à l'écran ; l'enfant peut le corriger.
+3. L'orchestrateur du prof construit la requête : personnalité du prof, profil de l'enfant, souvenirs (Hindsight), notion en cours (programme), plan de séance, règles TDAH, historique, outils disponibles.
+4. La réponse d'OpenAI arrive en flux (streaming). Le texte est découpé en phrases.
+5. Chaque phrase est envoyée à Azure (voix fr-CA). L'audio, les positions de bouche (visèmes) et les frontières de mots reviennent et sont relayés au navigateur.
+6. Le navigateur joue l'audio, anime la bouche de l'avatar, surligne les mots affichés au fur et à mesure.
+7. Si le prof appelle un outil (`afficher_visuel`, `proposer_exercice`, etc.), `web` valide les paramètres (Zod) et envoie l'élément à afficher sur le « tableau ».
+8. La réponse de l'enfant (clic, texte, voix ou dessin) est **vérifiée par le code**, puis le résultat est renvoyé au prof.
+9. En fin de séance : résumé, mise à jour de la maîtrise des notions (PostgreSQL), envoi des événements à Hindsight.
+
+### Transport
+
+- Navigateur → serveur : requêtes `POST` (audio, réponses, actions).
+- Serveur → navigateur : flux **SSE** (Server-Sent Events) qui transporte les deltas de texte, les références audio par phrase, les visèmes, les éléments du tableau et les changements d'état.
+- Raison : les route handlers de Next.js gèrent bien le SSE sans serveur personnalisé ; on évite un serveur WebSocket à part. Si la latence l'exige plus tard, on pourra ajouter un serveur WebSocket dédié.
+
+### Budget de latence (objectif)
+
+| Étape | Cible |
+|---|---|
+| Whisper (énoncé de 3 à 8 s) | ≤ 2 s |
+| Premier mot du modèle | variable selon l'effort de raisonnement |
+| Première phrase synthétisée par Azure | ≤ 0,5 s |
+
+L'effort de raisonnement par défaut est « high ». Il augmente le délai avant la première phrase. C'est pour ça que le modèle et l'effort se règlent **par type de tâche** (voir [ia-modeles.md](ia-modeles.md)). Pendant l'attente, l'avatar joue une animation de réflexion. Il ne reste jamais figé.
+
+## Structure du dépôt (prévue)
+
+```
+mon-prof/
+├── apps/
+│   └── web/                  # Next.js : UI enfant, UI parent, API, orchestrateur
+├── packages/
+│   ├── tutor/                # Orchestration du prof : prompts, outils, règles TDAH
+│   ├── curriculum/           # Schéma, chargement et validation du programme
+│   ├── visuals/              # Composants SVG pédagogiques (fractions, droite numérique, etc.)
+│   ├── exercises/            # Générateurs d'exercices et vérification déterministe
+│   └── db/                   # Schéma Drizzle, migrations
+├── services/
+│   └── speech/               # Python : Whisper (STT) + Pocket TTS (voix de secours)
+├── curriculum/
+│   └── qc/primaire/4e/       # Données du programme (YAML) avec sources officielles
+├── docker/                   # Dockerfiles et docker-compose
+├── docs/                     # Cette documentation
+├── CLAUDE.md
+└── README.md
+```
+
+Gestionnaire de paquets : **pnpm** (workspaces). Node.js : version LTS active.
+
+## Modèle de données (aperçu)
+
+| Table | Contenu principal |
+|---|---|
+| `users` | Comptes parents (admin) : nom d'utilisateur, hash Argon2id, courriel optionnel, rôle |
+| `auth_sessions` | Sessions (jeton haché, expiration) |
+| `password_reset_tokens` | Jetons de réinitialisation (hachés, usage unique, 1 h) |
+| `children` | Profil enfant : prénom, sexe, date de naissance, parcours (redoublement), notes TDAH, intérêts, avatar du prof choisi, NIP optionnel, préférences |
+| `school_years` | Une année scolaire d'un enfant : niveau (4e), année civile (2026-2027), version du programme, active ou non |
+| `curriculum_objectives` | Objectifs du programme chargés depuis `curriculum/` (avec source et page) |
+| `mastery` | Maîtrise par enfant, année et objectif : état FSRS, réussites, erreurs, dernière pratique |
+| `tutoring_sessions` | Séances : début, fin, matière, plan, résumé |
+| `session_events` | Tours de parole, exercices, réponses, indices, pauses |
+| `exercises` / `attempts` | Exercices générés (paramètres + réponse calculée) et tentatives |
+| `homework_uploads` | Photos de devoirs ou plans de travail, et notions extraites |
+| `settings` | Réglages globaux : modèle et effort par tâche, voix, durées de séance |
+
+## Décisions techniques
+
+| Sujet | Décision | Raison |
+|---|---|---|
+| Langage | TypeScript partout, sauf le service `speech` en Python | Un seul langage pour l'app ; Whisper et Pocket TTS sont en Python |
+| Framework web | Next.js (App Router) | UI + API dans un seul service, streaming SSE natif |
+| UI | Tailwind CSS, shadcn/ui (Radix), Motion, Lucide | Composants accessibles, design moderne, animations contrôlées |
+| Base de données | PostgreSQL + pgvector, ORM Drizzle | Requis par Hindsight, migrations typées |
+| Authentification | Implémentation maison minimale (Argon2id + sessions en base) | Un ou deux comptes parents seulement, contrôle total, pas de dépendance lourde |
+| IA | OpenAI Responses API avec les jetons « Sign in with ChatGPT » | Seul coût : le forfait ChatGPT Pro |
+| Voix | Azure Speech (palier gratuit F0), voix fr-CA ; secours Pocket TTS | Vraies voix québécoises, gratuites |
+| Reconnaissance vocale | faster-whisper sur le VPS | Gratuit, illimité, privé |
+| Avatar | Modèles VRM créés avec VRoid Studio, rendus avec three.js + @pixiv/three-vrm | Gratuit, expressions de bouche intégrées (aa, ih, ou, ee, oh) |
+| Visuels | Composants SVG générés par code à partir de spécifications JSON | Exacts à 100 %, instantanés, gratuits |
+| Mémoire | Hindsight (narratif) + PostgreSQL (maîtrise, révisions FSRS) | Hindsight gère l'évolution des souvenirs ; la maîtrise doit être calculée, pas devinée |
+| Courriel | Cloudflare Email Service, optionnel | Gratuit pour envoyer aux adresses vérifiées du compte (le parent) |
+| Tests | Vitest (unitaires), Playwright (bout en bout) | Standard de l'écosystème |

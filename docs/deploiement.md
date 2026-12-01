@@ -1,0 +1,103 @@
+# Déploiement (VPS + Coolify)
+
+## Serveur cible
+
+- VPS : 12 vCPU AMD EPYC 9645, 31 Go de RAM, environ 750 Go libres, **sans carte graphique**.
+- Coolify installé ; déploiement en **Docker Compose** depuis le dépôt GitHub public.
+- Nom de domaine avec **HTTPS** (certificat géré par Coolify). Obligatoire : le navigateur refuse l'accès au micro sans HTTPS.
+
+## Services
+
+| Service | Image | Mémoire estimée | Exposé sur Internet |
+|---|---|---|---|
+| `web` | Construite depuis `docker/web.Dockerfile` | 0,5 à 1 Go | Oui (via le proxy de Coolify) |
+| `postgres` | `pgvector/pgvector` (version épinglée) | 1 à 2 Go | Non |
+| `hindsight` | `ghcr.io/vectorize-io/hindsight` (version épinglée, image complète) | 1,5 à 2 Go | Non |
+| `speech` | Construite depuis `docker/speech.Dockerfile` | 2 à 4 Go selon le modèle Whisper | Non |
+
+Total estimé : moins de 10 Go de RAM. Le VPS a une large marge.
+
+Toutes les images sont **épinglées à une version précise** (jamais `latest` en production).
+
+## Volumes
+
+| Volume | Contenu |
+|---|---|
+| `pgdata` | Données PostgreSQL (app + Hindsight) |
+| `app-data` | Identifiants ChatGPT de l'app (`0600`), photos de devoirs, cache audio |
+| `hindsight-data` | Identifiants ChatGPT de Hindsight, modèles téléchargés |
+| `speech-models` | Modèles Whisper et Pocket TTS, voix de référence privées |
+
+## Variables d'environnement
+
+| Variable | Service | Rôle |
+|---|---|---|
+| `DATABASE_URL` | web | Connexion PostgreSQL |
+| `APP_URL` | web | URL publique (liens de réinitialisation) |
+| `APP_DATA_DIR` | web | Dossier du volume `app-data` |
+| `AZURE_SPEECH_KEY` | web | Clé Azure Speech (palier F0) |
+| `AZURE_SPEECH_REGION` | web | Région de la ressource Azure |
+| `HINDSIGHT_URL` | web | URL interne de Hindsight (ex. `http://hindsight:8888`) |
+| `SPEECH_URL` | web | URL interne du service `speech` |
+| `CLOUDFLARE_ACCOUNT_ID` | web | Optionnel, courriel |
+| `CLOUDFLARE_EMAIL_API_TOKEN` | web | Optionnel, courriel |
+| `EMAIL_FROM` | web | Optionnel, adresse d'expédition |
+| `HINDSIGHT_API_*` | hindsight | Voir [memoire.md](memoire.md) |
+| `WHISPER_MODEL` | speech | Ex. `large-v3-turbo`, `medium`, `small` |
+
+Un fichier `.env.example` (sans aucune valeur secrète) documentera ces variables.
+
+## Mise en place, étape par étape
+
+### 1. Azure Speech (voix)
+
+1. Créer un compte Azure, puis une ressource **Speech** au palier **Free F0**.
+2. Choisir une région qui offre les voix fr-CA.
+3. Copier la clé et la région dans les variables `AZURE_SPEECH_KEY` et `AZURE_SPEECH_REGION`.
+
+### 2. Déploiement dans Coolify
+
+1. Nouvelle ressource « Docker Compose » pointant sur le dépôt GitHub public.
+2. Renseigner les variables d'environnement.
+3. Associer le domaine au service `web`.
+4. Déployer.
+
+### 3. Création du compte administrateur
+
+1. Ouvrir les journaux du service `web` dans Coolify et copier le **jeton d'installation**.
+2. Aller sur l'URL de l'app : la page `/installation` s'affiche.
+3. Créer le compte (voir [comptes-securite.md](comptes-securite.md)).
+
+### 4. Connexion ChatGPT de l'app
+
+La connexion OAuth revient vers `127.0.0.1`, donc elle doit se faire sur un ordinateur avec un navigateur. Procédure prévue (à confirmer au prototype) :
+
+1. Sur le laptop, cloner le dépôt et lancer `pnpm chatgpt:login`. Le navigateur s'ouvre, on se connecte avec le compte ChatGPT Pro.
+2. Le script produit un fichier d'identifiants protégé.
+3. Dans l'espace parent, page « Connexion ChatGPT », téléverser ce fichier. Le serveur le range dans `app-data` avec les permissions `0600`, puis s'occupe lui-même des renouvellements.
+4. Supprimer le fichier du laptop.
+
+### 5. Connexion ChatGPT de Hindsight
+
+Connexion **séparée** de celle de l'app :
+
+1. Sur le laptop : `hindsight-admin chatgpt login`, qui produit un fichier d'identifiants.
+2. Copier ce fichier dans le conteneur `hindsight`, puis, depuis le terminal Coolify du conteneur : `hindsight-admin chatgpt login --from-file <fichier>`.
+3. Sur le laptop : `hindsight-admin chatgpt logout --local-only`, puisque les jetons de renouvellement tournent.
+
+### 6. Courriel (optionnel)
+
+1. Configurer le domaine d'envoi dans Cloudflare Email Service.
+2. Vérifier l'adresse courriel du parent dans le compte Cloudflare (exigé par le palier gratuit).
+3. Renseigner `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_EMAIL_API_TOKEN` et `EMAIL_FROM`.
+
+## Sauvegardes
+
+- Sauvegarde quotidienne de PostgreSQL avec la fonction de sauvegarde planifiée de Coolify (vers un stockage S3 compatible si disponible).
+- Sauvegarde du volume `app-data` (identifiants, photos) et des voix de référence.
+- Test de restauration au moins une fois avant l'utilisation réelle par les enfants.
+
+## Mises à jour
+
+- Les migrations de base de données s'appliquent au démarrage du service `web`.
+- Mettre à jour Hindsight : changer la version épinglée, lire les notes de version, sauvegarder avant.
