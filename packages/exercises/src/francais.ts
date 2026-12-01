@@ -526,7 +526,8 @@ const accordsGroupeNom: Family = {
     const pluriel = niveau < 3 || rng.chance(0.6);
     const ofGenre = nouns.filter((x) => x.noun.genre === genre);
     const { noun, plural } = rng.pick(need(ofGenre.length > 0 ? ofGenre : nouns, "nom"));
-    const adjective = rng.pick(need(noun.genre === "masculin" && masc.length > 0 ? masc : epicene, "adjectif"));
+    // Jamais le même mot comme nom et comme adjectif (« des étrangers étrangers »).
+    const adjective = rng.pick(need((noun.genre === "masculin" && masc.length > 0 ? masc : epicene).filter((a) => a !== noun.mot), "adjectif"));
     const det = pluriel ? "des" : article(noun);
     const shown = pluriel ? plural.forme : noun.mot;
     const answer = pluriel ? `${adjective}s` : adjective;
@@ -573,7 +574,7 @@ function touchReceivers(args: {
   const masc = regularAdjectives(bank, "masculin");
   const epicene = regularAdjectives(bank, "épicène");
   const { noun, plural } = rng.pick(need(nouns, "nom"));
-  const adjective = rng.pick(need(noun.genre === "masculin" && masc.length > 0 ? masc : epicene, "adjectif"));
+  const adjective = rng.pick(need((noun.genre === "masculin" && masc.length > 0 ? masc : epicene).filter((a) => a !== noun.mot), "adjectif"));
   const pluriel = niveau > 1 && rng.chance(0.5);
   const mots = [pluriel ? "des" : article(noun), pluriel ? plural.forme : noun.mot, pluriel ? `${adjective}s` : adjective];
   const [det, nom, adj] = mots as [string, string, string];

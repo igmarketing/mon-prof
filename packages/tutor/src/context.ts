@@ -3,6 +3,7 @@ import type { FrenchBank } from "@mon-prof/exercises";
 import { daysBetween, formatDateFr, formatDaysFromNow, quebecTime, schoolYearOf } from "./calendar";
 import { type ChildSheet, renderChildSheet } from "./child";
 import { renderObjective } from "./objectives";
+import { DEFI_REUSSITES, HUMEUR_INFO, PLAN_INFO, PLAN_STEPS, starsOf, stepMinutes } from "./plan";
 import { renderExercise, renderOfferedExercises } from "./practice";
 import { escalationFor, type Matiere, type SessionState } from "./state";
 
@@ -59,6 +60,8 @@ export interface TurnContextInput {
   catalog: readonly Objective[];
   /** Données de français validées de l'année (exercices de français offerts seulement si présentes). */
   francais?: FrenchBank | null;
+  /** Réchauffement : objectifs déjà réussis du premier coup un autre jour (phase 4, étape 5). */
+  rechauffement?: readonly { id: string; titre: string }[];
   /** L'enfant vient de répondre à l'exercice en cours (vérifié par le code avant ce tour). */
   justAnswered: boolean;
   /** Faits de progrès calculés par le code (vide tant que les exercices n'existent pas). */
@@ -127,7 +130,15 @@ export function renderSessionContext(input: TurnContextInput): string {
     "",
     "# Plan de séance",
     "",
-    `Pas de plan fixe : l'enfant choisit avec toi. Séance d'environ ${input.child.sessionMinutes} minutes.`,
+    `Chaque séance suit les mêmes 7 étapes (séance d'environ ${input.child.sessionMinutes} minutes). Le code tient l'étape en cours ; passe à la suivante avec changer_etape. Ce qu'on pratique, l'enfant le choisit avec toi (« Choisir quoi pratiquer »).`,
+    ...PLAN_STEPS.map(
+      (step, i) => `${i + 1}. ${PLAN_INFO[step].titre} (${stepMinutes(step, input.child.sessionMinutes)} min) : ${PLAN_INFO[step].aFaire}.`,
+    ),
+    "",
+    "Réchauffement (déjà réussi un autre jour, au niveau 1 pour un succès rapide) :",
+    ...(input.rechauffement !== undefined && input.rechauffement.length > 0
+      ? input.rechauffement.map((r) => `- [${r.id}] ${r.titre}`)
+      : ["- Rien encore : un premier exercice facile (niveau 1) sur ce qu'il veut pratiquer, avec proposer_exercice."]),
   );
   return lines.join("\n");
 }
@@ -139,10 +150,31 @@ export function renderMomentState(input: TurnContextInput): string {
   const sinceBreak =
     state.moveBreaks.lastAt === null ? elapsed : minutesBetween(new Date(state.moveBreaks.lastAt), now);
   const breakDue = sinceBreak >= input.child.breakEveryMinutes;
+  const plan = state.plan;
+  const stepIndex = PLAN_STEPS.indexOf(plan.etape);
+  const inStep = minutesBetween(plan.depuis === null ? input.sessionStartedAt : new Date(plan.depuis), now);
+  const target = stepMinutes(plan.etape, input.child.sessionMinutes);
+  const next = PLAN_STEPS[stepIndex + 1];
   const lines = [
     "# État du moment",
     "",
     `- Heure : ${quebecTime(now)}. Séance commencée depuis ${elapsed} min (visée : ${input.child.sessionMinutes} min).`,
+    `- Étape du plan : ${stepIndex + 1} sur 7, ${PLAN_INFO[plan.etape].titre}, depuis ${inStep} min (visée : ${target} min). À faire : ${PLAN_INFO[plan.etape].aFaire}.${
+      inStep >= target && next !== undefined && !state.ended ? ` Il est temps de passer à « ${PLAN_INFO[next].titre} » (changer_etape), sauf s'il est en plein élan.` : ""
+    }`,
+    `- Étoiles de la séance : ${starsOf(plan)} (étapes faites : ${plan.faites.length > 0 ? plan.faites.map((s) => PLAN_INFO[s].titre).join(", ") : "aucune"}).`,
+    ...(plan.etape === "defi" && plan.defi !== null
+      ? [
+          `- Défi éclair : ${plan.defi.reussites} réussite${plan.defi.reussites > 1 ? "s" : ""} sur ${DEFI_REUSSITES}, niveau ${plan.defi.niveau} [${plan.defi.objectif}]${
+            plan.defi.bonus ? " ; défi réussi : étoile bonus gagnée, fête-le !" : ""
+          }.`,
+        ]
+      : []),
+    state.humeur === null
+      ? plan.etape === "accueil"
+        ? "- Météo de l'humeur : pas encore choisie (le tableau la lui demande)."
+        : "- Météo de l'humeur : pas choisie."
+      : `- Météo de l'humeur : ${HUMEUR_INFO[state.humeur].icone} ${HUMEUR_INFO[state.humeur].libelle} ; ${HUMEUR_INFO[state.humeur].consigne}.`,
     state.moveBreaks.lastAt === null
       ? `- Pause bouge : aucune encore${breakDue ? " ; c'est le temps d'en proposer une." : "."}`
       : `- Dernière pause bouge : il y a ${sinceBreak} min${breakDue ? " ; c'est le temps d'en proposer une." : "."}`,
@@ -154,9 +186,21 @@ export function renderMomentState(input: TurnContextInput): string {
       ? `- Tes dernières formules d'encouragement : ${state.recentPraise.join(", ")}. Varie.`
       : "- Tes dernières formules d'encouragement : aucune.",
   ];
+  // Signaux de décrochage comptés par le code (docs/tdah-pedagogie.md, « Signaux à surveiller »).
+  if (state.consecutiveErrors >= 3) {
+    lines.push("- Signal : 3 erreurs de suite. Change de représentation : un autre visuel ou une manipulation.");
+  } else if (state.consecutiveErrors === 2) {
+    lines.push("- Signal : 2 erreurs de suite. Simplifie : le code baisse le niveau conseillé d'un cran.");
+  }
+  if (state.signaux.jeSaisPas >= 2) {
+    lines.push("- Signal de décrochage : « je sais pas » répétés. Nomme-le doucement, offre deux choix (plus facile ou pause bouge).");
+  }
+  if (state.signaux.rapides >= 2) {
+    lines.push("- Signal de décrochage : réponses au hasard, très rapides. Ralentis et propose une pause bouge.");
+  }
   if (elapsed >= input.child.sessionMinutes) {
     lines.push(
-      "- La durée visée est atteinte : termine sur une réussite. Nomme un progrès réel, donne un avant-goût de la prochaine fois, puis appelle terminer_seance.",
+      `- La durée visée est atteinte : fais le bilan sur une réussite. Il dit ce qu'il a appris ; nomme un progrès réel et ses ${starsOf(plan)} étoiles ; donne un avant-goût de la prochaine fois, puis appelle terminer_seance.`,
     );
   }
   if (state.ended) {

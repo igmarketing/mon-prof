@@ -10,7 +10,8 @@ import {
   type ReadyExercise,
 } from "@mon-prof/exercises";
 import { describeManipulation, type VisualSpec } from "@mon-prof/visuals";
-import type { ExerciseSnapshot, SessionState } from "./state";
+import { recordDefiSuccess } from "./plan";
+import { type ExerciseSnapshot, normalizeText, type SessionState } from "./state";
 
 /**
  * Pratique (phase 4, étape 2) : le code génère l'exercice, vérifie chaque réponse et tient
@@ -20,8 +21,15 @@ import type { ExerciseSnapshot, SessionState } from "./state";
 
 export type Level = 1 | 2 | 3;
 
-/** Essais ratés avant que le code donne la bonne réponse au prof. */
-export const ATTEMPTS_BEFORE_ANSWER = 2;
+/**
+ * Essais ratés avant que le code donne la bonne réponse au prof (échelle d'indices complète,
+ * choix du parent, phase 4, étape 5) : 1re erreur, une question ; 2e, un visuel ; 3e, la
+ * première étape faite ensemble ; à la 4e, la solution expliquée.
+ */
+export const ATTEMPTS_BEFORE_ANSWER = 4;
+
+/** Une réponse fausse donnée en moins de 4 secondes ressemble à une réponse au hasard. */
+export const RAPID_ANSWER_MS = 4000;
 
 /** Niveau conseillé : un cran plus bas après 2 erreurs de suite, un cran plus haut après 3 réussites. */
 export function recommendedLevel(state: SessionState, objectif: string): Level {
@@ -31,7 +39,7 @@ export function recommendedLevel(state: SessionState, objectif: string): Level {
   return last;
 }
 
-export function snapshotOf(id: string, exercise: ReadyExercise, theme: ExerciseSnapshot["theme"]): ExerciseSnapshot {
+export function snapshotOf(id: string, exercise: ReadyExercise, theme: ExerciseSnapshot["theme"], now: Date | null = null): ExerciseSnapshot {
   return {
     id,
     objectif: exercise.objectif,
@@ -49,6 +57,8 @@ export function snapshotOf(id: string, exercise: ReadyExercise, theme: ExerciseS
     visuel: exercise.visuel,
     ...(exercise.aDire !== undefined ? { aDire: exercise.aDire } : {}),
     manipulation: exercise.manipulation,
+    ...(exercise.premiereEtape !== null ? { premiereEtape: exercise.premiereEtape } : {}),
+    ...(now !== null ? { montreA: now.toISOString() } : {}),
     aVisuel: exercise.visuel !== null,
     tentatives: 0,
     resolu: false,
@@ -105,7 +115,7 @@ export interface AppliedAnswer {
  * de suite, niveau). Rend null s'il n'y a pas d'exercice, s'il est déjà réussi, ou si la
  * réponse est illisible (le message est alors traité comme un message ordinaire).
  */
-export function applyAnswer(state: SessionState, raw: string, francais: FrenchBank | null = null): AppliedAnswer | null {
+export function applyAnswer(state: SessionState, raw: string, francais: FrenchBank | null = null, now: Date = new Date()): AppliedAnswer | null {
   const snapshot = state.exercise;
   if (snapshot === null || snapshot.resolu) return null;
   const exercise = storedExercise(snapshot, francais);
@@ -114,6 +124,7 @@ export function applyAnswer(state: SessionState, raw: string, francais: FrenchBa
   if (result.statut === "illisible") return null;
   const correct = result.statut === "juste";
   const tentative = snapshot.tentatives + 1;
+  const rapid = !correct && snapshot.montreA !== undefined && now.getTime() - new Date(snapshot.montreA).getTime() < RAPID_ANSWER_MS;
   return {
     result,
     attempt: { exerciseId: snapshot.id, objectif: snapshot.objectif, reponse: raw.trim().slice(0, 200), correct, tentative },
@@ -122,6 +133,9 @@ export function applyAnswer(state: SessionState, raw: string, francais: FrenchBa
       consecutiveErrors: correct ? 0 : state.consecutiveErrors + 1,
       consecutiveSuccesses: correct ? state.consecutiveSuccesses + 1 : 0,
       levels: { ...state.levels, [snapshot.objectif]: snapshot.niveau },
+      // Une réussite efface les signaux de décrochage ; une réponse fausse éclair en ajoute un.
+      signaux: correct ? { jeSaisPas: 0, rapides: 0 } : { ...state.signaux, rapides: state.signaux.rapides + (rapid ? 1 : 0) },
+      plan: correct ? recordDefiSuccess(state.plan, snapshot.objectif) : state.plan,
       exercise: {
         ...snapshot,
         tentatives: tentative,
@@ -164,13 +178,37 @@ export function renderExercise(state: SessionState, justAnswered: boolean): stri
       }. Vérification du code : ${verdict}.${ex.dernier.remarque ? ` Erreur reconnue : ${ex.dernier.remarque}.` : ""}`,
     );
   }
-  if (!ex.resolu && ex.tentatives >= ATTEMPTS_BEFORE_ANSWER) {
-    lines.push(`- Bonne réponse, pour expliquer la solution étape par étape : ${ex.reponseTexte}. Puis propose un exercice semblable.`);
-  } else if (!ex.resolu) {
-    lines.push("- Tu ne connais pas la réponse : ne la devine pas, guide avec un indice.");
-  }
+  if (!ex.resolu) lines.push(hintRung(ex));
   lines.push(`- Niveau conseillé pour le prochain exercice de cet objectif : ${recommendedLevel(state, ex.objectif)}.`);
   return lines.filter((l): l is string => l !== null);
+}
+
+/** Échelle d'indices (docs/tdah-pedagogie.md) : ce que le prof donne après chaque erreur. */
+function hintRung(ex: ExerciseSnapshot): string {
+  if (ex.tentatives >= ATTEMPTS_BEFORE_ANSWER) {
+    return `- Solution (après ${ATTEMPTS_BEFORE_ANSWER} essais) : ${ex.reponseTexte}. Explique-la étape par étape, puis propose un exercice semblable pour finir sur une réussite.`;
+  }
+  switch (ex.tentatives) {
+    case 0:
+      return "- Tu ne connais pas la réponse : ne la devine pas.";
+    case 1:
+      return "- Échelle d'indices, indice 1 : une question qui oriente (« Regarde… »), sans visuel et sans la réponse.";
+    case 2:
+      return "- Échelle d'indices, indice 2 : un visuel (montrer_aide_visuelle, ou afficher_visuel) ou un exemple semblable plus simple.";
+    default:
+      return `- Échelle d'indices, indice 3 : fais la première étape avec lui${
+        ex.premiereEtape !== undefined ? ` (« ${ex.premiereEtape} »)` : ""
+      }, puis laisse-le finir. Tu ne connais toujours pas la réponse finale.`;
+  }
+}
+
+/** « Je sais pas » répétés : un signal de décrochage (compté par le code). */
+const DONT_KNOW = /\b(?:je (?:ne )?sais (?:pas|plus)|j sais pas|chais pas|sais pas|aucune idee|je le sais pas)\b/;
+
+/** Note un message de l'enfant (autre qu'une réponse vérifiée) pour les signaux de décrochage. */
+export function noteChildMessage(state: SessionState, text: string): SessionState {
+  if (!DONT_KNOW.test(normalizeText(text))) return state;
+  return { ...state, signaux: { ...state.signaux, jeSaisPas: state.signaux.jeSaisPas + 1 } };
 }
 
 /** Section « Exercices offerts » : objectifs validés de l'année pour lesquels le code génère des exercices. */

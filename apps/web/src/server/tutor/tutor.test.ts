@@ -105,6 +105,7 @@ async function turn(
     image?: string;
     answer?: { exerciseId: string; value: string };
     via?: "voix" | "ecrit";
+    humeur?: "soleil" | "nuage" | "pluie";
   },
   speaker: Speaker | null = null,
 ): Promise<TurnEvent[]> {
@@ -118,6 +119,7 @@ async function turn(
       image: request.image,
       answer: request.answer,
       via: request.via,
+      humeur: request.humeur,
     },
     deps(model, speaker),
     (e) => events.push(e),
@@ -147,12 +149,26 @@ describe("tour du prof", () => {
     expect(contentOf(request, 0)).toContain("4e année du primaire");
     expect(contentOf(request, 1)).toContain("Date du jour : mardi 1er décembre 2026");
     expect(request?.input.at(-1)).toMatchObject({ role: "developer", content: expect.stringContaining("La séance commence") });
-    expect(events.map((e) => e.type)).toEqual(["session", "status", "delta", "done"]);
+    expect(events.map((e) => e.type)).toEqual(["session", "plan", "status", "delta", "plan", "done"]);
     const done = events.at(-1);
     expect(done?.type === "done" && done.text).toBe(`Salut ${SECRET.firstName} ! On pratique quoi aujourd'hui ?`);
 
     const rows = await handle.db.select().from(sessionEvents).orderBy(asc(sessionEvents.seq));
     expect(rows.map((r) => r.kind)).toEqual(["prof"]);
+  });
+
+  it("garde la météo de l'humeur, la dit au prof et montre le plan de séance au tableau", async () => {
+    const first = await turn(fakeModel([[say("Salut ! Comment ça va ?")]]), { start: true });
+    const plan = first.find((e) => e.type === "plan");
+    expect(plan?.type === "plan" && plan.plan.etapes.map((e) => e.id)).toEqual(["accueil", "rechauffement", "notion", "pause", "pratique", "defi", "bilan"]);
+    expect(plan?.type === "plan" && plan.plan.etapes[0]?.courante).toBe(true);
+    expect(plan?.type === "plan" && plan.plan.semaine).toHaveLength(7);
+    const model = fakeModel([[say("Une journée de soleil, super !")]]);
+    const events = await turn(model, { sessionId: sessionIdOf(first), text: "Ma météo : ☀️ Super", humeur: "soleil" });
+    const moment = (model.requests[0]?.input ?? []).map((i) => ("content" in i && typeof i.content === "string" ? i.content : "")).join(" ");
+    expect(moment).toContain("Météo de l'humeur : ☀️ Super");
+    const last = events.filter((e) => e.type === "plan").at(-1);
+    expect(last?.type === "plan" && last.plan.humeur).toBe("soleil");
   });
 
   it("reprend la séance : historique, détour compté par le code, escalade au tour suivant", async () => {

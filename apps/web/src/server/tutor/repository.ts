@@ -18,6 +18,7 @@ import {
   parseSessionState,
   quebecDate,
   type SessionState,
+  starsOf,
   type TutorStore,
   type UpcomingExam,
 } from "@mon-prof/tutor";
@@ -99,6 +100,38 @@ export async function dictationToSpeak(
     return null;
   }
   return { childId: row.childId, text: exercise.aDire };
+}
+
+/** Une séance pour le Suivi du parent : date, météo de l'humeur, étoiles, étapes faites. */
+export interface SessionSummary {
+  id: string;
+  startedAt: Date;
+  humeur: SessionState["humeur"];
+  etoiles: number;
+  etapes: number;
+  ended: boolean;
+}
+
+/** Dernières séances de l'enfant (avec au moins un message), les plus récentes d'abord. */
+export async function listRecentSessions(db: Database, childId: string, limit = 10): Promise<SessionSummary[]> {
+  const rows = await db
+    .select({ id: tutoringSessions.id, startedAt: tutoringSessions.startedAt, state: tutoringSessions.state })
+    .from(tutoringSessions)
+    .where(eq(tutoringSessions.childId, childId))
+    .orderBy(desc(tutoringSessions.startedAt))
+    .limit(limit * 3);
+  return rows
+    .map((r) => ({ id: r.id, startedAt: r.startedAt, state: parseSessionState(r.state) }))
+    .filter((r) => r.state.childTurns > 0)
+    .slice(0, limit)
+    .map((r) => ({
+      id: r.id,
+      startedAt: r.startedAt,
+      humeur: r.state.humeur,
+      etoiles: starsOf(r.state.plan),
+      etapes: r.state.plan.faites.length,
+      ended: r.state.ended,
+    }));
 }
 
 export async function saveSessionState(db: Database, sessionId: string, state: SessionState, now: Date): Promise<void> {
@@ -274,7 +307,7 @@ export async function progressData(
   db: Database,
   childId: string,
   now: Date,
-): Promise<{ attempts: AttemptRecord[]; practiceDays: string[] }> {
+): Promise<{ attempts: AttemptRecord[]; practiceDays: string[]; starDays: string[] }> {
   const since30 = new Date(now.getTime() - 30 * 86_400_000);
   const since7 = new Date(now.getTime() - 7 * 86_400_000);
   const rows = await db
@@ -290,5 +323,7 @@ export async function progressData(
   return {
     attempts: rows.map((r) => ({ day: quebecDate(r.at), objectif: r.objectif, correct: r.correct, firstTry: r.n === 1 })),
     practiceDays: sessions.filter((s) => parseSessionState(s.state).childTurns > 0).map((s) => quebecDate(s.at)),
+    // Jours avec au moins une étoile (une étape de séance faite).
+    starDays: sessions.filter((s) => starsOf(parseSessionState(s.state).plan) > 0).map((s) => quebecDate(s.at)),
   };
 }

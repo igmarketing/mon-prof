@@ -1,12 +1,15 @@
 import { type Manipulation, parseManipulation, parseVisual, type VisualSpec } from "@mon-prof/visuals";
 import { answerText, checkAnswer, type CheckResult, normalizeWord } from "./answers";
 import { type ConjugationChoice, type Exercise, type FamilyId, familyForObjective, type FrenchBank, type Level, type Theme } from "./families";
+import { firstStep } from "./first-step";
 import { MissingFrenchData } from "./francais";
 import { createRng } from "./rng";
 
 /** Exercice prêt à montrer : visuel validé, bonne réponse écrite. */
 export interface ReadyExercise extends Omit<Exercise, "visuel" | "manipulation"> {
   graine: number;
+  /** Indice 3 : la première étape, préparée par le code (jamais la réponse finale). */
+  premiereEtape: string | null;
   visuel: VisualSpec | null;
   /** Ce que l'enfant manipule au tableau (validé), ou null. */
   manipulation: Manipulation | null;
@@ -63,7 +66,15 @@ export function generateExercise(args: {
     if (answer.kind === "mot") return e.texte === undefined || !answer.attendus.some((a) => normalizeWord(a) === normalizeWord(e.texte ?? ""));
     return true;
   });
-  return { ...exercise, erreursConnues, graine: args.graine, visuel, manipulation, reponseTexte: answerText(answer) };
+  return {
+    ...exercise,
+    erreursConnues,
+    graine: args.graine,
+    visuel,
+    manipulation,
+    premiereEtape: firstStep(exercise, visuel, manipulation),
+    reponseTexte: answerText(answer),
+  };
 }
 
 /** Vérifie une réponse à un exercice (pavé, clavier ou voix). */

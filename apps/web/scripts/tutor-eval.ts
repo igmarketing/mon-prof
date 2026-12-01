@@ -73,7 +73,7 @@ async function runScenario(
   const curriculum = loadCurriculum();
   const catalog = objectivesForGrade(curriculum, child.grade ?? "4e");
   const francais = frenchDataForGrade(curriculum, child.grade ?? "4e");
-  const state = scenarioState(s);
+  const state = scenarioState(s, NOW);
   const focus = state.focus === null ? [] : resolveObjectives(catalog, state.focus.objectifs, state.focus.matiere).found;
   const input = buildTurnInput({
     child,

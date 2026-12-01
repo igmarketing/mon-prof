@@ -9,9 +9,10 @@ import { MIN_RECORDING_MS, onPress, onRelease, RELEASE_TAIL_MS } from "@/lib/spe
 import { type MicInfo, PRE_ROLL_MAX_MS, PushToTalkRecorder } from "@/lib/speech/recorder";
 import { SpeechPlayer } from "@/lib/speech/speech-player";
 import { runTurn, runTutorTurn } from "@/lib/speech/turn-client";
-import type { SpokenSentence, TurnEvent, TurnMetrics } from "@/lib/speech/types";
+import type { PlanView, SpokenSentence, TurnEvent, TurnMetrics } from "@/lib/speech/types";
 import { encodeWav, SPEECH_SAMPLE_RATE } from "@/lib/speech/wav";
-import { type BoardState, EMPTY_BOARD, ExerciseCard, VisualCard } from "./board";
+import { HUMEUR_INFO, type Humeur } from "@mon-prof/tutor/plan";
+import { type BoardState, EMPTY_BOARD, ExerciseCard, MoodPicker, SessionSteps, VisualCard } from "./board";
 
 type Avatar = "femme" | "homme";
 type Status = "idle" | "listening" | "transcribing" | "thinking" | "speaking";
@@ -82,6 +83,8 @@ function describeTool(name: string, event: ToolEvent): string {
       return "Observation notée pour la mémoire";
     case "fin_seance":
       return "Séance terminée";
+    case "etape":
+      return `Étape de la séance : ${event.etape} (${event.etoiles} étoile${event.etoiles > 1 ? "s" : ""})`;
     case "exercice":
       return `Exercice (niveau ${event.niveau}) : ${event.enonce}`;
     case "visuel":
@@ -295,6 +298,8 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
   const tutorSessionRef = useRef<string | null>(null);
   /** Tableau : exercice en cours et visuel du moment (phase 4, étape 2). */
   const [board, setBoard] = useState<BoardState>(EMPTY_BOARD);
+  /** Plan de séance : étapes, étoiles, semaine, humeur (phase 4, étape 5). */
+  const [planView, setPlanView] = useState<PlanView | null>(null);
   /**
    * Étapes du visuel au rythme de la voix (phase 4, étape 4). Le prof parle d'abord, puis montre
    * le visuel : une balise `<etape/>` peut donc sonner avant que le visuel arrive (on la garde
@@ -542,7 +547,7 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
     async (
       text: string | null,
       image: string | null,
-      options: { answer?: { exerciseId: string; value: string }; via?: "voix" | "ecrit" } = {},
+      options: { answer?: { exerciseId: string; value: string }; via?: "voix" | "ecrit"; humeur?: Humeur } = {},
     ) => {
       const trimmed = text?.trim() ?? "";
       const start = text === null;
@@ -592,6 +597,9 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
             break;
           case "session":
             tutorSessionRef.current = event.sessionId;
+            break;
+          case "plan":
+            setPlanView(event.plan);
             break;
           case "tool": {
             notes.push({ role: "note", text: describeTool(event.name, event.event) });
@@ -646,6 +654,7 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
               sessionId: tutorSessionRef.current,
               ...(start ? { start: true } : options.answer !== undefined ? { answer: options.answer } : { text: trimmed }),
               ...(options.via !== undefined ? { via: options.via } : {}),
+              ...(options.humeur !== undefined ? { humeur: options.humeur } : {}),
               ...(image !== null ? { image } : {}),
             },
             onEvent,
@@ -693,6 +702,7 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
     messagesRef.current = [];
     setMessages([]);
     setBoard(EMPTY_BOARD);
+    setPlanView(null);
     setSubtitle({ sentence: null, wordIndex: -1 });
     timingRef.current.releaseAt = performance.now();
     setMetrics({});
@@ -975,6 +985,7 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
               messagesRef.current = [];
               setMessages([]);
               setBoard(EMPTY_BOARD);
+              setPlanView(null);
               setProfileId(next?.id ?? null);
               // L'avatar suit le profil : c'est le prof choisi avec l'enfant.
               if (next !== null) {
@@ -1234,6 +1245,19 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
         </section>
 
         <section className="flex min-h-[420px] flex-col gap-4 lg:min-h-0" aria-label="Conversation">
+          <SessionSteps plan={profile !== null ? planView : null} />
+          {profile !== null && planView !== null && planView.humeur === null && planView.etapes[0]?.courante === true && (
+            <MoodPicker
+              busy={status === "thinking" || status === "transcribing"}
+              onPick={(humeur) => {
+                playerRef.current?.unlock();
+                playerRef.current?.stop();
+                timingRef.current.releaseAt = performance.now();
+                setMetrics({});
+                void sendTurn(`Ma météo : ${HUMEUR_INFO[humeur].icone} ${HUMEUR_INFO[humeur].libelle}`, null, { humeur });
+              }}
+            />
+          )}
           <ExerciseCard
             exercise={board.exercise}
             busy={status === "thinking" || status === "transcribing"}
@@ -1294,6 +1318,7 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
                   playerRef.current?.stop();
                   tutorSessionRef.current = null;
                   setBoard(EMPTY_BOARD);
+                  setPlanView(null);
                   messagesRef.current = [];
                   setMessages([]);
                   setSubtitle({ sentence: null, wordIndex: -1 });

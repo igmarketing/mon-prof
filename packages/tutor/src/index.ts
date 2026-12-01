@@ -102,6 +102,7 @@ export {
 export {
   type AppliedAnswer,
   applyAnswer,
+  noteChildMessage,
   ATTEMPTS_BEFORE_ANSWER,
   exerciseVisual,
   looksLikeAnswer,
@@ -114,3 +115,20 @@ export {
 } from "./practice";
 export { type AttemptRecord, computeProgressFacts, MAX_FACTS, type ProgressInput } from "./progress";
 export { ExerciseSnapshot, Level } from "./state";
+export {
+  DEFI_REUSSITES,
+  finishPlan,
+  HUMEUR_INFO,
+  type Humeur,
+  HUMEURS,
+  initialPlan,
+  moveToStep,
+  PLAN_INFO,
+  PLAN_STEPS,
+  type PlanState,
+  type PlanStep,
+  practiceWeek,
+  starsOf,
+  stepMinutes,
+  warmupObjectives,
+} from "./plan";

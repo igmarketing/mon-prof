@@ -1,4 +1,13 @@
-import type { AvatarCue, PlacedCue, ToolEvent } from "@mon-prof/tutor";
+import type { AvatarCue, Humeur, PlacedCue, PlanStep, ToolEvent } from "@mon-prof/tutor";
+
+/** Plan de séance montré à l'enfant (phase 4, étape 5) : étapes, étoiles, semaine, humeur. */
+export interface PlanView {
+  etapes: { id: PlanStep; titre: string; icone: string; faite: boolean; courante: boolean }[];
+  etoiles: number;
+  humeur: Humeur | null;
+  /** Lundi à dimanche : une étoile les jours pratiqués (rien ne se perd). */
+  semaine: { jour: string; date: string; pratique: boolean; aujourdhui: boolean }[];
+}
 
 /** Types partagés entre le serveur (synthèse) et le navigateur (lecture, bouche, sous-titres). */
 
@@ -50,7 +59,9 @@ export type TurnEvent =
   /** Prof : geste ou émotion arrivé après la dernière phrase. */
   | { type: "cue"; cue: AvatarCue }
   /** Prof : réponse à l'exercice vérifiée par le code (rétroaction immédiate à l'écran). */
-  | { type: "verification"; exerciseId: string; statut: "juste" | "faux"; lu: string | null; tentative: number };
+  | { type: "verification"; exerciseId: string; statut: "juste" | "faux"; lu: string | null; tentative: number }
+  /** Prof : plan de séance (au début et à la fin de chaque tour). */
+  | { type: "plan"; plan: PlanView };
 
 export interface TurnMetrics {
   model: string;

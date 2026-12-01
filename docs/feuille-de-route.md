@@ -120,7 +120,7 @@ Découpage convenu avec le parent le 1er décembre 2026 : une étape livrée et 
 2. **Exercices de mathématique corrigés par le code, avec leurs visuels** ✅
 3. **Exercices de français corrigés par le code, avec leurs visuels** ✅
 4. **Visuels interactifs et animés** ✅
-5. La séance TDAH
+5. **La séance TDAH** ✅
 6. Mini-examens
 7. Écran de séance final
 
@@ -269,11 +269,40 @@ Choix faits en cours de route :
 - Le prof ne connaît toujours pas la réponse d'un exercice à manipuler : la manipulation envoyée au tableau est vide (rien de colorié, aucun point, aucun bloc).
 - Quand le prof explique une notion qu'il n'a pas encore choisie, il cherche et choisit d'abord l'objectif (3 appels au modèle, 5 à 7 s) : à surveiller avec les enfants.
 
-### Étapes 5 à 7
+### Étape 5 : la séance TDAH ✅
+
+Choix du parent (1er décembre 2026) : l'échelle d'indices complète, une étoile par étape avec la semaine des jours pratiqués, le défi éclair, et la météo de l'humeur. La phrase signature, la relance automatique après un silence et le son de célébration attendent.
+
+- [x] Plan de séance en 7 étapes tenu par le code (`packages/tutor/src/plan.ts`) : accueil, réchauffement, notion du jour, pause bouge, pratique, défi éclair, bilan. Durées selon la séance du profil ; le prof voit l'étape, depuis combien de minutes, la durée visée et quand passer à la suivante. Outil `changer_etape` (jamais en arrière ; une étape sautée ne donne pas d'étoile) ; le code suit aussi tout seul (premier exercice, pause bouge, exercice après la pause, fin de séance).
+- [x] Réchauffement : notions réussies du premier coup un autre jour (réponses vérifiées), au niveau 1.
+- [x] Défi éclair : 3 réussites sur la notion en cours, un cran plus difficile ; étoile bonus s'il va au bout.
+- [x] Étoiles : une par étape faite, plus le bonus. Barre des étapes au tableau (pas de compte à rebours), nombre d'étoiles, et semaine du lundi au dimanche avec une étoile les jours pratiqués (manquer un jour ne fait rien perdre).
+- [x] Météo de l'humeur à l'accueil (☀️ Super, ⛅ Correct, 🌧️ Pas fort) : trois gros boutons au tableau ; le prof s'adapte ; le parent la voit dans « Suivi », avec les étoiles des dernières séances.
+- [x] Échelle d'indices complète : 1re erreur, une question ; 2e, un visuel ; 3e, la première étape faite ensemble, préparée par le code pour chaque famille d'exercices (`firstStep`) ; 4e, la solution expliquée (avant : après 2 erreurs). Un test vérifie sur tous les exercices que la première étape ne donne jamais la réponse finale.
+- [x] Signaux de décrochage comptés par le code : 2 et 3 erreurs de suite, « je sais pas » répétés, réponses fausses éclair (moins de 4 secondes) ; le prof reçoit la réaction conseillée. Une réussite les efface.
+- [x] Consignes : « La séance en 7 étapes » ; l'accueil ne refait plus le salut en pleine séance.
+- [x] Tests : 81 pour le prof (dont 9 pour le plan), 36 pour les exercices, 198 pour le web. `pnpm tutor:eval` : 24 scénarios (plus météo « pas fort », troisième erreur, bilan).
+
+Mesures (1er décembre 2026, GPT-6.1 Terra, effort `medium`, mode Fast, Sylvie) :
+
+| Mesure | Résultat |
+|---|---|
+| `pnpm tutor:eval`, scénarios touchés, après corrections (2 passages) | 10 sur 12 conformes ; les 2 autres : le prof faisait le bon bilan (étoiles, « qu'as-tu appris ? ») avant de terminer, scénario ajusté |
+| « Je veux pratiquer mes tables » (étape, puis exercice : jusqu'à 3 appels au modèle) | première phrase 1,2 s, tour complet 3,1 à 4,6 s |
+| `/proto`, météo touchée, puis réaction du prof (délai ressenti) | 1,9 s |
+| Consignes fixes | 21 900 caractères + 12 outils |
+
+Choix faits en cours de route :
+
+- Le premier essai réel a montré trois défauts, corrigés : `changer_etape` ne rappelait pas le prof (il annonçait l'étape sans la lancer) ; rien ne lui rappelait les étoiles à la fin de la séance ; la consigne de l'accueil (« salue-le ») le faisait resaluer en pleine séance.
+- Le premier exercice de la séance ouvre toujours le réchauffement (le plus simple) ; la notion du jour s'ouvre avec `choisir_notion` ou `changer_etape`.
+- Essai au navigateur : le tableau importait le paquet du prof en entier, qui lit des fichiers sur le disque, et la page plantait. Le plan a maintenant une entrée sans accès au disque (`@mon-prof/tutor/plan`).
+- Un test a trouvé un exercice bancal (« des étrangers ___ (étranger) » : même mot comme nom et adjectif) : corrigé dans le générateur.
+
+### Étapes 6 et 7
 
 Direction visuelle choisie avec l'enfant le 1er décembre 2026 : « Lumière douce » (voir [design-ui.md](design-ui.md)).
 
-- [ ] Structure de séance TDAH (7 étapes), pauses bouge guidées, échelle d'indices, signaux de décrochage, rituels complets (phrase signature, célébration), étoiles et série de jours (avancé de la phase 7, contre le décrochage).
 - [ ] Mini-examens (`lancer_mini_examen`).
 - [ ] Écran de séance final (avatar + tableau), design complet, avec les enfants.
 
@@ -297,6 +326,7 @@ Direction visuelle choisie avec l'enfant le 1er décembre 2026 : « Lumière dou
 
 ## Plus tard
 
+- Rituels reportés par le parent (1er décembre 2026) : phrase signature choisie avec l'enfant, relance douce après 25 secondes de silence, célébration courte avec son. Badges liés aux notions maîtrisées (avec la maîtrise FSRS, phase 5).
 - Nouveaux visuels du [catalogue](visuels-interactions.md), avec leurs exercices : horloge, monnaie canadienne, lecture avec surlignage, lecture à voix haute de l'enfant, figures et solides, plan cartésien, diagrammes, mesure (reportés par le parent le 1er décembre 2026).
 - Autres années du primaire.
 - Nouveau programme de mathématique, si le ministère en publie un.

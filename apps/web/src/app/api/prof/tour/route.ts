@@ -1,3 +1,4 @@
+import { HUMEURS } from "@mon-prof/tutor";
 import { z } from "zod";
 import type { TurnEvent } from "@/lib/speech/types";
 import { sessionForApi } from "@/server/auth/current";
@@ -27,6 +28,8 @@ const bodySchema = z
     /** Réponse au pavé ou aux boutons de l'exercice en cours. */
     answer: z.object({ exerciseId: z.uuid(), value: z.string().trim().min(1).max(60) }).optional(),
     via: z.enum(["voix", "ecrit"]).optional(),
+    /** Météo de l'humeur touchée à l'accueil (avec son texte). */
+    humeur: z.enum(HUMEURS).optional(),
   })
   .refine((b) => b.start || b.text !== undefined || b.answer !== undefined, {
     message: "Message, réponse ou début de séance attendu.",
@@ -81,6 +84,7 @@ export async function POST(request: Request): Promise<Response> {
             image: body.image,
             answer: body.answer,
             via: body.via,
+            humeur: body.humeur,
           },
           {
             db,

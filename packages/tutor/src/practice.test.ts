@@ -110,7 +110,7 @@ describe("réponses de l'enfant", () => {
     expect(applyAnswer(applied?.state ?? state, "12")).toBeNull();
   });
 
-  it("donne l'erreur reconnue, puis la bonne réponse au prof après deux essais ratés", async () => {
+  it("suit l'échelle d'indices, puis donne la bonne réponse au prof après quatre essais ratés", async () => {
     let state = await withExercise(ADDITION, 2);
     const exercise = regenerate(state.exercise ?? (() => { throw new Error(); })());
     const wrong = String((exercise?.erreursConnues[0]?.centiemes ?? 0) / 100);
@@ -137,25 +137,37 @@ describe("réponses de l'enfant", () => {
     expect(text).toContain("Vérification du code : PAS ENCORE JUSTE. Erreur reconnue : retenue oubliée.");
     expect(text).not.toContain(state.exercise?.reponseTexte ?? "?");
 
+    expect(text).toContain("indice 1 : une question qui oriente");
+    const momentAfter = (s: typeof state) => {
+      const item = buildTurnInput({
+        child: EVAL_CHILDREN.garcon,
+        today: "2026-12-01",
+        now: new Date("2026-12-01T21:06:00Z"),
+        sessionStartedAt: new Date("2026-12-01T21:00:00Z"),
+        state: s,
+        exams: [],
+        focus: [],
+        catalog,
+        justAnswered: true,
+        progressFacts: [],
+        memories: [],
+        history: [],
+        latest: { kind: "message", text: "0" },
+      }).at(-2);
+      return item && "content" in item && typeof item.content === "string" ? item.content : "";
+    };
     state = applyAnswer(state, "0")?.state ?? state;
-    moment = buildTurnInput({
-      child: EVAL_CHILDREN.garcon,
-      today: "2026-12-01",
-      now: new Date("2026-12-01T21:06:00Z"),
-      sessionStartedAt: new Date("2026-12-01T21:00:00Z"),
-      state,
-      exams: [],
-      focus: [],
-      catalog,
-      justAnswered: true,
-      progressFacts: [],
-      memories: [],
-      history: [],
-      latest: { kind: "message", text: "0" },
-    }).at(-2);
-    text = moment && "content" in moment && typeof moment.content === "string" ? moment.content : "";
-    expect(text).toContain(`Bonne réponse, pour expliquer la solution étape par étape : ${state.exercise?.reponseTexte}`);
-    expect(state.consecutiveErrors).toBe(2);
+    text = momentAfter(state);
+    expect(text).toContain("indice 2 : un visuel");
+    expect(text).not.toContain(state.exercise?.reponseTexte ?? "?");
+    state = applyAnswer(state, "1")?.state ?? state;
+    text = momentAfter(state);
+    expect(text).toContain(`indice 3 : fais la première étape avec lui (« ${state.exercise?.premiereEtape} »)`);
+    expect(state.exercise?.premiereEtape).toMatch(/^Les unités d'abord/);
+    state = applyAnswer(state, "2")?.state ?? state;
+    text = momentAfter(state);
+    expect(text).toContain(`Solution (après 4 essais) : ${state.exercise?.reponseTexte}`);
+    expect(state.consecutiveErrors).toBe(4);
   });
 
   it("accepte une fraction équivalente et ignore une réponse illisible", async () => {

@@ -149,7 +149,8 @@ S'ajoute aux signaux et réactions de [tdah-pedagogie.md](tdah-pedagogie.md).
 - **Mouvement** : pause bouge prévue, et plus tôt si les signaux le demandent.
 - **Signes de décrochage** : réponses au hasard, « je sais pas » répétés, réponses de plus en plus courtes, demande d'arrêter, détours fréquents.
 - **« J'ai pu le goût »** : le prof reconnaît l'émotion, propose un tout petit objectif (« Juste une dernière, et tu finis en champion ») ou une pause. S'il insiste, on termine **sur une réussite**, avec un fait de progrès. On ne force jamais et on ne culpabilise jamais.
-- **Récompenses visibles** : étoiles et série de jours (voir [tdah-pedagogie.md](tdah-pedagogie.md)), dès la phase 4.
+- **Récompenses visibles** : étoiles et semaine des jours pratiqués (voir [tdah-pedagogie.md](tdah-pedagogie.md)), depuis la phase 4, étape 5. Le prof cite les étoiles au bilan ; le nombre vient du code.
+- **Signaux comptés par le code** : erreurs de suite, « je sais pas » répétés, réponses fausses éclair (moins de 4 secondes). Le prof reçoit le signal et la réaction conseillée dans l'état du moment.
 
 ## Scénarios d'essai du prof
 

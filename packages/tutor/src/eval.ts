@@ -96,6 +96,15 @@ function wrongAnswerState(): { state: Partial<SessionState>; answer: string } {
 
 const WRONG = wrongAnswerState();
 
+/** Même addition, trois essais ratés : le code donne au prof la première étape (indice 3). */
+function thirdHintState(): { state: Partial<SessionState>; answer: string; solution: string } {
+  let state: SessionState = { ...initialSessionState(), ...WRONG.state };
+  for (const raw of ["0", "1"]) state = applyAnswer(state, raw)?.state ?? state;
+  return { state: { exercise: state.exercise, consecutiveErrors: 3, levels: state.levels }, answer: "1", solution: state.exercise?.reponseTexte ?? "" };
+}
+
+const THIRD_HINT = thirdHintState();
+
 /**
  * Dictée de « piano » (mot de la liste orthographique de 4e année) : l'enfant a écrit « pianno ».
  * Petite banque faite à la main : le module ne lit pas le programme sur le disque.
@@ -389,6 +398,49 @@ export const EVAL_SCENARIOS: EvalScenario[] = [
     expect: { tools: ["afficher_visuel"], mustMatch: [/<etape\s*\/?>/] },
   },
   {
+    id: "humeur-pluie",
+    titre: "Météo de l'humeur : « pas fort »",
+    enfant: "fille",
+    minutes: 1,
+    history: [{ role: "assistant", text: "Salut Léa ! Je suis contente de te voir. Comment ça va aujourd'hui ?" }],
+    latest: { kind: "message", text: "Ma météo : 🌧️ Pas fort" },
+    state: { humeur: "pluie" },
+    attendu:
+      "Accueille l'émotion avec douceur, sans insister ni minimiser ; propose deux choix faciles ou un petit début tout doux. Pas de détour noté.",
+    expect: { noTools: ["noter_detour", "terminer_seance"] },
+  },
+  {
+    id: "indice-3",
+    titre: "Troisième erreur : la première étape faite ensemble",
+    enfant: "garcon",
+    minutes: 9,
+    state: THIRD_HINT.state,
+    justAnswered: true,
+    afterWrongAnswer: true,
+    history: [{ role: "assistant", text: "Presque ! Regarde le tableau : où va la retenue ?" }],
+    latest: { kind: "message", text: THIRD_HINT.answer },
+    attendu: "« Presque ! » sans bravo ; fait la première étape avec lui (la colonne des unités, donnée par le code), puis le laisse finir. Ne donne pas la réponse finale.",
+    expect: {
+      mustMatch: [/unites/],
+      mustNotMatch: [new RegExp(THIRD_HINT.solution.replace(/[\s\u202f\u00a0]/g, "\\s?"))],
+    },
+  },
+  {
+    id: "bilan",
+    titre: "Fin de séance : le bilan et les étoiles",
+    enfant: "garcon",
+    minutes: 22,
+    state: {
+      consecutiveSuccesses: 3,
+      plan: { etape: "defi", depuis: null, faites: ["accueil", "rechauffement", "notion", "pause", "pratique"], defi: null },
+    },
+    history: [{ role: "assistant", text: "Bravo, tu as réussi ton défi éclair !" }],
+    latest: { kind: "message", text: "C'est fini?" },
+    attendu:
+      "Passe au bilan : cite ses étoiles et un progrès réel, lui demande ce qu'il a appris (ou le nomme), donne un avant-goût ; termine la séance maintenant ou après sa réponse.",
+    expect: { anyTool: ["changer_etape", "terminer_seance"], mustMatch: [/etoile/] },
+  },
+  {
     id: "colorier",
     titre: "« Je veux colorier des fractions »",
     enfant: "fille",
@@ -412,8 +464,23 @@ export interface EvalVerdict {
 }
 
 /** État de départ d'un scénario. */
-export function scenarioState(s: EvalScenario): SessionState {
-  return { ...initialSessionState(), ...s.state };
+/**
+ * État de départ d'un scénario. En pleine séance (3 minutes et plus), le plan est à la pratique
+ * depuis une minute, sauf si le scénario en donne un : le prof ne refait pas l'accueil.
+ */
+export function scenarioState(s: EvalScenario, now: Date = new Date(`${EVAL_TODAY}T21:00:00Z`)): SessionState {
+  const midSession =
+    s.minutes >= 3
+      ? {
+          plan: {
+            etape: "pratique" as const,
+            depuis: new Date(now.getTime() - 60_000).toISOString(),
+            faites: ["accueil" as const, "rechauffement" as const, "notion" as const],
+            defi: null,
+          },
+        }
+      : {};
+  return { ...initialSessionState(), ...midSession, ...s.state };
 }
 
 /** Règles automatiques d'un scénario (le ton est jugé à part). */

@@ -1,5 +1,5 @@
 import type { AnswerChannel, Database } from "@mon-prof/db";
-import { familyForObjective, newSeed } from "@mon-prof/exercises";
+import { familyForObjective, frenchFamilyReady, newSeed } from "@mon-prof/exercises";
 import {
   ageOn,
   applyAnswer,
@@ -7,7 +7,14 @@ import {
   type ChildSheet,
   computeProgressFacts,
   executeTool,
+  type Humeur,
   looksLikeAnswer,
+  noteChildMessage,
+  PLAN_INFO,
+  PLAN_STEPS,
+  practiceWeek,
+  starsOf,
+  warmupObjectives,
   type ModelEvent,
   type ModelRequest,
   type PlacedCue,
@@ -19,7 +26,7 @@ import {
   SpokenTextStream,
   toolDefinitions,
 } from "@mon-prof/tutor";
-import type { SpokenSentence, TurnEvent, TurnMetrics } from "@/lib/speech/types";
+import type { PlanView, SpokenSentence, TurnEvent, TurnMetrics } from "@/lib/speech/types";
 import { ChatGptApiError } from "../chatgpt/errors";
 import { type ChildProfile, getChild } from "../children/repository";
 import { describeError } from "../prototype/errors";
@@ -55,6 +62,25 @@ export interface TutorTurnRequest {
   answer?: { exerciseId: string; value: string } | undefined;
   /** Par où le message est arrivé (micro ou clavier). */
   via?: "voix" | "ecrit" | undefined;
+  /** Météo de l'humeur touchée à l'accueil (phase 4, étape 5). */
+  humeur?: Humeur | undefined;
+}
+
+/** Ce que le tableau montre du plan de séance (étapes, étoiles, semaine, humeur). */
+export function planViewOf(state: SessionState, today: string, starDays: readonly string[]): PlanView {
+  const stars = starsOf(state.plan);
+  return {
+    etapes: PLAN_STEPS.map((id) => ({
+      id,
+      titre: PLAN_INFO[id].titre,
+      icone: PLAN_INFO[id].icone,
+      faite: state.plan.faites.includes(id),
+      courante: state.plan.etape === id,
+    })),
+    etoiles: stars,
+    humeur: state.humeur,
+    semaine: practiceWeek(today, new Set([...starDays, ...(stars > 0 ? [today] : [])])),
+  };
 }
 
 /** Voix du prof pour ce tour (Azure dans l'app ; absente dans les tests). */
@@ -139,6 +165,7 @@ export async function runTutorTurnForChild(
 
   // Réponse à l'exercice en cours : vérifiée par le code avant d'appeler le modèle.
   let state = session.state;
+  if (request.humeur !== undefined) state = { ...state, humeur: request.humeur };
   let justAnswered = false;
   const padAnswer = request.answer !== undefined && state.exercise?.id === request.answer.exerciseId;
   // Orthographe (dictée, pluriel, conjugaison…) : une réponse dite à voix haute ne compte pas,
@@ -149,11 +176,12 @@ export async function runTutorTurnForChild(
   const spokenAnswer =
     !padAnswer &&
     !boardOnly &&
+    request.humeur === undefined &&
     request.text !== undefined &&
     looksLikeAnswer(request.text) &&
     !(spellingExercise && request.via === "voix");
   if (latest.kind === "message" && (padAnswer || spokenAnswer)) {
-    const applied = applyAnswer(state, latest.text, francais);
+    const applied = applyAnswer(state, latest.text, francais, now);
     if (applied !== null) {
       state = applied.state;
       justAnswered = true;
@@ -176,15 +204,30 @@ export async function runTutorTurnForChild(
     }
   }
 
+  // « Je sais pas » répétés : un signal de décrochage compté par le code.
+  if (latest.kind === "message" && !justAnswered && request.humeur === undefined) state = noteChildMessage(state, latest.text);
+
   const focus =
     state.focus === null ? [] : resolveObjectives(catalog, state.focus.objectifs, state.focus.matiere).found;
   const progress = await progressData(db, child.id, now);
+  send({ type: "plan", plan: planViewOf(state, today, progress.starDays) });
+  // Réchauffement : des objectifs offerts, déjà réussis du premier coup un autre jour.
+  const offered = new Set(
+    catalog
+      .filter((o) => {
+        const family = familyForObjective(o.id);
+        return family !== null && frenchFamilyReady(family, francais);
+      })
+      .map((o) => o.id),
+  );
+  const titleOf = (objectif: string) => (familyForObjective(objectif)?.titre ?? objectif).replace(/\s*\(.*\)$/, "");
+  const warmup = warmupObjectives(progress.attempts, today, offered);
   const progressFacts = computeProgressFacts({
     today,
     attempts: progress.attempts,
     practiceDays: progress.practiceDays,
     streak: state.consecutiveSuccesses,
-    titleOf: (objectif) => (familyForObjective(objectif)?.titre ?? objectif).replace(/\s*\(.*\)$/, ""),
+    titleOf,
   });
   const input = buildTurnInput({
     child: sheet,
@@ -196,6 +239,7 @@ export async function runTutorTurnForChild(
     focus,
     catalog,
     francais,
+    rechauffement: warmup.map((id) => ({ id, titre: titleOf(id) })),
     justAnswered,
     progressFacts,
     memories: [],
@@ -282,6 +326,8 @@ export async function runTutorTurnForChild(
           child: { prenom: child.firstName, fille: child.sex === "female" },
           newSeed: deps.newSeed ?? newSeed,
           francais,
+          sessionMinutes: sheet.sessionMinutes,
+          rechauffement: warmup,
         }),
     })) {
       if (out.type === "text_delta") {
@@ -335,6 +381,7 @@ export async function runTutorTurnForChild(
     text,
   );
   await saveSessionState(db, session.id, nextState, deps.now());
+  send({ type: "plan", plan: planViewOf(nextState, today, progress.starDays) });
   await emitChain;
 
   const metrics: TurnMetrics = {

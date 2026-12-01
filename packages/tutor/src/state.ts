@@ -1,5 +1,6 @@
 import { Manipulation, VisualSpec } from "@mon-prof/visuals";
 import { z } from "zod";
+import { HUMEURS, initialPlan, PLAN_STEPS } from "./plan";
 
 /**
  * État d'une séance, tenu par le code (docs/prof-personnalite.md : « le code compte,
@@ -63,6 +64,10 @@ export const ExerciseSnapshot = z.object({
   aDire: z.string().optional(),
   /** Ce que l'enfant manipule au tableau pour répondre (phase 4, étape 4), sans la réponse. */
   manipulation: Manipulation.nullable().optional(),
+  /** Indice 3 de l'échelle : la première étape, préparée par le code (montrée au prof à la 3e erreur seulement). */
+  premiereEtape: z.string().optional(),
+  /** Moment où l'exercice est apparu (ISO 8601) : repère les réponses au hasard très rapides. */
+  montreA: z.string().optional(),
   aVisuel: z.boolean(),
   tentatives: z.number().int().min(0),
   resolu: z.boolean(),
@@ -98,6 +103,23 @@ export const SessionState = z.object({
   levels: z.record(z.string(), Level).default({}),
   /** Le parent a déjà été averti pour du contenu inapproprié répété (une fois par séance). */
   inappropriateReported: z.boolean(),
+  /** Plan de séance en 7 étapes (phase 4, étape 5). */
+  plan: z
+    .object({
+      etape: z.enum(PLAN_STEPS),
+      depuis: z.string().nullable(),
+      faites: z.array(z.enum(PLAN_STEPS)),
+      defi: z
+        .object({ objectif: z.string(), niveau: Level, reussites: z.number().int().min(0), bonus: z.boolean() })
+        .nullable(),
+    })
+    .default(initialPlan),
+  /** Météo de l'humeur choisie à l'accueil. */
+  humeur: z.enum(HUMEURS).nullable().default(null),
+  /** Signaux de décrochage comptés par le code (remis à zéro à une réussite). */
+  signaux: z
+    .object({ jeSaisPas: z.number().int().min(0), rapides: z.number().int().min(0) })
+    .default({ jeSaisPas: 0, rapides: 0 }),
   ended: z.boolean(),
 });
 export type SessionState = z.infer<typeof SessionState>;
@@ -115,6 +137,9 @@ export function initialSessionState(): SessionState {
     exercise: null,
     levels: {},
     inappropriateReported: false,
+    plan: initialPlan(),
+    humeur: null,
+    signaux: { jeSaisPas: 0, rapides: 0 },
     ended: false,
   };
 }

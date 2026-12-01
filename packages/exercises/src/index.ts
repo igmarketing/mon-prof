@@ -26,5 +26,6 @@ export {
   type Level,
   type Theme,
 } from "./families";
+export { firstStep } from "./first-step";
 export { checkExercise, generateExercise, type ReadyExercise } from "./generate";
 export { createRng, newSeed, type Rng } from "./rng";

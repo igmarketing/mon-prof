@@ -4,6 +4,7 @@ import { describeVisual, type Manipulation, parseVisual, VISUAL_DESCRIPTIONS, VI
 import { z } from "zod";
 import { addDays, daysBetween, formatDateFr, formatDaysFromNow, isIsoDate } from "./calendar";
 import { renderObjective, resolveObjectives, searchObjectives, summarizeObjective } from "./objectives";
+import { finishPlan, moveToStep, PLAN_INFO, type PlanStep, starsOf, stepMinutes } from "./plan";
 import { exerciseVisual, practiceFor, recommendedLevel, snapshotOf } from "./practice";
 import { DetourCategory, escalationFor, Level, Matiere, recordDetour, type SessionState } from "./state";
 
@@ -85,6 +86,11 @@ export const TOOL_SCHEMAS = {
   }),
   montrer_aide_visuelle: z.strictObject({}),
   afficher_visuel: z.strictObject({ visuel: VisualSpec }),
+  changer_etape: z.strictObject({
+    etape: z
+      .enum(["rechauffement", "notion", "pause", "pratique", "defi", "bilan"])
+      .describe("L'étape où on passe (toujours plus loin dans le plan)."),
+  }),
 } as const;
 
 export type ToolName = keyof typeof TOOL_SCHEMAS;
@@ -98,6 +104,8 @@ const TOOL_DESCRIPTIONS: Record<ToolName, string> = {
   enregistrer_examen:
     "Enregistre un examen annoncé par l'enfant ou son parent : date, matière, notions. Le code vérifie chaque objectif.",
   noter_detour: "Note que l'enfant sort du sujet. Le code tient le compte et rend le niveau d'escalade.",
+  changer_etape:
+    "Passe à une étape plus loin du plan de séance (réchauffement, notion du jour, pause bouge, pratique, défi éclair, bilan). L'étape quittée donne une étoile à l'enfant ; une étape sautée, non.",
   signaler_au_parent:
     "Avertit le parent d'un sujet sensible (tristesse, peur, intimidation, quelqu'un lui fait du mal, santé).",
   pause_bouge: "Lance une pause active d'une minute, que tu guides ensuite.",
@@ -176,6 +184,10 @@ export interface ToolEnv {
   newSeed: () => number;
   /** Données de français validées de l'année (mots de la liste, conjugaisons) ; null si aucune. */
   francais?: FrenchBank | null;
+  /** Durée visée de la séance (profil de l'enfant), pour les durées des étapes. */
+  sessionMinutes?: number;
+  /** Objectifs du réchauffement (déjà réussis), pour suivre le plan tout seul. */
+  rechauffement?: readonly string[];
 }
 
 /** Événement montré à l'écran (sans contenu sensible : jamais le texte d'une alerte). */
@@ -188,6 +200,7 @@ export type ToolEvent =
   | { kind: "pause_bouge"; activite: (typeof MOVE_BREAK_ACTIVITIES)[number] }
   | { kind: "observation" }
   | { kind: "fin_seance" }
+  | { kind: "etape"; etape: PlanStep; etoiles: number }
   | {
       kind: "exercice";
       id: string;
@@ -303,7 +316,18 @@ export async function executeTool(
           matiere: args.matiere,
           objectifs: resolved.found.map((o) => ({ id: o.id, enonce: o.enonce })),
         },
-        state: { ...state, focus: { matiere: args.matiere, objectifs: resolved.found.map((o) => o.id) } },
+        state: {
+          ...state,
+          focus: { matiere: args.matiere, objectifs: resolved.found.map((o) => o.id) },
+          // Choisir la notion à l'accueil ou au réchauffement ouvre « Notion du jour ».
+          plan:
+            state.plan.etape === "accueil" || state.plan.etape === "rechauffement"
+              ? (() => {
+                  const moved = moveToStep(state.plan, "notion", env.now);
+                  return moved.ok ? moved.plan : state.plan;
+                })()
+              : state.plan,
+        },
       };
     }
 
@@ -411,6 +435,14 @@ export async function executeTool(
         state: {
           ...state,
           moveBreaks: { count: state.moveBreaks.count + 1, lastAt: env.now.toISOString() },
+          // La pause du plan : une pause bouge avant la pratique fait passer à l'étape « Pause bouge ».
+          plan:
+            !state.plan.faites.includes("pause") && ["accueil", "rechauffement", "notion"].includes(state.plan.etape)
+              ? (() => {
+                  const moved = moveToStep(state.plan, "pause", env.now);
+                  return moved.ok ? moved.plan : state.plan;
+                })()
+              : state.plan,
         },
       };
     }
@@ -428,12 +460,42 @@ export async function executeTool(
     }
 
     case "terminer_seance": {
+      const plan = finishPlan(state.plan, env.now);
       return {
-        output: { seance: "terminée" },
+        output: { seance: "terminée", etoiles: starsOf(plan) },
         ok: true,
         needsFollowUp: false,
         event: { kind: "fin_seance" },
-        state: { ...state, ended: true },
+        state: { ...state, plan, ended: true },
+      };
+    }
+
+    case "changer_etape": {
+      const args = TOOL_SCHEMAS.changer_etape.parse(parsed.data);
+      // Défi éclair : la notion en cours, un cran plus difficile que le niveau conseillé.
+      const objectif = state.focus?.objectifs[0] ?? state.exercise?.objectif ?? null;
+      const defi =
+        args.etape === "defi" && objectif !== null && practiceFor(env.catalog, objectif, env.francais ?? null) !== null
+          ? { objectif, niveau: Math.min(3, recommendedLevel(state, objectif) + 1) as 1 | 2 | 3 }
+          : null;
+      const moved = moveToStep(state.plan, args.etape, env.now, defi);
+      if (!moved.ok) return refuse(state, moved.erreur);
+      const info = PLAN_INFO[args.etape];
+      return {
+        output: {
+          etape: info.titre,
+          a_faire: info.aFaire,
+          duree_visee_min: stepMinutes(args.etape, env.sessionMinutes ?? 20),
+          etoiles: starsOf(moved.plan),
+          ...(moved.plan.defi !== null && args.etape === "defi"
+            ? { defi: { objectif: moved.plan.defi.objectif, niveau: moved.plan.defi.niveau, reussites_visees: 3 } }
+            : {}),
+        },
+        ok: true,
+        // Le prof lance ensuite l'étape (un exercice, la pause, le bilan) : on le rappelle.
+        needsFollowUp: true,
+        event: { kind: "etape", etape: args.etape, etoiles: starsOf(moved.plan) },
+        state: { ...state, plan: moved.plan },
       };
     }
 
@@ -447,7 +509,20 @@ export async function executeTool(
           `Le code ne génère pas d'exercice pour ${args.objectif}. Choisis un objectif de la liste « Exercices offerts », ou explique avec un visuel (afficher_visuel).`,
         );
       }
-      const niveau = args.niveau ?? recommendedLevel(state, args.objectif);
+      // Défi éclair : le niveau du défi, et la notion du défi si le code n'en avait pas.
+      let plan = state.plan;
+      if (plan.etape === "defi" && plan.defi === null) {
+        plan = { ...plan, defi: { objectif: args.objectif, niveau: Math.min(3, recommendedLevel(state, args.objectif) + 1) as 1 | 2 | 3, reussites: 0, bonus: false } };
+      }
+      const defiLevel = plan.etape === "defi" && plan.defi?.objectif === args.objectif ? plan.defi.niveau : null;
+      const niveau = args.niveau ?? defiLevel ?? recommendedLevel(state, args.objectif);
+      // Le plan suit tout seul : le premier exercice (à l'accueil) ouvre le réchauffement ;
+      // un exercice après la pause ouvre la pratique.
+      const auto: PlanStep | null = plan.etape === "accueil" ? "rechauffement" : plan.etape === "pause" ? "pratique" : null;
+      if (auto !== null) {
+        const moved = moveToStep(plan, auto, env.now);
+        if (moved.ok) plan = moved.plan;
+      }
       const theme = family.theme && args.theme !== undefined ? { objets: args.theme, prenom: env.child.prenom, fille: env.child.fille } : null;
       const graine = env.newSeed();
       const exercise = generateExercise({ objectif: args.objectif, niveau, graine, theme, francais, temps: args.temps ?? null });
@@ -469,7 +544,7 @@ export async function executeTool(
         enonce: exercise.enonce,
         reponseTexte: exercise.reponseTexte,
       });
-      const snapshot = snapshotOf(id, exercise, theme);
+      const snapshot = snapshotOf(id, exercise, theme, env.now);
       return {
         output: {
           exercice: { consigne: exercise.consigne, au_tableau: exercise.enonce, saisie: exercise.saisie },
@@ -493,7 +568,7 @@ export async function executeTool(
           manipulation: exercise.manipulation,
         },
         // L'objectif de l'exercice devient la notion en cours (pas besoin de choisir_notion).
-        state: { ...state, exercise: snapshot, focus: { matiere, objectifs: [args.objectif] } },
+        state: { ...state, plan, exercise: snapshot, focus: { matiere, objectifs: [args.objectif] } },
       };
     }
 

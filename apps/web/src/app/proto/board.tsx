@@ -1,9 +1,12 @@
 "use client";
 
+// Entrée sans accès au disque : ce composant tourne dans le navigateur.
+import { HUMEUR_INFO, HUMEURS, type Humeur } from "@mon-prof/tutor/plan";
 import type { Manipulation, VisualSpec } from "@mon-prof/visuals";
 import { Visual } from "@mon-prof/visuals/components";
 import { Manipulate } from "@mon-prof/visuals/interactive";
 import { useRef, useState } from "react";
+import type { PlanView } from "@/lib/speech/types";
 
 /**
  * Tableau du prototype (phase 4, étapes 2 et 3) : l'exercice en cours avec un pavé numérique,
@@ -257,6 +260,82 @@ export function ExerciseCard({
             onSubmit={(value) => onAnswer(exercise.id, value)}
           />
         ))}
+    </section>
+  );
+}
+
+/**
+ * Étapes de la séance (phase 4, étape 5) : où on en est, sans compte à rebours ; une étoile par
+ * étape faite ; la semaine avec une étoile les jours pratiqués (manquer un jour ne fait rien perdre).
+ */
+export function SessionSteps({ plan }: { plan: PlanView | null }) {
+  if (plan === null) return null;
+  const current = plan.etapes.findIndex((e) => e.courante);
+  return (
+    <section aria-label="Étapes de la séance" className="flex shrink-0 flex-col gap-2 rounded-3xl bg-surface px-3 py-2 shadow-sm">
+      <ol className="flex items-start gap-1">
+        {plan.etapes.map((e, i) => (
+          <li
+            key={e.id}
+            aria-current={e.courante ? "step" : undefined}
+            aria-label={`${e.titre}${e.faite ? ", faite, une étoile" : e.courante ? ", en cours" : ""}`}
+            className={`flex flex-1 flex-col items-center rounded-xl px-1 py-1 text-center ${
+              e.courante ? "bg-primary/15" : i < current && !e.faite ? "opacity-50" : ""
+            }`}
+          >
+            <span aria-hidden="true" className="text-xl leading-none">
+              {e.icone}
+            </span>
+            <span className={`text-[11px] leading-tight ${e.courante ? "font-semibold text-ink" : "text-ink-soft"}`}>{e.titre}</span>
+            <span aria-hidden="true" className="h-4 text-xs leading-4">
+              {e.faite ? "⭐" : ""}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <div className="flex items-center justify-between gap-3 px-1">
+        <span className="font-semibold">
+          ⭐ {plan.etoiles} {plan.etoiles > 1 ? "étoiles" : "étoile"}
+        </span>
+        <ol aria-label="Jours pratiqués cette semaine" className="flex gap-1">
+          {plan.semaine.map((d) => (
+            <li
+              key={d.date}
+              aria-label={`${d.jour}${d.pratique ? " : pratiqué" : ""}${d.aujourdhui ? " (aujourd'hui)" : ""}`}
+              className={`flex h-7 w-7 items-center justify-center rounded-lg text-xs ${d.pratique ? "bg-reward/30" : "bg-bg text-ink-soft"} ${
+                d.aujourdhui ? "ring-2 ring-primary" : ""
+              }`}
+            >
+              {d.pratique ? "⭐" : d.jour}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+/** Météo de l'humeur, à l'accueil : trois grosses images, un seul toucher. */
+export function MoodPicker({ busy, onPick }: { busy: boolean; onPick: (humeur: Humeur) => void }) {
+  return (
+    <section aria-label="Météo de l'humeur" className="flex shrink-0 flex-col gap-3 rounded-3xl bg-surface p-4 shadow-sm">
+      <p className="text-ink-soft">Comment ça va aujourd&rsquo;hui ?</p>
+      <div className="flex flex-wrap gap-3" role="group" aria-label="Choisis ta météo">
+        {HUMEURS.map((h) => (
+          <button
+            key={h}
+            type="button"
+            disabled={busy}
+            onClick={() => onPick(h)}
+            className="flex h-24 min-w-28 flex-1 flex-col items-center justify-center gap-1 rounded-2xl bg-bg text-lg font-semibold shadow-sm active:scale-95 disabled:opacity-40"
+          >
+            <span aria-hidden="true" className="text-4xl">
+              {HUMEUR_INFO[h].icone}
+            </span>
+            {HUMEUR_INFO[h].libelle}
+          </button>
+        ))}
+      </div>
     </section>
   );
 }

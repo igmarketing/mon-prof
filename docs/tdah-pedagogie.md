@@ -36,6 +36,12 @@ Durée par défaut : 20 à 25 minutes. Elle se règle dans le profil de chaque e
 
 Une barre de progression en étapes (pas un compte à rebours) montre en tout temps où on en est. Une pause bouge s'insère environ toutes les 8 à 10 minutes, ou plus tôt si l'enfant décroche.
 
+Depuis la phase 4, étape 5, le code tient ce plan (`packages/tutor/src/plan.ts`) : l'étape en cours, son début, les étapes faites et le défi éclair. Les étapes « souples » (réchauffement, notion, pratique, défi) s'allongent avec la durée de séance du profil. Le prof passe à l'étape suivante avec `changer_etape` (jamais en arrière) ; le code suit aussi tout seul : le premier exercice ouvre le réchauffement, la pause bouge ouvre la pause, un exercice après la pause ouvre la pratique, la fin de séance fait le bilan. Le plan guide sans forcer : le prof raccourcit ou saute une étape si l'enfant est fatigué ou en plein élan.
+
+- **Accueil** : la météo de l'humeur (☀️ Super, ⛅ Correct, 🌧️ Pas fort) est demandée au tableau ; le prof s'y adapte (« pas fort » : douceur, deux choix faciles, tâches plus courtes, pause plus tôt) ; le parent la voit dans « Suivi ».
+- **Réchauffement** : des notions réussies du premier coup un autre jour (tirées des réponses vérifiées, en attendant la répétition espacée de la phase 5), au niveau 1.
+- **Défi éclair** : 3 réussites sur la notion en cours, un cran plus difficile que le niveau conseillé ; une étoile bonus s'il va au bout.
+
 ## Choisir quoi pratiquer
 
 Le prof ne force jamais l'enfant à travailler une notion précise (demande du parent, 1er décembre 2026). La structure de la séance reste la même ; ce qu'on y pratique se choisit dans cet ordre :
@@ -74,8 +80,8 @@ Le visuel au tableau accompagne chaque étape. Le prof pointe ce dont il parle (
 
 1. **Indice 1** : une question qui oriente (« Regarde le chiffre des dizaines. Qu'est-ce que tu vois ? »).
 2. **Indice 2** : un visuel (celui de l'exercice, avec ses vrais nombres, ou un visuel créé par le prof) ou un exemple semblable plus simple.
-3. **Indice 3** : la première étape faite ensemble.
-4. **Solution expliquée**, puis immédiatement un exercice semblable pour finir sur une réussite.
+3. **Indice 3** : la première étape faite ensemble (préparée par le code : la colonne des unités d'une addition, le radical d'un verbe, la finale d'un nom…, jamais la réponse finale).
+4. **Solution expliquée**, puis immédiatement un exercice semblable pour finir sur une réussite. Le code donne la solution au prof après la 4e erreur seulement, et lui dit à chaque tour quelle marche de l'échelle donner.
 
 Signaux à surveiller et réactions :
 
@@ -89,6 +95,8 @@ Signaux à surveiller et réactions :
 | Fin de séance prévue mais l'enfant est en plein succès | Terminer sur ce succès, ne pas prolonger |
 | L'enfant sort du sujet | Réponse brève et chaleureuse, puis retour à la tâche ; escalade au 2e et au 3e détour (mini-objectif, puis pause bouge) |
 | « J'ai pu le goût », demande d'arrêter | Reconnaître, proposer un tout petit objectif ou une pause ; sinon finir sur une réussite, sans culpabiliser |
+
+Le code compte lui-même les erreurs de suite (2 : il baisse le niveau conseillé ; 3 : il dit au prof de changer de représentation), les « je sais pas » répétés et les réponses fausses données en moins de 4 secondes, et les donne au prof avec la réaction conseillée. Une réussite efface les signaux.
 
 Les erreurs ne sont jamais présentées comme des échecs : pas de X rouge, pas de son négatif. On utilise « Presque ! » avec une couleur chaude et un indice.
 
@@ -111,9 +119,9 @@ Les erreurs ne sont jamais présentées comme des échecs : pas de X rouge, pas 
 ## Récompenses et motivation
 
 - **Dès la phase 4** (avancé de la phase 7 pour prévenir le décrochage), avec des encouragements fondés sur des faits de progrès réels ([prof-personnalite.md](prof-personnalite.md)).
-- Étoiles gagnées pour chaque étape complétée (effort), pas seulement pour les bonnes réponses.
+- Étoiles gagnées pour chaque étape complétée (effort), pas seulement pour les bonnes réponses. Fait en phase 4, étape 5 : une étoile par étape de séance faite (7 au plus), plus le bonus du défi éclair ; montrées sur la barre des étapes, et une semaine du lundi au dimanche avec une étoile les jours pratiqués.
 - Collection de badges dans le profil, liés à des notions maîtrisées ou à la persévérance.
-- Série de jours consécutifs **sans punition** : manquer une journée ne fait rien perdre.
+- Série de jours consécutifs **sans punition** : manquer une journée ne fait rien perdre (la semaine montre seulement les jours pratiqués, jamais un jour « raté »).
 - Célébrations courtes (1,5 s maximum) : l'avatar sourit, petit son, animation discrète.
 - Pas de récompenses aléatoires de type loterie, pas de mécaniques qui poussent à rester plus longtemps.
 
