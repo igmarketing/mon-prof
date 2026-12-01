@@ -59,6 +59,7 @@ Aucun composant n'a besoin d'une carte graphique : l'IA passe par le forfait Cha
 - Navigateur → serveur : requêtes `POST` (audio, réponses, actions).
 - Serveur → navigateur : flux **SSE** (Server-Sent Events) qui transporte les deltas de texte, les références audio par phrase, les visèmes, les éléments du tableau et les changements d'état.
 - Raison : les route handlers de Next.js gèrent bien le SSE sans serveur personnalisé ; on évite un serveur WebSocket à part. Si la latence l'exige plus tard, on pourra ajouter un serveur WebSocket dédié.
+- Prototype (phase 1) : l'audio MP3 de chaque phrase voyage directement dans l'événement SSE `sentence` (base64, environ 25 Ko par phrase), avec ses visèmes et ses mots. Simple et assez rapide ; le cache audio (phase 4) pourra servir des URL à la place.
 
 ### Budget de latence (objectif)
 

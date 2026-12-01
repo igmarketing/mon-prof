@@ -13,7 +13,7 @@
 | `web` | Construite depuis `docker/web.Dockerfile` | 0,5 à 1 Go | Oui (via le proxy de Coolify) |
 | `postgres` | `pgvector/pgvector` (version épinglée) | 1 à 2 Go | Non |
 | `hindsight` | `ghcr.io/vectorize-io/hindsight` (version épinglée, image complète) | 1,5 à 2 Go | Non |
-| `speech` | Construite depuis `docker/speech.Dockerfile` | 2 à 4 Go selon le modèle Whisper | Non |
+| `speech` | Construite depuis `docker/speech.Dockerfile` (contexte `services/speech`) | 2 à 4 Go selon le modèle Whisper | Non |
 
 Total estimé : moins de 10 Go de RAM. Le VPS a une large marge.
 
@@ -38,11 +38,15 @@ Toutes les images sont **épinglées à une version précise** (jamais `latest` 
 | `AZURE_SPEECH_KEY` | web | Clé Azure Speech (palier F0) |
 | `AZURE_SPEECH_REGION` | web | Région de la ressource Azure |
 | `HINDSIGHT_URL` | web | URL interne de Hindsight (ex. `http://hindsight:8888`) |
-| `SPEECH_URL` | web | URL interne du service `speech` |
+| `SPEECH_URL` | web | URL interne du service `speech` (ex. `http://speech:8100`) |
+| `CHATGPT_CREDENTIALS_FILE` | web | Facultatif ; par défaut `$APP_DATA_DIR/chatgpt/credentials.json` |
+| `PROTOTYPE_PASSWORD` | web | Prototype de la phase 1 seulement ; sans valeur, il est désactivé en production |
 | `HINDSIGHT_API_*` | hindsight | Voir [memoire.md](memoire.md) |
-| `WHISPER_MODEL` | speech | Ex. `large-v3-turbo`, `medium`, `small` |
+| `WHISPER_MODEL` | speech | Ex. `large-v3-turbo`, `medium`, `small` (défaut `small`) |
+| `WHISPER_COMPUTE_TYPE` | speech | Défaut `int8` |
+| `WHISPER_BEAM_SIZE` | speech | Défaut `1` (le plus rapide) |
 
-Un fichier `.env.example` (sans aucune valeur secrète) documentera ces variables.
+Le fichier [`.env.example`](../.env.example) documente ces variables, sans aucune valeur secrète.
 
 ## Mise en place, étape par étape
 
@@ -68,12 +72,14 @@ Un fichier `.env.example` (sans aucune valeur secrète) documentera ces variable
 
 ### 4. Connexion ChatGPT de l'app
 
-La connexion OAuth revient vers `127.0.0.1`, donc elle doit se faire sur un ordinateur avec un navigateur. Procédure prévue (à confirmer au prototype) :
+La connexion OAuth revient vers `127.0.0.1`, donc elle doit se faire sur un ordinateur avec un navigateur. La connexion sur le laptop est confirmée au prototype (1er décembre 2026). Procédure pour le VPS :
 
-1. Sur le laptop, cloner le dépôt et lancer `pnpm chatgpt:login`. Le navigateur s'ouvre, on se connecte avec le compte ChatGPT Pro.
-2. Le script produit un fichier d'identifiants protégé.
-3. Dans l'espace parent, page « Connexion ChatGPT », téléverser ce fichier. Le serveur le range dans `app-data` avec les permissions `0600`, puis s'occupe lui-même des renouvellements.
-4. Supprimer le fichier du laptop.
+1. Le VPS crée son propre identifiant d'hôte au premier démarrage (`app-data/chatgpt/host.json`, forme `urn:uuid:…`). L'espace parent l'affiche. **On ne copie jamais celui du laptop.**
+2. Sur le laptop : `pnpm chatgpt:login --fresh --out vps-credentials.json --host-id <identifiant du VPS>`. Le navigateur s'ouvre, on se connecte avec le compte ChatGPT Pro. Le script vérifie le jeton d'identité et la permission `chatgpt.tokens.use.direct`.
+3. Dans l'espace parent, page « Connexion ChatGPT », téléverser ce fichier. Le serveur le range dans `app-data/chatgpt/credentials.json` avec les permissions `0600`, puis s'occupe lui-même des renouvellements.
+4. Supprimer `vps-credentials.json` du laptop : les jetons de renouvellement sont à usage unique, deux machines ne doivent jamais renouveler les mêmes.
+
+Pour reconnecter le VPS plus tard (jetons refusés), refaire les étapes 2 à 4 sans `--fresh` en partant du fichier existant, pour garder le même identifiant client.
 
 ### 5. Connexion ChatGPT de Hindsight
 

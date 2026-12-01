@@ -13,7 +13,7 @@ Utilisateurs : les deux enfants du propriétaire (les deux ont un TDAH ; l'un es
 5. **Les visuels sont dessinés par code** (composants SVG ou HTML animés, à partir de spécifications JSON validées), en mathématique comme en français. Pas de génération d'images par IA. → [docs/visuels-interactions.md](docs/visuels-interactions.md)
 6. **Dépôt public.** Jamais de secrets (clés, jetons, identifiants ChatGPT, `.env`) ni de données d'enfants (profils, conversations, photos, voix) dans le dépôt ou les journaux.
 7. **Contraintes de « Sign in with ChatGPT »** pour tout appel au modèle : `POST /v1/responses` avec `store: false` et `stream: true` ; jamais `temperature`, `max_output_tokens`, `top_p`, `previous_response_id`, `metadata`, `user` ni les autres champs refusés ; pas de rôle `system` (utiliser `instructions` ou `developer`). → [docs/ia-modeles.md](docs/ia-modeles.md)
-8. **Jamais d'identifiant de modèle codé en dur.** Le modèle et l'effort de raisonnement viennent des réglages par tâche (`conversation`, `generation`, `correction`, `bilan`), modifiables par l'admin. Défaut : GPT Terra 6.2, effort `high`.
+8. **Jamais d'identifiant de modèle codé en dur.** Le modèle et l'effort de raisonnement viennent des réglages par tâche (`conversation`, `generation`, `correction`, `bilan`), modifiables par l'admin. Défaut : GPT-6.1 Terra, effort `high`.
 9. **Mémoire** : Hindsight pour le narratif (banque `profil` permanente + une banque par année scolaire) ; PostgreSQL pour la maîtrise des objectifs (FSRS). La maîtrise n'est jamais déduite par l'IA. → [docs/memoire.md](docs/memoire.md)
 10. **Le prof ne mentionne jamais** un redoublement, l'âge ou une comparaison avec d'autres enfants, et ne dit jamais « c'est facile ».
 
@@ -46,15 +46,23 @@ docs/                Documentation de conception
 
 ## Commandes
 
-À compléter lors de la mise en place du monorepo (phase 2). Prévues :
+Disponibles (à la racine) :
 
-- `pnpm dev` : environnement de développement
+- `pnpm dev` : serveur de développement sur <http://127.0.0.1:3000> (prototype : `/proto`)
 - `pnpm test` : tests unitaires (Vitest)
-- `pnpm test:e2e` : tests de bout en bout (Playwright)
 - `pnpm lint` et `pnpm typecheck`
+- `pnpm chatgpt:login` : connexion au forfait ChatGPT (sur un laptop) ; `--out <fichier> --host-id <urn>` pour le VPS
+- `pnpm chatgpt:check` : modèles offerts, appel en streaming, délai (`--model`, `--effort`, `--image`, `--refresh`)
+- `pnpm tts:check` : synthèse Azure avec visèmes et mots (`--voice`, `--rate`, `--text`)
+- Whisper : `docker build -f docker/speech.Dockerfile -t mon-prof-speech services/speech`, puis `docker run --rm -p 127.0.0.1:8100:8100 -v mon-prof-whisper-models:/models mon-prof-speech`
+
+Prévues :
+
+- `pnpm test:e2e` : tests de bout en bout (Playwright)
 - `pnpm curriculum:validate` : validation des fichiers du programme
-- `pnpm chatgpt:login` : connexion au forfait ChatGPT (sur un laptop)
 - `pnpm admin:reset-password <utilisateur>` : réinitialisation sans courriel
+
+Next.js 16 : lire `apps/web/node_modules/next/dist/docs/` avant d'écrire du code Next (API différentes ; « middleware » s'appelle maintenant `proxy`).
 
 ## Conventions
 

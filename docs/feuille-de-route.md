@@ -10,15 +10,41 @@ Vision, architecture, pédagogie TDAH, design, et `CLAUDE.md`.
 
 But : prouver que les trois briques risquées fonctionnent ensemble, dans une seule page.
 
-- [ ] Connexion « Sign in with ChatGPT » : obtenir les jetons, les transférer au serveur, renouveler, appeler le modèle principal en streaming, lister les modèles.
-- [ ] Image en entrée (photo d'un devoir) avec le modèle principal.
+- [x] Connexion « Sign in with ChatGPT » sur le laptop : jetons obtenus, renouvellement verrouillé, liste des modèles, appel au modèle en streaming (`pnpm chatgpt:login`, `pnpm chatgpt:check`).
+- [ ] Transfert des identifiants vers le VPS (avec l'identifiant d'hôte du VPS) : à faire au déploiement (phase 2).
+- [x] Image en entrée (photo d'un devoir) avec le modèle principal.
 - [x] Compte Azure et ressource Speech F0 (`canadacentral`) ; voix choisies (`fr-CA-SylvieNeural`, `fr-CA-ThierryNeural`) ; visèmes et frontières de mots confirmés sur F0.
-- [ ] Azure fr-CA : Sylvie et Thierry, phrase par phrase, avec visèmes et frontières de mots, dans le prototype.
-- [ ] Avatar VRM de test (VRoid) avec synchro des lèvres (visèmes, et repli sur l'analyse du volume).
-- [ ] Whisper sur le VPS : délai mesuré avec une voix d'enfant.
-- [ ] Mesure du délai total d'un tour de parole avec l'effort « high ».
+- [x] Azure fr-CA : Sylvie et Thierry, phrase par phrase, avec visèmes et frontières de mots, dans le prototype (`pnpm tts:check`).
+- [ ] Avatar VRM de test (VRoid) avec synchro des lèvres : code prêt (visèmes, et repli sur le volume) ; à valider avec un vrai fichier VRM.
+- [ ] Whisper : service prêt et mesuré sur le laptop ; reste la mesure sur le VPS avec une voix d'enfant (`bench.py`).
+- [ ] Délai total d'un tour de parole à voix haute avec l'effort « high » : mesuré pour un tour écrit ; reste un tour au micro.
 
 Critère de réussite : une conversation simple à voix haute avec l'avatar, jugée naturelle par le parent.
+
+### Lancer le prototype (sur le laptop)
+
+1. `pnpm install`, puis `.env` à la racine (voir `.env.example`).
+2. `pnpm chatgpt:login` (une seule fois), puis `pnpm chatgpt:check`.
+3. Whisper : `docker build -f docker/speech.Dockerfile -t mon-prof-speech services/speech`, puis `docker run --rm -p 127.0.0.1:8100:8100 -v mon-prof-whisper-models:/models mon-prof-speech`.
+4. `pnpm dev`, puis ouvrir <http://127.0.0.1:3000/proto>. Choisir un fichier `.vrm` exporté de VRoid Studio (ou le déposer dans `apps/web/public/avatars/femme.vrm` et `homme.vrm`).
+
+### Mesures (1er décembre 2026)
+
+| Mesure | Résultat | Cible |
+|---|---|---|
+| Premier mot du modèle, GPT-6.1 Terra, effort high (phrase courte) | 1,4 à 2,3 s | variable |
+| Synthèse Azure d'une phrase (standard, F0) | 0,2 à 0,5 s | ≤ 0,5 s |
+| Première phrase prête côté serveur (modèle + voix) | 2,0 s | — |
+| Tour écrit : envoi → début de la voix | 2,0 s (4,4 s au tout premier tour, compilation du mode développement) | — |
+| Whisper `small` sur le laptop (voix adulte, 3,5 à 5,4 s d'audio) | 1,0 s | ≤ 2 s |
+| Image en entrée (photo de devoir de test) | Lue correctement | — |
+
+Constats :
+
+- Le modèle « GPT Terra 6.2 » n'existe pas sur le compte ; le parent a choisi **GPT-6.1 Terra** comme défaut (voir [ia-modeles.md](ia-modeles.md)).
+- Les niveaux d'effort viennent du modèle (`low` à `ultra`) : la liste n'est pas codée en dur.
+- PyAV 19 casse faster-whisper 1.2.1 : versions Python épinglées dans `services/speech/requirements.txt`.
+- Piste pour réduire le délai : synthétiser la première phrase dès une virgule quand elle est longue (phase 4).
 
 ## Phase 2 : Socle
 

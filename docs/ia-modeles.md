@@ -47,12 +47,15 @@ Le parent choisit, dans l'espace parent, **le modèle et l'effort de raisonnemen
 
 | Tâche | Ce qu'elle couvre | Défaut |
 |---|---|---|
-| `conversation` | Le prof en direct avec l'enfant | GPT Terra 6.2, effort high |
-| `generation` | Plans de séance, exercices, mini-examens, explications préparées | GPT Terra 6.2, effort high |
-| `correction` | Réponses ouvertes, dictées, analyse des photos de devoirs | GPT Terra 6.2, effort high |
-| `bilan` | Résumés de séance, rapport au parent, notes pour la mémoire | GPT Terra 6.2, effort high |
+| `conversation` | Le prof en direct avec l'enfant | GPT-6.1 Terra, effort high |
+| `generation` | Plans de séance, exercices, mini-examens, explications préparées | GPT-6.1 Terra, effort high |
+| `correction` | Réponses ouvertes, dictées, analyse des photos de devoirs | GPT-6.1 Terra, effort high |
+| `bilan` | Résumés de séance, rapport au parent, notes pour la mémoire | GPT-6.1 Terra, effort high |
 
-- La liste des modèles vient **en direct** de `/v1/models` (cache d'une heure, bouton « Actualiser »). Un nouveau modèle apparaît sans modification du code.
+Choix du parent le 1er décembre 2026, après mesure au prototype (une phrase courte, premier mot) : GPT-6.1 Terra en effort high, 1,8 s ; GPT-6.2-Astra en high, 2,0 s ; GPT-6.2-Sol en high, 2,7 à 4,3 s (1,3 à 1,6 s en low ou medium). Tous les modèles offerts acceptent texte et image.
+
+- La liste des modèles vient **en direct** de `/v1/models` (cache d'une heure, bouton « Actualiser »). Un nouveau modèle apparaît sans modification du code. Elle donne aussi, pour chaque modèle, les niveaux d'effort acceptés (`supported_reasoning_levels`, par exemple `low`, `medium`, `high`, `xhigh`, `max`, `ultra`) : l'écran de réglages n'offre que ceux-là, rien n'est codé en dur.
+- Le modèle par défaut est désigné par son **nom affiché** (« GPT-6.1 Terra ») tant que l'admin n'a rien choisi ; son identifiant vient de la liste.
 - L'identifiant exact du modèle par défaut est fixé au premier démarrage à partir de cette liste. **Aucun identifiant de modèle n'est codé en dur** ailleurs que dans la valeur par défaut des réglages.
 - Bouton « Tester » par tâche : envoie une courte requête et affiche le délai avant le premier mot.
 - Les réglages sont relus à chaque requête (cache de 30 s) : un changement s'applique sans redémarrage.

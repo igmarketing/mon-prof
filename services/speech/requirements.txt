@@ -1,0 +1,9 @@
+# Versions épinglées (vérifiées le 2026-12-01).
+# av 19 a retiré un paramètre utilisé par faster-whisper 1.2.1 : rester en 18.x.
+fastapi==0.165.0
+uvicorn==0.55.0
+python-multipart==0.0.34
+faster-whisper==1.2.1
+ctranslate2==4.9.1
+av==18.1.1
+numpy==2.5.5

@@ -1,0 +1,18 @@
+{
+  "name": "mon-prof",
+  "private": true,
+  "packageManager": "pnpm@11.21.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build",
+    "test": "pnpm -r --if-present test",
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "chatgpt:login": "pnpm --filter web chatgpt:login",
+    "chatgpt:check": "pnpm --filter web chatgpt:check",
+    "tts:check": "pnpm --filter web tts:check"
+  }
+}

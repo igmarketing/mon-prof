@@ -4,7 +4,7 @@
 
 Mon Prof est un avatar 3D qui parle avec une voix québécoise naturelle. Il explique les notions avec des mots simples, montre des exemples au tableau, fait des exercices *avec* l'enfant, prépare des mini-examens et se souvient de chaque enfant d'une séance à l'autre. Tout suit le **Programme de formation de l'école québécoise**, pour que l'enfant ne soit jamais mélangé entre ce qu'il voit à l'école et ce qu'il fait à la maison.
 
-> **État du projet : en conception.** La documentation est prête ; le développement commence. Voir la [feuille de route](docs/feuille-de-route.md).
+> **État du projet : phase 1, prototype de validation.** Connexion ChatGPT, voix Azure et reconnaissance vocale fonctionnent ; l'avatar reste à valider avec un vrai modèle VRM. Voir la [feuille de route](docs/feuille-de-route.md).
 
 ## Pourquoi ce projet
 
