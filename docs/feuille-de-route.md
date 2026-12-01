@@ -36,6 +36,8 @@ Critère de réussite : une conversation simple à voix haute avec l'avatar, jug
 5. `pnpm dev`. Au premier lancement, le terminal affiche un **jeton d'installation** : ouvrir <http://127.0.0.1:3000>, qui mène à `/installation`, et créer le compte du parent. Les réglages du prototype (`data/settings.json`) sont repris dans la base.
 6. Prototype : espace parent → « Prototype : parler avec le prof » (<http://127.0.0.1:3000/proto>, connexion requise). Choisir le profil d'un enfant (le vrai prof, phase 4) ou « Test de voix, sans profil » (phase 1). Choisir un fichier `.vrm` exporté de VRoid Studio (ou le déposer dans `apps/web/public/avatars/femme.vrm` et `homme.vrm`).
 
+Si la page se recharge en boucle (« Compiling » qui clignote) après une mise à jour du code pendant que `pnpm dev` tournait : arrêter `pnpm dev`, supprimer le cache `apps/web/.next`, relancer (vu le 1er décembre 2026 en passant à l'étape 2 de la phase 4).
+
 ### Mesures (1er décembre 2026)
 
 | Mesure | Résultat | Cible |
