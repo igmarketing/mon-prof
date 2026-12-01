@@ -6,6 +6,8 @@ import {
   buildTurnInput,
   type ChildSheet,
   computeProgressFacts,
+  continueMiniExam,
+  daysBetween,
   executeTool,
   type Humeur,
   looksLikeAnswer,
@@ -24,6 +26,7 @@ import {
   runTutorTurn,
   type SessionState,
   SpokenTextStream,
+  type ToolEnv,
   toolDefinitions,
 } from "@mon-prof/tutor";
 import type { PlanView, SpokenSentence, TurnEvent, TurnMetrics } from "@/lib/speech/types";
@@ -150,6 +153,21 @@ export async function runTutorTurnForChild(
   const francais = frenchFor(sheet.grade);
   const session = await openSession(db, child.id, request.sessionId);
   send({ type: "session", sessionId: session.id });
+  const store = dbTutorStore(db, child.id, session.id);
+  const exams = await upcomingExams(db, child.id, today, catalog);
+  // L'examen qui approche (7 jours ou moins) : notions par défaut d'un mini-examen.
+  const soon = exams.find((e) => daysBetween(today, e.date) <= 7 && e.objectifs.length > 0);
+  const toolEnv: ToolEnv = {
+    catalog,
+    today,
+    now,
+    store,
+    child: { prenom: child.firstName, fille: child.sex === "female" },
+    newSeed: deps.newSeed ?? newSeed,
+    francais,
+    sessionMinutes: sheet.sessionMinutes,
+    examen: soon === undefined ? null : { id: soon.id ?? null, objectifs: soon.objectifs.map((o) => o.id) },
+  };
 
   const history = await loadHistory(db, session.id);
   const answerText = request.answer?.value.trim();
@@ -201,6 +219,13 @@ export async function runTutorTurnForChild(
         lu: applied.result.lu,
         tentative: applied.attempt.tentative,
       });
+      // Mini-examen : le code pose tout de suite la question suivante (ou termine et rouvre une question manquée).
+      const continued = await continueMiniExam(state, toolEnv);
+      state = continued.state;
+      for (const event of continued.events) {
+        send({ type: "tool", name: "lancer_mini_examen", ok: true, event });
+        await appendEvent(db, session.id, "outil", null, { name: "lancer_mini_examen", ok: true, event });
+      }
     }
   }
 
@@ -235,7 +260,7 @@ export async function runTutorTurnForChild(
     now,
     sessionStartedAt: session.startedAt,
     state,
-    exams: await upcomingExams(db, child.id, today, catalog),
+    exams,
     focus,
     catalog,
     francais,
@@ -247,7 +272,6 @@ export async function runTutorTurnForChild(
     latest,
   });
   const modelRequest: ModelRequest = { instructions: deps.instructions, input, tools: toolDefinitions() };
-  const store = dbTutorStore(db, child.id, session.id);
   const speaker = deps.speakerFor(child.tutorAvatar);
 
   // Voix : chaque phrase est synthétisée dès qu'elle est complète, envoyée dans l'ordre.
@@ -318,17 +342,7 @@ export async function runTutorTurnForChild(
     for await (const out of runTutorTurn(modelRequest, state, {
       callModel: deps.callModel,
       executeTool: (name, args, current) =>
-        executeTool(name, args, current, {
-          catalog,
-          today,
-          now,
-          store,
-          child: { prenom: child.firstName, fille: child.sex === "female" },
-          newSeed: deps.newSeed ?? newSeed,
-          francais,
-          sessionMinutes: sheet.sessionMinutes,
-          rechauffement: warmup,
-        }),
+        executeTool(name, args, current, { ...toolEnv, rechauffement: warmup }),
     })) {
       if (out.type === "text_delta") {
         if (firstTokenMs === null) firstTokenMs = Math.round(performance.now() - t0);
@@ -377,7 +391,12 @@ export async function runTutorTurnForChild(
   const text = spoken.replace(/\s+/g, " ").trim();
   await appendEvent(db, session.id, "prof", text, errorCode !== null ? { erreur: errorCode } : null);
   const nextState: SessionState = rememberPraise(
-    { ...finalState, childTurns: finalState.childTurns + (latest.kind === "message" ? 1 : 0) },
+    {
+      ...finalState,
+      childTurns: finalState.childTurns + (latest.kind === "message" ? 1 : 0),
+      // Les résultats du mini-examen ne s'annoncent qu'une fois.
+      miniExam: finalState.miniExam?.annonce === true ? { ...finalState.miniExam, annonce: false } : finalState.miniExam,
+    },
     text,
   );
   await saveSessionState(db, session.id, nextState, deps.now());

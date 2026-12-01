@@ -1,5 +1,5 @@
 import type { ParentAlertReason } from "@mon-prof/db";
-import { daysBetween, formatDateFr, formatDaysFromNow, HUMEUR_INFO, quebecDate } from "@mon-prof/tutor";
+import { daysBetween, formatDateFr, formatDaysFromNow, HUMEUR_INFO, notionTitle, quebecDate } from "@mon-prof/tutor";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -9,7 +9,7 @@ import { childIdSchema } from "@/lib/forms/child";
 import { requireParent } from "@/server/auth/current";
 import { getChild } from "@/server/children/repository";
 import { getDb } from "@/server/db";
-import { listAlerts, listRecentSessions, listUpcomingExams } from "@/server/tutor/repository";
+import { listAlerts, listMiniExams, listRecentSessions, listUpcomingExams } from "@/server/tutor/repository";
 import { catalogFor, gradeOf } from "@/server/tutor/resources";
 
 export const metadata: Metadata = { title: "Suivi · Mon Prof" };
@@ -56,10 +56,11 @@ async function FollowUp({ params }: Pick<PageProps<"/parent/enfants/[id]/suivi">
     notFound();
   }
   const today = quebecDate(new Date());
-  const [alerts, exams, sessions] = await Promise.all([
+  const [alerts, exams, sessions, miniExams] = await Promise.all([
     listAlerts(db, child.id),
     listUpcomingExams(db, child.id, today),
     listRecentSessions(db, child.id),
+    listMiniExams(db, child.id),
   ]);
   const catalog = new Map(catalogFor(gradeOf(child.schoolYear?.grade)).map((o) => [o.id, o]));
 
@@ -85,6 +86,33 @@ async function FollowUp({ params }: Pick<PageProps<"/parent/enfants/[id]/suivi">
                   ⭐ {s.etoiles} {s.etoiles > 1 ? "étoiles" : "étoile"} ({s.etapes} {s.etapes > 1 ? "étapes faites" : "étape faite"} sur 7)
                   {!s.ended && <span className="ml-2 text-sm text-ink-soft">non terminée</span>}
                 </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+
+      <Card>
+        <h2 className="mb-1 text-xl font-semibold">Mini-examens</h2>
+        <p className="mb-4 text-sm text-ink-soft">
+          5 questions corrigées par le code, une chance chacune. L&apos;enfant entend ses réussites, jamais une note.
+        </p>
+        {miniExams.length === 0 ? (
+          <p className="text-ink-soft">Aucun mini-examen encore.</p>
+        ) : (
+          <ul className="divide-y divide-ink-soft/20">
+            {miniExams.map((m) => (
+              <li key={m.id} className="py-3">
+                <p className="font-medium">
+                  {dateTime.format(m.createdAt)} : {m.successes} réussite{m.successes > 1 ? "s" : ""} sur {m.total}
+                </p>
+                <ul className="mt-1 list-disc pl-5 text-sm text-ink-soft">
+                  {m.parNotion.map((n) => (
+                    <li key={n.objectif}>
+                      {notionTitle(n.objectif)} : {n.reussites} sur {n.questions}
+                    </li>
+                  ))}
+                </ul>
               </li>
             ))}
           </ul>

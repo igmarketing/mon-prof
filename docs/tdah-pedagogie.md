@@ -63,6 +63,15 @@ La date du jour sert à connaître l'année scolaire et le nombre de jours avant
 
 Le parent voit les examens annoncés dans l'espace parent (« Suivi ») et peut en retirer un.
 
+### Mini-examens
+
+Phase 4, étape 6 (choix du parent, 1er décembre 2026). Dans la semaine d'un examen annoncé, ou quand l'enfant le demande, le prof propose un mini-examen à la place du défi éclair :
+
+- **5 questions** générées et corrigées par le code, sur les notions de l'examen (ou celles demandées), sans chronomètre ; « Question 3 sur 5 » et des points de progression au tableau.
+- **Une seule chance par question, pas d'indice.** La réponse vient tout de suite : « ✓ Juste ! » ou « Noté ! On la revoit à la fin. » (jamais de X rouge). Le code passe seul à la question suivante.
+- **À la fin, des réussites, jamais une note** : « 4 réussites ! », une étoile pour l'avoir fait jusqu'au bout, ce qu'il réussit bien et la notion à retravailler. Puis le prof reprend la première question manquée, rouverte au tableau, avec l'échelle d'indices.
+- Le parent voit dans « Suivi » le résultat de chaque mini-examen (réussites sur le total) et le détail par notion.
+
 ## Expliquer une notion
 
 Format obligatoire pour toute nouvelle notion :

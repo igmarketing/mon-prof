@@ -27,6 +27,8 @@ export interface BoardExercise {
   ecoute: boolean;
   /** Ce que l'enfant manipule pour répondre (colorier, placer, construire, ranger, toucher). */
   manipulation: Manipulation | null;
+  /** Question d'un mini-examen (« 3 sur 5 ») : une seule chance, pas de « Essaie encore ». */
+  examen: { numero: number; total: number } | null;
   statut: "attente" | "juste" | "faux";
   tentatives: number;
 }
@@ -189,7 +191,7 @@ function Feedback({ exercise }: { exercise: BoardExercise }) {
   if (exercise.statut === "faux") {
     return (
       <p role="status" className="rounded-full bg-almost/15 px-4 py-1 text-lg font-semibold text-almost-ink">
-        Presque ! Essaie encore.
+        {exercise.examen !== null ? "Noté ! On la revoit à la fin." : "Presque ! Essaie encore."}
       </p>
     );
   }
@@ -210,8 +212,27 @@ export function ExerciseCard({
   onListen: (exerciseId: string) => void;
 }) {
   if (exercise === null) return null;
+  // Mini-examen : une seule chance ; après la réponse, on attend la question suivante.
+  const answered = exercise.statut === "juste" || (exercise.examen !== null && exercise.statut === "faux");
   return (
     <section aria-label="Exercice" className="flex shrink-0 flex-col gap-3 rounded-3xl bg-surface p-4 shadow-sm">
+      {exercise.examen !== null && (
+        <div className="flex items-center gap-3">
+          <p className="font-semibold">
+            Mini-examen : question {exercise.examen.numero} sur {exercise.examen.total}
+          </p>
+          <ol aria-hidden="true" className="flex gap-1">
+            {Array.from({ length: exercise.examen.total }, (_, i) => (
+              <li
+                key={i}
+                className={`h-3 w-3 rounded-full ${
+                  i < exercise.examen!.numero - 1 || (i === exercise.examen!.numero - 1 && answered) ? "bg-primary" : i === exercise.examen!.numero - 1 ? "bg-primary/40" : "bg-bg"
+                }`}
+              />
+            ))}
+          </ol>
+        </div>
+      )}
       <div className="flex items-center justify-between gap-3">
         <p className="text-ink-soft">{exercise.consigne}</p>
         <Feedback exercise={exercise} />
@@ -227,7 +248,7 @@ export function ExerciseCard({
       ) : (
         <p className="text-3xl font-semibold leading-snug">{exercise.enonce}</p>
       )}
-      {exercise.statut !== "juste" &&
+      {!answered &&
         (exercise.manipulation !== null ? (
           <Manipulate
             // Ranger : le mot revient sur son étiquette après une erreur ; ailleurs, l'enfant garde son travail.

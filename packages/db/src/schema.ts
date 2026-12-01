@@ -362,3 +362,34 @@ export const attempts = pgTable(
   },
   (t) => [index("attempts_child_created_idx").on(t.childId, t.createdAt)],
 );
+
+/**
+ * Mini-examens (phase 4, étape 6) : 5 questions générées et corrigées par le code, un essai
+ * chacune, sans chronomètre. Une ligne par mini-examen terminé ; le parent voit le détail par
+ * notion dans « Suivi » (l'enfant, lui, voit ses réussites, jamais une note).
+ */
+export const miniExams = pgTable(
+  "mini_exams",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    childId: uuid("child_id")
+      .notNull()
+      .references(() => children.id, { onDelete: "cascade" }),
+    sessionId: uuid("session_id").references(() => tutoringSessions.id, { onDelete: "set null" }),
+    /** Examen annoncé que ce mini-examen prépare, s'il y en a un. */
+    examId: uuid("exam_id").references(() => exams.id, { onDelete: "set null" }),
+    objectiveIds: text("objective_ids")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    /** Questions dans l'ordre : objectif, niveau, juste ou non. */
+    results: jsonb("results").notNull(),
+    successes: smallint("successes").notNull(),
+    total: smallint("total").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    check("mini_exams_successes_range", sql`${t.successes} between 0 and ${t.total}`),
+    index("mini_exams_child_created_idx").on(t.childId, t.createdAt),
+  ],
+);

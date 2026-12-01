@@ -113,6 +113,7 @@ Schéma Drizzle dans [`packages/db/src/schema.ts`](../packages/db/src/schema.ts)
 | `parent_alerts` ✅ | Alertes au parent : sujet sensible, contenu inapproprié répété, notion d'examen sans objectif ; lue ou non |
 | `exams` ✅ | Examens annoncés : matière, date, description, objectifs vérifiés, notions sans objectif (un par jour et par matière) |
 | `exercises` ✅ | Exercices générés par le code (phase 4, étapes 2 et 3, mathématique et français) : objectif, famille, niveau, graine, thème, énoncé et bonne réponse. La vérification se fait avec la réponse gardée dans l'état de la séance (les données de français peuvent changer entre deux versions du programme) |
+| `mini_exams` ✅ | Mini-examens terminés (phase 4, étape 6) : enfant, séance, examen préparé s'il y en a un, objectifs, résultat de chaque question (JSON), réussites et total |
 | `attempts` ✅ | Réponses de l'enfant, vérifiées par le code : juste ou non, numéro d'essai, pavé, écrit ou voix. Base des faits de progrès |
 | `homework_uploads` | Photos de devoirs ou plans de travail, et notions extraites |
 | `ai_task_settings` ✅ | Modèle, effort et mode Fast par tâche (`conversation`, `generation`, `correction`, `bilan`) |

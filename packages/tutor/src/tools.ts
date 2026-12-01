@@ -4,8 +4,9 @@ import { describeVisual, type Manipulation, parseVisual, VISUAL_DESCRIPTIONS, VI
 import { z } from "zod";
 import { addDays, daysBetween, formatDateFr, formatDaysFromNow, isIsoDate } from "./calendar";
 import { renderObjective, resolveObjectives, searchObjectives, summarizeObjective } from "./objectives";
+import { notionTitle, startMiniExam } from "./exam";
 import { finishPlan, moveToStep, PLAN_INFO, type PlanStep, starsOf, stepMinutes } from "./plan";
-import { exerciseVisual, practiceFor, recommendedLevel, snapshotOf } from "./practice";
+import { exerciseEventOf, exerciseVisual, practiceFor, recommendedLevel, snapshotOf } from "./practice";
 import { DetourCategory, escalationFor, Level, Matiere, recordDetour, type SessionState } from "./state";
 
 /**
@@ -86,6 +87,14 @@ export const TOOL_SCHEMAS = {
   }),
   montrer_aide_visuelle: z.strictObject({}),
   afficher_visuel: z.strictObject({ visuel: VisualSpec }),
+  lancer_mini_examen: z.strictObject({
+    objectifs: z
+      .array(ObjectiveId)
+      .min(1)
+      .max(5)
+      .optional()
+      .describe("Notions du mini-examen (liste « Exercices offerts ») ; par défaut, celles de l'examen qui approche, sinon la notion en cours."),
+  }),
   changer_etape: z.strictObject({
     etape: z
       .enum(["rechauffement", "notion", "pause", "pratique", "defi", "bilan"])
@@ -104,6 +113,8 @@ const TOOL_DESCRIPTIONS: Record<ToolName, string> = {
   enregistrer_examen:
     "Enregistre un examen annoncé par l'enfant ou son parent : date, matière, notions. Le code vérifie chaque objectif.",
   noter_detour: "Note que l'enfant sort du sujet. Le code tient le compte et rend le niveau d'escalade.",
+  lancer_mini_examen:
+    "Lance un mini-examen de 5 questions générées et corrigées par le code, sans chronomètre : une seule chance par question, pas d'indice ; le code passe seul à la question suivante et donne les réussites à la fin. Il prend la place du défi éclair.",
   changer_etape:
     "Passe à une étape plus loin du plan de séance (réchauffement, notion du jour, pause bouge, pratique, défi éclair, bilan). L'étape quittée donne une étoile à l'enfant ; une étape sautée, non.",
   signaler_au_parent:
@@ -162,6 +173,14 @@ export interface TutorStore {
   }): Promise<string>;
   saveAlert(alert: { motif: AlertReason; resume: string }): Promise<void>;
   saveObservation(observation: string): Promise<void>;
+  /** Mini-examen terminé (phase 4, étape 6). */
+  saveMiniExam?(miniExam: {
+    objectifs: string[];
+    examId: string | null;
+    results: { objectif: string; niveau: 1 | 2 | 3; juste: boolean }[];
+    successes: number;
+    total: number;
+  }): Promise<void>;
   saveExam(exam: {
     date: string;
     matiere: Matiere;
@@ -188,6 +207,8 @@ export interface ToolEnv {
   sessionMinutes?: number;
   /** Objectifs du réchauffement (déjà réussis), pour suivre le plan tout seul. */
   rechauffement?: readonly string[];
+  /** Examen annoncé qui approche (7 jours ou moins) : notions par défaut du mini-examen. */
+  examen?: { id: string | null; objectifs: string[] } | null;
 }
 
 /** Événement montré à l'écran (sans contenu sensible : jamais le texte d'une alerte). */
@@ -213,6 +234,8 @@ export type ToolEvent =
       ecoute: boolean;
       /** Ce que l'enfant manipule au tableau pour répondre (sans la réponse), ou null. */
       manipulation: Manipulation | null;
+      /** Question d'un mini-examen (« 3 sur 5 »), ou null. */
+      examen: { numero: number; total: number } | null;
     }
   | {
       kind: "visuel";
@@ -499,8 +522,31 @@ export async function executeTool(
       };
     }
 
+    case "lancer_mini_examen": {
+      const args = TOOL_SCHEMAS.lancer_mini_examen.parse(parsed.data);
+      const started = await startMiniExam(state, env, args.objectifs);
+      if (!started.ok) return refuse(state, started.erreur);
+      const exam = started.state.miniExam;
+      const first = started.state.exercise;
+      return {
+        output: {
+          mini_examen: { questions: exam?.questions.length ?? 0, notions: (exam?.objectifs ?? []).map(notionTitle) },
+          question_1: { consigne: first?.consigne ?? "", au_tableau: first?.enonce ?? "" },
+          rappel:
+            "Annonce-le simplement : 5 questions, pas de chronomètre, une chance par question. Lis la première consigne. Pas d'indice pendant le mini-examen ; le code passe seul à la question suivante.",
+        },
+        ok: true,
+        needsFollowUp: true,
+        event: started.event,
+        state: started.state,
+      };
+    }
+
     case "proposer_exercice": {
       const args = TOOL_SCHEMAS.proposer_exercice.parse(parsed.data);
+      if (state.miniExam !== null && !state.miniExam.fini) {
+        return refuse(state, "Mini-examen en cours : le code pose lui-même les questions. Encourage et lis la consigne.");
+      }
       const francais = env.francais ?? null;
       const family = practiceFor(env.catalog, args.objectif, francais);
       if (family === null) {
@@ -556,17 +602,7 @@ export async function executeTool(
         },
         ok: true,
         needsFollowUp: true,
-        event: {
-          kind: "exercice",
-          id,
-          consigne: exercise.consigne,
-          enonce: exercise.enonce,
-          saisie: exercise.saisie,
-          choix: snapshot.choix,
-          niveau,
-          ecoute: exercise.aDire !== undefined,
-          manipulation: exercise.manipulation,
-        },
+        event: exerciseEventOf(snapshot, null),
         // L'objectif de l'exercice devient la notion en cours (pas besoin de choisir_notion).
         state: { ...state, plan, exercise: snapshot, focus: { matiere, objectifs: [args.objectif] } },
       };
@@ -574,6 +610,7 @@ export async function executeTool(
 
     case "montrer_aide_visuelle": {
       if (state.exercise === null) return refuse(state, "Aucun exercice en cours : crée un visuel avec afficher_visuel.");
+      if (state.exercise.examen === true) return refuse(state, "Pas d'aide visuelle pendant le mini-examen : on la donnera à la fin.");
       const visual = exerciseVisual(state.exercise, env.francais ?? null);
       if (visual === null) return refuse(state, "Cet exercice n'a pas de visuel d'aide : crée-en un avec afficher_visuel.");
       const description = describeVisual(visual);

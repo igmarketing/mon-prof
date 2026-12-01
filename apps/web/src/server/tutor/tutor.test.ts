@@ -18,7 +18,7 @@ import { createChildSchema } from "@/lib/forms/child";
 import { ChatGptApiError } from "../chatgpt/errors";
 import { createChild } from "../children/repository";
 import { FALLBACK_LINES, runTutorTurnForChild, type Speaker, type TutorTurnDeps } from "./orchestrator";
-import { listAlerts, listUpcomingExams, unseenAlertCounts } from "./repository";
+import { listAlerts, listMiniExams, listUpcomingExams, unseenAlertCounts } from "./repository";
 import { tutorInstructions } from "./resources";
 
 let handle: DatabaseHandle;
@@ -384,6 +384,29 @@ describe("exercices corrigés par le code", () => {
     expect(rows).toMatchObject([{ exerciseId, correct: true, attemptNumber: 1, channel: "pave" }]);
     const [session] = await handle.db.select().from(tutoringSessions).where(eq(tutoringSessions.id, sessionId));
     expect(session?.state).toMatchObject({ consecutiveSuccesses: 1, exercise: { resolu: true, tentatives: 1 } });
+  });
+
+  it("mini-examen : le code pose les 5 questions, garde le résultat et rouvre une question manquée", async () => {
+    const model = fakeModel([[say("Mini-examen : cinq questions !"), call("lancer_mini_examen", { objectifs: [ADDITION] })], [say("Question 1 : calcule.")]]);
+    const events = await turn(model, { text: "Je veux faire un mini-examen." });
+    const sessionId = sessionIdOf(events);
+    let shown = events.find((e) => e.type === "tool" && e.event.kind === "exercice");
+    for (let i = 1; i <= 5; i++) {
+      if (shown?.type !== "tool" || shown.event.kind !== "exercice") throw new Error(`question ${i} absente`);
+      expect(shown.event.examen).toEqual({ numero: i, total: 5 });
+      const [row] = await handle.db.select().from(exercises).where(eq(exercises.id, shown.event.id));
+      const value = i % 2 === 0 ? "1" : (row?.answer ?? "").replace(/\u202f/g, "");
+      const next = await turn(fakeModel([[say("Noté !")]]), { sessionId, answer: { exerciseId: shown.event.id, value } });
+      expect(next.find((e) => e.type === "verification")).toMatchObject({ statut: i % 2 === 0 ? "faux" : "juste", tentative: 1 });
+      shown = next.find((e) => e.type === "tool" && e.event.kind === "exercice");
+    }
+    // Après la 5e : la première question manquée revient, hors examen, pour la reprendre avec les indices.
+    expect(shown?.type === "tool" && shown.event.kind === "exercice" && shown.event.examen).toBeNull();
+    expect(await listMiniExams(handle.db, childId)).toMatchObject([
+      { successes: 3, total: 5, parNotion: [{ objectif: ADDITION, reussites: 3, questions: 5 }] },
+    ]);
+    const [session] = await handle.db.select().from(tutoringSessions).where(eq(tutoringSessions.id, sessionId));
+    expect(session?.state).toMatchObject({ miniExam: { fini: true, annonce: false }, plan: { etape: "defi", defi: { bonus: true } } });
   });
 
   it("vérifie une réponse dite à voix haute, mais pas une question qui contient un nombre", async () => {

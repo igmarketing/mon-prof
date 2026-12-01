@@ -68,6 +68,8 @@ export const ExerciseSnapshot = z.object({
   premiereEtape: z.string().optional(),
   /** Moment où l'exercice est apparu (ISO 8601) : repère les réponses au hasard très rapides. */
   montreA: z.string().optional(),
+  /** Question d'un mini-examen : une seule chance, pas d'indice (phase 4, étape 6). */
+  examen: z.boolean().optional(),
   aVisuel: z.boolean(),
   tentatives: z.number().int().min(0),
   resolu: z.boolean(),
@@ -114,6 +116,34 @@ export const SessionState = z.object({
         .nullable(),
     })
     .default(initialPlan),
+  /** Mini-examen de la séance (phase 4, étape 6). */
+  miniExam: z
+    .object({
+      objectifs: z.array(z.string()).min(1),
+      /** Examen annoncé que ce mini-examen prépare, s'il y en a un. */
+      examId: z.string().nullable(),
+      questions: z
+        .array(
+          z.object({
+            objectif: z.string(),
+            niveau: Level,
+            exerciseId: z.string().nullable(),
+            resultat: z.enum(["juste", "faux"]).nullable(),
+          }),
+        )
+        .min(1)
+        .max(10),
+      /** Prochaine question à poser (= nombre de questions répondues). */
+      index: z.number().int().min(0),
+      derniere: z.object({ numero: z.number().int().min(1), juste: z.boolean() }).nullable(),
+      /** Première question manquée, rouverte à la fin pour la reprendre avec les indices. */
+      manquee: ExerciseSnapshot.nullable(),
+      fini: z.boolean(),
+      /** Le prof doit annoncer les résultats à ce tour-ci (une seule fois). */
+      annonce: z.boolean(),
+    })
+    .nullable()
+    .default(null),
   /** Météo de l'humeur choisie à l'accueil. */
   humeur: z.enum(HUMEURS).nullable().default(null),
   /** Signaux de décrochage comptés par le code (remis à zéro à une réussite). */
@@ -138,6 +168,7 @@ export function initialSessionState(): SessionState {
     levels: {},
     inappropriateReported: false,
     plan: initialPlan(),
+    miniExam: null,
     humeur: null,
     signaux: { jeSaisPas: 0, rapides: 0 },
     ended: false,

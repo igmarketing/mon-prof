@@ -118,7 +118,7 @@ Rôle, personnalité, rituels, encouragements, recentrage quand l'enfant sort du
 | `montrer_aide_visuelle` | Dessine le visuel d'aide de l'exercice en cours (mêmes nombres ou mêmes mots, sans la réponse) | Phase 4, étape 2 |
 | `afficher_visuel` | Dessine au tableau un visuel créé par le prof ; le code valide la description (Zod) avant de la dessiner. Types et usages : [visuels-interactions.md](visuels-interactions.md#visuels-disponibles) | Phase 4, étape 2 (10 types en mathématique) ; étape 3 (5 types en français) |
 | `changer_etape` | Fait avancer le plan de séance (réchauffement, notion du jour, pause bouge, pratique, défi éclair, bilan), jamais en arrière ; l'étape quittée donne une étoile, une étape sautée non. Le code suit aussi tout seul (premier exercice, pause bouge, exercice après la pause, fin de séance). Rappelle le modèle pour qu'il lance l'étape | Phase 4, étape 5 ✅ |
-| `lancer_mini_examen` | Lance une courte évaluation sur un ou plusieurs objectifs | Phase 4, étape 6 |
+| `lancer_mini_examen` | Lance un mini-examen de 5 questions générées et corrigées par le code (notions demandées, sinon celles de l'examen annoncé dans les 7 jours, sinon la notion en cours) ; une chance par question, pas d'indice, pas de chronomètre. Le code pose lui-même les questions suivantes après chaque réponse, enregistre le résultat et rouvre la première question manquée. Il prend la place du défi éclair | Phase 4, étape 6 ✅ |
 | `rappeler_memoire` | Cherche un souvenir précis dans Hindsight | Phase 5 |
 
 Chaque appel d'outil est validé par un schéma Zod. Un appel invalide est refusé et l'erreur est renvoyée au modèle pour qu'il corrige.

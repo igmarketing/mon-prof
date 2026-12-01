@@ -64,7 +64,8 @@ export const PLAN_INFO: Record<PlanStep, PlanStepInfo> = {
     icone: "🏆",
     minutes: 2.5,
     souple: true,
-    aFaire: "annonce un défi : 3 réussites, un cran plus difficile (le code donne le niveau) ; une étoile bonus s'il va au bout",
+    aFaire:
+      "annonce un défi : 3 réussites, un cran plus difficile (le code donne le niveau) ; une étoile bonus s'il va au bout. Si un examen approche, ou s'il le demande, un mini-examen à la place (lancer_mini_examen)",
   },
   bilan: {
     titre: "Bilan",

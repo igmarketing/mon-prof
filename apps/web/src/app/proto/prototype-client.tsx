@@ -298,6 +298,8 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
   const tutorSessionRef = useRef<string | null>(null);
   /** Tableau : exercice en cours et visuel du moment (phase 4, étape 2). */
   const [board, setBoard] = useState<BoardState>(EMPTY_BOARD);
+  /** Moment de la dernière vérification d'une réponse (mini-examen : la garder visible un instant). */
+  const lastVerificationRef = useRef(Number.NEGATIVE_INFINITY);
   /** Plan de séance : étapes, étoiles, semaine, humeur (phase 4, étape 5). */
   const [planView, setPlanView] = useState<PlanView | null>(null);
   /**
@@ -605,7 +607,7 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
             notes.push({ role: "note", text: describeTool(event.name, event.event) });
             const shown = event.event;
             if (shown.kind === "exercice") {
-              setBoard({
+              const next: BoardState = {
                 exercise: {
                   id: shown.id,
                   consigne: shown.consigne,
@@ -615,11 +617,18 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
                   niveau: shown.niveau,
                   ecoute: shown.ecoute,
                   manipulation: shown.manipulation,
+                  examen: shown.examen,
                   statut: "attente",
                   tentatives: 0,
                 },
                 visual: null,
-              });
+              };
+              // Mini-examen : la réponse (« ✓ Juste ! », « Noté ! ») reste un moment avant la question suivante.
+              if (shown.examen !== null && shown.examen.numero > 1 && performance.now() - lastVerificationRef.current < 3000) {
+                setTimeout(() => setBoard(next), 1500);
+              } else {
+                setBoard(next);
+              }
             } else if (shown.kind === "visuel") {
               const turn = visualTurnRef.current;
               turn.arrived = true;
@@ -629,6 +638,7 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
             break;
           }
           case "verification":
+            lastVerificationRef.current = performance.now();
             setBoard((b) =>
               b.exercise?.id === event.exerciseId
                 ? { ...b, exercise: { ...b.exercise, statut: event.statut, tentatives: event.tentative } }

@@ -22,6 +22,13 @@
       "when": 1796159542091,
       "tag": "0002_exercises_attempts",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796168833205,
+      "tag": "0003_mini_exams",
+      "breakpoints": true
     }
   ]
 }

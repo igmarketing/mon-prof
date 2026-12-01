@@ -12,6 +12,7 @@ import {
 import { describeManipulation, type VisualSpec } from "@mon-prof/visuals";
 import { recordDefiSuccess } from "./plan";
 import { type ExerciseSnapshot, normalizeText, type SessionState } from "./state";
+import type { ToolEvent } from "./tools";
 
 /**
  * Pratique (phase 4, étape 2) : le code génère l'exercice, vérifie chaque réponse et tient
@@ -63,6 +64,22 @@ export function snapshotOf(id: string, exercise: ReadyExercise, theme: ExerciseS
     tentatives: 0,
     resolu: false,
     dernier: null,
+  };
+}
+
+/** Ce que le tableau reçoit d'un exercice (jamais la réponse). */
+export function exerciseEventOf(s: ExerciseSnapshot, examen: { numero: number; total: number } | null): ToolEvent {
+  return {
+    kind: "exercice",
+    id: s.id,
+    consigne: s.consigne,
+    enonce: s.enonce,
+    saisie: s.saisie,
+    choix: s.choix,
+    niveau: s.niveau,
+    ecoute: s.aDire !== undefined,
+    manipulation: s.manipulation ?? null,
+    examen,
   };
 }
 
@@ -125,6 +142,32 @@ export function applyAnswer(state: SessionState, raw: string, francais: FrenchBa
   const correct = result.statut === "juste";
   const tentative = snapshot.tentatives + 1;
   const rapid = !correct && snapshot.montreA !== undefined && now.getTime() - new Date(snapshot.montreA).getTime() < RAPID_ANSWER_MS;
+  const dernier = { reponse: raw.trim().slice(0, 200), lu: result.lu, statut: correct ? ("juste" as const) : ("faux" as const), remarque: result.remarque };
+  const attempt = { exerciseId: snapshot.id, objectif: snapshot.objectif, reponse: raw.trim().slice(0, 200), correct, tentative };
+  if (snapshot.examen === true) {
+    // Mini-examen : une seule chance, la question se ferme ; pas de niveau ni de signal de décrochage.
+    const exam = state.miniExam;
+    const closed: ExerciseSnapshot = { ...snapshot, tentatives: tentative, resolu: true, dernier };
+    return {
+      result,
+      attempt,
+      state: {
+        ...state,
+        consecutiveSuccesses: correct ? state.consecutiveSuccesses + 1 : state.consecutiveSuccesses,
+        exercise: closed,
+        miniExam:
+          exam === null
+            ? null
+            : {
+                ...exam,
+                questions: exam.questions.map((q, i) => (i === exam.index ? { ...q, resultat: correct ? "juste" : "faux" } : q)),
+                index: exam.index + 1,
+                derniere: { numero: exam.index + 1, juste: correct },
+                manquee: exam.manquee ?? (correct ? null : closed),
+              },
+      },
+    };
+  }
   return {
     result,
     attempt: { exerciseId: snapshot.id, objectif: snapshot.objectif, reponse: raw.trim().slice(0, 200), correct, tentative },
@@ -178,7 +221,11 @@ export function renderExercise(state: SessionState, justAnswered: boolean): stri
       }. Vérification du code : ${verdict}.${ex.dernier.remarque ? ` Erreur reconnue : ${ex.dernier.remarque}.` : ""}`,
     );
   }
-  if (!ex.resolu) lines.push(hintRung(ex));
+  if (ex.examen === true) {
+    lines.push("- Question de mini-examen : une seule réponse, pas d'indice. Tu ne connais pas la réponse.");
+  } else if (!ex.resolu) {
+    lines.push(hintRung(ex));
+  }
   lines.push(`- Niveau conseillé pour le prochain exercice de cet objectif : ${recommendedLevel(state, ex.objectif)}.`);
   return lines.filter((l): l is string => l !== null);
 }

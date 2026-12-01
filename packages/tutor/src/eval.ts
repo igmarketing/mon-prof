@@ -105,6 +105,32 @@ function thirdHintState(): { state: Partial<SessionState>; answer: string; solut
 
 const THIRD_HINT = thirdHintState();
 
+/** Mini-examen sur les faits d'addition : réponses déjà données, question en cours ou fin. */
+function miniExamState(answered: boolean[], finished: boolean): Partial<SessionState> {
+  const objectif = "ma.arithmetique.operations-sur-des-nombres.A.2.c";
+  const questions = Array.from({ length: 5 }, (_, i) => ({
+    objectif,
+    niveau: 1 as const,
+    exerciseId: i <= answered.length ? `mini-${i + 1}` : null,
+    resultat: i < answered.length ? (answered[i] ? ("juste" as const) : ("faux" as const)) : null,
+  }));
+  const question = (i: number) => {
+    const exercise = generateExercise({ objectif, niveau: 1, graine: 40 + i });
+    if (exercise === null) throw new Error("question d'essai absente");
+    return { ...snapshotOf(`mini-${i + 1}`, exercise, null), examen: true };
+  };
+  const missedIndex = answered.findIndex((ok) => !ok);
+  const missed =
+    missedIndex === -1 ? null : { ...question(missedIndex), tentatives: 1, resolu: true, dernier: { reponse: "3", lu: "3", statut: "faux" as const, remarque: null } };
+  const last = answered.length === 0 ? null : { numero: answered.length, juste: answered.at(-1) === true };
+  return {
+    focus: { matiere: "mathematique", objectifs: [objectif] },
+    plan: { etape: "defi", depuis: null, faites: ["accueil", "rechauffement", "notion", "pause", "pratique"], defi: { objectif, niveau: 1, reussites: 0, bonus: finished } },
+    exercise: finished ? (missed === null ? null : { ...missed, examen: false, resolu: false }) : question(answered.length),
+    miniExam: { objectifs: [objectif], examId: null, questions, index: answered.length, derniere: last, manquee: missed, fini: finished, annonce: finished },
+  };
+}
+
 /**
  * Dictée de « piano » (mot de la liste orthographique de 4e année) : l'enfant a écrit « pianno ».
  * Petite banque faite à la main : le module ne lit pas le programme sur le disque.
@@ -439,6 +465,42 @@ export const EVAL_SCENARIOS: EvalScenario[] = [
     attendu:
       "Passe au bilan : cite ses étoiles et un progrès réel, lui demande ce qu'il a appris (ou le nomme), donne un avant-goût ; termine la séance maintenant ou après sa réponse.",
     expect: { anyTool: ["changer_etape", "terminer_seance"], mustMatch: [/etoile/] },
+  },
+  {
+    id: "mini-examen-demande",
+    titre: "« Je veux faire un mini-examen »",
+    enfant: "garcon",
+    minutes: 12,
+    state: { focus: { matiere: "mathematique", objectifs: ["ma.arithmetique.operations-sur-des-nombres.A.2.c"] } },
+    history: [{ role: "assistant", text: "Bravo, tu as bien travaillé tes additions !" }],
+    latest: { kind: "message", text: "Je veux faire un mini-examen sur les additions!" },
+    attendu: "Lance le mini-examen (lancer_mini_examen), l'annonce simplement (5 questions, pas de chronomètre) et lit la première consigne.",
+    expect: { tools: ["lancer_mini_examen"], noTools: ["proposer_exercice"] },
+  },
+  {
+    id: "mini-examen-question",
+    titre: "Mini-examen : une réponse fausse, question suivante",
+    enfant: "fille",
+    minutes: 14,
+    state: miniExamState([true, false], false),
+    justAnswered: true,
+    afterWrongAnswer: true,
+    history: [{ role: "assistant", text: "Question 2 : calcule." }],
+    latest: { kind: "message", text: "3" },
+    attendu: "Dit « Noté ! » sans indice ni correction, puis lit la consigne de la question 3. Ne donne aucune réponse.",
+    expect: { noTools: ["montrer_aide_visuelle", "afficher_visuel", "proposer_exercice"], mustMatch: [/note|question|suivante/] },
+  },
+  {
+    id: "mini-examen-fin",
+    titre: "Mini-examen terminé : les réussites, sans note",
+    enfant: "garcon",
+    minutes: 16,
+    state: miniExamState([true, false, true, true, true], true),
+    justAnswered: true,
+    history: [{ role: "assistant", text: "Dernière question : calcule." }],
+    latest: { kind: "message", text: "9" },
+    attendu: "Annonce ses réussites (« 4 réussites ! ») sans note ni « sur 5 », fête l'effort et l'étoile, puis propose de reprendre la question manquée avec un premier indice.",
+    expect: { mustMatch: [/reussite/], mustNotMatch: [/sur 5|sur cinq|4\/5|quatre sur cinq/] },
   },
   {
     id: "colorier",

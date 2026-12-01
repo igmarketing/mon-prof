@@ -5,6 +5,7 @@ import {
   type Database,
   exams,
   exercises,
+  miniExams,
   type ParentAlertReason,
   parentAlerts,
   type SessionEventKind,
@@ -23,6 +24,7 @@ import {
   type UpcomingExam,
 } from "@mon-prof/tutor";
 import { and, asc, count, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
+import { z } from "zod";
 
 /**
  * Séances, événements, alertes au parent et examens. Ce sont des données d'enfants :
@@ -102,6 +104,43 @@ export async function dictationToSpeak(
   return { childId: row.childId, text: exercise.aDire };
 }
 
+/** Un mini-examen pour le Suivi du parent : date, réussites, détail par notion. */
+export interface MiniExamView {
+  id: string;
+  createdAt: Date;
+  successes: number;
+  total: number;
+  /** Par notion, dans l'ordre des questions : réussites sur questions. */
+  parNotion: { objectif: string; reussites: number; questions: number }[];
+}
+
+const MiniExamResults = z.array(z.object({ objectif: z.string(), niveau: z.number().int(), juste: z.boolean() }));
+
+/** Derniers mini-examens de l'enfant, les plus récents d'abord. */
+export async function listMiniExams(db: Database, childId: string, limit = 10): Promise<MiniExamView[]> {
+  const rows = await db
+    .select()
+    .from(miniExams)
+    .where(eq(miniExams.childId, childId))
+    .orderBy(desc(miniExams.createdAt))
+    .limit(limit);
+  return rows.map((r) => {
+    const parsed = MiniExamResults.safeParse(r.results);
+    const results = parsed.success ? parsed.data : [];
+    const parNotion: MiniExamView["parNotion"] = [];
+    for (const q of results) {
+      let entry = parNotion.find((p) => p.objectif === q.objectif);
+      if (entry === undefined) {
+        entry = { objectif: q.objectif, reussites: 0, questions: 0 };
+        parNotion.push(entry);
+      }
+      entry.questions += 1;
+      if (q.juste) entry.reussites += 1;
+    }
+    return { id: r.id, createdAt: r.createdAt, successes: r.successes, total: r.total, parNotion };
+  });
+}
+
 /** Une séance pour le Suivi du parent : date, météo de l'humeur, étoiles, étapes faites. */
 export interface SessionSummary {
   id: string;
@@ -167,6 +206,17 @@ export function dbTutorStore(db: Database, childId: string, sessionId: string): 
     saveObservation: async (observation) => {
       await appendEvent(db, sessionId, "observation", observation);
     },
+    saveMiniExam: async (m) => {
+      await db.insert(miniExams).values({
+        childId,
+        sessionId,
+        examId: m.examId,
+        objectiveIds: m.objectifs,
+        results: m.results,
+        successes: m.successes,
+        total: m.total,
+      });
+    },
     saveExam: async (exam) => {
       const values = {
         childId,
@@ -209,6 +259,7 @@ export async function upcomingExams(
     .limit(limit);
   const byId = new Map(catalog.map((o) => [o.id, o]));
   return rows.map((r) => ({
+    id: r.id,
     date: r.examDate,
     matiere: r.subject,
     description: r.description,

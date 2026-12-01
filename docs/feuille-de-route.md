@@ -121,7 +121,7 @@ Découpage convenu avec le parent le 1er décembre 2026 : une étape livrée et 
 3. **Exercices de français corrigés par le code, avec leurs visuels** ✅
 4. **Visuels interactifs et animés** ✅
 5. **La séance TDAH** ✅
-6. Mini-examens
+6. **Mini-examens** ✅
 7. Écran de séance final
 
 **Le visuel d'abord** (demande du parent, 1er décembre 2026, vaut pour toutes les étapes et toutes les matières) : l'enfant comprend très mal par le texte seul. Chaque explication a un visuel, le prof en crée un dès que l'enfant bloque ou le demande, et chaque nouveau type d'exercice vient avec son visuel. Les premiers visuels sont donc avancés de l'étape 4 à l'étape 2 ; le français aura les siens à l'étape 3. Détails : [visuels-interactions.md](visuels-interactions.md#le-plus-de-visuels-possible).
@@ -299,11 +299,35 @@ Choix faits en cours de route :
 - Essai au navigateur : le tableau importait le paquet du prof en entier, qui lit des fichiers sur le disque, et la page plantait. Le plan a maintenant une entrée sans accès au disque (`@mon-prof/tutor/plan`).
 - Un test a trouvé un exercice bancal (« des étrangers ___ (étranger) » : même mot comme nom et adjectif) : corrigé dans le générateur.
 
-### Étapes 6 et 7
+### Étape 6 : mini-examens ✅
+
+Choix du parent (1er décembre 2026) : 5 questions ; une seule chance par question, avec la réponse tout de suite ; à la fin, ses réussites sans note (le détail pour le parent) ; proposé avant un examen et sur demande, à la place du défi éclair.
+
+- [x] Outil `lancer_mini_examen` (`packages/tutor/src/exam.ts`) : 5 questions générées par le code, les notions à tour de rôle au niveau conseillé de chacune (notions demandées, sinon celles de l'examen annoncé dans les 7 jours, sinon la notion en cours). Il fait passer le plan au défi éclair.
+- [x] Une seule chance par question, aucun indice (`proposer_exercice` et `montrer_aide_visuelle` refusés pendant le mini-examen) ; après chaque réponse, le code pose lui-même la question suivante, avant d'appeler le modèle. Les erreurs du mini-examen ne baissent pas le niveau et ne comptent pas comme signaux de décrochage.
+- [x] À la fin : résultat enregistré (table `mini_exams`, migration `0003`), étoile du défi, et la première question manquée rouverte au tableau pour la reprendre avec l'échelle d'indices. Le prof reçoit les réussites et les notions à retravailler, une seule fois, avec la consigne de ne jamais dire de note.
+- [x] Tableau : « Mini-examen : question 3 sur 5 » et des points de progression ; « ✓ Juste ! » ou « Noté ! On la revoit à la fin. », gardé 1,5 s avant la question suivante ; plus de « Essaie encore » ni de zone de réponse après la réponse.
+- [x] « Suivi » : chaque mini-examen avec ses réussites sur le total et le détail par notion. Le contexte du prof propose un mini-examen quand un examen annoncé est dans 7 jours ou moins.
+- [x] Tests : 4 pour le mini-examen dans le prof (85 en tout), 1 de bout en bout dans le web (199 en tout). `pnpm tutor:eval` : 27 scénarios (plus la demande, une question en cours, la fin).
+
+Mesures (1er décembre 2026, GPT-6.1 Terra, effort `medium`, mode Fast, Sylvie) :
+
+| Mesure | Résultat |
+|---|---|
+| `pnpm tutor:eval`, scénarios du mini-examen et de la séance (2 passages) | 10 sur 10 conformes ; aucun indice pendant les questions ; « quatre réussites », jamais « sur 5 » |
+| `/proto`, réponse au tableau, puis question suivante et réaction du prof (délai ressenti) | 1,6 à 2,1 s |
+| Consignes fixes | 22 650 caractères + 13 outils |
+
+Choix faits en cours de route :
+
+- Le mini-examen utilise l'étoile du défi éclair (il en prend la place) : pas de nouvelle sorte d'étoile.
+- Seules les notions qui ont des exercices générés par le code peuvent être au mini-examen ; une autre notion est refusée et le prof le sait.
+- **À faire sur ta base** avant d'essayer : `pnpm db:migrate` (nouvelle table `mini_exams`).
+
+### Étape 7
 
 Direction visuelle choisie avec l'enfant le 1er décembre 2026 : « Lumière douce » (voir [design-ui.md](design-ui.md)).
 
-- [ ] Mini-examens (`lancer_mini_examen`).
 - [ ] Écran de séance final (avatar + tableau), design complet, avec les enfants.
 
 ## Phase 5 : Mémoire

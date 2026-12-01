@@ -132,3 +132,4 @@ export {
   stepMinutes,
   warmupObjectives,
 } from "./plan";
+export { continueMiniExam, MINI_EXAM_QUESTIONS, notionTitle, renderMiniExam, startMiniExam } from "./exam";

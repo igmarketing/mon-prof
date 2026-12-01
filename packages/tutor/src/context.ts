@@ -3,6 +3,7 @@ import type { FrenchBank } from "@mon-prof/exercises";
 import { daysBetween, formatDateFr, formatDaysFromNow, quebecTime, schoolYearOf } from "./calendar";
 import { type ChildSheet, renderChildSheet } from "./child";
 import { renderObjective } from "./objectives";
+import { renderMiniExam } from "./exam";
 import { DEFI_REUSSITES, HUMEUR_INFO, PLAN_INFO, PLAN_STEPS, starsOf, stepMinutes } from "./plan";
 import { renderExercise, renderOfferedExercises } from "./practice";
 import { escalationFor, type Matiere, type SessionState } from "./state";
@@ -35,6 +36,8 @@ export interface HistoryMessage {
 }
 
 export interface UpcomingExam {
+  /** Identifiant en base (pour relier un mini-examen à l'examen qu'il prépare). */
+  id?: string;
   date: string;
   matiere: Matiere;
   description: string;
@@ -104,6 +107,9 @@ export function renderSessionContext(input: TurnContextInput): string {
         `  - ${MATIERE_LABEL[exam.matiere]}, ${formatDateFr(exam.date)} (${formatDaysFromNow(days)}) : « ${exam.description} »`,
       );
       for (const o of exam.objectifs) lines.push(`    ${renderObjective(o)}`);
+      if (days <= 7 && exam.objectifs.length > 0) {
+        lines.push("    → L'examen approche : propose un mini-examen de 5 questions (lancer_mini_examen) sur ces notions, à la place du défi éclair.");
+      }
       if (exam.notionsSansObjectif.length > 0) {
         lines.push(`    - Sans objectif du programme : ${exam.notionsSansObjectif.join(" ; ")}`);
       }
@@ -206,6 +212,7 @@ export function renderMomentState(input: TurnContextInput): string {
   if (state.ended) {
     lines.push("- La séance est terminée. Si l'enfant parle encore, réponds brièvement et dis au revoir.");
   }
+  lines.push(...renderMiniExam(state));
   lines.push(...renderExercise(state, input.justAnswered));
   return lines.join("\n");
 }
