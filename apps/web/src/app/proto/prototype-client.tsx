@@ -1,14 +1,15 @@
 "use client";
 
 import { type ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
-import { AvatarStage } from "@/lib/avatar/avatar-stage";
+import type { AvatarCue, ToolEvent } from "@mon-prof/tutor";
+import { AvatarStage, type EmotionExpression } from "@/lib/avatar/avatar-stage";
 import { LiveAzureRecognizer, preloadLiveAzure } from "@/lib/speech/live-azure";
 import { phrasesFromHint } from "@/lib/speech/phrases";
 import { MIN_RECORDING_MS, onPress, onRelease, RELEASE_TAIL_MS } from "@/lib/speech/push-to-talk";
 import { type MicInfo, PRE_ROLL_MAX_MS, PushToTalkRecorder } from "@/lib/speech/recorder";
 import { SpeechPlayer } from "@/lib/speech/speech-player";
-import { runTurn } from "@/lib/speech/turn-client";
-import type { SpokenSentence, TurnMetrics } from "@/lib/speech/types";
+import { runTurn, runTutorTurn } from "@/lib/speech/turn-client";
+import type { SpokenSentence, TurnEvent, TurnMetrics } from "@/lib/speech/types";
 import { encodeWav, SPEECH_SAMPLE_RATE } from "@/lib/speech/wav";
 
 type Avatar = "femme" | "homme";
@@ -18,9 +19,69 @@ type SpeechEngine = "whisper" | "azure";
 type MicMode = "hold" | "click";
 
 interface Message {
-  role: "user" | "assistant";
+  /** « note » : ce que le code a fait pendant le tour (outil), affiché pour le parent. */
+  role: "user" | "assistant" | "note";
   text: string;
   image?: string;
+}
+
+/** Profil d'enfant offert dans le prototype (rien de sensible). */
+export interface ProtoProfile {
+  id: string;
+  firstName: string;
+  tutorName: string;
+  tutorAvatar: Avatar;
+}
+
+/** Émotions et gestes du prof → expressions VRM. Les gestes attendent leurs animations (VRMA). */
+const CUE_EXPRESSION: Record<string, EmotionExpression | null> = {
+  "emotion:joie": "happy",
+  "emotion:calme": "relaxed",
+  "emotion:surprise": "surprised",
+  "emotion:tristesse": "sad",
+  "geste:saluer": "happy",
+  "geste:pouce": "happy",
+  "geste:applaudir": "happy",
+  "geste:tape_main": "happy",
+  "geste:pointer": null,
+  "geste:reflechir": null,
+};
+
+function expressionOf(cue: AvatarCue): EmotionExpression | null {
+  return CUE_EXPRESSION[`${cue.kind}:${cue.name}`] ?? null;
+}
+
+/** Délai avant une balise placée au milieu d'une phrase : début du mot qui la suit. */
+function cueDelayMs(sentence: SpokenSentence, at: number): number {
+  if (at <= 0) {
+    return 0;
+  }
+  const word = sentence.words.find((w) => w.start >= at);
+  return word === undefined ? 0 : word.t / sentence.playbackRate;
+}
+
+/** Ce que le parent voit d'un outil (jamais le contenu d'une alerte). */
+function describeTool(name: string, event: ToolEvent): string {
+  switch (event.kind) {
+    case "recherche":
+      return `Objectifs cherchés : ${event.resultats} trouvé(s)`;
+    case "notion":
+      return `Notion en cours : ${event.objectifs.map((o) => o.enonce).join(" ; ")}`;
+    case "examen":
+      return `Examen enregistré : ${event.matiere === "francais" ? "français" : "mathématique"}, ${event.date} (dans ${event.joursRestants} j)`;
+    case "detour":
+      return `Détour noté (${event.total} depuis le début)`;
+    case "alerte":
+      return "Alerte envoyée au parent (espace parent → Suivi)";
+    case "pause_bouge":
+      return "Pause bouge !";
+    case "observation":
+      return "Observation notée pour la mémoire";
+    case "fin_seance":
+      return "Séance terminée";
+    case "refus":
+      return `${name} refusé par le code : ${event.erreur}`;
+  }
 }
 
 interface ModelOption {
@@ -198,7 +259,7 @@ function Subtitle({ sentence, wordIndex }: { sentence: SpokenSentence | null; wo
   );
 }
 
-export function PrototypeClient() {
+export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const conversationRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<AvatarStage | null>(null);
@@ -220,7 +281,11 @@ export function PrototypeClient() {
   /** Moment où la voix du prof s'est tue (la pré-écoute ne doit pas la reprendre). */
   const profQuietSinceRef = useRef(Number.NEGATIVE_INFINITY);
 
-  const [avatar, setAvatar] = useState<Avatar>("femme");
+  const [avatar, setAvatar] = useState<Avatar>(profiles[0]?.tutorAvatar ?? "femme");
+  /** Profil choisi : null = test de voix de la phase 1 (sans prof ni séance). */
+  const [profileId, setProfileId] = useState<string | null>(profiles[0]?.id ?? null);
+  const profile = profiles.find((p) => p.id === profileId) ?? null;
+  const tutorSessionRef = useRef<string | null>(null);
   const [vrmUrls, setVrmUrls] = useState<Record<Avatar, string | null>>({ femme: null, homme: null });
   const [vrmState, setVrmState] = useState<{ loading: boolean; error: string | null; missing: string[] }>({
     loading: false,
@@ -279,7 +344,13 @@ export function PrototypeClient() {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const stage = new AvatarStage(canvas, { reducedMotion });
     const player = new SpeechPlayer({
-      onSentenceStart: () => {
+      onSentenceStart: (sentence) => {
+        for (const placed of sentence.cues ?? []) {
+          const expression = expressionOf(placed.cue);
+          if (expression !== null) {
+            setTimeout(() => stage.showEmotion(expression), cueDelayMs(sentence, placed.at));
+          }
+        }
         setStatus("speaking");
         const timing = timingRef.current;
         if (!timing.firstAudioDone && timing.releaseAt !== null) {
@@ -409,14 +480,20 @@ export function PrototypeClient() {
     void loadSettings();
   }, [loadSettings]);
 
+  /**
+   * Un tour : un message de l'enfant, ou (`text` null) le début d'une séance avec le prof.
+   * Avec un profil, le serveur garde la séance et son historique ; sans profil, test de voix.
+   */
   const sendTurn = useCallback(
-    async (text: string, image: string | null) => {
-      const trimmed = text.trim();
-      if (trimmed === "") {
+    async (text: string | null, image: string | null) => {
+      const trimmed = text?.trim() ?? "";
+      const start = text === null;
+      if ((!start && trimmed === "") || (start && profileId === null)) {
         return;
       }
-      const userMessage: Message = { role: "user", text: trimmed, image: image ?? undefined };
-      const history = [...messagesRef.current, userMessage];
+      const history: Message[] = start
+        ? messagesRef.current
+        : [...messagesRef.current, { role: "user", text: trimmed, image: image ?? undefined }];
       messagesRef.current = history;
       setMessages(history);
       setDraft("");
@@ -431,41 +508,74 @@ export function PrototypeClient() {
       abortRef.current = controller;
 
       let answer = "";
-      try {
-        await runTurn(
-          {
-            avatar,
-            messages: history.map((m) => ({ role: m.role, text: m.text })),
-            image: image ?? undefined,
-          },
-          (event) => {
-            switch (event.type) {
-              case "delta":
-                answer += event.text;
-                setStreamingText(answer);
-                break;
-              case "sentence":
-                playerRef.current?.enqueue(event.sentence);
-                break;
-              case "done":
-                setMetrics((m) => ({ ...m, server: event.metrics }));
-                break;
-              case "error":
-                setNotice(event.message);
-                break;
-              case "status":
-                break;
+      const notes: Message[] = [];
+      const onEvent = (event: TurnEvent) => {
+        switch (event.type) {
+          case "delta":
+            answer += event.text;
+            setStreamingText(answer);
+            break;
+          case "sentence":
+            playerRef.current?.enqueue(event.sentence);
+            break;
+          case "done":
+            setMetrics((m) => ({ ...m, server: event.metrics }));
+            break;
+          case "error":
+            setNotice(event.message);
+            break;
+          case "session":
+            tutorSessionRef.current = event.sessionId;
+            break;
+          case "tool":
+            notes.push({ role: "note", text: describeTool(event.name, event.event) });
+            break;
+          case "cue": {
+            const expression = expressionOf(event.cue);
+            if (expression !== null) {
+              stageRef.current?.showEmotion(expression);
             }
-          },
-          controller.signal,
-        );
+            break;
+          }
+          case "status":
+            break;
+        }
+      };
+      try {
+        if (profileId !== null) {
+          await runTutorTurn(
+            {
+              childId: profileId,
+              sessionId: tutorSessionRef.current,
+              ...(start ? { start: true } : { text: trimmed }),
+              ...(image !== null ? { image } : {}),
+            },
+            onEvent,
+            controller.signal,
+          );
+        } else {
+          await runTurn(
+            {
+              avatar,
+              messages: history.flatMap((m) => (m.role === "note" ? [] : [{ role: m.role, text: m.text }])),
+              image: image ?? undefined,
+            },
+            onEvent,
+            controller.signal,
+          );
+        }
       } catch (e) {
         if (!(e instanceof DOMException && e.name === "AbortError")) {
           setNotice(e instanceof Error ? e.message : String(e));
         }
       }
-      if (answer.trim() !== "") {
-        const withAnswer = [...messagesRef.current, { role: "assistant" as const, text: answer.trim() }];
+      const said = answer.replace(/\s+/g, " ").trim();
+      if (said !== "" || notes.length > 0) {
+        const withAnswer: Message[] = [
+          ...messagesRef.current,
+          ...(said !== "" ? [{ role: "assistant" as const, text: said }] : []),
+          ...notes,
+        ];
         messagesRef.current = withAnswer;
         setMessages(withAnswer);
       }
@@ -474,8 +584,21 @@ export function PrototypeClient() {
         setStatus((s) => (s === "thinking" ? "idle" : s));
       }
     },
-    [avatar, setStatus],
+    [avatar, profileId, setStatus],
   );
+
+  /** Nouvelle séance avec le prof : on oublie la séance en cours, le prof fait l'accueil. */
+  const startSession = useCallback(() => {
+    playerRef.current?.unlock();
+    playerRef.current?.stop();
+    tutorSessionRef.current = null;
+    messagesRef.current = [];
+    setMessages([]);
+    setSubtitle({ sentence: null, wordIndex: -1 });
+    timingRef.current.releaseAt = performance.now();
+    setMetrics({});
+    void sendTurn(null, null);
+  }, [sendTurn]);
 
   const stopListening = useCallback(async () => {
     const recorder = recorderRef.current;
@@ -732,7 +855,7 @@ export function PrototypeClient() {
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-bg text-ink">
       <header className="relative flex shrink-0 flex-wrap items-center gap-3 border-b border-black/5 px-6 py-3">
-        <h1 className="text-lg font-semibold">Mon Prof · prototype phase 1</h1>
+        <h1 className="text-lg font-semibold">Mon Prof · prototype</h1>
         <span
           className="min-w-44 rounded-full bg-surface px-3 py-1 text-center text-sm text-ink-soft shadow-sm"
           role="status"
@@ -740,8 +863,44 @@ export function PrototypeClient() {
         >
           {STATUS_LABEL[status]}
         </span>
-        <div className="ml-auto flex items-center gap-2" role="radiogroup" aria-label="Avatar du prof">
-          {(["femme", "homme"] as const).map((a) => (
+        <label className="ml-auto flex items-center gap-2 text-sm">
+          Profil
+          <select
+            className="rounded-full border border-black/10 bg-surface px-3 py-2"
+            value={profileId ?? ""}
+            onChange={(e) => {
+              const next = profiles.find((p) => p.id === e.target.value) ?? null;
+              playerRef.current?.stop();
+              abortRef.current?.abort();
+              tutorSessionRef.current = null;
+              messagesRef.current = [];
+              setMessages([]);
+              setProfileId(next?.id ?? null);
+              // L'avatar suit le profil : c'est le prof choisi avec l'enfant.
+              if (next !== null) {
+                setAvatar(next.tutorAvatar);
+              }
+            }}
+          >
+            {profiles.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.firstName} (prof : {p.tutorName})
+              </option>
+            ))}
+            <option value="">Test de voix, sans profil</option>
+          </select>
+        </label>
+        {profile !== null && (
+          <button
+            type="button"
+            onClick={startSession}
+            className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-white"
+          >
+            {messages.length === 0 ? "Commencer la séance" : "Nouvelle séance"}
+          </button>
+        )}
+        <div className="flex items-center gap-2" role="radiogroup" aria-label="Avatar du prof">
+          {(profile === null ? (["femme", "homme"] as const) : []).map((a) => (
             <button
               key={a}
               type="button"
@@ -978,10 +1137,17 @@ export function PrototypeClient() {
             <div ref={conversationRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-5">
               {messages.length === 0 && streamingText === "" && liveText === "" && (
                 <p className="text-ink-soft">
-                  Clique sur « Parle au prof » (ou maintiens-le, ou la barre d&apos;espace), ou écris un message.
+                  {profile !== null
+                    ? `Clique sur « Commencer la séance » : ${profile.tutorName} accueille ${profile.firstName}. Ou parle-lui directement.`
+                    : "Test de voix : clique sur « Parle au prof » (ou maintiens-le, ou la barre d'espace), ou écris un message."}
                 </p>
               )}
-              {messages.map((m, i) => (
+              {messages.map((m, i) =>
+                m.role === "note" ? (
+                  <p key={i} className="self-center text-xs text-ink-soft">
+                    {m.text}
+                  </p>
+                ) : (
                 <div
                   key={i}
                   className={`max-w-[85%] rounded-2xl px-4 py-2 ${
@@ -994,7 +1160,8 @@ export function PrototypeClient() {
                   )}
                   {m.text}
                 </div>
-              ))}
+                ),
+              )}
               {liveText !== "" && (
                 <div className="max-w-[85%] self-end rounded-2xl bg-primary/5 px-4 py-2 text-ink-soft">
                   {liveText}
@@ -1012,6 +1179,7 @@ export function PrototypeClient() {
                 className="absolute right-4 top-3 rounded-full bg-surface/90 px-3 py-1 text-xs text-ink-soft underline"
                 onClick={() => {
                   playerRef.current?.stop();
+                  tutorSessionRef.current = null;
                   messagesRef.current = [];
                   setMessages([]);
                   setSubtitle({ sentence: null, wordIndex: -1 });

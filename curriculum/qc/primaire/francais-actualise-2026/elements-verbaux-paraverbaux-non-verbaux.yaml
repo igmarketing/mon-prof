@@ -1,0 +1,318 @@
+# Données du programme officiel : NE PAS MODIFIER À LA MAIN sans refaire la vérification visuelle.
+# Énoncés recopiés mot pour mot. Pages : numéros de page du PDF (voir curriculum/sources.yaml).
+# Validation par le parent, année par année : a_valider → valide (seules les années « valide » servent avec les enfants).
+
+type: progression
+document: francais-actualise-2026
+legende: francais-actualise-2026
+matiere: francais
+domaine: "Éléments verbaux, paraverbaux et non verbaux"
+validation:
+  3e: valide
+  4e: valide
+notes:
+  "14": "La prononciation peut faire l’objet d’une rétroaction à l’élève, mais ne doit pas être considérée au moment de constituer le résultat au bulletin."
+elements:
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-verbaux.1
+    tableau: "Éléments verbaux"
+    numero: "1"
+    enonce: "Reconnaît et utilise les éléments verbaux qui créent des conditions propices à l’écoute et à la prise de parole"
+    page: 120
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-verbaux.1.1
+    tableau: "Éléments verbaux"
+    numero: "1.1"
+    enonce: "L’obtention de l’intérêt ou le maintien de l’attention à l’aide :"
+    page: 120
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-verbaux.1.1.1
+    tableau: "Éléments verbaux"
+    numero: "1.1.1"
+    enonce: "De mots ou d’énoncés (phatèmes) (ex. : hein, écoute, n’est-ce pas, vous savez)"
+    termes: ["mots"]
+    page: 120
+    progression:
+      3e: {statut: appropriation, competences: ["O"]}
+      4e: {statut: appropriation, competences: ["O"]}
+      5e: {statut: consolidation, competences: ["O"]}
+      6e: {statut: consolidation, competences: ["O"]}
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-verbaux.1.1.2
+    tableau: "Éléments verbaux"
+    numero: "1.1.2"
+    enonce: "De mots pour interpeller quelqu’un (apostrophe) (ex. : Madame, pouvez-vous répéter? / Louis, c’est à ton tour!)"
+    termes: ["mots"]
+    page: 120
+    progression:
+      1re: {statut: appropriation, competences: ["O"]}
+      2e: {statut: appropriation, competences: ["O"]}
+      3e: {statut: consolidation, competences: ["O"]}
+      4e: {statut: consolidation, competences: ["O"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-verbaux.2
+    tableau: "Éléments verbaux"
+    numero: "2"
+    enonce: "Reconnaît et utilise les marques grammaticales et lexicales à l’oral"
+    page: 120
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-verbaux.2.1
+    tableau: "Éléments verbaux"
+    numero: "2.1"
+    enonce: "Les liaisons"
+    page: 120
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-verbaux.2.1.1
+    tableau: "Éléments verbaux"
+    numero: "2.1.1"
+    enonce: "Les liaisons obligatoires (ex. : Quelles adorables créatures!)"
+    page: 120
+    progression:
+      1re: {statut: consolidation, competences: ["O"]}
+      2e: {statut: consolidation, competences: ["O"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-verbaux.2.1.2
+    tableau: "Éléments verbaux"
+    numero: "2.1.2"
+    enonce: "Les liaisons interdites (ex. : Les haricots étaient trop cuits.)"
+    page: 120
+    progression:
+      1re: {statut: consolidation, competences: ["O"]}
+      2e: {statut: consolidation, competences: ["O"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-verbaux.2.2
+    tableau: "Éléments verbaux"
+    numero: "2.2"
+    enonce: "Les variations audibles du genre et du nombre (désinences) (ex. : chant- + -ons → chantons, *un → une erreur, *chevals → chevaux)"
+    termes: ["genre", "nombre"]
+    page: 120
+    progression:
+      1re: {statut: appropriation, competences: ["O"]}
+      2e: {statut: appropriation, competences: ["O"]}
+      3e: {statut: consolidation, competences: ["O"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-verbaux.2.3
+    tableau: "Éléments verbaux"
+    numero: "2.3"
+    enonce: "L’emploi de l’auxiliaire approprié (ex. : je suis resté, je suis allé, tu es tombé)"
+    termes: ["auxiliaire", "suis", "es"]
+    page: 121
+    progression:
+      1re: {statut: appropriation, competences: ["O"]}
+      2e: {statut: consolidation, competences: ["O"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-verbaux.2.4
+    tableau: "Éléments verbaux"
+    numero: "2.4"
+    enonce: "Les participes passés des verbes fréquents (ex. : entendu, répondu)"
+    termes: ["participes passés", "verbes"]
+    page: 121
+    progression:
+      3e: {statut: appropriation, competences: ["O"]}
+      4e: {statut: consolidation, competences: ["O"]}
+      5e: {statut: consolidation, competences: ["O"]}
+      6e: {statut: consolidation, competences: ["O"]}
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-verbaux.3
+    tableau: "Éléments verbaux"
+    numero: "3"
+    enonce: "Reconnaît et utilise, le cas échéant, les marques syntaxiques qui indiquent des spécificités liées au discours"
+    page: 121
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-verbaux.3.1
+    tableau: "Éléments verbaux"
+    numero: "3.1"
+    enonce: "Le mot-énoncé, qui remplace une phrase complète (ex. : oui, non, si, soit)"
+    page: 121
+    progression:
+      1re: {statut: consolidation, competences: ["O"]}
+      2e: {statut: consolidation, competences: ["O"]}
+      3e: {statut: consolidation, competences: ["O"]}
+      4e: {statut: consolidation, competences: ["O"]}
+      5e: {statut: consolidation, competences: ["O"]}
+      6e: {statut: consolidation, competences: ["O"]}
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-verbaux.3.2
+    tableau: "Éléments verbaux"
+    numero: "3.2"
+    enonce: "Un mot ou une expression qui équivaut à une ponctuation à l’oral (appui du discours) (ex. : bon, donc, voilà, OK)"
+    termes: ["mot", "expression"]
+    page: 121
+    progression:
+      3e: {statut: appropriation, competences: ["O"]}
+      4e: {statut: appropriation, competences: ["O"]}
+      5e: {statut: consolidation, competences: ["O"]}
+      6e: {statut: consolidation, competences: ["O"]}
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-paraverbaux.1
+    tableau: "Éléments paraverbaux"
+    numero: "1"
+    enonce: "Reconnaît le rôle des éléments paraverbaux à l’écoute et les utilise pour soutenir sa prise de parole"
+    page: 121
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-paraverbaux.1.1
+    tableau: "Éléments paraverbaux"
+    numero: "1.1"
+    enonce: "La prononciation (ex. : draitte et droite, moé et moi)"
+    notes: ["14"]
+    page: 121
+    progression:
+      1re: {statut: appropriation, competences: ["O"]}
+      2e: {statut: appropriation, competences: ["O"]}
+      3e: {statut: appropriation, competences: ["O"]}
+      4e: {statut: appropriation, competences: ["O"]}
+      5e: {statut: appropriation, competences: ["O"]}
+      6e: {statut: appropriation, competences: ["O"]}
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-paraverbaux.1.2
+    tableau: "Éléments paraverbaux"
+    numero: "1.2"
+    enonce: "Le volume"
+    page: 121
+    progression:
+      1re: {statut: consolidation, competences: ["O"]}
+      2e: {statut: consolidation, competences: ["O"]}
+      3e: {statut: consolidation, competences: ["O"]}
+      4e: {statut: consolidation, competences: ["O"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-paraverbaux.1.3
+    tableau: "Éléments paraverbaux"
+    numero: "1.3"
+    enonce: "Le débit"
+    page: 121
+    progression:
+      1re: {statut: appropriation, competences: ["O"]}
+      2e: {statut: appropriation, competences: ["O"]}
+      3e: {statut: consolidation, competences: ["O"]}
+      4e: {statut: consolidation, competences: ["O"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-paraverbaux.1.4
+    tableau: "Éléments paraverbaux"
+    numero: "1.4"
+    enonce: "L’intonation"
+    page: 121
+    progression:
+      2e: {statut: appropriation, competences: ["O"]}
+      3e: {statut: appropriation, competences: ["O"]}
+      4e: {statut: appropriation, competences: ["O"]}
+      5e: {statut: consolidation, competences: ["O"]}
+      6e: {statut: consolidation, competences: ["O"]}
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-paraverbaux.1.5
+    tableau: "Éléments paraverbaux"
+    numero: "1.5"
+    enonce: "Différents types de pauses : respiratoire (pour reprendre son souffle), grammaticale (pour indiquer la fin d’une intervention ou délimiter des groupes de mots ou des idées) et d’hésitation (silencieuse ou sonore)"
+    page: 121
+    progression:
+      3e: {statut: appropriation, competences: ["O"]}
+      4e: {statut: appropriation, competences: ["O"]}
+      5e: {statut: consolidation, competences: ["O"]}
+      6e: {statut: consolidation, competences: ["O"]}
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-non-verbaux.1
+    tableau: "Éléments non verbaux"
+    numero: "1"
+    enonce: "Reconnaît, utilise et adapte les éléments non verbaux qui créent des conditions propices à l’écoute et à la prise de parole"
+    page: 122
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-non-verbaux.1.1
+    tableau: "Éléments non verbaux"
+    numero: "1.1"
+    enonce: "Le regard"
+    page: 122
+    progression:
+      1re: {statut: consolidation, competences: ["O"]}
+      2e: {statut: consolidation, competences: ["O"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-non-verbaux.1.2
+    tableau: "Éléments non verbaux"
+    numero: "1.2"
+    enonce: "La posture"
+    page: 122
+    progression:
+      1re: {statut: consolidation, competences: ["O"]}
+      2e: {statut: consolidation, competences: ["O"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-non-verbaux.1.3
+    tableau: "Éléments non verbaux"
+    numero: "1.3"
+    enonce: "Les mimiques, le sourire"
+    page: 122
+    progression:
+      1re: {statut: appropriation, competences: ["O"]}
+      2e: {statut: consolidation, competences: ["O"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-non-verbaux.1.4
+    tableau: "Éléments non verbaux"
+    numero: "1.4"
+    enonce: "Les conduites sociales adéquates et les gestes d’ouverture, d’appui ou d’encouragement (ex. : applaudissements, signes de tête)"
+    page: 122
+    progression:
+      1re: {statut: appropriation, competences: ["O"]}
+      2e: {statut: consolidation, competences: ["O"]}
+      3e: {statut: consolidation, competences: ["O"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-non-verbaux.2
+    tableau: "Éléments non verbaux"
+    numero: "2"
+    enonce: "Reconnaît et corrige les obstacles non verbaux à la communication"
+    page: 122
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-non-verbaux.2.1
+    tableau: "Éléments non verbaux"
+    numero: "2.1"
+    enonce: "Les perturbations physiques (ex. : main devant la bouche, dos tourné, capuchon devant les yeux)"
+    page: 122
+    progression:
+      1re: {statut: appropriation, competences: ["O"]}
+      2e: {statut: consolidation, competences: ["O"]}
+      3e: {statut: consolidation, competences: ["O"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-non-verbaux.3
+    tableau: "Éléments non verbaux"
+    numero: "3"
+    enonce: "Reconnaît et utilise le matériel qui soutient l’écoute et la prise de parole"
+    page: 122
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-non-verbaux.3.1
+    tableau: "Éléments non verbaux"
+    numero: "3.1"
+    enonce: "À l’aide de divers objets (ex. : image, illustration, jouet, livre)"
+    page: 122
+    progression:
+      1re: {statut: appropriation, competences: ["O"]}
+      2e: {statut: consolidation, competences: ["O"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-non-verbaux.3.2
+    tableau: "Éléments non verbaux"
+    numero: "3.2"
+    enonce: "À l’aide d’un soutien à la communication (ex. : affiche, maquette, chanson, diaporama, extrait vidéo)"
+    page: 122
+    progression:
+      2e: {statut: appropriation, competences: ["O"]}
+      3e: {statut: appropriation, competences: ["O"]}
+      4e: {statut: consolidation, competences: ["O"]}
+      5e: {statut: consolidation, competences: ["O"]}
+      6e: {statut: consolidation, competences: ["O"]}
+  - id: fr.elements-verbaux-paraverbaux-non-verbaux.elements-non-verbaux.3.3
+    tableau: "Éléments non verbaux"
+    numero: "3.3"
+    enonce: "En portant attention aux caractéristiques du soutien choisi (ex. : lisibilité, maniabilité, pertinence)"
+    page: 122
+    progression:
+      4e: {statut: appropriation, competences: ["O"]}
+      5e: {statut: consolidation, competences: ["O"]}
+      6e: {statut: consolidation, competences: ["O"]}

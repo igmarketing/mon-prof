@@ -39,6 +39,8 @@ En développement, [`docker/docker-compose.dev.yml`](../docker/docker-compose.de
 | `POSTGRES_PASSWORD` | postgres, web | Mot de passe de la base (lettres et chiffres seulement : il entre dans `DATABASE_URL`) |
 | `DATABASE_URL` | web | Connexion PostgreSQL (construite par le compose à partir de `POSTGRES_PASSWORD`) |
 | `DB_MIGRATIONS_DIR` | web | Facultatif ; par défaut `packages/db/drizzle` |
+| `CURRICULUM_DIR` | web | Facultatif ; par défaut `curriculum/` à la racine du dépôt |
+| `TUTOR_CONSIGNES_DIR` | web | Facultatif ; par défaut `packages/tutor/consignes` |
 | `APP_URL` | web | URL publique de l'app |
 | `APP_DATA_DIR` | web | Dossier du volume `app-data` |
 | `AZURE_SPEECH_KEY` | web | Clé Azure Speech (palier F0) |

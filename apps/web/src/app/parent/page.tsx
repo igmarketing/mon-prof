@@ -6,6 +6,7 @@ import { Button, ButtonLink, Card, Loading, PageShell } from "@/components/ui";
 import { requireParent } from "@/server/auth/current";
 import { listChildren } from "@/server/children/repository";
 import { getDb } from "@/server/db";
+import { unseenAlertCounts } from "@/server/tutor/repository";
 
 export const metadata: Metadata = { title: "Espace parent · Mon Prof" };
 
@@ -30,7 +31,8 @@ async function ParentHome({ searchParams }: Pick<PageProps<"/parent">, "searchPa
   const params = await searchParams;
   const noticeKey = [params.profil, params.motdepasse].find((v) => typeof v === "string");
   const notice = typeof noticeKey === "string" ? NOTICES[noticeKey] : undefined;
-  const cards = await listChildren(getDb());
+  const db = getDb();
+  const [cards, alertCounts] = await Promise.all([listChildren(db), unseenAlertCounts(db)]);
 
   return (
     <div className="space-y-6">
@@ -55,9 +57,19 @@ async function ParentHome({ searchParams }: Pick<PageProps<"/parent">, "searchPa
                     {card.hasPin ? " · NIP" : ""}
                   </span>
                 </span>
-                <Link href={`/parent/enfants/${card.id}`} className="text-primary underline">
-                  Modifier
-                </Link>
+                <span className="flex items-center gap-4">
+                  <Link href={`/parent/enfants/${card.id}/suivi`} className="text-primary underline">
+                    Suivi
+                    {(alertCounts.get(card.id) ?? 0) > 0 && (
+                      <span className="ml-2 rounded-full bg-almost/20 px-2 text-sm text-ink no-underline">
+                        {alertCounts.get(card.id)} alerte{(alertCounts.get(card.id) ?? 0) > 1 ? "s" : ""}
+                      </span>
+                    )}
+                  </Link>
+                  <Link href={`/parent/enfants/${card.id}`} className="text-primary underline">
+                    Modifier
+                  </Link>
+                </span>
               </li>
             ))}
           </ul>
@@ -87,9 +99,9 @@ async function ParentHome({ searchParams }: Pick<PageProps<"/parent">, "searchPa
           </li>
           <li>
             <Link href="/proto" className="text-primary underline">
-              Prototype de la phase 1
+              Prototype : parler avec le prof
             </Link>{" "}
-            <span className="text-ink-soft">: voix, avatar et micro (réglages de la voix)</span>
+            <span className="text-ink-soft">: avec un profil d&apos;enfant, ou test de la voix, de l&apos;avatar et du micro</span>
           </li>
         </ul>
       </Card>

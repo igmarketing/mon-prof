@@ -29,3 +29,21 @@ export function migrationsDir(): string {
 export function chatgptDir(): string {
   return path.join(dataDir(), "chatgpt");
 }
+
+/** Données du programme (`curriculum/` à la racine du dépôt) ; `CURRICULUM_DIR` permet de le changer. */
+export function curriculumDir(): string {
+  const fromEnv = process.env.CURRICULUM_DIR;
+  if (fromEnv !== undefined && fromEnv.trim() !== "") {
+    return path.resolve(fromEnv);
+  }
+  return path.resolve(process.cwd(), "..", "..", "curriculum");
+}
+
+/** Consignes du prof (`packages/tutor/consignes`) ; `TUTOR_CONSIGNES_DIR` permet de le changer. */
+export function tutorConsignesDir(): string {
+  const fromEnv = process.env.TUTOR_CONSIGNES_DIR;
+  if (fromEnv !== undefined && fromEnv.trim() !== "") {
+    return path.resolve(fromEnv);
+  }
+  return path.resolve(process.cwd(), "..", "..", "packages", "tutor", "consignes");
+}

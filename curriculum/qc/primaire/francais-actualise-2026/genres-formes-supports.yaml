@@ -1,0 +1,1805 @@
+# Données du programme officiel : NE PAS MODIFIER À LA MAIN sans refaire la vérification visuelle.
+# Énoncés recopiés mot pour mot. Pages : numéros de page du PDF (voir curriculum/sources.yaml).
+# Validation par le parent, année par année : a_valider → valide (seules les années « valide » servent avec les enfants).
+
+type: progression
+document: francais-actualise-2026
+legende: francais-actualise-2026
+matiere: francais
+domaine: "Genres, formes et supports"
+validation:
+  3e: valide
+  4e: valide
+elements:
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1"
+    enonce: "Reconnaît et utilise certaines caractéristiques liées aux genres à dominante narrative"
+    page: 61
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.1
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.1"
+    enonce: "Les caractéristiques d’un ou plusieurs personnages"
+    termes: ["personnages"]
+    page: 61
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.1.1
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.1.1"
+    enonce: "Leur nombre (unique, duo, groupe)"
+    page: 61
+    progression:
+      1re: {statut: consolidation, competences: ["O", "L", "É"]}
+      2e: {statut: consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.1.2
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.1.2"
+    enonce: "Leurs caractéristiques identitaires (ex. : nom, âge)"
+    page: 61
+    progression:
+      1re: {statut: consolidation, competences: ["O", "L", "É"]}
+      2e: {statut: consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.1.3
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.1.3"
+    enonce: "Leur importance (principaux, secondaires)"
+    termes: ["principaux", "secondaires"]
+    page: 61
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L"]}
+      2e: {statut: appropriation, competences: ["O", "L"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.1.4
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.1.4"
+    enonce: "Leurs caractéristiques physiques (nommées explicitement ou présentées implicitement) et l’évolution de ces dernières, s’il y a lieu"
+    termes: ["caractéristiques physiques"]
+    page: 61
+    progression:
+      1re: {statut: consolidation, competences: ["O", "L", "É"]}
+      2e: {statut: consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.1.5
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.1.5"
+    enonce: "Leurs traits de caractère (nommés explicitement ou présentés implicitement) et l’évolution de ces derniers, s’il y a lieu"
+    termes: ["traits de caractère"]
+    page: 61
+    progression:
+      1re: {statut: consolidation, competences: ["O", "L", "É"]}
+      2e: {statut: consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.1.6
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.1.6"
+    enonce: "Leurs actions (nommées explicitement ou présentées implicitement)"
+    page: 61
+    progression:
+      1re: {statut: consolidation, competences: ["O", "L", "É"]}
+      2e: {statut: consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.1.7
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.1.7"
+    enonce: "Les relations qu’ils entretiennent (nommées explicitement ou présentées implicitement) (ex. : amicale, amoureuse, familiale, d’autorité, conflictuelle)"
+    termes: ["relations"]
+    page: 61
+    progression:
+      1re: {statut: consolidation, competences: ["O", "L"]}
+      2e: {statut: consolidation, competences: ["O", "L"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.1.8
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.1.8"
+    enonce: "Leurs sentiments ou leurs émotions (nommées explicitement ou présentées implicitement) et leur évolution, s’il y a lieu"
+    termes: ["sentiments", "émotions"]
+    page: 61
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L"]}
+      2e: {statut: appropriation, competences: ["O", "L"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.1.9
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.1.9"
+    enonce: "La présence ou l’absence de certains stéréotypes dans la façon de les présenter (ex. : le méchant loup)"
+    page: 62
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: appropriation, competences: ["O", "L"]}
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.2
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.2"
+    enonce: "L’intrigue et le ou les thèmes"
+    termes: ["intrigue", "thèmes"]
+    page: 62
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.2.1
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.2.1"
+    enonce: "Le récit s’inscrit sur un continuum allant du réalisme à la fantaisie"
+    termes: ["récit"]
+    page: 62
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L", "É"]}
+      2e: {statut: consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.2.2
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.2.2"
+    enonce: "Le récit peut se dérouler :"
+    termes: ["récit"]
+    page: 62
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.2.2.1
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.2.2.1"
+    enonce: "Selon un ordre chronologique"
+    page: 62
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L"]}
+      2e: {statut: appropriation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.2.2.2
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.2.2.2"
+    enonce: "Selon un ordre non chronologique"
+    page: 62
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: appropriation, competences: ["O", "L"]}
+      5e: {statut: appropriation, competences: ["O", "L"]}
+      6e: {statut: appropriation, competences: ["O", "L"]}
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.2.3
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.2.3"
+    enonce: "Le récit peut être structuré de différentes façons, dont de manière linéaire, répétitive, cumulative, enchâssée, en parallèle ou alternée"
+    termes: ["récit"]
+    page: 62
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.2.3.1
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.2.3.1"
+    enonce: "Le récit peut se dérouler en trois temps (un début, un milieu et une fin)"
+    termes: ["récit", "début", "milieu", "fin"]
+    page: 62
+    progression:
+      1re: {statut: consolidation, competences: ["O", "L"]}
+      2e: {statut: appropriation_et_consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.2.3.2
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.2.3.2"
+    enonce: "Le récit peut se dérouler selon le schéma narratif (en cinq temps) : une situation initiale, un élément déclencheur, une ou des péripéties, un dénouement et une situation finale"
+    termes: ["récit", "situation initiale", "élément déclencheur", "péripéties", "dénouement", "situation finale"]
+    page: 62
+    progression:
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.2.4
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.2.4"
+    enonce: "L’intrigue peut reposer sur un seul ou plusieurs nœuds"
+    termes: ["intrigue"]
+    page: 62
+    progression:
+      1re: {statut: consolidation, competences: ["O", "L"]}
+      2e: {statut: consolidation, competences: ["O", "L"]}
+      3e: {statut: appropriation_et_consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.2.5
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.2.5"
+    enonce: "L’intrigue peut s’achever de différentes façons, dont par une fin fermée ou ouverte, une boucle, une chute ou un revirement de situation"
+    termes: ["intrigue"]
+    page: 62
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: appropriation, competences: ["O", "L"]}
+      5e: {statut: appropriation, competences: ["O", "L"]}
+      6e: {statut: appropriation, competences: ["O", "L"]}
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.2.6
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.2.6"
+    enonce: "Un discours ou un texte porte sur un ou plusieurs thèmes (ex. : amour, amitié, courage, persévérance)"
+    termes: ["thèmes"]
+    page: 62
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: appropriation, competences: ["O", "L"]}
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.2.7
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.2.7"
+    enonce: "Les thèmes abordés dans un discours ou un texte n’ont pas tous la même importance"
+    termes: ["thèmes"]
+    page: 62
+    progression:
+      5e: {statut: consolidation, competences: ["O", "L"]}
+      6e: {statut: consolidation, competences: ["O", "L"]}
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.3
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.3"
+    enonce: "Les éléments du cadre"
+    page: 62
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.3.1
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.3.1"
+    enonce: "Le cadre (nommé explicitement ou présenté implicitement) représente l’environnement dans lequel se déroule l’action : le lieu, l’époque et le temps"
+    page: 62
+    progression:
+      1re: {statut: consolidation, competences: ["O", "L", "É"]}
+      2e: {statut: consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.3.2
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.3.2"
+    enonce: "Le ou les lieux dans lesquels se déroule l’action (nommés explicitement ou présentés implicitement) peuvent être génériques (ex. : une forêt) ou spécifiques (ex. : le parc des Laurentides)"
+    page: 63
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L"]}
+      2e: {statut: appropriation, competences: ["O", "L"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.3.3
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.3.3"
+    enonce: "Le ou les lieux dans lesquels se déroule l’action (nommés explicitement ou présentés implicitement) peuvent être réels (ex. : la ville de Québec) ou fictifs (ex. : le château de Poudlard)"
+    page: 63
+    progression:
+      1re: {statut: consolidation, competences: ["O", "L"]}
+      2e: {statut: consolidation, competences: ["O", "L"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.3.4
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.3.4"
+    enonce: "Le temps (nommé explicitement ou présenté implicitement) peut être abordé de manière naturelle (ex. : jour/nuit, saisons) ou culturelle (ex. : jour de la semaine, mois, fêtes)"
+    page: 63
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L"]}
+      2e: {statut: appropriation, competences: ["O", "L"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.3.5
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.3.5"
+    enonce: "L’autrice ou l’auteur ou l’illustratrice ou l’illustrateur utilise différents procédés pour marquer le passage du temps dans un texte"
+    termes: ["autrice", "auteur", "illustratrice", "illustrateur"]
+    page: 63
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: appropriation, competences: ["O", "L"]}
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.3.6
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.3.6"
+    enonce: "L’action peut se dérouler dans des conditions particulières (ex. : guerre, pauvreté, tremblement de terre, ouragan)"
+    page: 63
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: appropriation, competences: ["O", "L"]}
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.4
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.4"
+    enonce: "La tonalité"
+    page: 63
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.4.1
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.4.1"
+    enonce: "Le ton (ex. : humoristique, dramatique, neutre) auquel a recours l’énonciatrice ou l’énonciateur"
+    termes: ["ton"]
+    page: 63
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: appropriation, competences: ["O", "L"]}
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: appropriation, competences: ["O", "L", "É"]}
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.5
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.5"
+    enonce: "Les valeurs"
+    page: 63
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.5.1
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.5.1"
+    enonce: "Les valeurs mises en scène dans le discours ou le texte (ex. : l’amitié, la persévérance)"
+    page: 63
+    progression:
+      5e: {statut: appropriation, competences: ["O", "L"]}
+      6e: {statut: appropriation, competences: ["O", "L"]}
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.6
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.6"
+    enonce: "La narration"
+    page: 63
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.6.1
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.6.1"
+    enonce: "La narration s’effectue au passé, au présent ou au futur"
+    termes: ["passé", "présent", "futur"]
+    page: 63
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L"]}
+      2e: {statut: appropriation, competences: ["O", "L"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.6.2
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.6.2"
+    enonce: "La narration se réalise à la 1re ou à la 3e personne"
+    termes: ["personne"]
+    page: 63
+    progression:
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.genres-formes-supports.genres-a-dominante-narrative.1.6.3
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante narrative"
+    numero: "1.6.3"
+    enonce: "Le point de vue adopté est neutre ou subjectif"
+    page: 63
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: appropriation, competences: ["O", "L"]}
+      5e: {statut: appropriation, competences: ["O", "L"]}
+      6e: {statut: appropriation, competences: ["O", "L"]}
+  - id: fr.genres-formes-supports.genres-a-dominante-descriptive.1
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante descriptive"
+    numero: "1"
+    enonce: "Reconnaît et utilise certaines caractéristiques liées aux genres à dominante descriptive"
+    page: 64
+  - id: fr.genres-formes-supports.genres-a-dominante-descriptive.1.1
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante descriptive"
+    numero: "1.1"
+    enonce: "La présence possible d’éléments visuels, dont des cartes géographiques, des graphiques, des photographies, des schémas ou des tableaux"
+    termes: ["cartes géographiques", "graphiques", "photographies", "schémas", "tableaux"]
+    page: 64
+    progression:
+      1re: {statut: consolidation, competences: ["O", "L"]}
+      2e: {statut: consolidation, competences: ["O", "L"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.genres-a-dominante-descriptive.1.2
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante descriptive"
+    numero: "1.2"
+    enonce: "L’organisation des idées selon un ordre chronologique, séquentiel ou logique (un thème et ses aspects)"
+    page: 64
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L", "É"]}
+      2e: {statut: appropriation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.genres-a-dominante-descriptive.1.3
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante descriptive"
+    numero: "1.3"
+    enonce: "L’utilisation d’énumérations"
+    termes: ["énumérations"]
+    page: 64
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.genres-a-dominante-descriptive.1.4
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante descriptive"
+    numero: "1.4"
+    enonce: "L’utilisation d’une diversité de compléments du nom pour préciser les idées"
+    termes: ["compléments du nom"]
+    page: 64
+    progression:
+      2e: {statut: appropriation, competences: ["O", "L", "É"]}
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.genres-formes-supports.genres-a-dominante-descriptive.1.5
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante descriptive"
+    numero: "1.5"
+    enonce: "L’utilisation de comparaisons"
+    termes: ["comparaisons"]
+    page: 64
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: appropriation, competences: ["O", "L", "É"]}
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.genres-formes-supports.genres-a-dominante-explicative.1
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante explicative"
+    numero: "1"
+    enonce: "Reconnaît et utilise certaines caractéristiques liées au contenu des genres à dominante explicative"
+    page: 65
+  - id: fr.genres-formes-supports.genres-a-dominante-explicative.1.1
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante explicative"
+    numero: "1.1"
+    enonce: "La présence possible d’éléments visuels, dont des cartes géographiques, des graphiques, des photographies, des schémas ou des tableaux"
+    termes: ["cartes géographiques", "graphiques", "photographies", "schémas", "tableaux"]
+    page: 65
+    progression:
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.genres-a-dominante-explicative.1.2
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante explicative"
+    numero: "1.2"
+    enonce: "L’organisation des idées selon un ordre séquentiel ou logique (cause-conséquence, problème-solution)"
+    page: 65
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.genres-formes-supports.genres-a-dominante-explicative.1.3
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante explicative"
+    numero: "1.3"
+    enonce: "L’utilisation de marqueurs de relation indiquant des liens de cause, de conséquence"
+    page: 65
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.genres-formes-supports.genres-a-dominante-explicative.1.4
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante explicative"
+    numero: "1.4"
+    enonce: "L’utilisation d’exemples, de reformulations et d’analogies"
+    termes: ["exemples"]
+    page: 65
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: appropriation, competences: ["O", "L"]}
+      5e: {statut: appropriation_et_consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: appropriation_et_consolidation, competences: ["O", "L", "É"]}
+  - id: fr.genres-formes-supports.genres-a-dominante-justificative.1
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante justificative"
+    numero: "1"
+    enonce: "Reconnaît et utilise certaines caractéristiques liées au contenu des genres à dominante justificative"
+    page: 66
+  - id: fr.genres-formes-supports.genres-a-dominante-justificative.1.1
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante justificative"
+    numero: "1.1"
+    enonce: "L’utilisation de marqueurs de relation indiquant des liens de cause, de conséquence, de comparaison ou d’opposition"
+    page: 66
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.genres-formes-supports.genres-a-dominante-justificative.1.2
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante justificative"
+    numero: "1.2"
+    enonce: "L’utilisation d’exemples, de comparaisons, de citations et de définitions"
+    termes: ["exemples", "comparaisons", "définitions"]
+    page: 66
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.genres-formes-supports.genres-a-dominante-justificative.1.3
+    sous_domaine: "Genres"
+    tableau: "Genres à dominante justificative"
+    numero: "1.3"
+    enonce: "L’utilisation de verbes semi-auxiliaires pour indiquer le point de vue de l’énonciatrice ou de l’énonciateur (ex. : devoir, pouvoir, savoir et vouloir)"
+    termes: ["verbes", "semi-auxiliaires"]
+    page: 66
+    progression:
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.genres-formes-supports.album.1
+    sous_domaine: "Formes"
+    tableau: "Album"
+    numero: "1"
+    enonce: "Se représente l’album comme une forme dans laquelle :"
+    termes: ["album"]
+    page: 68
+  - id: fr.genres-formes-supports.album.1.1
+    sous_domaine: "Formes"
+    tableau: "Album"
+    numero: "1.1"
+    enonce: "Le texte et les illustrations s’articulent"
+    termes: ["illustrations"]
+    page: 68
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: consolidation, competences: ["L"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.album.1.2
+    sous_domaine: "Formes"
+    tableau: "Album"
+    numero: "1.2"
+    enonce: "Un récit peut être raconté à l’aide d’un texte généralement court"
+    termes: ["récit"]
+    page: 68
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: consolidation, competences: ["L"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.album.1.3
+    sous_domaine: "Formes"
+    tableau: "Album"
+    numero: "1.3"
+    enonce: "Des informations peuvent être fournies"
+    page: 68
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: consolidation, competences: ["L"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.album.2
+    sous_domaine: "Formes"
+    tableau: "Album"
+    numero: "2"
+    enonce: "Reconnaît et utilise des caractéristiques propres à cette forme"
+    page: 68
+  - id: fr.genres-formes-supports.album.2.1
+    sous_domaine: "Formes"
+    tableau: "Album"
+    numero: "2.1"
+    enonce: "Différents moyens sont utilisés pour mettre en page le texte et la ou les illustrations (dissociation, association, compartimentage et conjonction)"
+    termes: ["illustrations"]
+    page: 68
+    progression:
+      3e: {statut: consolidation, competences: ["L"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.album.2.2
+    sous_domaine: "Formes"
+    tableau: "Album"
+    numero: "2.2"
+    enonce: "Le type de mise en page peut varier ou pas dans un même texte"
+    termes: ["mise en page"]
+    page: 68
+    progression:
+      3e: {statut: consolidation, competences: ["L"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.album.2.3
+    sous_domaine: "Formes"
+    tableau: "Album"
+    numero: "2.3"
+    enonce: "Le texte et les illustrations peuvent entretenir différents rapports"
+    termes: ["illustrations"]
+    page: 68
+  - id: fr.genres-formes-supports.album.2.3.1
+    sous_domaine: "Formes"
+    tableau: "Album"
+    numero: "2.3.1"
+    enonce: "Un rapport de redondance"
+    page: 68
+    progression:
+      1re: {statut: consolidation, competences: ["L"]}
+      2e: {statut: consolidation, competences: ["L"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.album.2.3.2
+    sous_domaine: "Formes"
+    tableau: "Album"
+    numero: "2.3.2"
+    enonce: "Un rapport de collaboration"
+    page: 68
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: appropriation, competences: ["L"]}
+      3e: {statut: consolidation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.album.2.3.3
+    sous_domaine: "Formes"
+    tableau: "Album"
+    numero: "2.3.3"
+    enonce: "Un rapport de divergence"
+    page: 68
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: appropriation, competences: ["L"]}
+      3e: {statut: consolidation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.album.3
+    sous_domaine: "Formes"
+    tableau: "Album"
+    numero: "3"
+    enonce: "Reconnaît et utilise des caractéristiques artistiques propres aux illustrations"
+    termes: ["illustrations"]
+    page: 68
+  - id: fr.genres-formes-supports.album.3.1
+    sous_domaine: "Formes"
+    tableau: "Album"
+    numero: "3.1"
+    enonce: "Le continuum dans lequel s’inscrit l’illustration, allant d’épurée (comportant peu d’éléments) à foisonnante (comportant de nombreux éléments)"
+    termes: ["illustration"]
+    page: 68
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: appropriation, competences: ["L"]}
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: appropriation, competences: ["L"]}
+      5e: {statut: appropriation, competences: ["L"]}
+      6e: {statut: appropriation, competences: ["L"]}
+  - id: fr.genres-formes-supports.album.3.2
+    sous_domaine: "Formes"
+    tableau: "Album"
+    numero: "3.2"
+    enonce: "Le ou les procédés artistiques utilisés (ex. : dessin, peinture, collage, gravure, photo, crayon-feutre, fusain, pastel, peinture à l’huile, acrylique, gouache)"
+    page: 68
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: appropriation, competences: ["L"]}
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: appropriation, competences: ["L"]}
+      5e: {statut: appropriation, competences: ["L"]}
+      6e: {statut: appropriation, competences: ["L"]}
+  - id: fr.genres-formes-supports.album.3.3
+    sous_domaine: "Formes"
+    tableau: "Album"
+    numero: "3.3"
+    enonce: "Les effets produits par le choix des couleurs (ex. : claires, foncées, chaudes, froides), des textures (ex. : contrastes lisse/rugueux, dur/mou, lourd/léger, transparent/opaque) ou des motifs"
+    page: 69
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: appropriation, competences: ["L"]}
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: appropriation, competences: ["L"]}
+      5e: {statut: appropriation, competences: ["L"]}
+      6e: {statut: appropriation, competences: ["L"]}
+  - id: fr.genres-formes-supports.album.3.4
+    sous_domaine: "Formes"
+    tableau: "Album"
+    numero: "3.4"
+    enonce: "L’absence (fond perdu) ou la présence d’un cadre et les effets créés à partir de ce dernier (ex. : bordure et forme du cadre, entrée et sortie de cadre)"
+    page: 69
+    progression:
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: appropriation, competences: ["L"]}
+      5e: {statut: appropriation, competences: ["L"]}
+      6e: {statut: appropriation, competences: ["L"]}
+  - id: fr.genres-formes-supports.album.3.5
+    sous_domaine: "Formes"
+    tableau: "Album"
+    numero: "3.5"
+    enonce: "Les différents angles utilisés pour varier la perspective (ex. : normal, en plongée, en contre-plongée, en visée subjective et en cadrage penché)"
+    page: 69
+    progression:
+      5e: {statut: appropriation, competences: ["L"]}
+      6e: {statut: appropriation, competences: ["L"]}
+  - id: fr.genres-formes-supports.album.3.6
+    sous_domaine: "Formes"
+    tableau: "Album"
+    numero: "3.6"
+    enonce: "Les différents plans utilisés pour varier la représentation du sujet (ex. : général, d’ensemble, moyen, américain, rapproché, gros ou très gros)"
+    page: 69
+    progression:
+      5e: {statut: appropriation, competences: ["L"]}
+      6e: {statut: appropriation, competences: ["L"]}
+  - id: fr.genres-formes-supports.album.3.7
+    sous_domaine: "Formes"
+    tableau: "Album"
+    numero: "3.7"
+    enonce: "Les repères culturels auxquels font référence certaines illustrations (ex. : tableau connu, lieu emblématique, personnalité)"
+    termes: ["illustrations"]
+    page: 69
+    progression:
+      5e: {statut: appropriation, competences: ["L"]}
+      6e: {statut: appropriation, competences: ["L"]}
+  - id: fr.genres-formes-supports.bande-dessinee.1
+    sous_domaine: "Formes"
+    tableau: "Bande dessinée"
+    numero: "1"
+    enonce: "Se représente la bande dessinée comme une forme dans laquelle :"
+    termes: ["bande dessinée"]
+    page: 69
+  - id: fr.genres-formes-supports.bande-dessinee.1.1
+    sous_domaine: "Formes"
+    tableau: "Bande dessinée"
+    numero: "1.1"
+    enonce: "Le texte est principalement présenté sous forme de dialogues"
+    termes: ["dialogues"]
+    page: 69
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: consolidation, competences: ["L"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.bande-dessinee.1.2
+    sous_domaine: "Formes"
+    tableau: "Bande dessinée"
+    numero: "1.2"
+    enonce: "Le texte est intégré dans une succession d’illustrations juxtaposées généralement à l’horizontale"
+    termes: ["illustrations"]
+    page: 69
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: consolidation, competences: ["L"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.bande-dessinee.1.3
+    sous_domaine: "Formes"
+    tableau: "Bande dessinée"
+    numero: "1.3"
+    enonce: "Un récit est, le plus souvent, raconté"
+    termes: ["récit"]
+    page: 69
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: consolidation, competences: ["L"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.bande-dessinee.2
+    sous_domaine: "Formes"
+    tableau: "Bande dessinée"
+    numero: "2"
+    enonce: "Reconnaît et utilise des caractéristiques propres à cette forme"
+    page: 70
+  - id: fr.genres-formes-supports.bande-dessinee.2.1
+    sous_domaine: "Formes"
+    tableau: "Bande dessinée"
+    numero: "2.1"
+    enonce: "Une bande dessinée se lit de gauche à droite et de haut en bas"
+    termes: ["bande dessinée"]
+    page: 70
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: consolidation, competences: ["L"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.bande-dessinee.2.2
+    sous_domaine: "Formes"
+    tableau: "Bande dessinée"
+    numero: "2.2"
+    enonce: "Une bande dessinée est généralement divisée en planches (pages) qui sont elles-mêmes divisées en bandes composées de cases (aussi appelées « vignettes »)"
+    termes: ["bande dessinée", "cases"]
+    page: 70
+    progression:
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.bande-dessinee.2.3
+    sous_domaine: "Formes"
+    tableau: "Bande dessinée"
+    numero: "2.3"
+    enonce: "Une case peut contenir :"
+    termes: ["case"]
+    page: 70
+  - id: fr.genres-formes-supports.bande-dessinee.2.3.1
+    sous_domaine: "Formes"
+    tableau: "Bande dessinée"
+    numero: "2.3.1"
+    enonce: "Un récitatif de forme rectangulaire (aussi appelé « cartouche ») qui contient généralement des éléments de narration"
+    page: 70
+    progression:
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.bande-dessinee.2.3.2
+    sous_domaine: "Formes"
+    tableau: "Bande dessinée"
+    numero: "2.3.2"
+    enonce: "Une ou des bulles (phylactères) qui transmettent les pensées ou les paroles d’un personnage (l’appendice de la bulle permet de savoir à quel personnage attribuer ces pensées ou ces paroles)"
+    termes: ["bulles", "bulle"]
+    page: 70
+    progression:
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.bande-dessinee.2.4
+    sous_domaine: "Formes"
+    tableau: "Bande dessinée"
+    numero: "2.4"
+    enonce: "Le texte et les illustrations entretiennent des rapports (le plus souvent de redondance et de collaboration, mais aussi de divergence)"
+    termes: ["illustrations"]
+    page: 70
+    progression:
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.bande-dessinee.2.5
+    sous_domaine: "Formes"
+    tableau: "Bande dessinée"
+    numero: "2.5"
+    enonce: "Des jeux typographiques (liés à l’apparence du texte) peuvent être utilisés pour créer un effet de sens, attirer l’attention, présenter une émotion ou souligner une action"
+    page: 70
+    progression:
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.bande-dessinee.2.6
+    sous_domaine: "Formes"
+    tableau: "Bande dessinée"
+    numero: "2.6"
+    enonce: "Des onomatopées peuvent être utilisées pour illustrer des actions sonores (ex. : crac, boum, plouf)"
+    page: 70
+    progression:
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.bande-dessinee.3
+    sous_domaine: "Formes"
+    tableau: "Bande dessinée"
+    numero: "3"
+    enonce: "Reconnaît et utilise des caractéristiques artistiques propres aux illustrations (voir la déclinaison de cet énoncé dans la section Album)"
+    termes: ["illustrations"]
+    page: 70
+    progression:
+      1re: {statut: appropriation}
+      2e: {statut: appropriation}
+      3e: {statut: appropriation}
+      4e: {statut: appropriation}
+      5e: {statut: appropriation}
+      6e: {statut: appropriation}
+  - id: fr.genres-formes-supports.causerie.1
+    sous_domaine: "Formes"
+    tableau: "Causerie"
+    numero: "1"
+    enonce: "Se représente la causerie comme une forme dans laquelle :"
+    termes: ["causerie"]
+    page: 71
+  - id: fr.genres-formes-supports.causerie.1.1
+    sous_domaine: "Formes"
+    tableau: "Causerie"
+    numero: "1.1"
+    enonce: "Des interlocutrices et interlocuteurs (les élèves) interagissent de manière généralement informelle avec une interlocutrice ou un interlocuteur (souvent l’enseignante ou l’enseignant)"
+    page: 71
+    progression:
+      1re: {statut: appropriation, competences: ["O"]}
+      2e: {statut: consolidation, competences: ["O"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.causerie.2
+    sous_domaine: "Formes"
+    tableau: "Causerie"
+    numero: "2"
+    enonce: "Reconnaît et utilise des caractéristiques propres à cette forme"
+    page: 71
+  - id: fr.genres-formes-supports.causerie.2.1
+    sous_domaine: "Formes"
+    tableau: "Causerie"
+    numero: "2.1"
+    enonce: "Le regroupement des élèves, généralement en grand groupe"
+    page: 71
+    progression:
+      1re: {statut: appropriation, competences: ["O"]}
+      2e: {statut: consolidation, competences: ["O"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.causerie.2.2
+    sous_domaine: "Formes"
+    tableau: "Causerie"
+    numero: "2.2"
+    enonce: "Des échanges guidés par l’animatrice ou l’animateur (souvent l’enseignante ou l’enseignant), qui donne les tours de parole et encourage la participation"
+    termes: ["tours de parole"]
+    page: 71
+    progression:
+      1re: {statut: appropriation, competences: ["O"]}
+      2e: {statut: consolidation, competences: ["O"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.causerie.2.3
+    sous_domaine: "Formes"
+    tableau: "Causerie"
+    numero: "2.3"
+    enonce: "Le respect du droit de parole et la participation active au maintien des échanges"
+    termes: ["droit de parole"]
+    page: 71
+    progression:
+      1re: {statut: appropriation, competences: ["O"]}
+      2e: {statut: appropriation, competences: ["O"]}
+      3e: {statut: appropriation, competences: ["O"]}
+      4e: {statut: consolidation, competences: ["O"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.conversation.1
+    sous_domaine: "Formes"
+    tableau: "Conversation"
+    numero: "1"
+    enonce: "Se représente la conversation comme une forme dans laquelle :"
+    termes: ["conversation"]
+    page: 71
+  - id: fr.genres-formes-supports.conversation.1.1
+    sous_domaine: "Formes"
+    tableau: "Conversation"
+    numero: "1.1"
+    enonce: "Deux ou plusieurs interlocutrices et interlocuteurs interagissent ensemble"
+    page: 71
+    progression:
+      1re: {statut: appropriation, competences: ["O"]}
+      2e: {statut: appropriation, competences: ["O"]}
+      3e: {statut: appropriation, competences: ["O"]}
+      4e: {statut: consolidation, competences: ["O"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.conversation.2
+    sous_domaine: "Formes"
+    tableau: "Conversation"
+    numero: "2"
+    enonce: "Reconnaît et utilise des caractéristiques propres à cette forme"
+    page: 71
+  - id: fr.genres-formes-supports.conversation.2.1
+    sous_domaine: "Formes"
+    tableau: "Conversation"
+    numero: "2.1"
+    enonce: "Le regroupement des élèves, en grand groupe ou en petites équipes"
+    page: 71
+    progression:
+      1re: {statut: appropriation, competences: ["O"]}
+      2e: {statut: appropriation, competences: ["O"]}
+      3e: {statut: appropriation, competences: ["O"]}
+      4e: {statut: consolidation, competences: ["O"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.conversation.2.2
+    sous_domaine: "Formes"
+    tableau: "Conversation"
+    numero: "2.2"
+    enonce: "Le choix d’un mode de gestion des tours de parole avant l’amorce de la conversation, s’il y a lieu"
+    termes: ["tours de parole"]
+    page: 71
+    progression:
+      1re: {statut: appropriation, competences: ["O"]}
+      2e: {statut: appropriation, competences: ["O"]}
+      3e: {statut: appropriation, competences: ["O"]}
+      4e: {statut: consolidation, competences: ["O"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.conversation.2.3
+    sous_domaine: "Formes"
+    tableau: "Conversation"
+    numero: "2.3"
+    enonce: "Le respect du droit de parole et la participation active au maintien des échanges"
+    termes: ["droit de parole"]
+    page: 71
+    progression:
+      1re: {statut: appropriation, competences: ["O"]}
+      2e: {statut: appropriation, competences: ["O"]}
+      3e: {statut: appropriation, competences: ["O"]}
+      4e: {statut: consolidation, competences: ["O"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.documentaire.1
+    sous_domaine: "Formes"
+    tableau: "Documentaire"
+    numero: "1"
+    enonce: "Se représente le documentaire comme une forme dans laquelle :"
+    termes: ["documentaire"]
+    page: 72
+  - id: fr.genres-formes-supports.documentaire.1.1
+    sous_domaine: "Formes"
+    tableau: "Documentaire"
+    numero: "1.1"
+    enonce: "Des savoirs, des savoir-faire ou des savoir-être sont généralement communiqués (ex. : informations sur des faits, des événements ou des personnes)"
+    page: 72
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L"]}
+      2e: {statut: appropriation, competences: ["O", "L"]}
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: consolidation, competences: ["O", "L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.documentaire.2
+    sous_domaine: "Formes"
+    tableau: "Documentaire"
+    numero: "2"
+    enonce: "Reconnaît et utilise des caractéristiques propres à cette forme"
+    page: 72
+  - id: fr.genres-formes-supports.documentaire.2.1
+    sous_domaine: "Formes"
+    tableau: "Documentaire"
+    numero: "2.1"
+    enonce: "La présence possible d’une table des matières, d’un index ou d’un glossaire"
+    termes: ["table des matières", "index", "glossaire"]
+    page: 72
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L"]}
+      2e: {statut: appropriation, competences: ["O", "L"]}
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: consolidation, competences: ["O", "L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.documentaire.2.2
+    sous_domaine: "Formes"
+    tableau: "Documentaire"
+    numero: "2.2"
+    enonce: "La présence possible d’éléments visuels, dont des cartes géographiques, des graphiques, des photographies, des schémas ou des tableaux"
+    termes: ["cartes géographiques", "graphiques", "photographies", "schémas", "tableaux"]
+    page: 72
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L"]}
+      2e: {statut: appropriation, competences: ["O", "L"]}
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: consolidation, competences: ["O", "L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.documentaire.2.3
+    sous_domaine: "Formes"
+    tableau: "Documentaire"
+    numero: "2.3"
+    enonce: "L’importance de la fiabilité des informations communiquées"
+    page: 72
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: appropriation, competences: ["O", "L"]}
+      5e: {statut: appropriation, competences: ["O", "L"]}
+      6e: {statut: appropriation, competences: ["O", "L"]}
+  - id: fr.genres-formes-supports.expose-oral.1
+    sous_domaine: "Formes"
+    tableau: "Exposé oral"
+    numero: "1"
+    enonce: "Se représente l’exposé oral comme une forme dans laquelle :"
+    termes: ["exposé oral"]
+    page: 72
+  - id: fr.genres-formes-supports.expose-oral.1.1
+    sous_domaine: "Formes"
+    tableau: "Exposé oral"
+    numero: "1.1"
+    enonce: "Une locutrice ou un locuteur présente un message souvent préalablement préparé à un auditoire en ayant une intention précise"
+    page: 72
+    progression:
+      5e: {statut: appropriation, competences: ["O"]}
+      6e: {statut: consolidation, competences: ["O"]}
+  - id: fr.genres-formes-supports.expose-oral.2
+    sous_domaine: "Formes"
+    tableau: "Exposé oral"
+    numero: "2"
+    enonce: "Reconnaît et utilise des caractéristiques propres à cette forme"
+    page: 72
+  - id: fr.genres-formes-supports.expose-oral.2.1
+    sous_domaine: "Formes"
+    tableau: "Exposé oral"
+    numero: "2.1"
+    enonce: "La présence possible de matériel pour soutenir la prise de parole"
+    page: 72
+    progression:
+      5e: {statut: appropriation, competences: ["O"]}
+      6e: {statut: consolidation, competences: ["O"]}
+  - id: fr.genres-formes-supports.journal.1
+    sous_domaine: "Formes"
+    tableau: "Journal"
+    numero: "1"
+    enonce: "Se représente le journal comme une forme dans laquelle :"
+    termes: ["journal"]
+    page: 73
+  - id: fr.genres-formes-supports.journal.1.1
+    sous_domaine: "Formes"
+    tableau: "Journal"
+    numero: "1.1"
+    enonce: "Divers textes (articles), souvent regroupés par rubriques, traitent de sujets d’actualité"
+    termes: ["articles"]
+    page: 73
+    progression:
+      5e: {statut: appropriation, competences: ["L"]}
+      6e: {statut: consolidation, competences: ["L"]}
+  - id: fr.genres-formes-supports.journal.1.2
+    sous_domaine: "Formes"
+    tableau: "Journal"
+    numero: "1.2"
+    enonce: "Une publication est faite de façon périodique (quotidienne, hebdomadaire)"
+    page: 73
+    progression:
+      5e: {statut: appropriation, competences: ["L"]}
+      6e: {statut: consolidation, competences: ["L"]}
+  - id: fr.genres-formes-supports.journal.2
+    sous_domaine: "Formes"
+    tableau: "Journal"
+    numero: "2"
+    enonce: "Reconnaît et utilise des caractéristiques propres à cette forme"
+    page: 73
+  - id: fr.genres-formes-supports.journal.2.1
+    sous_domaine: "Formes"
+    tableau: "Journal"
+    numero: "2.1"
+    enonce: "La présence de la date, du lieu et du nom de l’autrice ou de l’auteur"
+    termes: ["autrice", "auteur"]
+    page: 73
+    progression:
+      5e: {statut: appropriation, competences: ["L"]}
+      6e: {statut: consolidation, competences: ["L"]}
+  - id: fr.genres-formes-supports.journal.2.2
+    sous_domaine: "Formes"
+    tableau: "Journal"
+    numero: "2.2"
+    enonce: "La présence d’un titre et possiblement d’un sous-titre par article"
+    termes: ["titre", "sous-titre"]
+    page: 73
+    progression:
+      5e: {statut: appropriation, competences: ["L"]}
+      6e: {statut: consolidation, competences: ["L"]}
+  - id: fr.genres-formes-supports.journal.2.3
+    sous_domaine: "Formes"
+    tableau: "Journal"
+    numero: "2.3"
+    enonce: "La présence d’un chapeau (une accroche ou un résumé en gras)"
+    page: 73
+    progression:
+      5e: {statut: appropriation, competences: ["L"]}
+      6e: {statut: consolidation, competences: ["L"]}
+  - id: fr.genres-formes-supports.journal.2.4
+    sous_domaine: "Formes"
+    tableau: "Journal"
+    numero: "2.4"
+    enonce: "La contribution d’autrices et d’auteurs multiples"
+    termes: ["autrices", "auteurs"]
+    page: 73
+    progression:
+      5e: {statut: appropriation, competences: ["L"]}
+      6e: {statut: consolidation, competences: ["L"]}
+  - id: fr.genres-formes-supports.lettre.1
+    sous_domaine: "Formes"
+    tableau: "Lettre"
+    numero: "1"
+    enonce: "Se représente la lettre comme une forme dans laquelle :"
+    termes: ["lettre"]
+    page: 73
+  - id: fr.genres-formes-supports.lettre.1.1
+    sous_domaine: "Formes"
+    tableau: "Lettre"
+    numero: "1.1"
+    enonce: "Une énonciatrice ou un énonciateur s’adresse à une ou un destinataire précis"
+    termes: ["destinataire"]
+    page: 73
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: appropriation, competences: ["L", "É"]}
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: appropriation, competences: ["L", "É"]}
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.genres-formes-supports.lettre.2
+    sous_domaine: "Formes"
+    tableau: "Lettre"
+    numero: "2"
+    enonce: "Reconnaît et utilise des caractéristiques propres à cette forme"
+    page: 73
+  - id: fr.genres-formes-supports.lettre.2.1
+    sous_domaine: "Formes"
+    tableau: "Lettre"
+    numero: "2.1"
+    enonce: "La présence de la date et du lieu où le texte a été écrit"
+    page: 73
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: appropriation, competences: ["L", "É"]}
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.lettre.2.2
+    sous_domaine: "Formes"
+    tableau: "Lettre"
+    numero: "2.2"
+    enonce: "La présence d’un appel au début du message (ex. : Cher ami, Madame la Directrice) et d’une formule de salutation à la fin"
+    page: 74
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: consolidation, competences: ["L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.lettre.2.3
+    sous_domaine: "Formes"
+    tableau: "Lettre"
+    numero: "2.3"
+    enonce: "L’utilisation de la première personne"
+    termes: ["personne"]
+    page: 74
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: appropriation, competences: ["L", "É"]}
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.lettre.2.4
+    sous_domaine: "Formes"
+    tableau: "Lettre"
+    numero: "2.4"
+    enonce: "La signature de l’autrice ou de l’auteur"
+    termes: ["signature", "autrice", "auteur"]
+    page: 74
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: consolidation, competences: ["L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.revue.1
+    sous_domaine: "Formes"
+    tableau: "Revue"
+    numero: "1"
+    enonce: "Se représente la revue comme une forme dans laquelle :"
+    termes: ["revue"]
+    page: 74
+  - id: fr.genres-formes-supports.revue.1.1
+    sous_domaine: "Formes"
+    tableau: "Revue"
+    numero: "1.1"
+    enonce: "Divers textes (articles) liés à un même domaine sont regroupés"
+    termes: ["articles"]
+    page: 74
+    progression:
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.revue.1.2
+    sous_domaine: "Formes"
+    tableau: "Revue"
+    numero: "1.2"
+    enonce: "Une publication est faite de façon périodique (hebdomadaire, mensuelle)"
+    page: 74
+    progression:
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.revue.2
+    sous_domaine: "Formes"
+    tableau: "Revue"
+    numero: "2"
+    enonce: "Reconnaît et utilise des caractéristiques propres à cette forme"
+    page: 74
+  - id: fr.genres-formes-supports.revue.2.1
+    sous_domaine: "Formes"
+    tableau: "Revue"
+    numero: "2.1"
+    enonce: "La présence d’une couverture souple"
+    termes: ["couverture"]
+    page: 74
+    progression:
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.revue.2.2
+    sous_domaine: "Formes"
+    tableau: "Revue"
+    numero: "2.2"
+    enonce: "La contribution d’autrices et d’auteurs multiples"
+    termes: ["autrices", "auteurs"]
+    page: 74
+    progression:
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.roman.1
+    sous_domaine: "Formes"
+    tableau: "Roman"
+    numero: "1"
+    enonce: "Se représente le roman comme une forme dans laquelle :"
+    termes: ["roman"]
+    page: 75
+  - id: fr.genres-formes-supports.roman.1.1
+    sous_domaine: "Formes"
+    tableau: "Roman"
+    numero: "1.1"
+    enonce: "Un récit est raconté à l’aide d’un texte généralement long"
+    termes: ["récit"]
+    page: 75
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: appropriation, competences: ["L"]}
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.roman.1.2
+    sous_domaine: "Formes"
+    tableau: "Roman"
+    numero: "1.2"
+    enonce: "Un nombre limité d’illustrations, voire aucune, accompagnent le texte"
+    termes: ["illustrations"]
+    page: 75
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: appropriation, competences: ["L"]}
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.roman.2
+    sous_domaine: "Formes"
+    tableau: "Roman"
+    numero: "2"
+    enonce: "Reconnaît et utilise des caractéristiques propres à cette forme"
+    page: 75
+  - id: fr.genres-formes-supports.roman.2.1
+    sous_domaine: "Formes"
+    tableau: "Roman"
+    numero: "2.1"
+    enonce: "La présence possible d’un prologue et d’un épilogue"
+    page: 75
+    progression:
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: appropriation, competences: ["L"]}
+      5e: {statut: appropriation, competences: ["L"]}
+      6e: {statut: consolidation, competences: ["L"]}
+  - id: fr.genres-formes-supports.roman.2.2
+    sous_domaine: "Formes"
+    tableau: "Roman"
+    numero: "2.2"
+    enonce: "La présence de chapitres (numérotés et titrés ou non)"
+    termes: ["chapitres"]
+    page: 75
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: appropriation, competences: ["L"]}
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.poesie.1
+    sous_domaine: "Poésie"
+    tableau: "Poésie"
+    numero: "1"
+    enonce: "Reconnaît et utilise des caractéristiques propres à la poésie"
+    page: 76
+  - id: fr.genres-formes-supports.poesie.1.1
+    sous_domaine: "Poésie"
+    tableau: "Poésie"
+    numero: "1.1"
+    enonce: "La présence de jeux de sonorité (ex. : rimes)"
+    termes: ["rimes"]
+    page: 76
+    progression:
+      1re: {statut: consolidation, competences: ["O", "L"]}
+      2e: {statut: consolidation, competences: ["O", "L"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.poesie.1.2
+    sous_domaine: "Poésie"
+    tableau: "Poésie"
+    numero: "1.2"
+    enonce: "La présence d’un vocabulaire imagé"
+    termes: ["vocabulaire"]
+    page: 76
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L", "É"]}
+      2e: {statut: appropriation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.poesie.1.3
+    sous_domaine: "Poésie"
+    tableau: "Poésie"
+    numero: "1.3"
+    enonce: "La présence de figures de style, dont l’allitération, la répétition, la comparaison et la métaphore"
+    termes: ["répétition", "comparaison"]
+    page: 76
+    progression:
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: appropriation, competences: ["O", "L", "É"]}
+  - id: fr.genres-formes-supports.poesie.1.4
+    sous_domaine: "Poésie"
+    tableau: "Poésie"
+    numero: "1.4"
+    enonce: "La liberté prise avec les normes de la syntaxe et de la ponctuation"
+    page: 76
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: appropriation, competences: ["L", "É"]}
+  - id: fr.genres-formes-supports.papier.1
+    sous_domaine: "Supports"
+    tableau: "Papier"
+    numero: "1"
+    enonce: "Reconnaît qu’un livre imprimé comporte généralement une couverture (rigide ou souple), un dos, une tranche, des pages de garde, une page titre et possiblement une jaquette ou un bandeau"
+    termes: ["livre imprimé", "couverture", "pages de garde", "page titre"]
+    page: 77
+  - id: fr.genres-formes-supports.papier.1.1
+    sous_domaine: "Supports"
+    tableau: "Papier"
+    numero: "1.1"
+    enonce: "La première de couverture se compose d’éléments généralement stables"
+    termes: ["première de couverture"]
+    page: 77
+  - id: fr.genres-formes-supports.papier.1.1.1
+    sous_domaine: "Supports"
+    tableau: "Papier"
+    numero: "1.1.1"
+    enonce: "Le titre et parfois un sous-titre, le prénom et le nom de l’autrice ou de l’auteur et de l’illustratrice ou de l’illustrateur, s’il y a lieu, ainsi qu’une illustration"
+    termes: ["titre", "sous-titre", "autrice", "auteur", "illustratrice", "illustrateur", "illustration"]
+    page: 77
+    progression:
+      1re: {statut: consolidation, competences: ["L"]}
+      2e: {statut: reutilisation}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.papier.1.1.2
+    sous_domaine: "Supports"
+    tableau: "Papier"
+    numero: "1.1.2"
+    enonce: "Le nom de la maison d’édition et de la collection, s’il y a lieu"
+    termes: ["maison d’édition", "collection"]
+    page: 77
+    progression:
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.papier.1.2
+    sous_domaine: "Supports"
+    tableau: "Papier"
+    numero: "1.2"
+    enonce: "La quatrième de couverture se compose d’éléments plus variables : possiblement un texte d’accroche, un résumé ou un extrait du texte, une illustration (parfois associée à celle présente sur la page couverture), une courte biographie et une photographie de l’autrice ou de l’auteur et de l’illustratrice ou de l’illustrateur"
+    termes: ["quatrième de couverture", "résumé", "extrait", "illustration", "biographie", "photographie", "autrice", "auteur", "illustratrice", "illustrateur"]
+    page: 77
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: appropriation, competences: ["L"]}
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.papier.1.3
+    sous_domaine: "Supports"
+    tableau: "Papier"
+    numero: "1.3"
+    enonce: "Les pages de garde comportent parfois des indices en lien avec le texte (dont la couleur, le motif, une ou plusieurs illustrations) et peuvent évoluer entre le début et la fin de l’œuvre"
+    termes: ["pages de garde", "illustrations"]
+    page: 77
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: appropriation, competences: ["L"]}
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.papier.1.4
+    sous_domaine: "Supports"
+    tableau: "Papier"
+    numero: "1.4"
+    enonce: "La page titre se compose généralement d’une illustration, du titre ainsi que du nom de l’autrice ou de l’auteur et de l’illustratrice ou de l’illustrateur, s’il y a lieu, et peut contenir un avertissement"
+    termes: ["page titre", "illustration", "titre", "autrice", "auteur", "illustratrice", "illustrateur"]
+    page: 77
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: appropriation, competences: ["L"]}
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.papier.1.5
+    sous_domaine: "Supports"
+    tableau: "Papier"
+    numero: "1.5"
+    enonce: "Une table des matières ou un index aident à repérer des informations, s’il y a lieu"
+    termes: ["table des matières", "index"]
+    page: 77
+    progression:
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.papier.1.6
+    sous_domaine: "Supports"
+    tableau: "Papier"
+    numero: "1.6"
+    enonce: "Un glossaire comporte la définition de mots qui nécessitent des explications, s’il y a lieu"
+    termes: ["glossaire", "définition", "mots"]
+    page: 77
+    progression:
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.papier.1.7
+    sous_domaine: "Supports"
+    tableau: "Papier"
+    numero: "1.7"
+    enonce: "La page des mentions indique l’année d’édition (ou de réédition), le lieu de publication et la traduction, s’il y a lieu"
+    page: 77
+    progression:
+      5e: {statut: appropriation, competences: ["L"]}
+      6e: {statut: consolidation, competences: ["L"]}
+  - id: fr.genres-formes-supports.papier.1.8
+    sous_domaine: "Supports"
+    tableau: "Papier"
+    numero: "1.8"
+    enonce: "Une dédicace ou une épigraphe donne parfois des indices sur le texte"
+    page: 78
+    progression:
+      5e: {statut: appropriation, competences: ["L"]}
+      6e: {statut: consolidation, competences: ["L"]}
+  - id: fr.genres-formes-supports.papier.1.9
+    sous_domaine: "Supports"
+    tableau: "Papier"
+    numero: "1.9"
+    enonce: "Différents formats de livre (ex. : à l’italienne, à la française, à l’allemande, carré) sont parfois choisis pour mettre en valeur un aspect du texte"
+    termes: ["livre"]
+    page: 78
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: appropriation, competences: ["L"]}
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.papier.1.10
+    sous_domaine: "Supports"
+    tableau: "Papier"
+    numero: "1.10"
+    enonce: "Les livres volumineux peuvent être divisés en chapitres ou en sections et comporter des intertitres"
+    termes: ["livres", "chapitres", "intertitres"]
+    page: 78
+    progression:
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.papier.1.11
+    sous_domaine: "Supports"
+    tableau: "Papier"
+    numero: "1.11"
+    enonce: "Les caractéristiques d’une collection sont : même présentation matérielle, même public cible, même orientation éditoriale, niveau de difficulté semblable, autrices ou auteurs possiblement variés"
+    termes: ["collection", "autrices", "auteurs"]
+    page: 78
+    progression:
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.papier.1.12
+    sous_domaine: "Supports"
+    tableau: "Papier"
+    numero: "1.12"
+    enonce: "Les caractéristiques d’une série sont : même présentation matérielle, mêmes personnages, intrigues semblables ou qui se suivent, généralement la même autrice ou le même auteur"
+    termes: ["série", "personnages", "intrigues", "autrice", "auteur"]
+    page: 78
+    progression:
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.numerique.1
+    sous_domaine: "Supports"
+    tableau: "Numérique"
+    numero: "1"
+    enonce: "Reconnaît qu’un texte numérique comporte essentiellement les mêmes éléments qu’un texte imprimé, hormis son support, et qu’il :"
+    termes: ["numérique", "imprimé"]
+    page: 79
+  - id: fr.genres-formes-supports.numerique.1.1
+    sous_domaine: "Supports"
+    tableau: "Numérique"
+    numero: "1.1"
+    enonce: "Peut contenir d’autres éléments modaux porteurs de sens à traiter en complémentarité"
+    page: 79
+    progression:
+      1re: {statut: consolidation, competences: ["O", "L"]}
+      2e: {statut: consolidation, competences: ["O", "L"]}
+      3e: {statut: consolidation, competences: ["O", "L"]}
+      4e: {statut: consolidation, competences: ["O", "L"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.numerique.1.2
+    sous_domaine: "Supports"
+    tableau: "Numérique"
+    numero: "1.2"
+    enonce: "Peut nécessiter une lecture non linéaire si les informations viennent de différentes sources numériques (ex. : naviguer d’un onglet de lecture à un autre, suivre des liens dans un hypertexte ou à l’aide d’un code QR)"
+    termes: ["numériques"]
+    page: 79
+    progression:
+      5e: {statut: appropriation, competences: ["O", "L"]}
+      6e: {statut: consolidation, competences: ["O", "L"]}
+  - id: fr.genres-formes-supports.numerique.2
+    sous_domaine: "Supports"
+    tableau: "Numérique"
+    numero: "2"
+    enonce: "Reconnaît et utilise les fonctionnalités permettant :"
+    page: 79
+  - id: fr.genres-formes-supports.numerique.2.1
+    sous_domaine: "Supports"
+    tableau: "Numérique"
+    numero: "2.1"
+    enonce: "De faire défiler le contenu d’un texte numérique (ex. : à l’aide d’un balayage, d’une barre de déroulement)"
+    termes: ["numérique"]
+    page: 79
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L"]}
+      2e: {statut: consolidation, competences: ["O", "L"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.numerique.2.2
+    sous_domaine: "Supports"
+    tableau: "Numérique"
+    numero: "2.2"
+    enonce: "D’arrêter une écoute ou une lecture et de la reprendre ultérieurement"
+    page: 79
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L"]}
+      2e: {statut: consolidation, competences: ["O", "L"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.numerique.2.3
+    sous_domaine: "Supports"
+    tableau: "Numérique"
+    numero: "2.3"
+    enonce: "D’enregistrer un texte ou son propre texte numérique et d’y accéder"
+    termes: ["numérique"]
+    page: 79
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.genres-formes-supports.numerique.2.4
+    sous_domaine: "Supports"
+    tableau: "Numérique"
+    numero: "2.4"
+    enonce: "D’effectuer des manipulations de son texte numérique (ex. : copier, coller, couper, ajouter, effacer, rétablir)"
+    termes: ["numérique"]
+    page: 79
+    progression:
+      3e: {statut: appropriation, competences: ["O", "É"]}
+      4e: {statut: appropriation, competences: ["O", "É"]}
+      5e: {statut: appropriation, competences: ["O", "É"]}
+      6e: {statut: consolidation, competences: ["O", "É"]}
+  - id: fr.genres-formes-supports.numerique.2.5
+    sous_domaine: "Supports"
+    tableau: "Numérique"
+    numero: "2.5"
+    enonce: "De collaborer à la production d’un texte numérique"
+    termes: ["numérique"]
+    page: 79
+    progression:
+      5e: {statut: appropriation, competences: ["O", "É"]}
+      6e: {statut: consolidation, competences: ["O", "É"]}
+  - id: fr.genres-formes-supports.numerique.2.6
+    sous_domaine: "Supports"
+    tableau: "Numérique"
+    numero: "2.6"
+    enonce: "D’héberger ou de diffuser un texte numérique (ex. : application, page Web, réseau social, wiki, blogue, mur collaboratif, carte mentale, diaporama, forum, espace de discussion en ligne, baladodiffusion, audioguide, commande vocale)"
+    termes: ["numérique"]
+    page: 79
+    progression:
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}

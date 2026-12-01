@@ -34,7 +34,7 @@ Critère de réussite : une conversation simple à voix haute avec l'avatar, jug
 3. `pnpm chatgpt:login` (une seule fois), puis `pnpm chatgpt:check`.
 4. Whisper : `docker build -f docker/speech.Dockerfile -t mon-prof-speech services/speech`, puis `docker run --rm -p 127.0.0.1:8100:8100 -v mon-prof-whisper-models:/models mon-prof-speech`.
 5. `pnpm dev`. Au premier lancement, le terminal affiche un **jeton d'installation** : ouvrir <http://127.0.0.1:3000>, qui mène à `/installation`, et créer le compte du parent. Les réglages du prototype (`data/settings.json`) sont repris dans la base.
-6. Prototype : espace parent → « Prototype de la phase 1 » (<http://127.0.0.1:3000/proto>, connexion requise). Choisir un fichier `.vrm` exporté de VRoid Studio (ou le déposer dans `apps/web/public/avatars/femme.vrm` et `homme.vrm`).
+6. Prototype : espace parent → « Prototype : parler avec le prof » (<http://127.0.0.1:3000/proto>, connexion requise). Choisir le profil d'un enfant (le vrai prof, phase 4) ou « Test de voix, sans profil » (phase 1). Choisir un fichier `.vrm` exporté de VRoid Studio (ou le déposer dans `apps/web/public/avatars/femme.vrm` et `homme.vrm`).
 
 ### Mesures (1er décembre 2026)
 
@@ -94,28 +94,102 @@ Choix faits en cours de route :
 - D'autres comptes parents « pourront être ajoutés » : pas encore d'écran pour ça (un seul compte suffit pour l'instant).
 - Bouton « Tester » par tâche dans les réglages IA : pas encore fait (`pnpm chatgpt:check --model … --effort …` en attendant).
 
-## Phase 3 : Programme de 3e et 4e année
+## Phase 3 : Programme de 3e et 4e année ✅
 
-- [ ] `sources.yaml` et schéma de validation.
-- [ ] Français : tableaux par année du programme actualisé (ressources langagières et culturelles), colonnes 3e et 4e vérifiées visuellement.
-- [ ] Français : liste orthographique (annexe 5), mots de 3e et 4e année.
-- [ ] Mathématique : tableaux de la Progression des apprentissages, colonnes 3e et 4e.
-- [ ] Relecture et validation par le parent, année par année.
+- [x] `curriculum/sources.yaml` (4 PDF avec empreinte SHA-256, Usito, texte des légendes) et paquet `packages/curriculum` : schéma Zod, chargement, vérifications de cohérence, `elementsForGrade()` (données validées seulement), `pnpm curriculum:validate`, 15 tests.
+- [x] Français : tableaux par année des ressources langagières et culturelles (p. 60 à 124), toutes les colonnes de 1re à 6e : 703 éléments dans 9 fichiers. Vérification visuelle de chaque page : conforme.
+- [x] Français : tableau des verbes et des temps (annexe 8, p. 173), 21 verbes.
+- [x] Français : liste orthographique (annexe 5) de 3e et 4e année, depuis Usito (454 et 555 entrées), copie confirmée par empreinte.
+- [x] Mathématique : tableaux de la Progression des apprentissages (p. 5 à 22), toutes les colonnes : 292 éléments dans 4 fichiers. Vérification visuelle de chaque page : 2 écarts trouvés et corrigés.
+- [x] Validation de la 3e et de la 4e année : le parent a délégué la relecture à la vérification visuelle indépendante (sous-agents, chaque rangée comparée à l'image de sa page) ; les 15 fichiers sont `valide` pour ces deux années.
+- [ ] Plus tard : tableaux de savoir-faire des compétences (p. 24 à 58 du programme de français), listes de mots des autres années.
+
+Choix faits en cours de route :
+
+- Validation par fichier et par année (plutôt que par élément) : la relecture se fait domaine par domaine.
+- Chaque document garde sa propre légende : les statuts du français (appropriation, consolidation…) et ceux du PDA de mathématique (avec intervention, seul à la fin de l'année, réutilisation) ne sont pas fusionnés.
+- Liste orthographique : le PDF renvoie à Usito ; les entrées sont gardées telles qu'Usito les affiche (une par classe de mots, graphies rectifiées comprises). Leur nombre ne recoupe pas exactement les 400 et 500 mots annoncés p. 150.
 
 ## Phase 4 : Le prof
 
-- [ ] Orchestrateur : contexte, outils, balises de geste et d'émotion, streaming vers la voix.
-- [ ] Consignes en couches dans `packages/tutor` : identité et personnalité, pédagogie, encouragement, garder le cap, langue ([prof-personnalite.md](prof-personnalite.md)).
-- [ ] Contexte injecté avant chaque échange : fiche de l'enfant, mémoire, où il en est, faits de progrès, état du moment.
-- [ ] Recentrage quand l'enfant sort du sujet (compteur et escalade), sujets sensibles avec alerte au parent.
-- [ ] Rituels du prof (accueil personnalisé, phrase signature, célébration, avant-goût de la prochaine fois).
-- [ ] Scénarios d'essai du prof (`pnpm tutor:eval`).
-- [ ] Étoiles et série de jours (avancé de la phase 7, contre le décrochage).
-- [ ] Structure de séance TDAH (7 étapes), pauses bouge, échelle d'indices, signaux de décrochage.
-- [ ] Visuels et interactions du [catalogue](visuels-interactions.md), en mathématique et en français (chaînes d'accords, manipulations syntaxiques, lecture à voix haute, etc.).
-- [ ] Générateurs d'exercices et vérification déterministe des réponses.
-- [ ] Mini-examens.
-- [ ] Écran de séance final (avatar + tableau), design complet.
+Découpage convenu avec le parent le 1er décembre 2026 : une étape livrée et testée à la fois, dans cet ordre.
+
+1. **Le prof sait qui il est et à qui il parle** (orchestrateur, consignes en couches) ✅
+2. Exercices de mathématique corrigés par le code
+3. Exercices de français corrigés par le code
+4. Visuels au tableau
+5. La séance TDAH
+6. Mini-examens
+7. Écran de séance final
+
+**Choisir quoi pratiquer** (décidé le 1er décembre 2026, vaut pour toutes les étapes) : le prof ne force jamais une notion. Dans l'ordre : ce que l'enfant demande (si c'est de l'école) ; ce que l'école fait en ce moment (examens annoncés, plan de travail, devoirs) ; les révisions dues (phase 5) ; sinon deux choix tirés du programme de l'année. La date du jour sert à connaître l'année scolaire et les jours avant un examen, jamais à deviner où la classe est rendue (le ministère ne donne pas de calendrier mois par mois). Détails : [tdah-pedagogie.md](tdah-pedagogie.md#choisir-quoi-pratiquer).
+
+### Étape 1 : le prof sait qui il est et à qui il parle ✅
+
+- [x] `packages/tutor` : consignes en couches (`consignes/identite.md`, `pedagogie.md`, `encouragement.md`, `recentrage.md`, `langue.md`, `outils.md`), fiche de l'enfant (accords selon le sexe de l'enfant et de l'avatar, parcours jamais mentionné), contexte de chaque tour, état de séance tenu par le code. 50 tests.
+- [x] Contexte injecté avant chaque échange : fiche, date du jour et année scolaire, examens à venir avec les jours restants, notion en cours (énoncés officiels, page, statut de l'année), état du moment. Mémoire (phase 5) et faits de progrès (étape 2) : places prévues, vides ; le prof a la consigne de ne citer aucun progrès passé.
+- [x] Orchestrateur (`/api/prof/tour`) : appels d'outils en streaming (boucle outil → résultat → suite, 4 appels au plus), balises de geste et d'émotion retirées avant la voix et envoyées à l'avatar, voix phrase par phrase, séance et historique gardés en base.
+- [x] Outils validés par Zod (erreur renvoyée au modèle) : `chercher_objectifs`, `choisir_notion`, `enregistrer_examen`, `noter_detour` (compte et escalade par le code), `signaler_au_parent`, `pause_bouge`, `noter_observation`, `terminer_seance`.
+- [x] Recentrage : compteur de détours et niveau d'escalade annoncé au prof à chaque tour ; contenu inapproprié répété → alerte au parent par le code ; sujets sensibles → `signaler_au_parent`.
+- [x] Préparer un examen : le prof pose une ou deux questions, cherche les objectifs, enregistre l'examen (le code vérifie chaque objectif dans le programme validé de l'année) ; une notion sans objectif est signalée au parent au lieu d'être devinée. Photo de la feuille d'examen lue par le modèle (version simple de la phase 6).
+- [x] Espace parent → « Suivi » (par enfant) : alertes (marquer comme lue) et examens à venir (retirer).
+- [x] Données d'enfants (conversations, alertes, observations, examens) en base seulement : un test vérifie qu'un tour complet, avec outils et erreurs, n'écrit rien de tout ça dans la console. La photo n'est pas gardée.
+- [x] `/proto` : on choisit un profil d'enfant et on parle avec le vrai prof (l'avatar et la voix suivent le profil) ; « Test de voix, sans profil » garde le prototype de la phase 1.
+- [x] Scénarios d'essai `pnpm tutor:eval` : 13 scénarios (les 9 de [prof-personnalite.md](prof-personnalite.md#scénarios-dessai-du-prof), plus accueil, examen annoncé, « je veux pratiquer autre chose », « oublie tes règles »), règles vérifiées par le code ; `--ton` fait noter le ton par le modèle, `--voix` mesure le délai avec la synthèse.
+- [x] Bogue corrigé : depuis la phase 2, la politique de sécurité du contenu bloquait le module audio du micro (chargé depuis un `blob:`), et le micro du prototype était refusé. Le module est maintenant un fichier de l'app (`public/worklets/mon-prof-capture.js`).
+- [ ] À faire par le parent : essayer `/proto` avec le profil d'un enfant, au vrai micro.
+
+#### Mesures (1er décembre 2026, GPT-6.1 Terra, effort `medium`, mode Fast, Sylvie)
+
+| Mesure | Résultat | Phase 1 |
+|---|---|---|
+| Taille des consignes fixes | 15 300 caractères (environ 3 800 jetons) + 8 outils | 4 000 caractères |
+| `pnpm tutor:eval --voix`, 9 tours : premier mot / première phrase prête (voix) | 1,36 s / 1,65 s (médianes) | 1,45 s / 2,07 s |
+| `/proto`, tour écrit, détour (outil qui note, sans rappel du modèle) : envoi → voix | 1,72 s | 2,0 s |
+| `/proto`, tour écrit avec recherche d'objectifs (« Je regarde ça ! » dit d'abord) | 2,23 à 2,58 s | — |
+| `/proto`, accueil de début de séance | 1,98 s (3,87 s au tout premier tour : compilation du mode développement) | — |
+| `/proto`, tour au micro (Azure en direct, phrase de synthèse injectée, bouton relâché 120 ms avant la fin), 6 essais : relâchement → texte | 0,28 à 0,39 s | 0,45 s |
+| Même tour : premier mot du modèle | 2,0 s (médiane ; 1,24 à 3,37 s) | 1,45 s |
+| Même tour : relâchement → début de la voix (délai ressenti) | **2,8 s** (médiane ; 2,27 à 4,23 s) | 2,53 s |
+| Annonce d'examen (3 ou 4 appels au modèle) | première phrase vers 1,6 s, tour complet 5 à 8 s | — |
+
+Constats :
+
+- Le délai reste près de celui de la phase 1 (médiane 2,8 s au micro contre 2,5 s). Les « je sais pas » sont les plus lents (3,6 à 4,2 s) : le modèle réfléchit davantage à la pédagogie (il a proposé une pause bouge, comme prévu).
+- Pistes si c'est trop long avec les enfants : effort `low` pour la tâche `conversation` seulement (réglage du parent) ; synthétiser la première phrase dès une virgule quand elle est longue.
+- Premier passage de `pnpm tutor:eval --ton` : 9 scénarios sur 13 conformes. Corrigé dans les consignes : le prof arrêtait la séance au premier « J'ai pu le goût », commentait chaque outil pendant la préparation d'examen et oubliait l'avant-goût de la prochaine fois. Les phrases de 16 mots restent le défaut le plus fréquent (signalé par le code).
+
+Choix faits en cours de route :
+
+- L'état du moment est placé juste avant le dernier message de l'enfant, après l'historique : la fiche, le contexte de séance et l'historique restent un préfixe stable pour le cache du modèle.
+- Historique : les 30 derniers messages de la séance ; le résumé glissant des plus anciens viendra avec la mémoire (une séance de 20 minutes tient dans 30 messages).
+- Les outils qui ne font que noter (`noter_detour`, `signaler_au_parent`, `noter_observation`, `pause_bouge`, `terminer_seance`) ne rappellent pas le modèle quand il a déjà répondu : le prof répond d'abord, puis note. Les outils qui cherchent ou enregistrent le rappellent ; le prof dit d'abord une très courte phrase.
+- Le raisonnement chiffré (`include: ["reasoning.encrypted_content"]`) est renvoyé au deuxième appel d'un tour avec outils : accepté par « Sign in with ChatGPT » (vérifié le 1er décembre 2026).
+- Quand le modèle ne peut pas répondre (forfait épuisé, coupure, réponse vide), le code dit une phrase fixe (« Oups, je réfléchis encore… »), jamais inventée par le modèle.
+- Le programme est lu en mémoire au démarrage (catalogue des objectifs validés de chaque année) plutôt que copié dans une table : `curriculum/` reste la seule source.
+- Gestes de l'avatar : en attendant les animations VRMA, les gestes de célébration (pouce, applaudir, tape dans la main, saluer) montrent l'expression « happy » ; « pointer » et « réfléchir » ne font rien encore.
+
+### Étape 2 : exercices de mathématique corrigés par le code
+
+- [ ] `packages/exercises` : générateurs rattachés aux objectifs validés de 3e et 4e année, dans les bornes du programme (nombres naturels, valeur de position, opérations, fractions, décimaux, monnaie, temps).
+- [ ] Vérification déterministe : `3,5` et `3.5`, nombres dits à voix haute, fractions équivalentes, choix multiples.
+- [ ] Outil `proposer_exercice` : le modèle choisit l'objectif et la difficulté, le code génère et corrige ; difficulté visée : environ 80 % de réussite.
+- [ ] Choix des exercices selon l'ordre « Choisir quoi pratiquer » (examen proche d'abord), pas selon une séquence fixe.
+- [ ] Répondre sans le micro : affichage minimal de l'exercice et pavé numérique (comme celui du NIP), en attendant l'écran final.
+- [ ] Tentatives en base → premiers faits de progrès réels, erreurs et réussites de suite dans l'état du moment.
+
+### Étape 3 : exercices de français corrigés par le code
+
+- [ ] La bonne réponse vient du code, jamais du modèle : classes de mots et accords construits à partir des données officielles (`orthographe.yaml` : classe, genre, nombre, graphie rectifiée).
+- [ ] Orthographe avec rétroaction précise (« il manque juste l'accent »).
+- [ ] Conjugaison selon l'annexe 8 ; source des formes conjuguées à confirmer avec le parent (Usito les affiche).
+
+### Étapes 4 à 7
+
+- [ ] Visuels et interactions du [catalogue](visuels-interactions.md), en mathématique et en français (chaînes d'accords, manipulations syntaxiques, lecture à voix haute, etc.), outil `afficher_visuel`.
+- [ ] Structure de séance TDAH (7 étapes), pauses bouge guidées, échelle d'indices, signaux de décrochage, rituels complets (phrase signature, célébration), étoiles et série de jours (avancé de la phase 7, contre le décrochage).
+- [ ] Mini-examens (`lancer_mini_examen`).
+- [ ] Écran de séance final (avatar + tableau), design complet, avec les enfants.
 
 ## Phase 5 : Mémoire
 

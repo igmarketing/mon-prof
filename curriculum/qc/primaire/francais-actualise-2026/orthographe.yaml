@@ -1,0 +1,1040 @@
+# Données du programme officiel : NE PAS MODIFIER À LA MAIN sans refaire la vérification visuelle.
+# Énoncés recopiés mot pour mot. Pages : numéros de page du PDF (voir curriculum/sources.yaml).
+# Validation par le parent, année par année : a_valider → valide (seules les années « valide » servent avec les enfants).
+
+type: liste-orthographique
+document: liste-orthographique-usito
+# Liste orthographique prescrite (annexe 5 du programme, p. 150) : le PDF renvoie à Usito pour la liste complète.
+# Une entrée par mot et par classe de mots (ex. « adulte » adjectif et nom) ; « ro: true » = graphie rectifiée.
+# sha256_canonique : empreinte des lignes « mot|RO|classe|genre|nombre » telles qu'affichées par Usito.
+validation:
+  3e: valide
+  4e: valide
+annees:
+  3e:
+    liste_meq: MEQ_LISTE_PRIMAIRE_03
+    page_programme: 153
+    mots_prescrits: 400
+    url: "https://usito.usherbrooke.ca/mots?nr=&r=N4Igdg9gtiBcIgDQgMYCcCWAXAF2gpgM5wDaoKGARgDb5wgAyAkgMoAqAogPoCyHAiklTQADgEM0YrPgCuaegEmA4gEEGHIQDcxtOcVgkQffl2btuABQBKTHiqZXuABgDMIALoBfd8ggisGBBg%2BmTCACZ08Oo8fCxcLBwAqtEcAHJsWjqy8vAQMhggnojkEBH0TKkAwgyJjlwAahxWAEIccZUA8qkAUolKiQosmbo54EGFXkA"
+    consulte_le: 2026-12-01
+    nombre_entrees: 454
+    sha256_canonique: 30714ed84b0c3b4a0f1b64cd10b513137936929a8a383fa22cb7e903749b0e11
+    entrees:
+      - {mot: "achat", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "acheter", classe: "verbe"}
+      - {mot: "acheteur", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "adieu", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "adulte", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "adulte", classe: "nom", genre: "épicène", nombre: "singulier"}
+      - {mot: "âge", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "âgé", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "amoureux", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "amoureux", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "ampoule", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "angle", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "appeler", classe: "verbe"}
+      - {mot: "apprendre", classe: "verbe"}
+      - {mot: "après-demain", classe: "adverbe"}
+      - {mot: "argent", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "art", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "article", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "artiste", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "artiste", classe: "nom", genre: "épicène", nombre: "singulier"}
+      - {mot: "assez", classe: "adverbe"}
+      - {mot: "attendre", classe: "verbe"}
+      - {mot: "aujourd’hui", classe: "adverbe"}
+      - {mot: "aussitôt", classe: "adverbe"}
+      - {mot: "autant", classe: "adverbe"}
+      - {mot: "automne", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "avaler", classe: "verbe"}
+      - {mot: "avant-hier", classe: "adverbe"}
+      - {mot: "bagage", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "bague", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "balcon", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "bande", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "bâton", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "battre", classe: "verbe"}
+      - {mot: "beige", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "beige", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "bête", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "bien", classe: "adjectif", genre: "épicène", nombre: "invariable"}
+      - {mot: "bien", classe: "adverbe"}
+      - {mot: "bientôt", classe: "adverbe"}
+      - {mot: "bienvenu", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "blond", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "blond", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "boite", classe: "nom", genre: "féminin", nombre: "singulier", ro: true}
+      - {mot: "boîte", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "bol", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "bonbon", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "bonhomme", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "bord", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "bouchon", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "boucle", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "bougie", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "bout", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "bouton", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "brise", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "bruit", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "brutal", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "bureau", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "but", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "cacher", classe: "verbe"}
+      - {mot: "calme", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "car", classe: "conjonction de coordination"}
+      - {mot: "casser", classe: "verbe"}
+      - {mot: "cause", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "cent", classe: "déterminant numéral", nombre: "singulier"}
+      - {mot: "cent", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "cent", classe: "nom", genre: "masculin", nombre: "invariable"}
+      - {mot: "cent", classe: "pronom numéral", nombre: "singulier"}
+      - {mot: "centaine", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "centimètre", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "cercle", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "chacun", classe: "pronom indéfini", genre: "masculin", nombre: "singulier"}
+      - {mot: "champ", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "changer", classe: "verbe"}
+      - {mot: "chant", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "chasse", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "chasser", classe: "verbe"}
+      - {mot: "chasseur", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "château", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "chemise", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "chiffre", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "choisir", classe: "verbe"}
+      - {mot: "choix", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "chose", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "chou", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "cinéma", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "cinquante", classe: "déterminant numéral", genre: "épicène", nombre: "invariable"}
+      - {mot: "cinquante", classe: "nom", genre: "masculin", nombre: "invariable"}
+      - {mot: "cinquante", classe: "pronom numéral", genre: "épicène", nombre: "invariable"}
+      - {mot: "clair", classe: "adverbe"}
+      - {mot: "clé", classe: "nom", genre: "féminin", nombre: "singulier", ro: true}
+      - {mot: "clef", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "clou", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "coin", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "combien", classe: "adverbe"}
+      - {mot: "comprendre", classe: "verbe"}
+      - {mot: "congé", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "connaitre", classe: "verbe", ro: true}
+      - {mot: "connaître", classe: "verbe"}
+      - {mot: "continuer", classe: "verbe"}
+      - {mot: "contre", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "contre", classe: "préposition"}
+      - {mot: "corps", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "costume", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "côte", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "côté", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "coucher", classe: "verbe"}
+      - {mot: "cour", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "courage", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "courageux", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "courir", classe: "verbe"}
+      - {mot: "cours", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "course", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "court", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "cri", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "crier", classe: "verbe"}
+      - {mot: "crise", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "croire", classe: "verbe"}
+      - {mot: "cuisinier", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "début", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "décrire", classe: "verbe"}
+      - {mot: "dedans", classe: "adverbe"}
+      - {mot: "dedans", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "dedans", classe: "préposition"}
+      - {mot: "dehors", classe: "adverbe"}
+      - {mot: "dehors", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "dehors", classe: "préposition"}
+      - {mot: "demain", classe: "adverbe"}
+      - {mot: "demande", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "demi", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "dès", classe: "préposition"}
+      - {mot: "devoir", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "devoir", classe: "verbe"}
+      - {mot: "difficile", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "dizaine", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "docteur", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "doigt", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "dormir", classe: "verbe"}
+      - {mot: "dos", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "droit", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "droit", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "droite", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "d’abord", classe: "adverbe complexe"}
+      - {mot: "écolier", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "écorce", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "écouter", classe: "verbe"}
+      - {mot: "église", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "enseignant", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "ensemble", classe: "adverbe"}
+      - {mot: "entendre", classe: "verbe"}
+      - {mot: "environ", classe: "adverbe"}
+      - {mot: "épais", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "été", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "exemple", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "face", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "facile", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "faim", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "faute", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "femme", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "fier", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "figure", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "film", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "fin", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "finir", classe: "verbe"}
+      - {mot: "fleuve", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "fou", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "fou", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "frais", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "frapper", classe: "verbe"}
+      - {mot: "gagner", classe: "verbe"}
+      - {mot: "gant", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "garage", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "gauche", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "genou", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "genre", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "gentil", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "glace", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "glacé", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "glaçon", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "glisser", classe: "verbe"}
+      - {mot: "gorge", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "goutte", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "groupe", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "guerre", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "gueule", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "heure", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "hier", classe: "adverbe"}
+      - {mot: "hiver", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "homme", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "hôpital", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "horloge", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "horreur", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "horrible", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "idée", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "important", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "impossible", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "impossible", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "indice", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "jeter", classe: "verbe"}
+      - {mot: "jouet", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "journal", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "journaliste", classe: "nom", genre: "épicène", nombre: "singulier"}
+      - {mot: "jumeau", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "jumeau", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "juste", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "juste", classe: "adverbe"}
+      - {mot: "justement", classe: "adverbe"}
+      - {mot: "kilomètre", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "lac", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "laisser", classe: "verbe"}
+      - {mot: "langue", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "leçon", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "lecteur", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "lendemain", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "lent", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "lentement", classe: "adverbe"}
+      - {mot: "lèvre", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "lieu", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "lièvre", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "ligne", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "lion", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "longtemps", classe: "adverbe"}
+      - {mot: "lumière", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "machine", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "maintenant", classe: "adverbe"}
+      - {mot: "maitre", classe: "adjectif", genre: "masculin", nombre: "singulier", ro: true}
+      - {mot: "maitre", classe: "nom", genre: "épicène", nombre: "singulier", ro: true}
+      - {mot: "maitre", classe: "nom", genre: "masculin", nombre: "singulier", ro: true}
+      - {mot: "maître", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "maître", classe: "nom", genre: "épicène", nombre: "singulier"}
+      - {mot: "maître", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "mal", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "mal", classe: "adverbe"}
+      - {mot: "manche", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "manche", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "manquer", classe: "verbe"}
+      - {mot: "marche", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "marché", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "marcher", classe: "verbe"}
+      - {mot: "mauvais", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "mauvais", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "méchant", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "méchant", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "meilleur", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "meilleur", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "ménage", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "mener", classe: "verbe"}
+      - {mot: "menton", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "métal", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "métier", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "mètre", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "mettre", classe: "verbe"}
+      - {mot: "milieu", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "mille", classe: "déterminant numéral", genre: "épicène", nombre: "invariable"}
+      - {mot: "mille", classe: "nom", genre: "masculin", nombre: "invariable"}
+      - {mot: "mille", classe: "pronom numéral", genre: "épicène", nombre: "invariable"}
+      - {mot: "millimètre", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "million", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "minute", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "moitié", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "monstre", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "monstre", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "monter", classe: "verbe"}
+      - {mot: "montrer", classe: "verbe"}
+      - {mot: "morceau", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "mort", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "mort", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "mort", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "moule", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "moule", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "mourir", classe: "verbe"}
+      - {mot: "moyen", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "museau", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "musicien", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "musicien", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "naturel", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "naturel", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "nombre", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "nombreux", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "nourrir", classe: "verbe"}
+      - {mot: "nourriture", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "océan", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "offrir", classe: "verbe"}
+      - {mot: "ombre", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "ongle", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "orage", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "ouvert", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "ouvrir", classe: "verbe"}
+      - {mot: "pâle", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "papier", classe: "adjectif", genre: "épicène", nombre: "invariable"}
+      - {mot: "papier", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "paraitre", classe: "verbe", ro: true}
+      - {mot: "paraître", classe: "verbe"}
+      - {mot: "parce que", classe: "conjonction de subordination complexe"}
+      - {mot: "partir", classe: "verbe"}
+      - {mot: "pause", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "perdre", classe: "verbe"}
+      - {mot: "personnage", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "personne", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "pièce", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "pile", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "plage", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "plan", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "plante", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "pleuvoir", classe: "verbe"}
+      - {mot: "plusieurs", classe: "déterminant indéfini", nombre: "pluriel"}
+      - {mot: "plusieurs", classe: "pronom indéfini", nombre: "pluriel"}
+      - {mot: "plutôt", classe: "adverbe"}
+      - {mot: "poche", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "poignée", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "poignet", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "poing", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "point", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "pointe", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "porter", classe: "verbe"}
+      - {mot: "pose", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "poser", classe: "verbe"}
+      - {mot: "possible", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "possible", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "pou", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "pouce", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "poussin", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "pouvoir", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "pouvoir", classe: "verbe"}
+      - {mot: "précieux", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "prendre", classe: "verbe"}
+      - {mot: "préparer", classe: "verbe"}
+      - {mot: "présenter", classe: "verbe"}
+      - {mot: "presque", classe: "adverbe"}
+      - {mot: "printemps", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "prix", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "prochain", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "prochain", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "quarante", classe: "déterminant numéral", genre: "épicène", nombre: "invariable"}
+      - {mot: "quarante", classe: "nom", genre: "masculin", nombre: "invariable"}
+      - {mot: "quarante", classe: "pronom numéral", genre: "épicène", nombre: "invariable"}
+      - {mot: "quart", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "quartier", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "question", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "raison", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "rapide", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "recevoir", classe: "verbe"}
+      - {mot: "regard", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "regarder", classe: "verbe"}
+      - {mot: "rejoindre", classe: "verbe"}
+      - {mot: "remplir", classe: "verbe"}
+      - {mot: "renard", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "rencontre", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "rencontrer", classe: "verbe"}
+      - {mot: "rendre", classe: "verbe"}
+      - {mot: "répondre", classe: "verbe"}
+      - {mot: "réponse", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "restaurant", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "retard", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "réussir", classe: "verbe"}
+      - {mot: "rien", classe: "pronom indéfini", genre: "masculin", nombre: "singulier"}
+      - {mot: "rire", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "rire", classe: "verbe"}
+      - {mot: "rivière", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "rond", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "rond", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "roux", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "roux", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "ruisseau", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "sage", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "sage", classe: "nom", genre: "épicène", nombre: "singulier"}
+      - {mot: "saison", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "sang", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "sans", classe: "préposition"}
+      - {mot: "sauter", classe: "verbe"}
+      - {mot: "sauver", classe: "verbe"}
+      - {mot: "savoir", classe: "verbe"}
+      - {mot: "sec", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "sécher", classe: "verbe"}
+      - {mot: "second", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "seconde", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "secouer", classe: "verbe"}
+      - {mot: "sembler", classe: "verbe"}
+      - {mot: "sentier", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "sentir", classe: "verbe"}
+      - {mot: "service", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "servir", classe: "verbe"}
+      - {mot: "soigner", classe: "verbe"}
+      - {mot: "soin", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "soixante", classe: "déterminant numéral", genre: "épicène", nombre: "invariable"}
+      - {mot: "soixante", classe: "nom", genre: "masculin", nombre: "invariable"}
+      - {mot: "soixante", classe: "pronom numéral", genre: "épicène", nombre: "invariable"}
+      - {mot: "sombre", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "sorte", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "sortie", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "sortir", classe: "verbe"}
+      - {mot: "soulier", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "sourcil", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "sourire", classe: "verbe"}
+      - {mot: "sourire", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "spécial", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "spectacle", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "spectateur", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "sport", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "sportif", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "sportif", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "suite", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "suivre", classe: "verbe"}
+      - {mot: "sujet", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "surface", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "tant", classe: "adverbe"}
+      - {mot: "tantôt", classe: "adverbe"}
+      - {mot: "tapis", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "tard", classe: "adverbe"}
+      - {mot: "tarte", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "téléphone", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "télévision", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "temps", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "tenir", classe: "verbe"}
+      - {mot: "terminer", classe: "verbe"}
+      - {mot: "timide", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "tirer", classe: "verbe"}
+      - {mot: "tomber", classe: "verbe"}
+      - {mot: "tôt", classe: "adverbe"}
+      - {mot: "toucher", classe: "verbe"}
+      - {mot: "tour", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "tour", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "tranquille", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "trente", classe: "déterminant numéral", genre: "épicène", nombre: "invariable"}
+      - {mot: "trente", classe: "nom", genre: "masculin", nombre: "invariable"}
+      - {mot: "trente", classe: "pronom numéral", genre: "épicène", nombre: "invariable"}
+      - {mot: "trésor", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "troisième", classe: "adjectif fractionnaire", genre: "épicène", nombre: "singulier"}
+      - {mot: "troisième", classe: "adjectif numéral ordinal", genre: "épicène", nombre: "singulier"}
+      - {mot: "troisième", classe: "nom", genre: "épicène", nombre: "singulier"}
+      - {mot: "trou", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "trouver", classe: "verbe"}
+      - {mot: "tuer", classe: "verbe"}
+      - {mot: "vacance", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "valoir", classe: "verbe"}
+      - {mot: "vase", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "venir", classe: "verbe"}
+      - {mot: "ver", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "verre", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "vers", classe: "préposition"}
+      - {mot: "vie", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "visiter", classe: "verbe"}
+      - {mot: "visiteur", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "vivant", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "vivant", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "vivre", classe: "verbe"}
+      - {mot: "voir", classe: "verbe"}
+      - {mot: "voisin", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "voisin", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "voleur", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "vouloir", classe: "verbe"}
+      - {mot: "voyage", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "voyager", classe: "verbe"}
+      - {mot: "voyageur", classe: "nom", genre: "masculin", nombre: "singulier"}
+  4e:
+    liste_meq: MEQ_LISTE_PRIMAIRE_04
+    page_programme: 154
+    mots_prescrits: 500
+    url: "https://usito.usherbrooke.ca/mots?nr=&r=N4Igdg9gtiBcIgDQgMYCcCWAXAF2gpgM5wDaoKGARgDb5wgAyAkgMoAqAogPoCyHAiklTQADgEM0YrPgCuaegEmA4gEEGHIQDcxtOcVgkQffl2btuABQBKTHiqZXuABgAsIALoBfd8ggisGBBg%2BmTCACZ08Oo8fCxcLBwAqtEcAHJsWjqy8vAQMhggnojkEBH0TKkAwgyJjlwAahxWAEIccZUA8qkAUolKiQosmbo54EGFXkA"
+    consulte_le: 2026-12-01
+    nombre_entrees: 555
+    sha256_canonique: a65dc33fdb047c597a36a330de8b5dcb2cfd8d24ffd2b1df7c62d876021fa2ee
+    entrees:
+      - {mot: "absence", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "absent", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "accident", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "accord", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "acier", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "adorer", classe: "verbe"}
+      - {mot: "affreux", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "afin de", classe: "préposition complexe"}
+      - {mot: "afin que", classe: "conjonction de subordination complexe"}
+      - {mot: "agriculture", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "aide", classe: "nom", genre: "épicène", nombre: "singulier"}
+      - {mot: "aide", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "aider", classe: "verbe"}
+      - {mot: "ailleurs", classe: "adverbe"}
+      - {mot: "ainsi", classe: "adverbe"}
+      - {mot: "ajouter", classe: "verbe"}
+      - {mot: "ambulance", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "améliorer", classe: "verbe"}
+      - {mot: "amusant", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "ancien", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "ancien", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "ange", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "annonce", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "annoncer", classe: "verbe"}
+      - {mot: "approcher", classe: "verbe"}
+      - {mot: "arracher", classe: "verbe"}
+      - {mot: "arranger", classe: "verbe"}
+      - {mot: "arrêt", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "arrêter", classe: "verbe"}
+      - {mot: "arrière", classe: "adjectif", genre: "épicène", nombre: "invariable"}
+      - {mot: "arrière", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "arrivée", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "arriver", classe: "verbe"}
+      - {mot: "assurer", classe: "verbe"}
+      - {mot: "à travers", classe: "préposition complexe"}
+      - {mot: "attacher", classe: "verbe"}
+      - {mot: "attraper", classe: "verbe"}
+      - {mot: "aucun", classe: "déterminant indéfini", genre: "masculin", nombre: "singulier"}
+      - {mot: "aucun", classe: "pronom indéfini", genre: "masculin", nombre: "singulier"}
+      - {mot: "auprès", classe: "adverbe"}
+      - {mot: "automobile", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "autrefois", classe: "adverbe"}
+      - {mot: "avance", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "avancer", classe: "verbe"}
+      - {mot: "aventure", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "aveugle", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "aveugle", classe: "nom", genre: "épicène", nombre: "singulier"}
+      - {mot: "baigner", classe: "verbe"}
+      - {mot: "base", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "besoin", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "bicyclette", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "bijou", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "biscuit", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "bizarre", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "blague", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "bleuet", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "blouse", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "bonheur", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "bouger", classe: "verbe"}
+      - {mot: "boule", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "bulle", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "ça", classe: "pronom démonstratif", genre: "masculin", nombre: "singulier"}
+      - {mot: "cabane", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "cage", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "caillou", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "camp", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "camping", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "canot", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "capable", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "capitaine", classe: "nom", genre: "épicène", nombre: "singulier"}
+      - {mot: "carton", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "cas", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "catastrophe", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "ceci", classe: "pronom démonstratif", genre: "masculin", nombre: "singulier"}
+      - {mot: "cela", classe: "pronom démonstratif", genre: "masculin", nombre: "singulier"}
+      - {mot: "centre", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "cependant", classe: "adverbe"}
+      - {mot: "champion", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "chance", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "chanceux", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "chanceux", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "chapitre", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "chaussure", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "chef", classe: "nom", genre: "épicène", nombre: "singulier"}
+      - {mot: "chef", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "chercher", classe: "verbe"}
+      - {mot: "chocolat", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "chuchoter", classe: "verbe"}
+      - {mot: "cirque", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "commencer", classe: "verbe"}
+      - {mot: "compagne", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "compagnie", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "compagnon", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "complet", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "compte", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "compter", classe: "verbe"}
+      - {mot: "confiance", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "confiant", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "consoler", classe: "verbe"}
+      - {mot: "conte", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "conteur", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "continent", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "contraire", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "contraire", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "copain", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "coupe", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "couper", classe: "verbe"}
+      - {mot: "crayon", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "créer", classe: "verbe"}
+      - {mot: "creuser", classe: "verbe"}
+      - {mot: "creux", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "creux", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "croix", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "cuiller", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "cuillère", classe: "nom", genre: "féminin", nombre: "singulier", ro: true}
+      - {mot: "curieux", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "curieux", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "danger", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "dangereux", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "debout", classe: "adverbe"}
+      - {mot: "décider", classe: "verbe"}
+      - {mot: "déclarer", classe: "verbe"}
+      - {mot: "défi", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "déjeuner", classe: "verbe"}
+      - {mot: "déjeuner", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "délicieux", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "départ", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "déposer", classe: "verbe"}
+      - {mot: "désert", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "désert", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "désormais", classe: "adverbe"}
+      - {mot: "dessert", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "dessin", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "dessiner", classe: "verbe"}
+      - {mot: "dessous", classe: "adverbe"}
+      - {mot: "dessous", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "dessous", classe: "préposition"}
+      - {mot: "dessus", classe: "adverbe"}
+      - {mot: "dessus", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "dessus", classe: "préposition"}
+      - {mot: "détective", classe: "nom", genre: "épicène", nombre: "singulier"}
+      - {mot: "détester", classe: "verbe"}
+      - {mot: "diagonal", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "diagonale", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "dialogue", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "dieu", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "différent", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "diner", classe: "nom", genre: "masculin", nombre: "singulier", ro: true}
+      - {mot: "diner", classe: "verbe", ro: true}
+      - {mot: "dîner", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "dîner", classe: "verbe"}
+      - {mot: "directeur", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "direction", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "diriger", classe: "verbe"}
+      - {mot: "distance", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "domestique", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "domestique", classe: "nom", genre: "épicène", nombre: "singulier"}
+      - {mot: "double", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "double", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "doute", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "dragon", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "drôle", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "durant", classe: "préposition"}
+      - {mot: "durée", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "durer", classe: "verbe"}
+      - {mot: "éclair", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "éclairer", classe: "verbe"}
+      - {mot: "éclater", classe: "verbe"}
+      - {mot: "écriture", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "écrivain", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "effet", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "effroyable", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "également", classe: "adverbe"}
+      - {mot: "électrique", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "éloigner", classe: "verbe"}
+      - {mot: "embrasser", classe: "verbe"}
+      - {mot: "empêcher", classe: "verbe"}
+      - {mot: "endroit", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "énorme", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "enquête", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "entrée", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "entrer", classe: "verbe"}
+      - {mot: "envie", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "envoyer", classe: "verbe"}
+      - {mot: "épaule", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "époque", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "époux", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "escalier", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "espace", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "espèce", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "esprit", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "est", classe: "adjectif", genre: "épicène", nombre: "invariable"}
+      - {mot: "est", classe: "nom", genre: "masculin", nombre: "invariable"}
+      - {mot: "étage", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "étape", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "étrange", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "étranger", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "étranger", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "étudier", classe: "verbe"}
+      - {mot: "éviter", classe: "verbe"}
+      - {mot: "exactement", classe: "adverbe"}
+      - {mot: "exister", classe: "verbe"}
+      - {mot: "expérience", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "expert", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "expert", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "expliquer", classe: "verbe"}
+      - {mot: "explosion", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "extérieur", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "extérieur", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "extraordinaire", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "façon", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "fameux", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "fatiguer", classe: "verbe"}
+      - {mot: "fermé", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "fermer", classe: "verbe"}
+      - {mot: "flute", classe: "nom", genre: "féminin", nombre: "singulier", ro: true}
+      - {mot: "flûte", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "fond", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "forme", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "former", classe: "verbe"}
+      - {mot: "foule", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "fragile", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "framboise", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "front", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "fumée", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "fumer", classe: "verbe"}
+      - {mot: "futur", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "futur", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "garder", classe: "verbe"}
+      - {mot: "gardien", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "gâteau", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "gaz", classe: "nom", genre: "masculin", nombre: "invariable"}
+      - {mot: "géant", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "géant", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "général", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "général", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "geste", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "gramme", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "grave", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "grotte", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "guide", classe: "nom", genre: "épicène", nombre: "singulier"}
+      - {mot: "habiter", classe: "verbe"}
+      - {mot: "habitude", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "hasard", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "hâte", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "héros", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "hésiter", classe: "verbe"}
+      - {mot: "heureusement", classe: "adverbe"}
+      - {mot: "heureux", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "hibou", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "horizon", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "horizontal", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "huile", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "hurler", classe: "verbe"}
+      - {mot: "idiot", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "idiot", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "imagination", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "imaginer", classe: "verbe"}
+      - {mot: "immense", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "incapable", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "incapable", classe: "nom", genre: "épicène", nombre: "singulier"}
+      - {mot: "insister", classe: "verbe"}
+      - {mot: "instant", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "instrument", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "intérieur", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "intérieur", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "intrépide", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "inutile", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "inventer", classe: "verbe"}
+      - {mot: "inventeur", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "invitation", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "invité", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "inviter", classe: "verbe"}
+      - {mot: "jambon", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "joueur", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "laine", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "lampe", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "lance", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "lancer", classe: "verbe"}
+      - {mot: "la plupart", classe: "pronom indéfini complexe"}
+      - {mot: "larme", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "laver", classe: "verbe"}
+      - {mot: "léger", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "livrer", classe: "verbe"}
+      - {mot: "lors", classe: "adverbe"}
+      - {mot: "lorsque", classe: "conjonction de subordination"}
+      - {mot: "lourd", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "lunette", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "magicien", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "magie", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "magique", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "magnifique", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "malgré", classe: "préposition"}
+      - {mot: "malheur", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "malheureusement", classe: "adverbe"}
+      - {mot: "malheureux", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "malheureux", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "mariage", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "marier", classe: "verbe"}
+      - {mot: "marque", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "marquer", classe: "verbe"}
+      - {mot: "marraine", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "matelas", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "médecin", classe: "nom", genre: "épicène", nombre: "singulier"}
+      - {mot: "mélange", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "mélanger", classe: "verbe"}
+      - {mot: "membre", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "merveilleux", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "message", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "minuscule", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "misère", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "mission", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "mode", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "mode", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "mouvement", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "muscle", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "mystère", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "mystérieux", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "nage", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "nager", classe: "verbe"}
+      - {mot: "nageur", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "net", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "net", classe: "adverbe"}
+      - {mot: "neveu", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "nièce", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "nommer", classe: "verbe"}
+      - {mot: "nord", classe: "adjectif", genre: "épicène", nombre: "invariable"}
+      - {mot: "nord", classe: "nom", genre: "masculin", nombre: "invariable"}
+      - {mot: "normal", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "noter", classe: "verbe"}
+      - {mot: "nu", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "numéro", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "objet", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "obliger", classe: "verbe"}
+      - {mot: "observer", classe: "verbe"}
+      - {mot: "occasion", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "occuper", classe: "verbe"}
+      - {mot: "ordinaire", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "os", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "oser", classe: "verbe"}
+      - {mot: "où", classe: "adverbe"}
+      - {mot: "où", classe: "pronom relatif"}
+      - {mot: "oublier", classe: "verbe"}
+      - {mot: "ouest", classe: "adjectif", genre: "épicène", nombre: "invariable"}
+      - {mot: "ouest", classe: "nom", genre: "masculin", nombre: "invariable"}
+      - {mot: "outil", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "ouvrage", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "paix", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "papillon", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "pardon", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "pardonner", classe: "verbe"}
+      - {mot: "parfait", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "parmi", classe: "préposition"}
+      - {mot: "parole", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "parrain", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "partage", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "partager", classe: "verbe"}
+      - {mot: "passage", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "passé", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "passé", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "passer", classe: "verbe"}
+      - {mot: "patin", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "patiner", classe: "verbe"}
+      - {mot: "pêche", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "pêche", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "pencher", classe: "verbe"}
+      - {mot: "pensée", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "penser", classe: "verbe"}
+      - {mot: "période", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "piano", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "piège", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "pire", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "place", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "placer", classe: "verbe"}
+      - {mot: "plafond", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "planche", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "plancher", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "planète", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "plat", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "plat", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "pleurer", classe: "verbe"}
+      - {mot: "plongée", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "plonger", classe: "verbe"}
+      - {mot: "pneu", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "poêle", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "poêle", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "poème", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "poésie", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "poète", classe: "nom", genre: "épicène", nombre: "singulier"}
+      - {mot: "poitrine", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "pont", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "porc", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "port", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "poste", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "poste", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "pourtant", classe: "adverbe"}
+      - {mot: "pousser", classe: "verbe"}
+      - {mot: "poussière", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "précipiter", classe: "verbe"}
+      - {mot: "préféré", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "préféré", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "préférer", classe: "verbe"}
+      - {mot: "prénom", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "présence", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "présent", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "présent", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "presser", classe: "verbe"}
+      - {mot: "prêt", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "prince", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "principal", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "principal", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "problème", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "proche", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "profiter", classe: "verbe"}
+      - {mot: "profond", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "propos", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "proposer", classe: "verbe"}
+      - {mot: "puisque", classe: "conjonction de subordination"}
+      - {mot: "pupitre", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "pur", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "quatrième", classe: "adjectif fractionnaire", genre: "épicène", nombre: "singulier"}
+      - {mot: "quatrième", classe: "adjectif numéral ordinal", genre: "épicène", nombre: "singulier"}
+      - {mot: "quatrième", classe: "nom", genre: "épicène", nombre: "singulier"}
+      - {mot: "quelquefois", classe: "adverbe"}
+      - {mot: "quitter", classe: "verbe"}
+      - {mot: "quoi", classe: "pronom interrogatif", genre: "masculin", nombre: "singulier"}
+      - {mot: "quoi", classe: "pronom relatif", genre: "masculin", nombre: "singulier"}
+      - {mot: "race", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "racine", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "racisme", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "raconter", classe: "verbe"}
+      - {mot: "ramasser", classe: "verbe"}
+      - {mot: "rayon", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "recette", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "recherche", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "rechercher", classe: "verbe"}
+      - {mot: "reculer", classe: "verbe"}
+      - {mot: "refrain", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "reine", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "rendez-vous", classe: "nom", genre: "masculin", nombre: "invariable"}
+      - {mot: "rentrer", classe: "verbe"}
+      - {mot: "réparer", classe: "verbe"}
+      - {mot: "repas", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "repasser", classe: "verbe"}
+      - {mot: "répéter", classe: "verbe"}
+      - {mot: "réplique", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "repos", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "reposer", classe: "verbe"}
+      - {mot: "respirer", classe: "verbe"}
+      - {mot: "reste", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "rester", classe: "verbe"}
+      - {mot: "retour", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "rêve", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "rêver", classe: "verbe"}
+      - {mot: "rêveur", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "rêveur", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "rideau", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "roi", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "rôle", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "roman", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "roue", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "ruban", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "sable", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "sauce", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "sauf", classe: "préposition"}
+      - {mot: "sauvage", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "savon", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "scène", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "secret", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "secret", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "selon", classe: "préposition"}
+      - {mot: "sens", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "sérieux", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "serpent", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "seulement", classe: "adverbe"}
+      - {mot: "si", classe: "conjonction de subordination"}
+      - {mot: "signal", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "signe", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "simple", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "simplement", classe: "adverbe"}
+      - {mot: "sinon", classe: "conjonction de subordination"}
+      - {mot: "sirop", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "situation", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "soi", classe: "pronom personnel", nombre: "singulier"}
+      - {mot: "soie", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "soit", classe: "conjonction de coordination"}
+      - {mot: "sol", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "soldat", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "solide", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "solide", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "solution", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "sommet", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "sorcier", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "soudain", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "soudain", classe: "adverbe"}
+      - {mot: "souffle", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "souffler", classe: "verbe"}
+      - {mot: "souhaiter", classe: "verbe"}
+      - {mot: "soupe", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "souper", classe: "verbe"}
+      - {mot: "souper", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "soupirer", classe: "verbe"}
+      - {mot: "sourd", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "sourd", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "statue", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "sud", classe: "adjectif", genre: "épicène", nombre: "invariable"}
+      - {mot: "sud", classe: "nom", genre: "masculin", nombre: "invariable"}
+      - {mot: "suivant", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "suivant", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "suivant", classe: "préposition"}
+      - {mot: "surprise", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "système", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "talent", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "tambour", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "tandis que", classe: "conjonction de subordination complexe"}
+      - {mot: "tas", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "taxi", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "température", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "tempête", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "terrible", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "théâtre", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "tige", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "timbre", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "tombe", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "total", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "total", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "tout", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "tout", classe: "adverbe"}
+      - {mot: "tout", classe: "déterminant indéfini", genre: "masculin", nombre: "singulier"}
+      - {mot: "tout", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "toutefois", classe: "adverbe"}
+      - {mot: "transformer", classe: "verbe"}
+      - {mot: "travail", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "travailler", classe: "verbe"}
+      - {mot: "travailleur", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "traverser", classe: "verbe"}
+      - {mot: "tronc", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "truc", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "tuyau", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "unique", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "univers", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "ustensile", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "utile", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "vague", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "vague", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "vampire", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "véritable", classe: "adjectif", genre: "épicène", nombre: "singulier"}
+      - {mot: "vérité", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "verser", classe: "verbe"}
+      - {mot: "vertical", classe: "adjectif", genre: "masculin", nombre: "singulier"}
+      - {mot: "veste", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "veston", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "violon", classe: "nom", genre: "masculin", nombre: "singulier"}
+      - {mot: "vis", classe: "nom", genre: "féminin", nombre: "singulier"}
+      - {mot: "voiture", classe: "nom", genre: "féminin", nombre: "singulier"}

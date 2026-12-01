@@ -1,0 +1,334 @@
+import {
+  type DatabaseHandle,
+  exams,
+  PARENT_ALERT_REASONS,
+  parentAlerts,
+  sessionEvents,
+  SUBJECTS,
+  tutoringSessions,
+} from "@mon-prof/db";
+import { createTestDatabase } from "@mon-prof/db/testing";
+import { ALERT_REASONS, MATIERES, type ModelEvent, type ModelRequest } from "@mon-prof/tutor";
+import { asc, eq } from "drizzle-orm";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { TurnEvent } from "@/lib/speech/types";
+import { createChildSchema } from "@/lib/forms/child";
+import { ChatGptApiError } from "../chatgpt/errors";
+import { createChild } from "../children/repository";
+import { FALLBACK_LINES, runTutorTurnForChild, type Speaker, type TutorTurnDeps } from "./orchestrator";
+import { listAlerts, listUpcomingExams, unseenAlertCounts } from "./repository";
+import { tutorInstructions } from "./resources";
+
+let handle: DatabaseHandle;
+let childId: string;
+
+/** Données d'enfant fictives, faciles à repérer si elles fuyaient dans un journal. */
+const SECRET = {
+  firstName: "Zéphirine",
+  interests: "le curling lunaire",
+  message: "Mon voisin Barnabé me fait peur",
+  alert: "Dit que son voisin Barnabé lui fait peur.",
+  observation: "Adore le curling lunaire.",
+};
+
+beforeEach(async () => {
+  handle = await createTestDatabase();
+  childId = await createChild(
+    handle.db,
+    createChildSchema.parse({
+      firstName: SECRET.firstName,
+      sex: "female",
+      birthDate: "2017-03-14",
+      grade: "4",
+      schoolYear: "2026-2027",
+      repeatedGrades: [],
+      adhd: "on",
+      sessionMinutes: "20",
+      breakEveryMinutes: "8",
+      tutorAvatar: "femme",
+      tutorName: "Mélodie",
+      voiceSpeed: "normal",
+      textSize: "normal",
+      interests: SECRET.interests,
+    }),
+  );
+});
+
+afterEach(async () => {
+  await handle.close();
+  vi.restoreAllMocks();
+});
+
+const NOW = new Date("2026-12-01T21:00:00Z");
+const FRACTION = "ma.arithmetique.sens-et-ecriture-des-nombres.B.3";
+
+/** Modèle factice : une suite d'événements par appel ; garde les requêtes reçues. */
+function fakeModel(rounds: (ModelEvent[] | Error)[]) {
+  const requests: ModelRequest[] = [];
+  const callModel = async function* (request: ModelRequest): AsyncGenerator<ModelEvent> {
+    requests.push(structuredClone(request));
+    const round = rounds[requests.length - 1] ?? [];
+    if (round instanceof Error) throw round;
+    for (const event of round) yield event;
+  };
+  return { requests, callModel };
+}
+
+const say = (text: string): ModelEvent => ({ type: "text_delta", delta: text });
+const call = (name: string, args: object, callId = `c-${name}`): ModelEvent => ({
+  type: "function_call",
+  callId,
+  name,
+  arguments: JSON.stringify(args),
+});
+
+function deps(model: ReturnType<typeof fakeModel>, speaker: Speaker | null = null): TutorTurnDeps {
+  return {
+    db: handle.db,
+    now: () => NOW,
+    instructions: tutorInstructions(),
+    callModel: model.callModel,
+    speakerFor: () => speaker,
+    model: { model: "modele-test", effort: "high", serviceTier: null },
+  };
+}
+
+async function turn(
+  model: ReturnType<typeof fakeModel>,
+  request: { sessionId?: string | null; start?: boolean; text?: string; image?: string },
+  speaker: Speaker | null = null,
+): Promise<TurnEvent[]> {
+  const events: TurnEvent[] = [];
+  await runTutorTurnForChild(
+    { childId, sessionId: request.sessionId ?? null, start: request.start ?? false, text: request.text, image: request.image },
+    deps(model, speaker),
+    (e) => events.push(e),
+  );
+  return events;
+}
+
+function sessionIdOf(events: TurnEvent[]): string {
+  const e = events.find((x) => x.type === "session");
+  if (e?.type !== "session") throw new Error("pas de séance");
+  return e.sessionId;
+}
+
+function contentOf(request: ModelRequest | undefined, index: number): string {
+  const item = request?.input[index];
+  return item !== undefined && "content" in item && typeof item.content === "string" ? item.content : "";
+}
+
+describe("tour du prof", () => {
+  it("ouvre la séance avec l'accueil, le contexte de l'enfant et les consignes en couches", async () => {
+    const model = fakeModel([[say(`Salut ${SECRET.firstName} ! On pratique quoi aujourd'hui ?`)]]);
+    const events = await turn(model, { start: true });
+    const request = model.requests[0];
+    expect(request?.instructions).toBe(tutorInstructions());
+    expect(request?.tools.map((t) => t.name)).toContain("enregistrer_examen");
+    expect(contentOf(request, 0)).toContain(`Prénom : ${SECRET.firstName}. C'est une fille`);
+    expect(contentOf(request, 0)).toContain("4e année du primaire");
+    expect(contentOf(request, 1)).toContain("Date du jour : mardi 1er décembre 2026");
+    expect(request?.input.at(-1)).toMatchObject({ role: "developer", content: expect.stringContaining("La séance commence") });
+    expect(events.map((e) => e.type)).toEqual(["session", "status", "delta", "done"]);
+    const done = events.at(-1);
+    expect(done?.type === "done" && done.text).toBe(`Salut ${SECRET.firstName} ! On pratique quoi aujourd'hui ?`);
+
+    const rows = await handle.db.select().from(sessionEvents).orderBy(asc(sessionEvents.seq));
+    expect(rows.map((r) => r.kind)).toEqual(["prof"]);
+  });
+
+  it("reprend la séance : historique, détour compté par le code, escalade au tour suivant", async () => {
+    const first = await turn(fakeModel([[say("Salut ! On fait des fractions ?")]]), { start: true });
+    const sessionId = sessionIdOf(first);
+    const model = fakeModel([
+      [say("Ha, ton chat est drôle ! "), say("On revient aux fractions ?"), call("noter_detour", { categorie: "personnel" })],
+      [say("Encore deux questions, puis on bouge !")],
+    ]);
+    const second = await turn(model, { sessionId, text: "Mon chat a mangé une mouche!" });
+    expect(sessionIdOf(second)).toBe(sessionId);
+    expect(second).toContainEqual({ type: "tool", name: "noter_detour", ok: true, event: { kind: "detour", total: 1 } });
+    // Outil qui note seulement, après une réponse : pas de deuxième appel au modèle.
+    expect(model.requests).toHaveLength(1);
+    const input = model.requests[0]?.input ?? [];
+    expect(input).toContainEqual({ role: "assistant", content: "Salut ! On fait des fractions ?" });
+    expect(input.at(-1)).toEqual({ role: "user", content: "Mon chat a mangé une mouche!" });
+
+    const [session] = await handle.db.select().from(tutoringSessions).where(eq(tutoringSessions.id, sessionId));
+    expect(session?.state).toMatchObject({ childTurns: 1, detours: { total: 1 } });
+
+    await turn(model, { sessionId, text: "Pis mon chien aussi!" });
+    expect(contentOf(model.requests[1], (model.requests[1]?.input.length ?? 0) - 2)).toContain(
+      "S'il sort du sujet à ce tour-ci : 2e détour",
+    );
+  });
+
+  it("enregistre un examen annoncé, puis le montre au prof avec les jours restants", async () => {
+    const model = fakeModel([
+      [call("chercher_objectifs", { matiere: "mathematique", mots_cles: "fractions" })],
+      [
+        call("enregistrer_examen", {
+          date: "2026-12-02",
+          matiere: "mathematique",
+          description: "Les fractions",
+          objectifs: [FRACTION],
+          notions_sans_objectif: ["fractions impropres"],
+        }),
+      ],
+      [say("C'est noté pour demain ! On commence par les pizzas ?")],
+    ]);
+    const events = await turn(model, { text: "J'ai un examen de maths demain sur les fractions." });
+    expect(model.requests).toHaveLength(3);
+    expect(events.filter((e) => e.type === "tool").map((e) => (e.type === "tool" ? e.event.kind : ""))).toEqual([
+      "recherche",
+      "examen",
+    ]);
+    const saved = await listUpcomingExams(handle.db, childId, "2026-12-01");
+    expect(saved).toMatchObject([
+      { subject: "mathematique", examDate: "2026-12-02", objectiveIds: [FRACTION], unmatchedNotions: ["fractions impropres"] },
+    ]);
+    const alerts = await listAlerts(handle.db, childId);
+    expect(alerts.map((a) => a.reason)).toEqual(["notion_hors_programme"]);
+
+    const next = fakeModel([[say("On s'y met !")]]);
+    await turn(next, { sessionId: sessionIdOf(events), text: "Go!" });
+    const context = contentOf(next.requests[0], 1);
+    expect(context).toContain("Mathématique, mercredi 2 décembre 2026 (demain) : « Les fractions »");
+    expect(context).toContain(`[${FRACTION}]`);
+    expect(context).toContain("Sans objectif du programme : fractions impropres");
+  });
+
+  it("garde la notion choisie dans le contexte des tours suivants", async () => {
+    const model = fakeModel([[call("choisir_notion", { matiere: "mathematique", objectifs: [FRACTION] })], [say("Regarde ma pizza.")]]);
+    const events = await turn(model, { text: "On fait des fractions." });
+    const next = fakeModel([[say("Bien vu !")]]);
+    await turn(next, { sessionId: sessionIdOf(events), text: "Un quart." });
+    expect(contentOf(next.requests[0], 1)).toContain(`# Notion en cours\n\n- [${FRACTION}]`);
+  });
+
+  it("n'écrit aucune donnée d'enfant dans les journaux (alerte, observation, message, erreur)", async () => {
+    const spies = [
+      vi.spyOn(console, "log"),
+      vi.spyOn(console, "info"),
+      vi.spyOn(console, "warn"),
+      vi.spyOn(console, "error"),
+      vi.spyOn(console, "debug"),
+      vi.spyOn(process.stdout, "write"),
+      vi.spyOn(process.stderr, "write"),
+    ];
+    const model = fakeModel([
+      [
+        say("Merci de me le dire. C'est important d'en parler à un adulte de confiance."),
+        call("signaler_au_parent", { motif: "peur", resume: SECRET.alert }),
+        call("noter_observation", { observation: SECRET.observation }),
+      ],
+      new ChatGptApiError(500, "server_error", "Erreur du serveur"),
+      new ChatGptApiError(500, "server_error", "Erreur du serveur"),
+    ]);
+    const events = await turn(model, { text: SECRET.message });
+    await turn(model, { sessionId: sessionIdOf(events), text: SECRET.message });
+
+    for (const spy of spies) {
+      const written = spy.mock.calls.map((args) => args.map(String).join(" ")).join("\n");
+      for (const secret of Object.values(SECRET)) expect(written).not.toContain(secret);
+    }
+    // Les données sont bien en base.
+    expect((await listAlerts(handle.db, childId)).map((a) => a.summary)).toEqual([SECRET.alert]);
+    const rows = await handle.db.select().from(sessionEvents);
+    expect(rows.some((r) => r.kind === "observation" && r.text === SECRET.observation)).toBe(true);
+    expect(rows.filter((r) => r.kind === "enfant").map((r) => r.text)).toEqual([SECRET.message, SECRET.message]);
+  });
+
+  it("réessaie une fois une coupure avant le premier mot", async () => {
+    const model = fakeModel([new ChatGptApiError(null, "stream_ended_without_completion", "Coupure"), [say("Me revoilà !")]]);
+    const events = await turn(model, { text: "Allo?" });
+    expect(model.requests).toHaveLength(2);
+    expect(events.some((e) => e.type === "error")).toBe(false);
+    expect(events.at(-1)).toMatchObject({ type: "done", text: "Me revoilà !" });
+  });
+
+  it("dit une phrase du code quand le forfait est épuisé ou que le modèle ne dit rien", async () => {
+    const limit = fakeModel([new ChatGptApiError(429, "subscription_sharing_usage_limit_exceeded", "Limite")]);
+    const events = await turn(limit, { text: "Allo?" });
+    expect(limit.requests).toHaveLength(1);
+    expect(events).toContainEqual(expect.objectContaining({ type: "error", code: "subscription_sharing_usage_limit_exceeded" }));
+    expect(events.at(-1)).toMatchObject({ type: "done", text: FALLBACK_LINES.usageLimit });
+
+    const silent = fakeModel([[{ type: "completed" }]]);
+    expect((await turn(silent, { text: "Allo?" })).at(-1)).toMatchObject({ type: "done", text: FALLBACK_LINES.empty });
+  });
+
+  it("retire les balises de la voix et les rattache aux phrases pour l'avatar", async () => {
+    const spoken: string[] = [];
+    const speaker: Speaker = {
+      voice: "fr-CA-SylvieNeural",
+      playbackRate: 1,
+      synthesize: async (text) => {
+        spoken.push(text);
+        return { audio: Buffer.from("mp3"), visemes: [], words: [], durationMs: 500 };
+      },
+    };
+    const model = fakeModel([[say('<emotion nom="joie"/>Bravo, tu as trouvé ! <geste nom="poin'), say('ter"/>Regarde le tableau.')]]);
+    const events = await turn(model, { text: "Trois quarts!" }, speaker);
+    expect(spoken).toEqual(["Bravo, tu as trouvé !", "Regarde le tableau."]);
+    const sentences = events.flatMap((e) => (e.type === "sentence" ? [e.sentence] : []));
+    expect(sentences.map((s) => s.cues)).toEqual([
+      [{ cue: { kind: "emotion", name: "joie" }, at: 0 }],
+      [{ cue: { kind: "geste", name: "pointer" }, at: 0 }],
+    ]);
+    const deltas = events.flatMap((e) => (e.type === "delta" ? [e.text] : [])).join("");
+    expect(deltas).not.toContain("<");
+    const done = events.at(-1);
+    expect(done?.type === "done" && done.metrics.sentences).toBe(2);
+  });
+
+  it("ouvre une nouvelle séance si l'identifiant appartient à un autre enfant", async () => {
+    const other = await createChild(
+      handle.db,
+      createChildSchema.parse({
+        firstName: "Samuel",
+        sex: "male",
+        birthDate: "2016-05-02",
+        grade: "3",
+        schoolYear: "2026-2027",
+        repeatedGrades: [],
+        sessionMinutes: "20",
+        breakEveryMinutes: "8",
+        tutorAvatar: "homme",
+        tutorName: "Marc",
+        voiceSpeed: "normal",
+        textSize: "normal",
+      }),
+    );
+    const events: TurnEvent[] = [];
+    await runTutorTurnForChild(
+      { childId: other, sessionId: null, start: true },
+      deps(fakeModel([[say("Salut Samuel !")]])),
+      (e) => events.push(e),
+    );
+    const mine = await turn(fakeModel([[say("Salut !")]]), { sessionId: sessionIdOf(events), start: true });
+    expect(sessionIdOf(mine)).not.toBe(sessionIdOf(events));
+  });
+});
+
+describe("espace parent", () => {
+  it("compte les alertes non lues par enfant", async () => {
+    await handle.db.insert(parentAlerts).values([
+      { childId, reason: "peur", summary: "a" },
+      { childId, reason: "tristesse", summary: "b", seenAt: new Date() },
+    ]);
+    expect((await unseenAlertCounts(handle.db)).get(childId)).toBe(1);
+  });
+
+  it("garde un seul examen par jour et par matière", async () => {
+    const values = { childId, subject: "mathematique" as const, examDate: "2026-12-02", description: "x" };
+    await handle.db.insert(exams).values(values);
+    await expect(handle.db.insert(exams).values(values)).rejects.toThrow();
+  });
+});
+
+describe("cohérence entre la base et le prof", () => {
+  it("a les mêmes motifs d'alerte et les mêmes matières", () => {
+    expect([...PARENT_ALERT_REASONS]).toEqual([...ALERT_REASONS]);
+    expect([...SUBJECTS]).toEqual([...MATIERES]);
+  });
+});

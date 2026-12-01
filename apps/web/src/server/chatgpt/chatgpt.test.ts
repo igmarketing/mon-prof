@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { AGENT_NAME, API_RESOURCE, DYNAMIC_CLIENT_ID } from "./constants";
 import { parseErrorBody } from "./errors";
 import { buildAuthorizeUrl, createPkce, parseScopes } from "./oauth";
-import { buildResponsesBody, FORBIDDEN_FIELDS, type ResponsesRequest } from "./responses";
+import { buildResponsesBody, FORBIDDEN_FIELDS, parseResponseEvent, type ResponsesRequest } from "./responses";
 import { SseParser } from "@/lib/sse";
 
 describe("PKCE", () => {
@@ -93,6 +93,45 @@ describe("buildResponsesBody", () => {
       input: [{ role: "system", content: "x" }],
     } as unknown as ResponsesRequest;
     expect(() => buildResponsesBody(bad)).toThrow("system");
+  });
+});
+
+describe("parseResponseEvent", () => {
+  const parse = (event: object) => [...parseResponseEvent(JSON.stringify(event))];
+
+  it("rend un appel d'outil complet", () => {
+    expect(
+      parse({
+        type: "response.output_item.done",
+        item: { type: "function_call", id: "fc_1", call_id: "call_1", name: "noter_detour", arguments: '{"categorie":"personnel"}' },
+      }),
+    ).toEqual([{ type: "function_call", callId: "call_1", name: "noter_detour", arguments: '{"categorie":"personnel"}' }]);
+  });
+
+  it("rend le raisonnement chiffré sans identifiant (rien n'est stocké chez OpenAI)", () => {
+    expect(
+      parse({
+        type: "response.output_item.done",
+        item: { type: "reasoning", id: "rs_1", status: "completed", summary: [], encrypted_content: "abc" },
+      }),
+    ).toEqual([{ type: "reasoning", item: { type: "reasoning", summary: [], encrypted_content: "abc" } }]);
+    expect(parse({ type: "response.output_item.done", item: { type: "reasoning", id: "rs_2" } })).toEqual([
+      { type: "other", eventType: "response.output_item.done" },
+    ]);
+  });
+
+  it("accepte les appels d'outils et le raisonnement en entrée, mais pas le rôle system", () => {
+    const body = buildResponsesBody({
+      model: "modele-test",
+      input: [
+        { role: "user", content: "Allo" },
+        { type: "reasoning", encrypted_content: "abc", summary: [] },
+        { type: "function_call", call_id: "c1", name: "noter_detour", arguments: "{}" },
+        { type: "function_call_output", call_id: "c1", output: "{}" },
+      ],
+      include: ["reasoning.encrypted_content"],
+    });
+    expect(body.include).toEqual(["reasoning.encrypted_content"]);
   });
 });
 

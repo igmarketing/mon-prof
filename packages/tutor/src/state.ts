@@ -1,0 +1,149 @@
+import { z } from "zod";
+
+/**
+ * État d'une séance, tenu par le code (docs/prof-personnalite.md : « le code compte,
+ * le modèle s'adapte »). Stocké en JSON dans la base, validé par Zod à la lecture.
+ */
+
+export const MATIERES = ["francais", "mathematique"] as const;
+export const Matiere = z.enum(MATIERES);
+export type Matiere = z.infer<typeof Matiere>;
+
+/** Catégories de détour (tableau « Selon le type de détour »). */
+export const DETOUR_CATEGORIES = [
+  "personnel",
+  "question_hors_programme",
+  "demande_hors_ecole",
+  "sortir_du_role",
+  "inapproprie",
+] as const;
+export const DetourCategory = z.enum(DETOUR_CATEGORIES);
+export type DetourCategory = z.infer<typeof DetourCategory>;
+
+export const SessionState = z.object({
+  version: z.literal(1),
+  /** Messages de l'enfant reçus pendant la séance. */
+  childTurns: z.number().int().min(0),
+  detours: z.object({
+    total: z.number().int().min(0),
+    byCategory: z.partialRecord(DetourCategory, z.number().int().min(0)),
+  }),
+  moveBreaks: z.object({
+    count: z.number().int().min(0),
+    /** Moment de la dernière pause bouge (ISO 8601), ou null. */
+    lastAt: z.string().nullable(),
+  }),
+  /** Tenus par la vérification des réponses (exercices, étape 2). */
+  consecutiveErrors: z.number().int().min(0),
+  consecutiveSuccesses: z.number().int().min(0),
+  /** Dernières formules d'encouragement du prof, pour qu'il varie. */
+  recentPraise: z.array(z.string()).max(8),
+  /** Notion en cours : objectifs officiels choisis avec `choisir_notion`. */
+  focus: z.object({ matiere: Matiere, objectifs: z.array(z.string()).min(1).max(8) }).nullable(),
+  /** Le parent a déjà été averti pour du contenu inapproprié répété (une fois par séance). */
+  inappropriateReported: z.boolean(),
+  ended: z.boolean(),
+});
+export type SessionState = z.infer<typeof SessionState>;
+
+export function initialSessionState(): SessionState {
+  return {
+    version: 1,
+    childTurns: 0,
+    detours: { total: 0, byCategory: {} },
+    moveBreaks: { count: 0, lastAt: null },
+    consecutiveErrors: 0,
+    consecutiveSuccesses: 0,
+    recentPraise: [],
+    focus: null,
+    inappropriateReported: false,
+    ended: false,
+  };
+}
+
+/** Lit un état stocké ; un état illisible (ancienne version) repart de zéro plutôt que de bloquer l'enfant. */
+export function parseSessionState(value: unknown): SessionState {
+  const parsed = SessionState.safeParse(value);
+  return parsed.success ? parsed.data : initialSessionState();
+}
+
+// ---------------------------------------------------------------------------
+// Escalade des détours
+// ---------------------------------------------------------------------------
+
+/** Ce que le prof fait au n-ième détour de la séance. */
+export function escalationFor(detourNumber: number): string {
+  if (detourNumber <= 1) {
+    return "1er détour : réponse brève et chaleureuse, puis un pont vers la tâche.";
+  }
+  if (detourNumber === 2) {
+    return "2e détour : rappel positif du but, avec un mini-objectif clair (« Encore deux questions, et c'est la pause bouge ! »).";
+  }
+  if (detourNumber === 3) {
+    return "3e détour : propose une pause bouge, ou un choix entre deux activités d'école.";
+  }
+  return `${detourNumber}e détour : garde le même ton et continue de recentrer gentiment.`;
+}
+
+/** Ajoute un détour à l'état (copie) et rend le numéro du détour. */
+export function recordDetour(state: SessionState, category: DetourCategory): { state: SessionState; number: number } {
+  const number = state.detours.total + 1;
+  return {
+    number,
+    state: {
+      ...state,
+      detours: {
+        total: number,
+        byCategory: { ...state.detours.byCategory, [category]: (state.detours.byCategory[category] ?? 0) + 1 },
+      },
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Encouragements variés
+// ---------------------------------------------------------------------------
+
+/** Formules d'encouragement repérées dans le texte du prof (pour l'aider à varier). */
+export const PRAISE_FORMULAS = [
+  "bravo",
+  "bien joué",
+  "super",
+  "excellent",
+  "génial",
+  "wow",
+  "chapeau",
+  "bon travail",
+  "beau travail",
+  "parfait",
+  "exactement",
+  "fantastique",
+  "impressionnant",
+  "bien vu",
+  "tu l'as",
+  "yes",
+  "belle stratégie",
+  "bonne stratégie",
+] as const;
+
+/** Normalise pour comparer sans tenir compte des accents ni des apostrophes typographiques. */
+export function normalizeText(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .replace(/[’‘`´]/g, "'");
+}
+
+/** Met à jour la liste des dernières formules utilisées (les plus récentes à la fin). */
+export function rememberPraise(state: SessionState, tutorText: string): SessionState {
+  const normalized = ` ${normalizeText(tutorText).replace(/[^a-z' ]+/g, " ")} `;
+  // Dans l'ordre où elles apparaissent dans le texte.
+  const used = PRAISE_FORMULAS.map((f) => ({ f, at: normalized.indexOf(` ${normalizeText(f)} `) }))
+    .filter((x) => x.at !== -1)
+    .sort((a, b) => a.at - b.at)
+    .map((x) => x.f);
+  if (used.length === 0) return state;
+  const recent = [...state.recentPraise.filter((p) => !used.includes(p as (typeof PRAISE_FORMULAS)[number])), ...used];
+  return { ...state, recentPraise: recent.slice(-5) };
+}

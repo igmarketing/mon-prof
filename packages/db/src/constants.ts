@@ -35,3 +35,27 @@ export const DEFAULT_CHILD_PREFERENCES: ChildPreferences = {
 /** Types de tâches IA, chacune avec son modèle et son effort (docs/ia-modeles.md). */
 export const AI_TASKS = ["conversation", "generation", "correction", "bilan"] as const;
 export type AiTask = (typeof AI_TASKS)[number];
+
+/** Matières couvertes (identifiants du programme : docs/programme-scolaire.md). */
+export const SUBJECTS = ["francais", "mathematique"] as const;
+export type Subject = (typeof SUBJECTS)[number];
+
+/** Événements d'une séance avec le prof (docs/architecture.md). */
+export const SESSION_EVENT_KINDS = ["enfant", "prof", "outil", "observation"] as const;
+export type SessionEventKind = (typeof SESSION_EVENT_KINDS)[number];
+
+/**
+ * Motifs d'une alerte au parent : sujets sensibles signalés par le prof, contenu
+ * inapproprié répété et notions d'examen sans objectif du programme (ajoutés par le code).
+ */
+export const PARENT_ALERT_REASONS = [
+  "tristesse",
+  "peur",
+  "intimidation",
+  "quelqu_un_lui_fait_du_mal",
+  "sante",
+  "autre",
+  "contenu_inapproprie_repete",
+  "notion_hors_programme",
+] as const;
+export type ParentAlertReason = (typeof PARENT_ALERT_REASONS)[number];

@@ -1,0 +1,499 @@
+# Données du programme officiel : NE PAS MODIFIER À LA MAIN sans refaire la vérification visuelle.
+# Énoncés recopiés mot pour mot. Pages : numéros de page du PDF (voir curriculum/sources.yaml).
+# Validation par le parent, année par année : a_valider → valide (seules les années « valide » servent avec les enfants).
+
+type: progression
+document: mathematique-pda-2009
+legende: mathematique-pda-2009
+matiere: mathematique
+validation:
+  3e: valide
+  4e: valide
+elements:
+  - id: ma.mesure.mesure.A
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "A"
+    enonce: "Longueurs"
+    page: 17
+  - id: ma.mesure.mesure.A.1
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "A.1"
+    enonce: "Comparer des longueurs"
+    page: 17
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+  - id: ma.mesure.mesure.A.2
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "A.2"
+    enonce: "Construire des règles"
+    page: 17
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+  - id: ma.mesure.mesure.A.3
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "A.3"
+    enonce: "Estimer et mesurer les dimensions d’un objet à l’aide d’unités non conventionnelles"
+    page: 17
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+  - id: ma.mesure.mesure.A.4
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "A.4"
+    enonce: "Estimer et mesurer les dimensions d’un objet à l’aide d’unités conventionnelles"
+    page: 17
+  - id: ma.mesure.mesure.A.4.a
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "A.4.a"
+    enonce: "mètre, décimètre et centimètre"
+    page: 17
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+  - id: ma.mesure.mesure.A.4.b
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "A.4.b"
+    enonce: "mètre, décimètre, centimètre et millimètre"
+    page: 17
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+  - id: ma.mesure.mesure.A.4.c
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "A.4.c"
+    enonce: "mètre, décimètre, centimètre, millimètre et kilomètre"
+    page: 17
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.mesure.mesure.A.5
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "A.5"
+    enonce: "Établir des relations entre les unités de mesure de longueur"
+    page: 17
+  - id: ma.mesure.mesure.A.5.a
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "A.5.a"
+    enonce: "mètre, décimètre, centimètre et millimètre"
+    page: 17
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+  - id: ma.mesure.mesure.A.5.b
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "A.5.b"
+    enonce: "mètre, décimètre, centimètre, millimètre et kilomètre"
+    page: 17
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.mesure.mesure.A.6
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "A.6"
+    enonce: "Calculer le périmètre de figures planes"
+    page: 17
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.mesure.mesure.A.vocabulaire-1
+    domaine: "Mesure"
+    tableau: "Mesure"
+    genre: vocabulaire
+    section: "A"
+    vocabulaire: ["Largeur, longueur, hauteur, profondeur", "Unité de mesure, centimètre, décimètre, mètre"]
+    symboles: ["m, dm, cm"]
+    page: 17
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: reutilisation
+      4e: reutilisation
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.mesure.mesure.A.vocabulaire-2
+    domaine: "Mesure"
+    tableau: "Mesure"
+    genre: vocabulaire
+    section: "A"
+    vocabulaire: ["Périmètre, millimètre"]
+    symboles: ["mm"]
+    page: 17
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.mesure.mesure.A.vocabulaire-3
+    domaine: "Mesure"
+    tableau: "Mesure"
+    genre: vocabulaire
+    section: "A"
+    vocabulaire: ["Kilomètre"]
+    symboles: ["km"]
+    page: 18
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.mesure.mesure.B
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "B"
+    enonce: "Surfaces"
+    page: 18
+  - id: ma.mesure.mesure.B.1
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "B.1"
+    enonce: "Estimer et mesurer l’aire de surfaces"
+    page: 18
+  - id: ma.mesure.mesure.B.1.a
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "B.1.a"
+    enonce: "à l’aide d’unités non conventionnelles"
+    page: 18
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+  - id: ma.mesure.mesure.B.1.b
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "B.1.b"
+    enonce: "à l’aide d’unités conventionnelles"
+    page: 18
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.mesure.mesure.B.vocabulaire-1
+    domaine: "Mesure"
+    tableau: "Mesure"
+    genre: vocabulaire
+    section: "B"
+    vocabulaire: ["Surface, aire"]
+    page: 18
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.mesure.mesure.B.vocabulaire-2
+    domaine: "Mesure"
+    tableau: "Mesure"
+    genre: vocabulaire
+    section: "B"
+    vocabulaire: ["Centimètre carré, décimètre carré, mètre carré"]
+    symboles: ["m², dm², cm²"]
+    page: 18
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.mesure.mesure.C
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "C"
+    enonce: "Volumes"
+    page: 18
+  - id: ma.mesure.mesure.C.1
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "C.1"
+    enonce: "Estimer et mesurer des volumes"
+    page: 18
+  - id: ma.mesure.mesure.C.1.a
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "C.1.a"
+    enonce: "à l’aide d’unités non conventionnelles"
+    page: 18
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+  - id: ma.mesure.mesure.C.1.b
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "C.1.b"
+    enonce: "à l’aide d’unités conventionnelles"
+    page: 18
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.mesure.mesure.C.vocabulaire-1
+    domaine: "Mesure"
+    tableau: "Mesure"
+    genre: vocabulaire
+    section: "C"
+    vocabulaire: ["Volume"]
+    page: 18
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.mesure.mesure.C.vocabulaire-2
+    domaine: "Mesure"
+    tableau: "Mesure"
+    genre: vocabulaire
+    section: "C"
+    vocabulaire: ["Centimètre cube, décimètre cube, mètre cube"]
+    symboles: ["m³, dm³, cm³"]
+    page: 18
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.mesure.mesure.D
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "D"
+    enonce: "Angles"
+    page: 18
+  - id: ma.mesure.mesure.D.1
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "D.1"
+    enonce: "Comparer des angles"
+    page: 18
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.mesure.mesure.D.vocabulaire-1
+    domaine: "Mesure"
+    tableau: "Mesure"
+    genre: vocabulaire
+    section: "D"
+    vocabulaire: ["Angle, angle droit, angle aigu, angle obtus"]
+    page: 18
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.mesure.mesure.D.2
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "D.2"
+    enonce: "Estimer et mesurer des angles en degrés"
+    page: 18
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.mesure.mesure.D.vocabulaire-2
+    domaine: "Mesure"
+    tableau: "Mesure"
+    genre: vocabulaire
+    section: "D"
+    vocabulaire: ["Degré, rapporteur d’angles"]
+    symboles: ["∠, °"]
+    page: 18
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.mesure.mesure.E
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "E"
+    enonce: "Capacités"
+    page: 18
+  - id: ma.mesure.mesure.E.1
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "E.1"
+    enonce: "Estimer et mesurer des capacités à l’aide d’unités non conventionnelles"
+    page: 18
+    progression:
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: seul_fin_annee
+      6e: reutilisation
+  - id: ma.mesure.mesure.E.2
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "E.2"
+    enonce: "Estimer et mesurer des capacités à l’aide d’unités conventionnelles"
+    page: 18
+    progression:
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: seul_fin_annee
+      6e: reutilisation
+  - id: ma.mesure.mesure.E.3
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "E.3"
+    enonce: "Établir des relations entre les unités de mesure (ex. : 1 L = 1000 mL, ½ L = 500 mL)"
+    page: 18
+    progression:
+      5e: seul_fin_annee
+      6e: reutilisation
+  - id: ma.mesure.mesure.E.vocabulaire-1
+    domaine: "Mesure"
+    tableau: "Mesure"
+    genre: vocabulaire
+    section: "E"
+    vocabulaire: ["Capacité, litre, millilitre"]
+    symboles: ["L, mL"]
+    page: 18  # suite à la p. 19
+    progression:
+      4e: avec_intervention
+      5e: seul_fin_annee
+      6e: reutilisation
+  - id: ma.mesure.mesure.F
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "F"
+    enonce: "Masses"
+    page: 19
+  - id: ma.mesure.mesure.F.1
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "F.1"
+    enonce: "Estimer et mesurer des masses à l’aide d’unités non conventionnelles"
+    page: 19
+    progression:
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.mesure.mesure.F.2
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "F.2"
+    enonce: "Estimer et mesurer des masses à l’aide d’unités conventionnelles"
+    page: 19
+    progression:
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.mesure.mesure.F.3
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "F.3"
+    enonce: "Établir des relations entre les unités de mesure (ex. : 1 kg = 1000 g, ½ kg = 500 g)"
+    page: 19
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.mesure.mesure.F.vocabulaire-1
+    domaine: "Mesure"
+    tableau: "Mesure"
+    genre: vocabulaire
+    section: "F"
+    vocabulaire: ["Masse, gramme, kilogramme"]
+    symboles: ["g, kg"]
+    page: 19
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.mesure.mesure.G
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "G"
+    enonce: "Temps"
+    page: 19
+  - id: ma.mesure.mesure.G.1
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "G.1"
+    enonce: "Estimer et mesurer le temps à l’aide d’unités conventionnelles"
+    page: 19
+    progression:
+      1re: avec_intervention
+      2e: avec_intervention
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.mesure.mesure.G.2
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "G.2"
+    enonce: "Établir des relations entre les unités de mesure"
+    page: 19
+    progression:
+      1re: avec_intervention
+      2e: avec_intervention
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.mesure.mesure.G.vocabulaire-1
+    domaine: "Mesure"
+    tableau: "Mesure"
+    genre: vocabulaire
+    section: "G"
+    vocabulaire: ["Jour, heure, minute, seconde"]
+    symboles: ["h, min, s, codage de l’heure : 3 h, 3 h 25 min, 03 : 25"]
+    page: 19
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: reutilisation
+      4e: reutilisation
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.mesure.mesure.G.vocabulaire-2
+    domaine: "Mesure"
+    tableau: "Mesure"
+    genre: vocabulaire
+    section: "G"
+    vocabulaire: ["Cycle quotidien, cycle hebdomadaire, cycle annuel"]
+    page: 19
+    progression:
+      1re: avec_intervention
+      2e: avec_intervention
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.mesure.mesure.H
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "H"
+    enonce: "Températures"
+    page: 19
+  - id: ma.mesure.mesure.H.1
+    domaine: "Mesure"
+    tableau: "Mesure"
+    numero: "H.1"
+    enonce: "Estimer et mesurer des températures à l’aide d’unités conventionnelles"
+    page: 19
+    progression:
+      1re: avec_intervention
+      2e: avec_intervention
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.mesure.mesure.H.vocabulaire-1
+    domaine: "Mesure"
+    tableau: "Mesure"
+    genre: vocabulaire
+    section: "H"
+    vocabulaire: ["Degré Celsius"]
+    symboles: ["°C"]
+    page: 19
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: reutilisation
+      4e: reutilisation
+      5e: reutilisation
+      6e: reutilisation

@@ -6,6 +6,9 @@ import { CLOSED_MOUTH, MOUTH_KEYS, type MouthShape, smoothMouth } from "./lip-sy
 /** Fournit la forme de bouche visée à chaque image (ou `null` quand le prof ne parle pas). */
 export type MouthSource = () => MouthShape | null;
 
+/** Expressions d'émotion des modèles VRoid (docs/voix-avatar.md). */
+export type EmotionExpression = "happy" | "relaxed" | "surprised" | "sad";
+
 export interface AvatarStageOptions {
   /** Mouvements réduits (prefers-reduced-motion ou mode calme). */
   reducedMotion?: boolean;
@@ -30,6 +33,8 @@ export class AvatarStage {
   private elapsed = 0;
   private nextBlinkAt = 2;
   private blinkStartedAt = -1;
+  /** Émotion en cours : montée rapide, tenue courte, puis retour au neutre. */
+  private emotion: { name: EmotionExpression; startedAt: number; holdS: number; peak: number } | null = null;
   /** Sens de rotation qui baisse les bras (inversé pour les modèles VRM 0.x). */
   private armSign: 1 | -1 = 1;
   private readonly reducedMotion: boolean;
@@ -62,6 +67,43 @@ export class AvatarStage {
 
   setThinking(thinking: boolean): void {
     this.thinking = thinking;
+  }
+
+  /**
+   * Montre une émotion (balise du prof) : courte et discrète (célébration de 1,5 s au plus),
+   * plus légère encore en mouvements réduits. La tristesse reste faible (empathie seulement).
+   */
+  showEmotion(name: EmotionExpression, holdS = 1.2): void {
+    const base = name === "sad" ? 0.35 : 0.65;
+    this.emotion = {
+      name,
+      startedAt: this.elapsed,
+      holdS: Math.min(holdS, 1.5),
+      peak: this.reducedMotion ? base * 0.6 : base,
+    };
+  }
+
+  /** Poids de l'émotion en cours (0 à `peak`). */
+  private emotionWeight(): number {
+    const e = this.emotion;
+    if (e === null) {
+      return 0;
+    }
+    const t = this.elapsed - e.startedAt;
+    const RISE_S = 0.25;
+    const FALL_S = 0.6;
+    if (t < RISE_S) {
+      return e.peak * (t / RISE_S);
+    }
+    if (t < RISE_S + e.holdS) {
+      return e.peak;
+    }
+    const fall = (t - RISE_S - e.holdS) / FALL_S;
+    if (fall >= 1) {
+      this.emotion = null;
+      return 0;
+    }
+    return e.peak * (1 - fall);
   }
 
   async load(url: string): Promise<void> {
@@ -241,7 +283,12 @@ export class AvatarStage {
           manager.setValue(key, this.mouth[key]);
         }
         manager.setValue("blink", this.updateBlink());
-        manager.setValue("relaxed", this.thinkingAmount * 0.35);
+        const weight = this.emotionWeight();
+        const emotion = this.emotion?.name ?? null;
+        for (const name of ["happy", "surprised", "sad"] as const) {
+          manager.setValue(name, emotion === name ? weight : 0);
+        }
+        manager.setValue("relaxed", Math.max(this.thinkingAmount * 0.35, emotion === "relaxed" ? weight : 0));
       }
       vrm.update(dt);
     }

@@ -1,0 +1,335 @@
+# Données du programme officiel : NE PAS MODIFIER À LA MAIN sans refaire la vérification visuelle.
+# Énoncés recopiés mot pour mot. Pages : numéros de page du PDF (voir curriculum/sources.yaml).
+# Validation par le parent, année par année : a_valider → valide (seules les années « valide » servent avec les enfants).
+
+type: progression
+document: mathematique-pda-2009
+legende: mathematique-pda-2009
+matiere: mathematique
+validation:
+  3e: valide
+  4e: valide
+elements:
+  - id: ma.statistique.statistique.1
+    domaine: "Statistique"
+    tableau: "Statistique"
+    numero: "1"
+    enonce: "Formuler des questions d’enquête (selon les sujets appropriés à la maturité de l’élève, l’évolution des apprentissages en français, etc.)"
+    page: 20
+    progression:
+      1re: avec_intervention
+      2e: avec_intervention
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.statistique.statistique.2
+    domaine: "Statistique"
+    tableau: "Statistique"
+    numero: "2"
+    enonce: "Collecter, décrire et organiser des données (classifier ou catégoriser) à l’aide de tableaux"
+    page: 20
+    progression:
+      1re: avec_intervention
+      2e: avec_intervention
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.statistique.statistique.3
+    domaine: "Statistique"
+    tableau: "Statistique"
+    numero: "3"
+    enonce: "Interpréter des données à l’aide"
+    page: 20
+  - id: ma.statistique.statistique.3.a
+    domaine: "Statistique"
+    tableau: "Statistique"
+    numero: "3.a"
+    enonce: "d’un tableau, d’un diagramme à bandes et d’un diagramme à pictogrammes"
+    page: 20
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+  - id: ma.statistique.statistique.3.b
+    domaine: "Statistique"
+    tableau: "Statistique"
+    numero: "3.b"
+    enonce: "d’un tableau, d’un diagramme à bandes, d’un diagramme à pictogrammes et d’un diagramme à ligne brisée"
+    page: 20
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+  - id: ma.statistique.statistique.3.c
+    domaine: "Statistique"
+    tableau: "Statistique"
+    numero: "3.c"
+    enonce: "d’un tableau, d’un diagramme à bandes, d’un diagramme à pictogrammes, d’un diagramme à ligne brisée et d’un diagramme circulaire"
+    page: 20
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.statistique.statistique.4
+    domaine: "Statistique"
+    tableau: "Statistique"
+    numero: "4"
+    enonce: "Représenter des données à l’aide"
+    page: 20
+  - id: ma.statistique.statistique.4.a
+    domaine: "Statistique"
+    tableau: "Statistique"
+    numero: "4.a"
+    enonce: "d’un tableau, d’un diagramme à bandes, d’un diagramme à pictogrammes"
+    page: 20
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+  - id: ma.statistique.statistique.4.b
+    domaine: "Statistique"
+    tableau: "Statistique"
+    numero: "4.b"
+    enonce: "d’un tableau, d’un diagramme à bandes, d’un diagramme à pictogrammes et d’un diagramme à ligne brisée"
+    page: 20
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.statistique.statistique.5
+    domaine: "Statistique"
+    tableau: "Statistique"
+    numero: "5"
+    enonce: "Comprendre et calculer la moyenne arithmétique"
+    page: 20
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.statistique.statistique.vocabulaire-1
+    domaine: "Statistique"
+    tableau: "Statistique"
+    genre: vocabulaire
+    vocabulaire: ["Enquête, tableau", "Diagramme à bandes, diagramme à pictogrammes"]
+    page: 20
+    progression:
+      1re: seul_fin_annee
+      2e: reutilisation
+      3e: reutilisation
+      4e: reutilisation
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.statistique.statistique.vocabulaire-2
+    domaine: "Statistique"
+    tableau: "Statistique"
+    genre: vocabulaire
+    vocabulaire: ["Diagramme à ligne brisée"]
+    page: 20
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.statistique.statistique.vocabulaire-3
+    domaine: "Statistique"
+    tableau: "Statistique"
+    genre: vocabulaire
+    vocabulaire: ["Diagramme circulaire, moyenne arithmétique"]
+    page: 20
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.probabilite.probabilite.1
+    domaine: "Probabilité"
+    tableau: "Probabilité"
+    numero: "1"
+    enonce: "Reconnaître, quand elle s’applique, la variabilité des résultats possibles (incertitude)"
+    page: 21
+    progression:
+      1re: avec_intervention
+      2e: avec_intervention
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.probabilite.probabilite.2
+    domaine: "Probabilité"
+    tableau: "Probabilité"
+    numero: "2"
+    enonce: "Reconnaître, quand elle s’applique, l’équiprobabilité (ex. : quantité, symétrie d’un objet [cube])"
+    page: 21
+    progression:
+      1re: avec_intervention
+      2e: avec_intervention
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.probabilite.probabilite.3
+    domaine: "Probabilité"
+    tableau: "Probabilité"
+    numero: "3"
+    enonce: "Prendre conscience, quand elle s’applique, de l’indépendance entre les tours lors d’une expérimentation"
+    page: 21
+    progression:
+      1re: avec_intervention
+      2e: avec_intervention
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.probabilite.probabilite.4
+    domaine: "Probabilité"
+    tableau: "Probabilité"
+    numero: "4"
+    enonce: "Expérimenter des activités liées au hasard en utilisant du matériel varié (ex. : roulettes, prismes à base rectangulaire, verres, billes, punaises, dés à 6, 8 ou 12 faces)"
+    page: 21
+    progression:
+      1re: avec_intervention
+      2e: avec_intervention
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.probabilite.probabilite.5
+    domaine: "Probabilité"
+    tableau: "Probabilité"
+    numero: "5"
+    enonce: "Prédire qualitativement un résultat ou plusieurs événements en utilisant, entre autres, une droite des probabilités"
+    page: 21
+  - id: ma.probabilite.probabilite.5.a
+    domaine: "Probabilité"
+    tableau: "Probabilité"
+    numero: "5.a"
+    enonce: "résultat certain, résultat possible ou résultat impossible"
+    page: 21
+    progression:
+      1re: avec_intervention
+      2e: avec_intervention
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.probabilite.probabilite.5.b
+    domaine: "Probabilité"
+    tableau: "Probabilité"
+    numero: "5.b"
+    enonce: "événement plus probable, événement également probable, événement moins probable"
+    page: 21
+    progression:
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.probabilite.probabilite.6
+    domaine: "Probabilité"
+    tableau: "Probabilité"
+    numero: "6"
+    enonce: "Distinguer la prédiction du résultat obtenu"
+    page: 21
+    progression:
+      1re: avec_intervention
+      2e: avec_intervention
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.probabilite.probabilite.7
+    domaine: "Probabilité"
+    tableau: "Probabilité"
+    numero: "7"
+    enonce: "Utiliser des tableaux ou des diagrammes pour colliger et mettre en évidence les résultats de l’expérimentation"
+    page: 21
+    progression:
+      1re: avec_intervention
+      2e: avec_intervention
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.probabilite.probabilite.8
+    domaine: "Probabilité"
+    tableau: "Probabilité"
+    numero: "8"
+    enonce: "Dénombrer les résultats possibles"
+    page: 21
+  - id: ma.probabilite.probabilite.8.a
+    domaine: "Probabilité"
+    tableau: "Probabilité"
+    numero: "8.a"
+    enonce: "d’une expérience aléatoire simple"
+    page: 21
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+  - id: ma.probabilite.probabilite.8.b
+    domaine: "Probabilité"
+    tableau: "Probabilité"
+    numero: "8.b"
+    enonce: "d’une expérience aléatoire à l’aide d’un tableau, d’un diagramme en arbre"
+    page: 21
+    progression:
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.probabilite.probabilite.9
+    domaine: "Probabilité"
+    tableau: "Probabilité"
+    numero: "9"
+    enonce: "Comparer qualitativement la probabilité théorique ou fréquentielle que des événements se produisent"
+    page: 21
+    progression:
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.probabilite.probabilite.10
+    domaine: "Probabilité"
+    tableau: "Probabilité"
+    numero: "10"
+    enonce: "Reconnaître qu’une probabilité se situe entre 0 et 1"
+    page: 21
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.probabilite.probabilite.11
+    domaine: "Probabilité"
+    tableau: "Probabilité"
+    numero: "11"
+    enonce: "Utiliser la notation fractionnaire, la notation décimale ou le pourcentage pour quantifier une probabilité"
+    page: 21
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.probabilite.probabilite.12
+    domaine: "Probabilité"
+    tableau: "Probabilité"
+    numero: "12"
+    enonce: "Comparer des résultats d’une expérience aléatoire aux résultats théoriques connus"
+    page: 21
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.probabilite.probabilite.13
+    domaine: "Probabilité"
+    tableau: "Probabilité"
+    numero: "13"
+    enonce: "Simuler des expériences aléatoires avec ou sans l’aide de la technologie"
+    page: 21
+    progression:
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.probabilite.probabilite.vocabulaire-1
+    domaine: "Probabilité"
+    tableau: "Probabilité"
+    genre: vocabulaire
+    vocabulaire: ["Hasard, expérience aléatoire, chance, dénombrement, diagramme en arbre", "Résultat certain, résultat possible, résultat impossible", "Événement, événement probable, également probable, plus probable, moins probable, probabilité"]
+    page: 21  # suite à la p. 22
+    progression:
+      1re: avec_intervention
+      2e: avec_intervention
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation

@@ -1,0 +1,499 @@
+# Données du programme officiel : NE PAS MODIFIER À LA MAIN sans refaire la vérification visuelle.
+# Énoncés recopiés mot pour mot. Pages : numéros de page du PDF (voir curriculum/sources.yaml).
+# Validation par le parent, année par année : a_valider → valide (seules les années « valide » servent avec les enfants).
+
+type: progression
+document: mathematique-pda-2009
+legende: mathematique-pda-2009
+matiere: mathematique
+validation:
+  3e: valide
+  4e: valide
+elements:
+  - id: ma.geometrie.geometrie.A
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "A"
+    enonce: "Espace"
+    page: 14
+  - id: ma.geometrie.geometrie.A.1
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "A.1"
+    enonce: "Se repérer et repérer des objets dans l’espace (relations spatiales)"
+    page: 14
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+  - id: ma.geometrie.geometrie.A.2
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "A.2"
+    enonce: "Effectuer des activités de repérage dans un plan"
+    page: 14
+    progression:
+      1re: avec_intervention
+      2e: avec_intervention
+      3e: avec_intervention
+      4e: seul_fin_annee
+  - id: ma.geometrie.geometrie.A.3
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "A.3"
+    enonce: "Effectuer des activités de repérage sur un axe (selon les types de nombres à l’étude)"
+    page: 14
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.geometrie.geometrie.A.4
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "A.4"
+    enonce: "Repérer des points dans le plan cartésien"
+    page: 14
+  - id: ma.geometrie.geometrie.A.4.a
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "A.4.a"
+    enonce: "dans le 1er quadrant"
+    page: 14
+    progression:
+      1re: avec_intervention
+      2e: avec_intervention
+      3e: avec_intervention
+      4e: seul_fin_annee
+  - id: ma.geometrie.geometrie.A.4.b
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "A.4.b"
+    enonce: "dans les 4 quadrants"
+    page: 14
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.geometrie.geometrie.A.vocabulaire-1
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    genre: vocabulaire
+    section: "A"
+    vocabulaire: ["Système de repérage, plan, plan cartésien, couple"]
+    page: 14
+    progression:
+      1re: avec_intervention
+      2e: avec_intervention
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.geometrie.geometrie.A.vocabulaire-2
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    genre: vocabulaire
+    section: "A"
+    symboles: ["Écriture d’un couple (a, b)"]
+    page: 14
+    progression:
+      1re: avec_intervention
+      2e: avec_intervention
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.geometrie.geometrie.B
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "B"
+    enonce: "Solides"
+    page: 14
+  - id: ma.geometrie.geometrie.B.1
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "B.1"
+    enonce: "Comparer des objets ou des parties d’objets de l’environnement aux solides à l’étude (boule, cône, cube, cylindre, prisme, pyramide)"
+    page: 14
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: reutilisation
+      4e: reutilisation
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.geometrie.geometrie.B.2
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "B.2"
+    enonce: "Comparer et construire des solides (boule, cône, cube, cylindre, prisme, pyramide)"
+    page: 14
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+  - id: ma.geometrie.geometrie.B.3
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "B.3"
+    enonce: "Identifier les principaux solides (boule, cône, cube, cylindre, prisme, pyramide)"
+    page: 14
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: reutilisation
+      4e: reutilisation
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.geometrie.geometrie.B.vocabulaire-1
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    genre: vocabulaire
+    section: "B"
+    vocabulaire: ["Solide, base d’un solide, face, surface plane, surface courbe", "Boule, cône, cube, cylindre, prisme, pyramide"]
+    page: 14
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: reutilisation
+      4e: reutilisation
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.geometrie.geometrie.B.4
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "B.4"
+    enonce: "Identifier et représenter les différentes faces d’un prisme ou d’une pyramide"
+    page: 15
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: reutilisation
+      4e: reutilisation
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.geometrie.geometrie.B.5
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "B.5"
+    enonce: "Décrire des prismes et des pyramides à l’aide de faces, de sommets, d’arêtes"
+    page: 15
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.geometrie.geometrie.B.6
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "B.6"
+    enonce: "Classifier des prismes et des pyramides"
+    page: 15
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.geometrie.geometrie.B.7
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "B.7"
+    enonce: "Développer un prisme ou une pyramide"
+    page: 15
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.geometrie.geometrie.B.8
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "B.8"
+    enonce: "Associer le développement de la surface"
+    page: 15
+  - id: ma.geometrie.geometrie.B.8.a
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "B.8.a"
+    enonce: "d’un prisme au prisme correspondant et vice versa"
+    page: 15
+    progression:
+      2e: avec_intervention
+      3e: avec_intervention
+      4e: seul_fin_annee
+  - id: ma.geometrie.geometrie.B.8.b
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "B.8.b"
+    enonce: "d’une pyramide à la pyramide correspondante et vice versa"
+    page: 15
+    progression:
+      2e: avec_intervention
+      3e: avec_intervention
+      4e: seul_fin_annee
+  - id: ma.geometrie.geometrie.B.8.c
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "B.8.c"
+    enonce: "d’un polyèdre convexe au polyèdre convexe correspondant"
+    page: 15
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.geometrie.geometrie.B.vocabulaire-2
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    genre: vocabulaire
+    section: "B"
+    vocabulaire: ["Sommet, arête, développement d’un solide"]
+    page: 15
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.geometrie.geometrie.B.9
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "B.9"
+    enonce: "Expérimenter la relation d’Euler sur des polyèdres convexes"
+    page: 15
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.geometrie.geometrie.B.vocabulaire-3
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    genre: vocabulaire
+    section: "B"
+    vocabulaire: ["Polyèdre, polyèdre convexe"]
+    page: 15
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.geometrie.geometrie.C
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "C"
+    enonce: "Figures planes"
+    page: 15
+  - id: ma.geometrie.geometrie.C.1
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "C.1"
+    enonce: "Comparer et construire des figures composées de lignes courbes fermées ou de lignes brisées fermées"
+    page: 15
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+  - id: ma.geometrie.geometrie.C.2
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "C.2"
+    enonce: "Identifier des figures planes : carré, rectangle, triangle, losange, cercle"
+    page: 15
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: reutilisation
+      4e: reutilisation
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.geometrie.geometrie.C.3
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "C.3"
+    enonce: "Décrire des figures planes : carré, rectangle, triangle, losange"
+    page: 15
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: reutilisation
+      4e: reutilisation
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.geometrie.geometrie.C.vocabulaire-1
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    genre: vocabulaire
+    section: "C"
+    vocabulaire: ["Ligne brisée, ligne brisée fermée, ligne courbe", "Figure plane, côté", "Carré, cercle, rectangle, triangle, losange"]
+    page: 15
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: reutilisation
+      4e: reutilisation
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.geometrie.geometrie.C.4
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "C.4"
+    enonce: "Décrire des polygones convexes et non convexes"
+    page: 15
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.geometrie.geometrie.C.5
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "C.5"
+    enonce: "Identifier et construire des droites parallèles et des droites perpendiculaires"
+    page: 15
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.geometrie.geometrie.C.6
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "C.6"
+    enonce: "Décrire des quadrilatères (parallélisme, perpendicularité, angle droit, angle aigu, angle obtus, etc.)"
+    page: 15
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.geometrie.geometrie.C.7
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "C.7"
+    enonce: "Classifier des quadrilatères"
+    page: 15
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.geometrie.geometrie.C.vocabulaire-2
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    genre: vocabulaire
+    section: "C"
+    vocabulaire: ["Quadrilatère, parallélogramme, trapèze, polygone", "Polygone convexe, polygone non convexe, segment", "Est parallèle à; est perpendiculaire à"]
+    symboles: ["//, ⊥"]
+    page: 15
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.geometrie.geometrie.C.8
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "C.8"
+    enonce: "Décrire des triangles : triangle scalène, triangle rectangle, triangle isocèle, triangle équilatéral"
+    page: 15
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.geometrie.geometrie.C.9
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "C.9"
+    enonce: "Classifier des triangles"
+    page: 15
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.geometrie.geometrie.C.10
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "C.10"
+    enonce: "Décrire le cercle"
+    page: 15
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.geometrie.geometrie.C.vocabulaire-3
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    genre: vocabulaire
+    section: "C"
+    vocabulaire: ["Triangle équilatéral, triangle isocèle, triangle rectangle, triangle scalène", "Disque, angle au centre, diamètre, rayon, circonférence"]
+    page: 15
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.geometrie.geometrie.D
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "D"
+    enonce: "Frises et dallages"
+    page: 16
+  - id: ma.geometrie.geometrie.D.1
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "D.1"
+    enonce: "Identifier des figures isométriques"
+    page: 16
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: reutilisation
+      4e: reutilisation
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.geometrie.geometrie.D.2
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "D.2"
+    enonce: "Observer et produire des régularités à l’aide de figures géométriques"
+    page: 16
+    progression:
+      1re: avec_intervention
+      2e: avec_intervention
+      3e: avec_intervention
+      4e: seul_fin_annee
+  - id: ma.geometrie.geometrie.D.3
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "D.3"
+    enonce: "Observer et produire des frises et des dallages"
+    page: 16
+  - id: ma.geometrie.geometrie.D.3.a
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "D.3.a"
+    enonce: "à l’aide de la réflexion"
+    page: 16
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.geometrie.geometrie.D.3.b
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    numero: "D.3.b"
+    enonce: "à l’aide de la translation"
+    page: 16
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.geometrie.geometrie.D.vocabulaire-1
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    genre: vocabulaire
+    section: "D"
+    vocabulaire: ["Frise, dallage", "Réflexion, axe de réflexion, figure symétrique"]
+    page: 16
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.geometrie.geometrie.D.vocabulaire-2
+    domaine: "Géométrie"
+    tableau: "Géométrie"
+    genre: vocabulaire
+    section: "D"
+    vocabulaire: ["Translation, flèche de translation"]
+    page: 16
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee

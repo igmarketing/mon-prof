@@ -97,7 +97,7 @@ Gestionnaire de paquets : **pnpm** (workspaces). Node.js : version LTS active.
 
 ## Modèle de données (aperçu)
 
-Schéma Drizzle dans [`packages/db/src/schema.ts`](../packages/db/src/schema.ts), migrations SQL dans `packages/db/drizzle` (appliquées au démarrage de `web`). Les tables marquées ✅ existent depuis la phase 2 ; les autres viendront avec leur phase.
+Schéma Drizzle dans [`packages/db/src/schema.ts`](../packages/db/src/schema.ts), migrations SQL dans `packages/db/drizzle` (appliquées au démarrage de `web`). Les tables marquées ✅ existent (phase 2, ou phase 4 pour les séances, les alertes et les examens) ; les autres viendront avec leur phase.
 
 | Table | Contenu principal |
 |---|---|
@@ -106,10 +106,12 @@ Schéma Drizzle dans [`packages/db/src/schema.ts`](../packages/db/src/schema.ts)
 | `auth_sessions` ✅ | Sessions (jeton haché, expiration, dernière saisie du mot de passe pour le mode parent, profil enfant ouvert sur l'appareil) |
 | `children` ✅ | Profil enfant : prénom, sexe, date de naissance, parcours (années reprises), TDAH, durée de séance et pauses, ce qui aide ou décourage, intérêts, avatar et nom du prof, NIP haché optionnel, préférences (JSON validé par Zod) |
 | `school_years` ✅ | Une année scolaire d'un enfant : niveau (ex. 4e), année civile (2026-2027), version du programme par matière, active ou non (une seule active par enfant) |
-| `curriculum_objectives` | Objectifs du programme chargés depuis `curriculum/` (avec source et page) |
+| (pas de table du programme) | Les objectifs sont lus en mémoire depuis `curriculum/` au démarrage (`objectivesForGrade()`, données validées seulement) ; les tables gardent leurs identifiants (ex. `ma.arithmetique.sens-et-ecriture-des-nombres.B.3`) |
 | `mastery` | Maîtrise par enfant, année et objectif : état FSRS, réussites, erreurs, dernière pratique |
-| `tutoring_sessions` | Séances : début, fin, matière, plan, résumé |
-| `session_events` | Tours de parole, exercices, réponses, indices, pauses |
+| `tutoring_sessions` ✅ | Séances : enfant, début, dernière activité, fin, état tenu par le code (JSON validé par Zod : détours, pauses, erreurs et réussites de suite, notion en cours) ; plan et résumé viendront |
+| `session_events` ✅ | Ce qui se passe pendant une séance, dans l'ordre : messages de l'enfant et du prof, outils exécutés, observations pour la mémoire (exercices, réponses et indices viendront) |
+| `parent_alerts` ✅ | Alertes au parent : sujet sensible, contenu inapproprié répété, notion d'examen sans objectif ; lue ou non |
+| `exams` ✅ | Examens annoncés : matière, date, description, objectifs vérifiés, notions sans objectif (un par jour et par matière) |
 | `exercises` / `attempts` | Exercices générés (paramètres + réponse calculée) et tentatives |
 | `homework_uploads` | Photos de devoirs ou plans de travail, et notions extraites |
 | `ai_task_settings` ✅ | Modèle, effort et mode Fast par tâche (`conversation`, `generation`, `correction`, `bilan`) |
