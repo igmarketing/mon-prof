@@ -2,12 +2,14 @@
 
 import { type ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
 import { AvatarStage } from "@/lib/avatar/avatar-stage";
-import { MIN_RECORDING_MS, onPress, onRelease } from "@/lib/speech/push-to-talk";
+import { LiveAzureRecognizer, preloadLiveAzure } from "@/lib/speech/live-azure";
+import { phrasesFromHint } from "@/lib/speech/phrases";
+import { MIN_RECORDING_MS, onPress, onRelease, RELEASE_TAIL_MS } from "@/lib/speech/push-to-talk";
 import { PushToTalkRecorder } from "@/lib/speech/recorder";
 import { SpeechPlayer } from "@/lib/speech/speech-player";
 import { runTurn } from "@/lib/speech/turn-client";
 import type { SpokenSentence, TurnMetrics } from "@/lib/speech/types";
-import { recordingToWav } from "@/lib/speech/wav";
+import { encodeWav, SPEECH_SAMPLE_RATE } from "@/lib/speech/wav";
 
 type Avatar = "femme" | "homme";
 type Status = "idle" | "listening" | "transcribing" | "thinking" | "speaking";
@@ -59,6 +61,40 @@ interface Metrics {
   recognition?: EngineResult[];
   usedEngine?: SpeechEngine;
   perceivedMs?: number;
+}
+
+interface TranscribeResponse {
+  text?: string;
+  error?: string;
+  engine?: SpeechEngine;
+  audioSeconds?: number;
+  results?: EngineResult[];
+}
+
+type SpeechSettings = SettingsSnapshot["settings"]["speech"];
+
+/** Azure en direct : moteur Azure choisi, hors mode comparaison. */
+function usesLiveAzure(speech: SpeechSettings | null): boolean {
+  return speech !== null && speech.engine === "azure" && !speech.compare;
+}
+
+/** Transcription par envoi du WAV au serveur (Whisper, comparaison, ou relais). */
+async function transcribeUpload(
+  samples: Float32Array,
+  hint: string,
+  engine?: SpeechEngine,
+): Promise<{ ok: boolean; data: TranscribeResponse }> {
+  const form = new FormData();
+  form.set("audio", new Blob([encodeWav(samples)], { type: "audio/wav" }), "parole.wav");
+  if (hint !== "") {
+    form.set("hint", hint);
+  }
+  if (engine !== undefined) {
+    form.set("engine", engine);
+  }
+  const response = await fetch("/api/proto/transcribe", { method: "POST", body: form });
+  const data = (await response.json()) as TranscribeResponse;
+  return { ok: response.ok && data.text !== undefined, data };
 }
 
 /** Expressions que le modèle VRoid doit contenir (docs/voix-avatar.md). */
@@ -137,6 +173,8 @@ export function PrototypeClient() {
   const stageRef = useRef<AvatarStage | null>(null);
   const playerRef = useRef<SpeechPlayer | null>(null);
   const recorderRef = useRef<PushToTalkRecorder | null>(null);
+  const liveRef = useRef<LiveAzureRecognizer | null>(null);
+  const speechSettingsRef = useRef<SpeechSettings | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const startingRef = useRef<Promise<void> | null>(null);
   const messagesRef = useRef<Message[]>([]);
@@ -160,6 +198,8 @@ export function PrototypeClient() {
   const [micMode, setMicMode] = useState<MicMode>("hold");
   const [messages, setMessages] = useState<Message[]>([]);
   const [streamingText, setStreamingText] = useState("");
+  /** Ce que l'enfant dit, affiché pendant qu'il parle (Azure en direct). */
+  const [liveText, setLiveText] = useState("");
   const [draft, setDraft] = useState("");
   const [pendingImage, setPendingImage] = useState<string | null>(null);
   const [subtitle, setSubtitle] = useState<{ sentence: SpokenSentence | null; wordIndex: number }>({
@@ -190,7 +230,7 @@ export function PrototypeClient() {
     if (box !== null) {
       box.scrollTop = box.scrollHeight;
     }
-  }, [messages, streamingText]);
+  }, [messages, streamingText, liveText]);
 
   // Scène 3D, lecteur audio et micro : créés une seule fois.
   useEffect(() => {
@@ -234,13 +274,24 @@ export function PrototypeClient() {
     };
     follow();
 
+    const live = liveRef;
     return () => {
       cancelAnimationFrame(frame);
       player.stop();
+      live.current?.abort();
       recorder.dispose();
       stage.dispose();
     };
   }, [setStatus]);
+
+  // Azure en direct : le SDK et un jeton sont préparés dès que les réglages arrivent.
+  useEffect(() => {
+    const speech = snapshot?.settings.speech ?? null;
+    speechSettingsRef.current = speech;
+    if (usesLiveAzure(speech)) {
+      preloadLiveAzure();
+    }
+  }, [snapshot]);
 
   useEffect(() => {
     stageRef.current?.setThinking(status === "thinking" || status === "transcribing");
@@ -382,52 +433,91 @@ export function PrototypeClient() {
       return;
     }
     listeningRef.current = false;
+    // Le délai ressenti part du relâchement (fin d'écoute comprise).
+    const releasedAt = performance.now();
     if (startingRef.current !== null) {
       await startingRef.current.catch(() => undefined);
     }
-    const recording = await recorder.stop();
-    if (recording === null || recording.durationMs < MIN_RECORDING_MS) {
+    const live = liveRef.current;
+    liveRef.current = null;
+    if (!recorder.recording || recorder.elapsedMs < MIN_RECORDING_MS) {
       // Appui accidentel : on revient au repos, sans message.
+      recorder.cancel();
+      live?.abort();
+      setLiveText("");
       setStatus((s) => (s === "listening" ? "idle" : s));
       return;
     }
-    timingRef.current.releaseAt = performance.now();
     setStatus("transcribing");
+    const recording = await recorder.stop(RELEASE_TAIL_MS);
+    if (recording === null) {
+      live?.abort();
+      setLiveText("");
+      setStatus("idle");
+      return;
+    }
+    timingRef.current.releaseAt = releasedAt;
+    // Indice de contexte : la dernière question du prof aide à reconnaître un mot seul.
+    const lastProf = [...messagesRef.current].reverse().find((m) => m.role === "assistant");
+    const hint = lastProf?.text.slice(-400) ?? "";
+    const results: EngineResult[] = [];
+    let usedEngine: SpeechEngine | undefined;
+    let text: string | null = null;
     try {
-      const wav = await recordingToWav(recording.blob);
-      const form = new FormData();
-      form.set("audio", wav, "parole.wav");
-      // Indice de contexte : la dernière question du prof aide à reconnaître un mot seul.
-      const lastProf = [...messagesRef.current].reverse().find((m) => m.role === "assistant");
-      if (lastProf !== undefined) {
-        form.set("hint", lastProf.text.slice(-400));
+      if (live !== null) {
+        try {
+          text = await live.finish();
+          usedEngine = "azure";
+          results.push({
+            engine: "azure",
+            ok: true,
+            text,
+            ms: Math.round(performance.now() - releasedAt),
+            detail: "Azure fr-CA en direct",
+          });
+        } catch (e) {
+          results.push({
+            engine: "azure",
+            ok: false,
+            text: "",
+            ms: Math.round(performance.now() - releasedAt),
+            detail: e instanceof Error ? e.message : String(e),
+          });
+        }
       }
-      const response = await fetch("/api/proto/transcribe", { method: "POST", body: form });
-      const data = (await response.json()) as {
-        text?: string;
-        error?: string;
-        engine?: SpeechEngine;
-        audioSeconds?: number;
-        results?: EngineResult[];
-      };
+      if (text === null) {
+        // Envoi du WAV : Whisper, mode comparaison, ou relais quand Azure en direct échoue.
+        const { ok, data } = await transcribeUpload(
+          recording.samples,
+          hint,
+          live !== null ? "whisper" : undefined,
+        );
+        results.push(...(data.results ?? []));
+        usedEngine = data.engine;
+        if (!ok) {
+          setMetrics((m) => ({ ...m, recognition: results, usedEngine }));
+          setLiveText("");
+          setNotice(data.error ?? "Reconnaissance vocale impossible.");
+          setStatus("idle");
+          return;
+        }
+        text = data.text ?? "";
+      }
       setMetrics((m) => ({
         ...m,
-        audioSeconds: data.audioSeconds,
-        recognition: data.results,
-        usedEngine: data.engine,
+        audioSeconds: recording.samples.length / SPEECH_SAMPLE_RATE,
+        recognition: results,
+        usedEngine,
       }));
-      if (!response.ok || data.text === undefined) {
-        setNotice(data.error ?? "Reconnaissance vocale impossible.");
-        setStatus("idle");
-        return;
-      }
-      if (data.text.trim() === "") {
+      setLiveText("");
+      if (text.trim() === "") {
         setNotice("Je n'ai rien entendu. Essaie encore en parlant près du micro.");
         setStatus("idle");
         return;
       }
-      await sendTurn(data.text, null);
+      await sendTurn(text, null);
     } catch (e) {
+      setLiveText("");
       setNotice(e instanceof Error ? e.message : String(e));
       setStatus("idle");
     }
@@ -446,10 +536,29 @@ export function PrototypeClient() {
     abortRef.current?.abort();
     setNotice(null);
     setMetrics({});
+    setLiveText("");
     setStatus("listening");
+    // Azure en direct : la session s'ouvre pendant que l'enfant commence à parler.
+    let live: LiveAzureRecognizer | null = null;
+    if (usesLiveAzure(speechSettingsRef.current)) {
+      const lastProf = [...messagesRef.current].reverse().find((m) => m.role === "assistant");
+      live = new LiveAzureRecognizer({
+        phrases: phrasesFromHint(lastProf?.text.slice(-400) ?? ""),
+        onText: setLiveText,
+      });
+    }
+    liveRef.current = live;
     const starting = recorder
-      .start(30_000, () => void stopListening())
+      .start({
+        maxMs: 30_000,
+        onAutoStop: () => void stopListening(),
+        onChunk: live === null ? undefined : (samples) => live.write(samples),
+      })
       .catch(() => {
+        live?.abort();
+        if (liveRef.current === live) {
+          liveRef.current = null;
+        }
         listeningRef.current = false;
         setNotice("Le micro n'est pas autorisé. Vérifie les permissions du navigateur.");
         setStatus("idle");
@@ -794,7 +903,7 @@ export function PrototypeClient() {
         <section className="flex min-h-[420px] flex-col gap-4 lg:min-h-0" aria-label="Conversation">
           <div className="relative flex min-h-0 flex-1 flex-col rounded-3xl bg-surface shadow-sm">
             <div ref={conversationRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-5">
-              {messages.length === 0 && streamingText === "" && (
+              {messages.length === 0 && streamingText === "" && liveText === "" && (
                 <p className="text-ink-soft">
                   Clique sur « Parle au prof » (ou maintiens-le, ou la barre d&apos;espace), ou écris un message.
                 </p>
@@ -813,6 +922,11 @@ export function PrototypeClient() {
                   {m.text}
                 </div>
               ))}
+              {liveText !== "" && (
+                <div className="max-w-[85%] self-end rounded-2xl bg-primary/5 px-4 py-2 text-ink-soft">
+                  {liveText}
+                </div>
+              )}
               {streamingText !== "" && (
                 <div className="max-w-[85%] self-start rounded-2xl bg-bg px-4 py-2 text-ink-soft">
                   {streamingText}

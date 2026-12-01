@@ -19,6 +19,9 @@ But : prouver que les trois briques risquées fonctionnent ensemble, dans une se
 - [x] Reconnaissance vocale au micro : Whisper `small` comprenait mal les mots seuls (« carré » → « câlin »). Après essais, **Azure fr-CA est le moteur par défaut** (choix du parent) ; Whisper `large-v3-turbo` sert de relais automatique.
 - [ ] Mesurer le relais Whisper sur le VPS avec une voix d'enfant (`bench.py`), pour confirmer le modèle `large-v3-turbo`.
 - [x] Délai total d'un tour de parole à voix haute : 4,35 s au micro (Azure, effort `medium`, mode Fast), 2,0 s pour un tour écrit.
+- [x] Dernier mot souvent perdu au micro (« ce qu'est un carré » → « ce qu'est un ») : corrigé par une fin d'écoute de 0,25 s après le relâchement et 0,5 s de silence ajouté pour Azure.
+- [x] Reconnaissance Azure **en direct** : le texte s'affiche pendant que l'enfant parle ; délai ressenti ramené à 2,53 s (phrase de synthèse injectée comme micro).
+- [ ] Confirmer au vrai micro, avec la voix du parent puis d'un enfant, que le dernier mot n'est plus perdu.
 
 Critère de réussite : une conversation simple à voix haute avec l'avatar, jugée naturelle par le parent.
 
@@ -45,6 +48,9 @@ Critère de réussite : une conversation simple à voix haute avec l'avatar, jug
 | Même tour : premier mot du modèle | 2,28 s | — |
 | Même tour : première phrase prête (modèle + voix) | 2,87 s | — |
 | Même tour : envoi → début de la voix (délai ressenti) | 4,35 s | — |
+| Azure **en direct**, même réglages, phrase de synthèse avec hésitation, bouton relâché 120 ms avant la fin de « carré » : relâchement → texte complet | 0,45 s, « carré » gardé | ≤ 2 s |
+| Même tour : premier mot du modèle / première phrase prête | 1,45 s / 2,07 s | — |
+| Même tour : relâchement → début de la voix (délai ressenti, fin d'écoute comprise) | 2,53 s | — |
 | Image en entrée (photo de devoir de test) | Lue correctement | — |
 
 Constats :
@@ -52,8 +58,9 @@ Constats :
 - Le modèle « GPT Terra 6.2 » n'existe pas sur le compte ; le parent a choisi **GPT-6.1 Terra** comme défaut (voir [ia-modeles.md](ia-modeles.md)).
 - Les niveaux d'effort viennent du modèle (`low` à `ultra`) : la liste n'est pas codée en dur.
 - PyAV 19 casse faster-whisper 1.2.1 : versions Python épinglées dans `services/speech/requirements.txt`.
-- Au micro, la reconnaissance (l'audio part seulement à la fin de l'enregistrement) et le premier mot du modèle font l'essentiel du délai.
-- Pistes pour réduire le délai (phase 4) : reconnaissance Azure en continu pendant que l'enfant parle ; synthétiser la première phrase dès une virgule quand elle est longue.
+- Au micro, la reconnaissance (l'audio partait seulement à la fin de l'enregistrement) et le premier mot du modèle faisaient l'essentiel du délai. La reconnaissance en direct règle la première partie.
+- Dernier mot perdu : quand l'audio s'arrête en plein son, même 80 ms trop tôt, Azure jette la fin de la phrase. Essais avec des phrases de synthèse : avec 0,5 s de silence ajouté, tous les mots sont gardés. Les pauses pendant que l'enfant parle (essayé jusqu'à 3 s) ne font rien perdre ; Azure ajoute parfois un point à l'hésitation (« ce qu'est un? Carré. »).
+- Piste pour réduire encore le délai (phase 4) : synthétiser la première phrase dès une virgule quand elle est longue.
 
 ## Phase 2 : Socle
 

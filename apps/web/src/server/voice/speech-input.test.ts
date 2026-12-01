@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { phrasesFromHint } from "@/lib/speech/phrases";
 import { encodeWav } from "@/lib/speech/wav";
-import { phrasesFromHint } from "./azure-stt";
+import { appendSilence } from "./azure-stt";
 
 describe("encodeWav", () => {
   it("écrit un en-tête WAV PCM 16 kHz mono valide", () => {
@@ -20,6 +21,27 @@ describe("encodeWav", () => {
     const wav = new DataView(encodeWav(new Float32Array([2, -2])));
     expect(wav.getInt16(44, true)).toBe(0x7fff);
     expect(wav.getInt16(46, true)).toBe(-0x8000);
+  });
+});
+
+describe("appendSilence", () => {
+  it("ajoute le silence demandé et met l'en-tête à jour", () => {
+    const wav = Buffer.from(encodeWav(new Float32Array([0.5, -0.5, 0.25])));
+    const padded = appendSilence(wav, 500);
+    // 500 ms à 16 kHz = 8 000 échantillons de 2 octets.
+    expect(padded.length).toBe(wav.length + 16_000);
+    expect(padded.readUInt32LE(4)).toBe(padded.length - 8);
+    expect(padded.readUInt32LE(40)).toBe(6 + 16_000);
+    // L'audio d'origine est intact, la suite est muette.
+    expect(padded.subarray(44, wav.length).equals(wav.subarray(44))).toBe(true);
+    expect(padded.subarray(wav.length).every((byte) => byte === 0)).toBe(true);
+  });
+
+  it("rend tel quel un fichier qui n'est pas un WAV attendu", () => {
+    const notWav = Buffer.from("pas un fichier audio");
+    expect(appendSilence(notWav, 500)).toBe(notWav);
+    const truncated = Buffer.from(encodeWav(new Float32Array([0.1, 0.2]))).subarray(0, 46);
+    expect(appendSilence(truncated, 500)).toBe(truncated);
   });
 });
 

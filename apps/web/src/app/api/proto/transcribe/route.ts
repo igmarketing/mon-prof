@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { loadSettings, type SpeechEngine } from "@/server/settings";
-import { phrasesFromHint, recognizeWithAzure } from "@/server/voice/azure-stt";
+import { phrasesFromHint } from "@/lib/speech/phrases";
+import { loadSettings, SPEECH_ENGINES, type SpeechEngine } from "@/server/settings";
+import { recognizeWithAzure } from "@/server/voice/azure-stt";
 import { azureConfigFromEnv } from "@/server/voice/azure-tts";
 import { speechServiceUrl } from "@/server/voice/speech-service";
 
@@ -92,7 +93,9 @@ async function runAzure(wav: Blob, hint: string): Promise<EngineResult> {
 /**
  * Reconnaissance de la parole de l'enfant (WAV 16 kHz mono). Le moteur vient
  * des réglages ; en mode comparaison, les deux moteurs tournent en parallèle
- * et le texte du moteur choisi est utilisé. Rien n'est conservé.
+ * et le texte du moteur choisi est utilisé. Champ `engine` facultatif : forcer
+ * un moteur (le navigateur demande Whisper quand Azure en direct a échoué).
+ * Rien n'est conservé.
  */
 export async function POST(request: Request): Promise<Response> {
   const form = await request.formData().catch(() => null);
@@ -102,17 +105,21 @@ export async function POST(request: Request): Promise<Response> {
   }
   const rawHint = form?.get("hint");
   const hint = typeof rawHint === "string" ? rawHint.slice(0, MAX_HINT_CHARS) : "";
+  const forced = z.enum(SPEECH_ENGINES).safeParse(form?.get("engine"));
 
   const { speech } = await loadSettings();
-  const engines: SpeechEngine[] = speech.compare
-    ? ["whisper", "azure"]
-    : [speech.engine];
+  const preferred: SpeechEngine = forced.success ? forced.data : speech.engine;
+  const engines: SpeechEngine[] = forced.success
+    ? [forced.data]
+    : speech.compare
+      ? ["whisper", "azure"]
+      : [speech.engine];
   const results = await Promise.all(
     engines.map((engine) =>
       engine === "whisper" ? runWhisper(audio, hint, speech.whisperModel) : runAzure(audio, hint),
     ),
   );
-  let primary = results.find((r) => r.engine === speech.engine) ?? results[0];
+  let primary = results.find((r) => r.engine === preferred) ?? results[0];
   // Azure refuse (quota F0 atteint, une seule requête à la fois) : Whisper prend le relais.
   if (primary !== undefined && !primary.ok && primary.engine === "azure") {
     const fallback =

@@ -1,6 +1,43 @@
 /** Fréquence attendue par Whisper et par la reconnaissance Azure. */
 export const SPEECH_SAMPLE_RATE = 16_000;
 
+/**
+ * Silence ajouté après la fin de l'enregistrement, avant la reconnaissance.
+ * Si l'audio s'arrête en plein son (bouton relâché sur la dernière syllabe),
+ * Azure jette le dernier morceau de phrase : « ce qu'est un carré » devient
+ * « ce qu'est un ». Une demi-seconde de silence lui permet de le confirmer.
+ * Ce n'est pas une limite de pause : l'enfant peut s'arrêter aussi longtemps
+ * qu'il veut pendant qu'il parle.
+ */
+export const END_SILENCE_MS = 500;
+
+/** Nombre d'échantillons pour une durée donnée. */
+export function samplesForMs(ms: number, sampleRate = SPEECH_SAMPLE_RATE): number {
+  return Math.round((ms * sampleRate) / 1000);
+}
+
+/** Échantillons -1 à 1 → PCM 16 bits signé (bornés). */
+export function floatToPcm16(samples: Float32Array): Int16Array {
+  const pcm = new Int16Array(samples.length);
+  for (let i = 0; i < samples.length; i++) {
+    const s = Math.max(-1, Math.min(1, samples[i] ?? 0));
+    pcm[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+  }
+  return pcm;
+}
+
+/** Recolle des morceaux d'audio en un seul tableau. */
+export function concatSamples(chunks: readonly Float32Array[]): Float32Array {
+  const total = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
+  const out = new Float32Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.length;
+  }
+  return out;
+}
+
 /** Encode des échantillons mono (-1 à 1) en WAV PCM 16 bits. */
 export function encodeWav(samples: Float32Array, sampleRate = SPEECH_SAMPLE_RATE): ArrayBuffer {
   const bytesPerSample = 2;
@@ -25,32 +62,6 @@ export function encodeWav(samples: Float32Array, sampleRate = SPEECH_SAMPLE_RATE
   view.setUint16(34, 16, true);
   writeAscii(36, "data");
   view.setUint32(40, dataSize, true);
-  let offset = 44;
-  for (const sample of samples) {
-    const s = Math.max(-1, Math.min(1, sample));
-    view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
-    offset += bytesPerSample;
-  }
+  new Int16Array(buffer, 44).set(floatToPcm16(samples));
   return buffer;
-}
-
-/**
- * Convertit l'enregistrement du navigateur (WebM/Opus) en WAV 16 kHz mono,
- * le format que les deux moteurs de reconnaissance lisent sans conversion.
- */
-export async function recordingToWav(blob: Blob): Promise<Blob> {
-  const decoder = new AudioContext();
-  try {
-    const decoded = await decoder.decodeAudioData(await blob.arrayBuffer());
-    const length = Math.max(1, Math.ceil(decoded.duration * SPEECH_SAMPLE_RATE));
-    const offline = new OfflineAudioContext(1, length, SPEECH_SAMPLE_RATE);
-    const source = offline.createBufferSource();
-    source.buffer = decoded;
-    source.connect(offline.destination);
-    source.start();
-    const rendered = await offline.startRendering();
-    return new Blob([encodeWav(rendered.getChannelData(0))], { type: "audio/wav" });
-  } finally {
-    void decoder.close();
-  }
 }

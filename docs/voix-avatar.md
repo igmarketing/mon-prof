@@ -56,10 +56,12 @@ Test fait le 1er décembre 2026 avec la ressource F0 en `canadacentral` (SDK Spe
 - Le parent change le moteur (Whisper ou Azure fr-CA) et le modèle Whisper (`small`, `medium`, `large-v3-turbo`) dans ses réglages, sans redémarrage. Le service garde en mémoire les modèles déjà chargés ; un nouveau modèle se charge au premier usage (jusqu'à une minute).
 - Langue forcée en français ; on lui fournit en indice les mots de l'exercice en cours, ce qui améliore la reconnaissance.
 - **Bouton « Parle au prof »** : un clic commence l'écoute et un deuxième clic envoie ; ou bien l'enfant maintient le bouton (ou la barre d'espace) et relâche pour envoyer (seuil : 0,4 s). Un appui de moins de 0,3 s est ignoré sans message. 30 secondes maximum. Parler coupe la voix du prof.
+- **Fin de la parole** : l'écoute continue 0,25 s après le relâchement (on relâche souvent pendant la dernière syllabe), puis 0,5 s de silence est ajouté avant la reconnaissance. Raison : quand l'audio s'arrête en plein son, Azure jette la fin de la phrase (« ce qu'est un carré » devenait « ce qu'est un »). Ce n'est pas une limite de pause : tant que le bouton est maintenu, l'enfant peut s'arrêter aussi longtemps qu'il veut.
+- **Azure en direct** : l'audio part vers Azure pendant que l'enfant parle, et ses mots s'affichent au fur et à mesure. Au relâchement, il ne reste qu'à confirmer la fin (environ 0,5 s). Le navigateur se connecte à Azure avec un **jeton de 10 minutes** remis par le serveur (`/api/proto/speech-token`) ; la clé Azure ne quitte jamais le serveur. Si Azure échoue (quota, deux enfants en même temps, réseau), l'audio gardé dans le navigateur est envoyé à Whisper.
 - Le texte reconnu s'affiche ; l'enfant peut le corriger ou répondre autrement (clic, clavier, dessin).
 - Les nombres dits à voix haute sont convertis par le vérificateur de réponses (« trois et demi » → 3,5).
 - Le micro exige une page en **HTTPS** (fourni par Coolify).
-- Le navigateur convertit l'enregistrement en **WAV 16 kHz mono** avant l'envoi : format lu directement par Whisper et par Azure.
+- Le navigateur capte le micro directement en **16 kHz mono** (processeur audio `AudioWorklet`) : format lu par Azure en direct, et envoyé en WAV à Whisper.
 - Indice de contexte : la dernière phrase du prof est envoyée avec l'audio (`initial_prompt` pour Whisper, liste de phrases pour Azure).
 
 La reconnaissance de la voix d'enfants est moins précise que celle d'adultes. C'est une raison de plus pour toujours offrir une autre façon de répondre.

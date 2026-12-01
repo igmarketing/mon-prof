@@ -70,5 +70,6 @@ Le dépôt est **public** (exigence du programme « Sign in with ChatGPT »). Do
 - **Jamais** de secret dans le dépôt : clés Azure, identifiants ChatGPT, fichiers `.env`.
 - **Jamais** de données d'enfant dans le dépôt : profils, conversations, photos de devoirs, enregistrements de voix.
 - Les secrets passent par les variables d'environnement de Coolify ; les identifiants ChatGPT sont des fichiers `0600` sur un volume privé.
+- La clé Azure reste sur le serveur. Pour la reconnaissance vocale en direct, le navigateur reçoit seulement un jeton Azure de 10 minutes, remis à un utilisateur connecté.
 - `.gitignore` exclut `.env*` (sauf `.env.example`), `data/`, `secrets/` et les fichiers d'identifiants.
 - Les journaux ne contiennent ni jetons, ni mots de passe, ni contenu de conversation complet.

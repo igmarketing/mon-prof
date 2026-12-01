@@ -10,6 +10,12 @@ export const HOLD_THRESHOLD_MS = 400;
 /** Un enregistrement plus court est un appui accidentel : on l'ignore sans message d'erreur. */
 export const MIN_RECORDING_MS = 300;
 
+/**
+ * Après le relâchement, on écoute encore un instant : on relâche souvent le
+ * bouton pendant la dernière syllabe, et ce bout de mot serait perdu.
+ */
+export const RELEASE_TAIL_MS = 250;
+
 export type PressAction = "start" | "stop" | "ignore";
 export type ReleaseAction = "stop" | "keep-listening" | "ignore";
 
