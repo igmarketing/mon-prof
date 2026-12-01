@@ -12,7 +12,8 @@ But : prouver que les trois briques risquées fonctionnent ensemble, dans une se
 
 - [ ] Connexion « Sign in with ChatGPT » : obtenir les jetons, les transférer au serveur, renouveler, appeler le modèle principal en streaming, lister les modèles.
 - [ ] Image en entrée (photo d'un devoir) avec le modèle principal.
-- [ ] Azure fr-CA : Sylvie et Thierry, phrase par phrase, avec visèmes et frontières de mots.
+- [x] Compte Azure et ressource Speech F0 (`canadacentral`) ; voix choisies (`fr-CA-SylvieNeural`, `fr-CA-ThierryNeural`) ; visèmes et frontières de mots confirmés sur F0.
+- [ ] Azure fr-CA : Sylvie et Thierry, phrase par phrase, avec visèmes et frontières de mots, dans le prototype.
 - [ ] Avatar VRM de test (VRoid) avec synchro des lèvres (visèmes, et repli sur l'analyse du volume).
 - [ ] Whisper sur le VPS : délai mesuré avec une voix d'enfant.
 - [ ] Mesure du délai total d'un tour de parole avec l'effort « high ».

@@ -48,9 +48,10 @@ Un fichier `.env.example` (sans aucune valeur secrète) documentera ces variable
 
 ### 1. Azure Speech (voix)
 
-1. Créer un compte Azure, puis une ressource **Speech** au palier **Free F0**.
-2. Choisir une région qui offre les voix fr-CA.
-3. Copier la clé et la région dans les variables `AZURE_SPEECH_KEY` et `AZURE_SPEECH_REGION`.
+1. Créer un compte Azure (pays : Canada), puis une ressource **Speech services** au palier **Free F0**. Pas « Azure AI services » (multiservice) ni « Azure AI Foundry » : ils n'ont pas de palier gratuit.
+2. Région : **Canada Central** (`canadacentral`). Elle offre les voix fr-CA standard et HD.
+3. Copier la clé et la région dans les variables `AZURE_SPEECH_KEY` et `AZURE_SPEECH_REGION` (fichier `.env` local, ignoré par git, et variables Coolify).
+4. Compte d'essai gratuit : avant la fin des 30 jours, passer au paiement à l'utilisation, sinon l'abonnement est désactivé. La ressource F0 reste gratuite.
 
 ### 2. Déploiement dans Coolify
 

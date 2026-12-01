@@ -21,7 +21,7 @@ Utilisateurs : les deux enfants du propriétaire (les deux ont un TDAH ; l'un es
 
 - **web** : Next.js (App Router), React, TypeScript strict, Tailwind CSS, shadcn/ui, Motion, Lucide, Drizzle ORM, Zod.
 - **Avatar** : three.js, @pixiv/three-vrm, @pixiv/three-vrm-animation ; modèles VRM créés avec VRoid Studio (femme et homme).
-- **Voix** : Azure Speech F0, voix fr-CA (`fr-CA-SylvieNeural` pour la femme ; pour l'homme, Thierry, Antoine ou Jean, choisi par le parent après un test d'écoute) ; secours Pocket TTS. La voix est un réglage, jamais codée en dur.
+- **Voix** : Azure Speech F0, voix fr-CA standard (`fr-CA-SylvieNeural` pour la femme, `fr-CA-ThierryNeural` pour l'homme ; voix HD possibles en réglage) ; secours Pocket TTS. La voix est un réglage, jamais codée en dur.
 - **Reconnaissance vocale** : faster-whisper (service Python `speech`).
 - **Données** : PostgreSQL + pgvector ; Hindsight (Docker) avec le fournisseur `chatgpt`.
 - **Pas de service de courriel** : mot de passe oublié = commande `pnpm admin:reset-password` dans le conteneur.

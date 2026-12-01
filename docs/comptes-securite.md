@@ -42,7 +42,7 @@ D'autres comptes parents pourront être ajoutés depuis l'espace parent.
 | Durée de séance et fréquence des pauses | oui (valeurs par défaut) | Structure des séances |
 | Ce qui l'aide / ce qui le décourage | non | Transmis au prof et à la mémoire |
 | Intérêts | non | Exemples personnalisés (la mémoire les enrichit ensuite) |
-| Avatar du prof | oui | **Femme ou homme**, choisi avec l'enfant |
+| Avatar du prof | oui | **Femme ou homme**, choisi **par l'enfant** après avoir écouté les deux voix (voir [voix-avatar.md](voix-avatar.md)) |
 | Nom du prof | oui | Choisi à la création, ne change plus ensuite (pour la relation) |
 | NIP | non | Accès au profil |
 | Préférences | non | Mode calme, vitesse de la voix, taille du texte, espacement des lettres |

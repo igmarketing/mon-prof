@@ -96,7 +96,7 @@ Les deux polices sont sous licence SIL OFL et peuvent être auto-hébergées.
 ## Espace parent
 
 - **Tableau de bord** : dernière séance de chaque enfant, temps passé, notions travaillées, points d'attention.
-- **Profils** : création et modification des profils enfants (voir [comptes-securite.md](comptes-securite.md)).
+- **Profils** : création et modification des profils enfants (voir [comptes-securite.md](comptes-securite.md)). À la création, une étape « Choisis ton prof » est faite par l'enfant : deux grandes cartes (avatar femme, avatar homme), chacune avec un bouton haut-parleur qui fait dire au prof une courte phrase de présentation. L'enfant réécoute autant qu'il veut, puis touche sa carte préférée.
 - **Progression** : maîtrise par notion du programme, avec historique.
 - **Mémoire** : ce que le prof retient de chaque enfant, consultable et corrigeable.
 - **Devoirs** : téléversement de photos de devoirs ou du plan de travail de la semaine.

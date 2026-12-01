@@ -2,16 +2,28 @@
 
 ## Les deux avatars
 
-À la création du profil, le parent (avec l'enfant) choisit l'avatar du prof : **femme** ou **homme**, puis lui donne un nom. Chaque avatar a sa voix québécoise.
+À la création du profil, **l'enfant choisit son prof en écoutant les deux voix** : chaque avatar se présente avec la même courte phrase, l'enfant peut réécouter autant qu'il veut, puis il touche celui qu'il préfère. Le parent donne ensuite un nom au prof (avec l'enfant). Chaque avatar a sa voix québécoise.
 
-| Avatar | Voix Azure | Remarque |
+| Avatar | Voix Azure par défaut | Autre voix possible (réglage) |
 |---|---|---|
-| Femme | `fr-CA-SylvieNeural` | Seule voix féminine fr-CA du catalogue standard selon nos vérifications |
-| Homme | `fr-CA-ThierryNeural`, `fr-CA-AntoineNeural` ou `fr-CA-JeanNeural` | Choisie par le parent après un test d'écoute, une fois le compte Azure ouvert |
+| Femme | `fr-CA-SylvieNeural` | `fr-CA-Sylvie:DragonHDLatestNeural` (Sylvie HD) |
+| Homme | `fr-CA-ThierryNeural`, choisie par le parent après un test d'écoute | `fr-CA-Thierry:DragonHDLatestNeural` (Thierry HD), `fr-CA-AntoineNeural`, `fr-CA-JeanNeural` |
+
+Pourquoi les voix standard par défaut : le débit se règle directement dans Azure (important pour le TDAH) et leur consommation du quota gratuit est connue.
+
+Voix fr-CA du catalogue Azure (vérifié le 1er décembre 2026) : Sylvie, Thierry, Antoine et Jean en standard ; Sylvie et Thierry en HD (Dragon HD). Aucune autre voix féminine fr-CA.
 
 La voix est un **réglage** de l'espace parent (stocké en base), jamais une valeur codée en dur.
 
-Les variantes « HD » ne sont pas couvertes par le palier gratuit : on ne les utilise pas.
+### Voix HD (Dragon HD) : ce qu'on a testé
+
+Test fait le 1er décembre 2026 avec la ressource F0 en `canadacentral` (SDK Speech 1.53) :
+
+- Les voix HD **fonctionnent sur le palier F0** et renvoient les **visèmes** et les **frontières de mots**, comme les voix standard.
+- Le débit (`<prosody rate>`) **n'est pas pris en charge** par les voix HD (doc Microsoft) ; au test, `-15 %` n'a presque rien changé. Pour ralentir une voix HD, le navigateur joue l'audio plus lentement (`playbackRate`, avec `preservesPitch`) et divise les temps des visèmes et des mots par le même facteur. Les pauses (`<break>`) fonctionnent.
+- Le rendu HD varie un peu d'une synthèse à l'autre ; le cache audio garde la première version.
+- Non confirmé : si un caractère HD compte comme un caractère standard dans les 500 000 gratuits. À surveiller avec le compteur et la métrique « Synthesized Characters » du portail Azure. Sur F0, rien n'est facturé dans tous les cas.
+- Si une voix HD pose problème, on bascule sur la voix standard de même nom (réglage, sans changer de code).
 
 ## Synthèse vocale : Azure Speech
 
@@ -23,7 +35,7 @@ Les variantes « HD » ne sont pas couvertes par le palier gratuit : on ne les u
 
 - Appels faits **par le serveur** (la clé Azure ne va jamais au navigateur), avec le SDK Speech officiel.
 - Synthèse **phrase par phrase** pendant que le modèle écrit, pour réduire le délai.
-- SSML : débit légèrement ralenti par défaut (réglable), courtes pauses après les questions.
+- SSML : débit légèrement ralenti par défaut (réglable), courtes pauses après les questions. Avec une voix HD, le ralentissement se fait à la lecture dans le navigateur (voir plus haut).
 - Événements récupérés : **visèmes** (pour la bouche) et **frontières de mots** (pour surligner les sous-titres).
 - **Cache audio** des phrases qui reviennent souvent (« Bravo ! », « On recommence ? »), indexé par texte + voix + débit.
 - **Compteur de caractères** mensuel en base, affiché au parent. À 95 % du quota, bascule automatique sur la voix de secours jusqu'au mois suivant.
