@@ -1,0 +1,802 @@
+# Données du programme officiel : NE PAS MODIFIER À LA MAIN sans refaire la vérification visuelle.
+# Énoncés recopiés mot pour mot. Pages : numéros de page du PDF (voir curriculum/sources.yaml).
+# Validation par le parent, année par année : a_valider → valide (seules les années « valide » servent avec les enfants).
+
+type: progression
+document: francais-actualise-2026
+legende: francais-actualise-2026
+matiere: francais
+domaine: "Code graphique"
+validation:
+  3e: a_valider
+  4e: a_valider
+notes:
+  "11": "Comme un phonème peut correspondre à différents graphèmes (ex. : /s/ peut être représenté par c, s, sc, ss, t ou x), il est normal que les élèves ne soient pas en mesure de choisir le graphème correspondant au phonème à transcrire si la forme écrite du mot à encoder ne leur est pas connue. Toutefois, une fois les correspondances graphèmes-phonèmes enseignées, il est attendu que les élèves soient en mesure de choisir un graphème plausible afin d’écrire de manière phonologiquement acceptable les mots qu’ils n’ont pas déjà étudiés (ex. : *bato correspond à une façon phonologiquement acceptable d’écrire le mot bateau si ce dernier n’a pas été enseigné)."
+  "12": "Certaines régularités sont surtout associées à l’identification des mots écrits, d’autres à leur production. Par exemple, la régularité du c doux est associée à la réception, car elle permet toujours d’associer le bon phonème au graphème c dans cette posture. En production, cette connaissance ne permet pas à l’élève d’encoder le mot en respectant la norme (ex. : silence). L’élève doit toutefois l’utiliser en production pour émettre des hypothèses plausibles."
+elements:
+  - id: fr.code-graphique.connaissance-des-lettres.1
+    tableau: "Connaissance des lettres"
+    numero: "1"
+    enonce: "Reconnaît et utilise des caractéristiques du principe alphabétique"
+    page: 110
+  - id: fr.code-graphique.connaissance-des-lettres.1.1
+    tableau: "Connaissance des lettres"
+    numero: "1.1"
+    enonce: "Les lettres de l’alphabet peuvent prendre différentes formes visuelles (allographes)"
+    termes: ["lettres", "alphabet"]
+    page: 110
+  - id: fr.code-graphique.connaissance-des-lettres.1.1.1
+    tableau: "Connaissance des lettres"
+    numero: "1.1.1"
+    enonce: "Les lettres script majuscules"
+    termes: ["lettres", "majuscules"]
+    page: 110
+    progression:
+      1re: {statut: appropriation, competences: ["L", "É"]}
+      2e: {statut: appropriation, competences: ["L", "É"]}
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.connaissance-des-lettres.1.1.2
+    tableau: "Connaissance des lettres"
+    numero: "1.1.2"
+    enonce: "Les lettres script minuscules"
+    termes: ["lettres", "minuscules"]
+    page: 110
+    progression:
+      1re: {statut: appropriation, competences: ["L", "É"]}
+      2e: {statut: appropriation, competences: ["L", "É"]}
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.connaissance-des-lettres.1.1.3
+    tableau: "Connaissance des lettres"
+    numero: "1.1.3"
+    enonce: "Les lettres cursives minuscules"
+    termes: ["lettres", "minuscules"]
+    page: 110
+    progression:
+      1re: {statut: appropriation, competences: ["L", "É"]}
+      2e: {statut: appropriation, competences: ["L", "É"]}
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.connaissance-des-lettres.1.2
+    tableau: "Connaissance des lettres"
+    numero: "1.2"
+    enonce: "Les lettres de l’alphabet peuvent être organisées selon un ordre précis (séquence alphabétique)"
+    termes: ["lettres", "alphabet"]
+    page: 110
+    progression:
+      1re: {statut: consolidation, competences: ["L", "É"]}
+      2e: {statut: reutilisation}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.connaissance-des-lettres.1.3
+    tableau: "Connaissance des lettres"
+    numero: "1.3"
+    enonce: "Chaque lettre de l’alphabet a un nom"
+    termes: ["lettre", "alphabet"]
+    page: 110
+    progression:
+      1re: {statut: consolidation, competences: ["L", "É"]}
+      2e: {statut: reutilisation}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.connaissance-des-lettres.1.4
+    tableau: "Connaissance des lettres"
+    numero: "1.4"
+    enonce: "Chaque lettre de l’alphabet produit au moins un son (sauf la lettre h)"
+    termes: ["lettre", "alphabet"]
+    page: 110
+    progression:
+      1re: {statut: consolidation, competences: ["L", "É"]}
+      2e: {statut: reutilisation}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.connaissance-des-lettres.1.5
+    tableau: "Connaissance des lettres"
+    numero: "1.5"
+    enonce: "Le nom et le son des lettres voyelles sont généralement identiques"
+    termes: ["lettres voyelles"]
+    page: 110
+    progression:
+      1re: {statut: consolidation, competences: ["L", "É"]}
+      2e: {statut: consolidation, competences: ["L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.connaissance-des-lettres.1.6
+    tableau: "Connaissance des lettres"
+    numero: "1.6"
+    enonce: "Le nom et le son des lettres consonnes sont différents"
+    termes: ["lettres consonnes"]
+    page: 110
+    progression:
+      1re: {statut: consolidation, competences: ["L", "É"]}
+      2e: {statut: consolidation, competences: ["L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.connaissance-des-lettres.1.7
+    tableau: "Connaissance des lettres"
+    numero: "1.7"
+    enonce: "En plus des lettres de l’alphabet, différents signes sont utilisés : accent aigu, accent grave, accent circonflexe, tréma, cédille"
+    termes: ["lettres", "alphabet", "signes", "accent aigu", "accent grave", "accent circonflexe", "tréma", "cédille"]
+    page: 110
+    progression:
+      1re: {statut: consolidation, competences: ["L", "É"]}
+      2e: {statut: consolidation, competences: ["L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.1
+    tableau: "Système orthographique"
+    numero: "1"
+    enonce: "Reconnaît et utilise les correspondances graphèmes-phonèmes et phonèmes-graphèmes"
+    page: 111
+  - id: fr.code-graphique.systeme-orthographique.1.1
+    tableau: "Système orthographique"
+    numero: "1.1"
+    enonce: "Association des graphèmes d’un mot aux phonèmes correspondants pour décoder les mots"
+    page: 111
+    progression:
+      1re: {statut: consolidation, competences: ["L"]}
+      2e: {statut: consolidation, competences: ["L"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.1.2
+    tableau: "Système orthographique"
+    numero: "1.2"
+    enonce: "Association des phonèmes d’un mot aux graphèmes correspondants pour encoder les mots"
+    notes: ["11"]
+    page: 111
+    progression:
+      1re: {statut: consolidation, competences: ["É"]}
+      2e: {statut: consolidation, competences: ["É"]}
+      3e: {statut: consolidation, competences: ["É"]}
+      4e: {statut: consolidation, competences: ["É"]}
+      5e: {statut: consolidation, competences: ["É"]}
+      6e: {statut: consolidation, competences: ["É"]}
+  - id: fr.code-graphique.systeme-orthographique.2
+    tableau: "Système orthographique"
+    numero: "2"
+    enonce: "Reconnaît et utilise certaines régularités orthographiques"
+    notes: ["12"]
+    page: 111
+  - id: fr.code-graphique.systeme-orthographique.2.1
+    tableau: "Système orthographique"
+    numero: "2.1"
+    enonce: "Des régularités orthographiques liées à l’identification de mots écrits (décodage)"
+    termes: ["mots"]
+    page: 111
+  - id: fr.code-graphique.systeme-orthographique.2.1.1
+    tableau: "Système orthographique"
+    numero: "2.1.1"
+    enonce: "Le graphème c suivi de e, de i ou de y se prononce /s/ (c doux) (ex. : ciment, cycle); le graphème g suivi de e, de i ou de y se prononce /j/ (g doux) (ex. : genou, gymnase)"
+    page: 111
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: consolidation, competences: ["L"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.2.1.2
+    tableau: "Système orthographique"
+    numero: "2.1.2"
+    enonce: "Le graphème s entre deux lettres voyelles se prononce généralement /z/ (ex. : raison)"
+    termes: ["lettres voyelles"]
+    page: 111
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: consolidation, competences: ["L"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.2.1.3
+    tableau: "Système orthographique"
+    numero: "2.1.3"
+    enonce: "Le graphème e suivi d’une lettre consonne (dans la même syllabe) se prononce généralement /ɛ/ (ex. : mer, miel)"
+    termes: ["lettre consonne"]
+    page: 111
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: consolidation, competences: ["L"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.2.1.4
+    tableau: "Système orthographique"
+    numero: "2.1.4"
+    enonce: "Les graphèmes eu ou œu suivi d’une lettre consonne (dans la même syllabe) se prononcent généralement /œ/ (ex. : seul, sœur)"
+    termes: ["lettre consonne", "syllabe"]
+    page: 111
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: consolidation, competences: ["L"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.2.1.5
+    tableau: "Système orthographique"
+    numero: "2.1.5"
+    enonce: "Le graphème t suivi de i et d’une autre lettre voyelle (dans la même syllabe) se prononce généralement /s/ (ex. : émotion, partiel)"
+    termes: ["lettre voyelle", "syllabe"]
+    page: 111
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: consolidation, competences: ["L"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.2.1.6
+    tableau: "Système orthographique"
+    numero: "2.1.6"
+    enonce: "Les lettres c, d, e, g, p, s, t et x sont fréquemment muettes en fin de mot (ex. : t dans vert, gt dans doigt)"
+    termes: ["lettres", "muettes", "mot"]
+    page: 111
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: consolidation, competences: ["L"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.2.1.7
+    tableau: "Système orthographique"
+    numero: "2.1.7"
+    enonce: "Le tréma indique de prononcer les lettres voyelles séparément (ex. : maïs)"
+    termes: ["tréma", "lettres voyelles"]
+    page: 112
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: consolidation, competences: ["L"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.2.2
+    tableau: "Système orthographique"
+    numero: "2.2"
+    enonce: "Des régularités orthographiques liées à la production de mots écrits (encodage)"
+    termes: ["mots"]
+    page: 112
+  - id: fr.code-graphique.systeme-orthographique.2.2.1
+    tableau: "Système orthographique"
+    numero: "2.2.1"
+    enonce: "L’ajout du e muet dans plusieurs mots finissant par un phonème consonne (ex. : banane, grande, plante)"
+    termes: ["mots", "consonne"]
+    page: 112
+    progression:
+      1re: {statut: appropriation, competences: ["É"]}
+      2e: {statut: consolidation, competences: ["É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.2.2.2
+    tableau: "Système orthographique"
+    numero: "2.2.2"
+    enonce: "Le remplacement du n par un m pour écrire les phonèmes /ã/, /ɛ̃/, /ɔ̃/ et /œ̃/ devant les lettres b, m et p (ex. : lampe, nombre, important)"
+    termes: ["lettres"]
+    page: 112
+    progression:
+      1re: {statut: appropriation, competences: ["É"]}
+      2e: {statut: appropriation, competences: ["É"]}
+      3e: {statut: appropriation, competences: ["É"]}
+      4e: {statut: consolidation, competences: ["É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.2.2.3
+    tableau: "Système orthographique"
+    numero: "2.2.3"
+    enonce: "Le phonème /Ʒ/ qui s’écrit ge en fin de mot (ex. : image, orange)"
+    termes: ["mot"]
+    page: 112
+    progression:
+      2e: {statut: appropriation, competences: ["É"]}
+      3e: {statut: appropriation, competences: ["É"]}
+      4e: {statut: consolidation, competences: ["É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.2.2.4
+    tableau: "Système orthographique"
+    numero: "2.2.4"
+    enonce: "Le phonème /ø/ en fin de mot qui s’écrit -eu dans les noms majoritairement masculins (ex. : jeu) et -eux dans les adjectifs et les noms qui varient en genre et se terminent par -euse au féminin (ex. : heureux)"
+    page: 112
+    progression:
+      4e: {statut: consolidation, competences: ["É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.2.2.5
+    tableau: "Système orthographique"
+    numero: "2.2.5"
+    enonce: "Les phonèmes /εj/, /aj/ et /uj/ qui s’écrivent -eil, -euil, -ail et -ouil dans les noms masculins et -eille, -euille, -aille et -ouille dans les noms féminins (ex. : un chandail et une bataille, un écureuil et une feuille)"
+    page: 112
+    progression:
+      5e: {statut: consolidation, competences: ["É"]}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.2.2.6
+    tableau: "Système orthographique"
+    numero: "2.2.6"
+    enonce: "L’emploi du graphème eau généralement en fin de mot (ex. : beau et belle, couteau et coutellerie)"
+    termes: ["mot"]
+    page: 112
+    progression:
+      6e: {statut: consolidation, competences: ["É"]}
+  - id: fr.code-graphique.systeme-orthographique.2.2.7
+    tableau: "Système orthographique"
+    numero: "2.2.7"
+    enonce: "Les lettres consonnes sujettes au doublement (c, f, l, m, n, p, r, s et t) et leur emplacement dans les mots (généralement en milieu de mot)"
+    termes: ["lettres consonnes", "mots"]
+    page: 112
+    progression:
+      6e: {statut: consolidation, competences: ["É"]}
+  - id: fr.code-graphique.systeme-orthographique.2.2.8
+    tableau: "Système orthographique"
+    numero: "2.2.8"
+    enonce: "Les règles de formation des adverbes en -ment"
+    termes: ["adverbes"]
+    page: 112
+  - id: fr.code-graphique.systeme-orthographique.2.2.8.1
+    tableau: "Système orthographique"
+    numero: "2.2.8.1"
+    enonce: "La règle générale : adjectif au féminin + -ment (ex. : joyeusement, attentivement)"
+    termes: ["adjectif", "féminin"]
+    page: 112
+    progression:
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.2.2.8.2
+    tableau: "Système orthographique"
+    numero: "2.2.8.2"
+    enonce: "La règle particulière des adjectifs qui se terminent par -i, -u et -é au masculin : adjectif + -ment (ex. : infiniment, absolument, aisément)"
+    termes: ["adjectifs", "masculin", "adjectif"]
+    page: 112
+    progression:
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.code-graphique.systeme-orthographique.2.2.8.3
+    tableau: "Système orthographique"
+    numero: "2.2.8.3"
+    enonce: "La règle particulière des adjectifs qui se terminent par -ent ou -ant au masculin : remplacement de la finale -ent ou -ant par -emment et -amment (ex. : fréquent/fréquemment, brillant/brillamment)"
+    termes: ["adjectifs", "masculin"]
+    page: 112
+    progression:
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.code-graphique.systeme-orthographique.2.2.9
+    tableau: "Système orthographique"
+    numero: "2.2.9"
+    enonce: "L’emploi de l’accent circonflexe ou de l’accent grave pour distinguer des homophones (ex. : mur/mûr, ou/où)"
+    termes: ["accent circonflexe", "accent grave"]
+    page: 113
+    progression:
+      1re: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      2e: {statut: consolidation, competences: ["L", "É"]}
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: consolidation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.code-graphique.systeme-orthographique.3
+    tableau: "Système orthographique"
+    numero: "3"
+    enonce: "Reconnaît et considère la présence ainsi que le rôle des lettres muettes dans un mot"
+    termes: ["lettres muettes"]
+    page: 113
+  - id: fr.code-graphique.systeme-orthographique.3.1
+    tableau: "Système orthographique"
+    numero: "3.1"
+    enonce: "Reconnaît que certaines lettres d’un mot ne doivent pas être prononcées, s’il y a lieu"
+    page: 113
+    progression:
+      1re: {statut: consolidation, competences: ["L"]}
+      2e: {statut: reutilisation}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.3.2
+    tableau: "Système orthographique"
+    numero: "3.2"
+    enonce: "Reconnaît que les lettres muettes peuvent marquer :"
+    termes: ["lettres muettes"]
+    page: 113
+  - id: fr.code-graphique.systeme-orthographique.3.2.1
+    tableau: "Système orthographique"
+    numero: "3.2.1"
+    enonce: "Un lien avec des mots de la même famille morphologique (ex. : gourmand, gourmandise)"
+    termes: ["famille", "d"]
+    page: 113
+    progression:
+      1re: {statut: appropriation, competences: ["L", "É"]}
+      2e: {statut: appropriation, competences: ["L", "É"]}
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.3.2.2
+    tableau: "Système orthographique"
+    numero: "3.2.2"
+    enonce: "Le genre ou le nombre (ex. : noire, chats)"
+    termes: ["genre", "nombre", "e", "s"]
+    page: 113
+    progression:
+      1re: {statut: appropriation, competences: ["L", "É"]}
+      2e: {statut: consolidation, competences: ["L", "É"]}
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.3.2.3
+    tableau: "Système orthographique"
+    numero: "3.2.3"
+    enonce: "La personne (ex. : ils chantent)"
+    termes: ["personne", "ent"]
+    page: 113
+    progression:
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.4
+    tableau: "Système orthographique"
+    numero: "4"
+    enonce: "Reconnaît et utilise les règles de formation du féminin"
+    termes: ["féminin"]
+    page: 113
+  - id: fr.code-graphique.systeme-orthographique.4.1
+    tableau: "Système orthographique"
+    numero: "4.1"
+    enonce: "Les règles de formation du féminin des noms et des adjectifs"
+    termes: ["féminin", "noms", "adjectifs"]
+    page: 113
+  - id: fr.code-graphique.systeme-orthographique.4.1.1
+    tableau: "Système orthographique"
+    numero: "4.1.1"
+    enonce: "La règle générale de formation du féminin : ajout d’un e à la forme du mot au masculin"
+    termes: ["féminin", "mot", "masculin"]
+    page: 113
+    progression:
+      1re: {statut: appropriation, competences: ["L", "É"]}
+      2e: {statut: consolidation, competences: ["L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.4.1.2
+    tableau: "Système orthographique"
+    numero: "4.1.2"
+    enonce: "Les règles particulières de formation du féminin"
+    termes: ["féminin"]
+    page: 113
+  - id: fr.code-graphique.systeme-orthographique.4.1.2.1
+    tableau: "Système orthographique"
+    numero: "4.1.2.1"
+    enonce: "Aucun ajout de e aux mots qui se terminent par un e au masculin (ex. : élève, jaune, magique)"
+    termes: ["mots", "masculin"]
+    page: 113
+    progression:
+      1re: {statut: appropriation, competences: ["L", "É"]}
+      2e: {statut: consolidation, competences: ["L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.4.1.2.2
+    tableau: "Système orthographique"
+    numero: "4.1.2.2"
+    enonce: "Doublement de la consonne finale suivie d’un e (-eil/-eille, -el/-elle, -en/-enne, -et/-ette, -on/-onne et -s/-sse)"
+    termes: ["consonne"]
+    page: 113
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L"]}
+      2e: {statut: consolidation, competences: ["O", "L"]}
+      3e: {statut: appropriation_et_consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.4.1.2.3
+    tableau: "Système orthographique"
+    numero: "4.1.2.3"
+    enonce: "Transformation de la finale (-er/-ère, -eau/-elle, -eur/-euse, -eux/-euse, -teur/-trice et -f/-ve)"
+    page: 113
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L"]}
+      2e: {statut: consolidation, competences: ["O", "L"]}
+      3e: {statut: appropriation_et_consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.4.1.3
+    tableau: "Système orthographique"
+    numero: "4.1.3"
+    enonce: "Des cas particuliers de formation du féminin (ex. : blanc/blanche, copain/copine, favori/favorite, fou/folle)"
+    termes: ["féminin"]
+    page: 113
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L"]}
+      2e: {statut: consolidation, competences: ["O", "L"]}
+      3e: {statut: appropriation_et_consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.4.2
+    tableau: "Système orthographique"
+    numero: "4.2"
+    enonce: "La formation du féminin de certains déterminants selon les mêmes règles que celles des noms et des adjectifs (ex. : un/une, tout/toute, aucun/aucune, cet/cette, quel/quelle)"
+    termes: ["déterminants", "noms", "adjectifs"]
+    page: 114
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.4.3
+    tableau: "Système orthographique"
+    numero: "4.3"
+    enonce: "La formation du féminin de certains noms propres selon les mêmes règles que celles des noms communs (ex. : un Espagnol/une Espagnole, Gabriel/Gabrielle)"
+    termes: ["noms propres", "noms communs"]
+    page: 114
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.5
+    tableau: "Système orthographique"
+    numero: "5"
+    enonce: "Reconnaît et utilise les règles de formation du pluriel"
+    termes: ["pluriel"]
+    page: 114
+  - id: fr.code-graphique.systeme-orthographique.5.1
+    tableau: "Système orthographique"
+    numero: "5.1"
+    enonce: "Les règles de formation du pluriel des noms et des adjectifs"
+    termes: ["pluriel", "noms", "adjectifs"]
+    page: 114
+  - id: fr.code-graphique.systeme-orthographique.5.1.1
+    tableau: "Système orthographique"
+    numero: "5.1.1"
+    enonce: "La règle générale de formation du pluriel : ajout d’un s à la forme du mot au singulier"
+    termes: ["pluriel", "mot", "singulier"]
+    page: 114
+    progression:
+      1re: {statut: appropriation, competences: ["L", "É"]}
+      2e: {statut: consolidation, competences: ["L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.5.1.2
+    tableau: "Système orthographique"
+    numero: "5.1.2"
+    enonce: "Les règles particulières de formation du pluriel"
+    termes: ["pluriel"]
+    page: 114
+  - id: fr.code-graphique.systeme-orthographique.5.1.2.1
+    tableau: "Système orthographique"
+    numero: "5.1.2.1"
+    enonce: "Aucun ajout à la finale -s, -x ou -z"
+    page: 114
+    progression:
+      1re: {statut: appropriation, competences: ["L", "É"]}
+      2e: {statut: appropriation, competences: ["L", "É"]}
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.5.1.2.2
+    tableau: "Système orthographique"
+    numero: "5.1.2.2"
+    enonce: "Ajout d’un x (-au/-aux, -eau/-eaux, -eu/-eux et certains noms en -ou)"
+    page: 114
+    progression:
+      2e: {statut: appropriation, competences: ["L"]}
+      3e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.5.1.2.3
+    tableau: "Système orthographique"
+    numero: "5.1.2.3"
+    enonce: "Transformation de la finale (-al/-aux, -ail/-aux)"
+    page: 114
+    progression:
+      1re: {statut: consolidation, competences: ["O"]}
+      2e: {statut: consolidation, competences: ["O"]}
+      3e: {statut: appropriation_et_consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.5.2
+    tableau: "Système orthographique"
+    numero: "5.2"
+    enonce: "La formation du pluriel de certains déterminants selon les mêmes règles que celles des noms et des adjectifs (ex. : ce/ces, quel/quels, quelle/quelles, leur/leurs, au/aux, toute/toutes)"
+    termes: ["déterminants", "noms", "adjectifs"]
+    page: 114
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.5.3
+    tableau: "Système orthographique"
+    numero: "5.3"
+    enonce: "L’absence de variation des noms propres de personnes (ex. : les deux Étienne de la classe)"
+    termes: ["noms propres"]
+    page: 114
+    progression:
+      5e: {statut: consolidation, competences: ["L", "É"]}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.5.4
+    tableau: "Système orthographique"
+    numero: "5.4"
+    enonce: "La variation en nombre des noms propres de peuples (ex. : les Italiens du quartier)"
+    termes: ["noms propres"]
+    page: 114
+    progression:
+      5e: {statut: consolidation, competences: ["L", "É"]}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.6
+    tableau: "Système orthographique"
+    numero: "6"
+    enonce: "Reconnaît et utilise les règles d’emploi de la majuscule"
+    termes: ["majuscule"]
+    page: 114
+  - id: fr.code-graphique.systeme-orthographique.6.1
+    tableau: "Système orthographique"
+    numero: "6.1"
+    enonce: "La majuscule est employée dans les noms propres de personnes, d’animaux et de personnages"
+    termes: ["majuscule", "noms propres"]
+    page: 114
+    progression:
+      1re: {statut: consolidation, competences: ["L", "É"]}
+      2e: {statut: reutilisation}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.6.2
+    tableau: "Système orthographique"
+    numero: "6.2"
+    enonce: "La majuscule est employée dans les noms propres de lieux"
+    termes: ["majuscule", "noms propres"]
+    page: 114
+    progression:
+      2e: {statut: consolidation, competences: ["L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.6.3
+    tableau: "Système orthographique"
+    numero: "6.3"
+    enonce: "La majuscule est employée dans les noms propres de peuples (ex. : Ce Québécois d’origine italienne raffole des mets chinois.)"
+    termes: ["majuscule", "noms propres"]
+    page: 114
+    progression:
+      5e: {statut: consolidation, competences: ["L", "É"]}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.7
+    tableau: "Système orthographique"
+    numero: "7"
+    enonce: "Reconnaît et utilise les règles d’emploi de l’apostrophe"
+    termes: ["apostrophe"]
+    page: 115
+  - id: fr.code-graphique.systeme-orthographique.7.1
+    tableau: "Système orthographique"
+    numero: "7.1"
+    enonce: "L’apostrophe est employée avec de, le, la, je et ne devant un mot qui commence par une voyelle ou un h muet"
+    termes: ["apostrophe", "voyelle"]
+    page: 115
+    progression:
+      1re: {statut: appropriation_et_consolidation, competences: ["O", "L", "É"]}
+      2e: {statut: consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.7.2
+    tableau: "Système orthographique"
+    numero: "7.2"
+    enonce: "L’apostrophe est employée avec que, lorsque, puisque et parce que devant un mot qui commence par une voyelle ou un h muet, avec ce devant les formes du verbe être et avec si devant il et ils"
+    termes: ["apostrophe", "mot", "voyelle", "verbe"]
+    page: 115
+    progression:
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.7.3
+    tableau: "Système orthographique"
+    numero: "7.3"
+    enonce: "L’apostrophe est employée avec me, te et se devant un mot qui commence par une voyelle ou un h muet, notamment dans le cas des verbes pronominaux"
+    termes: ["apostrophe", "mot", "voyelle", "verbes"]
+    page: 115
+    progression:
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.code-graphique.systeme-orthographique.8
+    tableau: "Système orthographique"
+    numero: "8"
+    enonce: "Reconnaît et utilise les règles d’emploi du trait d’union"
+    termes: ["trait d’union"]
+    page: 115
+  - id: fr.code-graphique.systeme-orthographique.8.1
+    tableau: "Système orthographique"
+    numero: "8.1"
+    enonce: "Le trait d’union est souvent employé dans les mots qui forment un nombre (ex. : dix-huit, quatre-vingt-un)"
+    termes: ["trait d’union", "mots"]
+    page: 115
+    progression:
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.8.2
+    tableau: "Système orthographique"
+    numero: "8.2"
+    enonce: "Le trait d’union est employé pour séparer un mot à la fin d’une ligne (césure)"
+    termes: ["trait d’union", "mot"]
+    page: 115
+    progression:
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.8.3
+    tableau: "Système orthographique"
+    numero: "8.3"
+    enonce: "Le trait d’union est employé dans les inversions entre le verbe et le pronom de conjugaison dans les phrases de type interrogatif"
+    termes: ["trait d’union", "verbe", "pronom de conjugaison", "phrases de type interrogatif"]
+    page: 115
+  - id: fr.code-graphique.systeme-orthographique.8.3.1
+    tableau: "Système orthographique"
+    numero: "8.3.1"
+    enonce: "Dans les cas réguliers (ex. : sont-elles)"
+    page: 115
+    progression:
+      5e: {statut: consolidation, competences: ["L", "É"]}
+      6e: {statut: reutilisation}
+  - id: fr.code-graphique.systeme-orthographique.8.3.2
+    tableau: "Système orthographique"
+    numero: "8.3.2"
+    enonce: "Dans les cas exigeant l’ajout d’un t euphonique (ex. : va-t-il, aime-t-elle)"
+    page: 115
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: appropriation, competences: ["L", "É"]}
+  - id: fr.code-graphique.systeme-orthographique.8.4
+    tableau: "Système orthographique"
+    numero: "8.4"
+    enonce: "Le trait d’union est généralement employé pour lier les pronoms personnels qui suivent un verbe conjugué à l’impératif présent dans les phrases de type impératif"
+    termes: ["trait d’union", "pronoms", "verbe", "impératif présent", "phrases de type impératif"]
+    page: 115
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: appropriation, competences: ["L", "É"]}
+  - id: fr.code-graphique.systeme-orthographique.8.5
+    tableau: "Système orthographique"
+    numero: "8.5"
+    enonce: "Le trait d’union est employé avec un verbe suivi du pronom ce (ex. : est-ce)"
+    termes: ["trait d’union", "verbe", "pronom"]
+    page: 115
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}

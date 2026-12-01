@@ -1,0 +1,2612 @@
+# Données du programme officiel : NE PAS MODIFIER À LA MAIN sans refaire la vérification visuelle.
+# Énoncés recopiés mot pour mot. Pages : numéros de page du PDF (voir curriculum/sources.yaml).
+# Validation par le parent, année par année : a_valider → valide (seules les années « valide » servent avec les enfants).
+
+type: progression
+document: francais-actualise-2026
+legende: francais-actualise-2026
+matiere: francais
+domaine: "Grammaire de la phrase"
+validation:
+  3e: a_valider
+  4e: a_valider
+notes:
+  "6": "La formule et cela se passe est également très courante. Toutefois, étant donné que cette manipulation est généralement utilisée oralement par les élèves, une formule d’usage plus courant a été privilégiée."
+  "7": "Cette définition de la phrase de base est adaptée aux contenus qui sont à enseigner au primaire. Au secondaire, les élèves découvriront que la phrase de base est également de formes active, neutre et personnelle."
+  "8": "Selon les constructions possibles du complément du nom à l’étude."
+  "9": "Pour les contenus d’apprentissage concernant les fonctions de sujet, de prédicat et de complément de phrase, se référer à la section portant sur la phrase syntaxique."
+  "10": "Cette manipulation syntaxique est très efficace avec les adjectifs qualifiants (ex. : le chien [très] agité), mais ne fonctionne pas avec les adjectifs classifiants (ex. : la carte [*très] géographique). Elle ne peut donc pas être décisive."
+elements:
+  - id: fr.grammaire-phrase.phrase.1
+    tableau: "Phrase"
+    numero: "1"
+    enonce: "Une phrase sémantique exprime un sens rattaché au réel ou à l’imaginaire"
+    termes: ["phrase", "sens"]
+    page: 84
+    progression:
+      1re: {statut: consolidation, competences: ["L", "É"]}
+      2e: {statut: reutilisation}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.2
+    tableau: "Phrase"
+    numero: "2"
+    enonce: "Reconnaît et utilise des caractéristiques d’une phrase graphique"
+    termes: ["phrase graphique"]
+    page: 84
+  - id: fr.grammaire-phrase.phrase.2.1
+    tableau: "Phrase"
+    numero: "2.1"
+    enonce: "Une phrase graphique peut être formée d’une seule phrase syntaxique"
+    termes: ["phrase graphique", "phrase syntaxique"]
+    page: 84
+  - id: fr.grammaire-phrase.phrase.2.1.1
+    tableau: "Phrase"
+    numero: "2.1.1"
+    enonce: "Elle commence par une lettre majuscule"
+    termes: ["lettre majuscule"]
+    page: 84
+    progression:
+      1re: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      2e: {statut: consolidation, competences: ["L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.2.1.2
+    tableau: "Phrase"
+    numero: "2.1.2"
+    enonce: "Elle se termine par un signe de ponctuation"
+    page: 84
+    progression:
+      1re: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      2e: {statut: consolidation, competences: ["L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.2.2
+    tableau: "Phrase"
+    numero: "2.2"
+    enonce: "Une phrase graphique peut être formée de plus d’une phrase syntaxique"
+    termes: ["phrase graphique", "phrase", "syntaxique"]
+    page: 84
+  - id: fr.grammaire-phrase.phrase.2.2.1
+    tableau: "Phrase"
+    numero: "2.2.1"
+    enonce: "Elle commence par une lettre majuscule"
+    termes: ["lettre majuscule"]
+    page: 84
+    progression:
+      1re: {statut: consolidation, competences: ["L"]}
+      2e: {statut: consolidation, competences: ["L"]}
+      3e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.2.2.2
+    tableau: "Phrase"
+    numero: "2.2.2"
+    enonce: "Elle se termine par un signe de ponctuation"
+    page: 84
+    progression:
+      1re: {statut: consolidation, competences: ["L"]}
+      2e: {statut: consolidation, competences: ["L"]}
+      3e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.2.2.3
+    tableau: "Phrase"
+    numero: "2.2.3"
+    enonce: "Elle peut être formée de phrases syntaxiques liées par une virgule (juxtaposition) ou une conjonction comme et ou ou (coordination) (ex. : J’ai mangé un sandwich et j’ai bu du lait.)"
+    termes: ["phrases syntaxiques", "virgule", "conjonction", "et"]
+    page: 84
+    progression:
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.phrase.2.2.4
+    tableau: "Phrase"
+    numero: "2.2.4"
+    enonce: "Elle peut contenir une conjonction comme quand, lorsque, que, parce que ou si (subordination)"
+    termes: ["conjonction"]
+    page: 84
+    progression:
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.phrase.2.3
+    tableau: "Phrase"
+    numero: "2.3"
+    enonce: "Une phrase graphique se termine par un signe de ponctuation"
+    termes: ["phrase graphique"]
+    page: 84
+  - id: fr.grammaire-phrase.phrase.2.3.1
+    tableau: "Phrase"
+    numero: "2.3.1"
+    enonce: "Un point (.) pour terminer une phrase"
+    termes: ["point", "phrase"]
+    page: 84
+    progression:
+      1re: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      2e: {statut: consolidation, competences: ["L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.2.3.2
+    tableau: "Phrase"
+    numero: "2.3.2"
+    enonce: "Un point d’interrogation (?) pour poser une question"
+    termes: ["point d’interrogation"]
+    page: 85
+    progression:
+      1re: {statut: consolidation, competences: ["L"]}
+      2e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.2.3.3
+    tableau: "Phrase"
+    numero: "2.3.3"
+    enonce: "Un point d’exclamation (!) pour exprimer une émotion ou s’exclamer"
+    termes: ["point d’exclamation"]
+    page: 85
+    progression:
+      1re: {statut: consolidation, competences: ["L"]}
+      2e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.2.3.4
+    tableau: "Phrase"
+    numero: "2.3.4"
+    enonce: "Des points de suspension (…) pour marquer une énumération inachevée, une émotion ou un commentaire inexprimé"
+    termes: ["points de suspension", "énumération"]
+    page: 85
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: consolidation, competences: ["L"]}
+      3e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.2.4
+    tableau: "Phrase"
+    numero: "2.4"
+    enonce: "Une phrase graphique peut inclure des propos rapportés qui s’accompagnent d’une ponctuation particulière"
+    termes: ["phrase graphique"]
+    page: 85
+  - id: fr.grammaire-phrase.phrase.2.4.1
+    tableau: "Phrase"
+    numero: "2.4.1"
+    enonce: "Des deux-points (:) pour introduire les propos rapportés"
+    termes: ["deux-points"]
+    page: 85
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: consolidation, competences: ["L"]}
+      3e: {statut: consolidation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.phrase.2.4.2
+    tableau: "Phrase"
+    numero: "2.4.2"
+    enonce: "Des guillemets (« … ») pour encadrer les propos rapportés"
+    termes: ["guillemets"]
+    page: 85
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: consolidation, competences: ["L"]}
+      3e: {statut: consolidation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.phrase.2.4.3
+    tableau: "Phrase"
+    numero: "2.4.3"
+    enonce: "D’une lettre majuscule pour marquer le début des paroles rapportées à la suite de l’ouverture des guillemets (ex. : Julie demande : « Veux-tu venir au cinéma? »)"
+    termes: ["majuscule", "guillemets"]
+    page: 85
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.phrase.2.4.4
+    tableau: "Phrase"
+    numero: "2.4.4"
+    enonce: "Un tiret (─) pour marquer le changement d’interlocutrice ou d’interlocuteur dans un dialogue"
+    termes: ["tiret", "dialogue"]
+    page: 85
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: consolidation, competences: ["L"]}
+      3e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.2.5
+    tableau: "Phrase"
+    numero: "2.5"
+    enonce: "La virgule (,) est utilisée pour séparer les mots ou les groupes de mots d’une énumération non reliés par et ou ou"
+    termes: ["virgule", "mots", "groupes de mots", "énumération"]
+    page: 85
+    progression:
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.3
+    tableau: "Phrase"
+    numero: "3"
+    enonce: "Reconnaît et utilise des caractéristiques d’une phrase syntaxique"
+    termes: ["phrase syntaxique"]
+    page: 85
+  - id: fr.grammaire-phrase.phrase.3.1
+    tableau: "Phrase"
+    numero: "3.1"
+    enonce: "Sait qu’une phrase syntaxique est généralement constituée de groupes de mots occupant les fonctions de sujet, de prédicat et, possiblement, de complément de phrase"
+    termes: ["phrase", "groupes de mots", "fonctions de sujet", "de prédicat", "de complément de phrase"]
+    page: 85
+    progression:
+      1re: {statut: appropriation, competences: ["L", "É"]}
+      2e: {statut: consolidation, competences: ["L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.3.2
+    tableau: "Phrase"
+    numero: "3.2"
+    enonce: "Reconnaît et utilise des caractéristiques du ou des groupes de mots qui occupent la fonction de sujet"
+    termes: ["groupes de mots", "fonction de sujet"]
+    page: 85
+  - id: fr.grammaire-phrase.phrase.3.2.1
+    tableau: "Phrase"
+    numero: "3.2.1"
+    enonce: "Le ou les groupes de mots qui occupent la fonction de sujet représentent souvent « ce dont on parle » dans une phrase"
+    termes: ["groupes de mots", "fonction de sujet", "phrase"]
+    page: 85
+    progression:
+      1re: {statut: appropriation, competences: ["L", "É"]}
+      2e: {statut: consolidation, competences: ["L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.3.2.2
+    tableau: "Phrase"
+    numero: "3.2.2"
+    enonce: "La fonction de sujet est obligatoire dans la phrase : le ou les groupes de mots qui occupent cette fonction ne peuvent donc pas être effacés"
+    termes: ["fonction de sujet", "phrase", "groupes de mots", "effacés"]
+    page: 85
+    progression:
+      1re: {statut: appropriation, competences: ["L", "É"]}
+      2e: {statut: consolidation, competences: ["L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.3.2.3
+    tableau: "Phrase"
+    numero: "3.2.3"
+    enonce: "Différents groupes de mots peuvent occuper la fonction de sujet dans la phrase, dont :"
+    termes: ["groupes de mots", "fonction de sujet", "phrase"]
+    page: 85
+  - id: fr.grammaire-phrase.phrase.3.2.3.1
+    tableau: "Phrase"
+    numero: "3.2.3.1"
+    enonce: "Un groupe de mots formé d’un pronom de conjugaison (ex. : [Vous] participez au concert.)"
+    termes: ["pronom"]
+    page: 85
+  - id: fr.grammaire-phrase.phrase.3.2.3.1.1
+    tableau: "Phrase"
+    numero: "3.2.3.1.1"
+    enonce: "Les pronoms je, tu, il, ils et on sont toujours des pronoms de conjugaison et occupent toujours la fonction de sujet dans la phrase"
+    termes: ["pronoms", "fonction de sujet", "phrase"]
+    page: 86
+    progression:
+      1re: {statut: appropriation, competences: ["L", "É"]}
+      2e: {statut: appropriation, competences: ["L", "É"]}
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.3.2.3.2
+    tableau: "Phrase"
+    numero: "3.2.3.2"
+    enonce: "Un groupe du nom (ex. : [Frédéric] s’endort. / [Le maire de la ville] prononce un discours.)"
+    termes: ["groupe du nom"]
+    page: 86
+    progression:
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.3.2.3.3
+    tableau: "Phrase"
+    numero: "3.2.3.3"
+    enonce: "Un groupe du nom coordonné à un autre groupe du nom par la conjonction et (ex. : [Mon voisin] et [son ami] jouent aux échecs.)"
+    termes: ["groupe du nom"]
+    page: 86
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.phrase.3.2.3.4
+    tableau: "Phrase"
+    numero: "3.2.3.4"
+    enonce: "Un groupe de mots formé d’un pronom autre que le pronom de conjugaison (ex. : [Cela] fait mon affaire. [Le sien] est plus joli.)"
+    termes: ["pronom"]
+    page: 86
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: appropriation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.phrase.3.2.4
+    tableau: "Phrase"
+    numero: "3.2.4"
+    enonce: "Les manipulations syntaxiques pour identifier le ou les groupes de mots qui occupent la fonction de sujet dans une phrase sont :"
+    termes: ["manipulations", "groupes de mots", "fonction de sujet", "phrase"]
+    page: 86
+  - id: fr.grammaire-phrase.phrase.3.2.4.1
+    tableau: "Phrase"
+    numero: "3.2.4.1"
+    enonce: "Le remplacement du ou des groupes de mots par un pronom de conjugaison"
+    termes: ["remplacement", "groupes de mots", "pronom"]
+    page: 86
+    progression:
+      2e: {statut: appropriation, competences: ["L", "É"]}
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.3.2.4.2
+    tableau: "Phrase"
+    numero: "3.2.4.2"
+    enonce: "L’encadrement du ou des groupes de mots par c’est… qui ou par ce sont… qui"
+    termes: ["encadrement", "groupes de mots"]
+    page: 86
+    progression:
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.3.3
+    tableau: "Phrase"
+    numero: "3.3"
+    enonce: "Reconnaît et utilise des caractéristiques de la fonction de prédicat"
+    termes: ["fonction de prédicat"]
+    page: 86
+  - id: fr.grammaire-phrase.phrase.3.3.1
+    tableau: "Phrase"
+    numero: "3.3.1"
+    enonce: "Le groupe de mots qui occupe la fonction de prédicat représente souvent « ce que l’on dit » du sujet dans une phrase"
+    termes: ["groupe de mots", "fonction de prédicat", "sujet", "phrase"]
+    page: 86
+    progression:
+      1re: {statut: appropriation, competences: ["L", "É"]}
+      2e: {statut: consolidation, competences: ["L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.3.3.2
+    tableau: "Phrase"
+    numero: "3.3.2"
+    enonce: "La fonction de prédicat est obligatoire dans la phrase : le groupe de mots qui occupe cette fonction ne peut donc pas être effacé"
+    termes: ["fonction de prédicat", "phrase", "groupe de mots", "effacé"]
+    page: 86
+    progression:
+      1re: {statut: appropriation, competences: ["L", "É"]}
+      2e: {statut: consolidation, competences: ["L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.3.3.3
+    tableau: "Phrase"
+    numero: "3.3.3"
+    enonce: "Le groupe de mots qui occupe la fonction de prédicat contient nécessairement un verbe conjugué à un mode personnel"
+    termes: ["groupe de mots", "verbe", "conjugué"]
+    page: 86
+    progression:
+      1re: {statut: appropriation, competences: ["L", "É"]}
+      2e: {statut: consolidation, competences: ["L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.3.3.4
+    tableau: "Phrase"
+    numero: "3.3.4"
+    enonce: "Seul le groupe du verbe peut occuper la fonction de prédicat dans la phrase"
+    termes: ["groupe du verbe", "fonction de prédicat", "phrase"]
+    page: 86
+    progression:
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.3.3.5
+    tableau: "Phrase"
+    numero: "3.3.5"
+    enonce: "La manipulation syntaxique permettant d’identifier le groupe de mots qui occupe la fonction de prédicat dans une phrase est le remplacement de ce groupe par un verbe qui ne demande jamais de complément, comme dormir (ex. : Christine [lit un roman] dans le salon. / Christine [dort] dans le salon.)"
+    termes: ["manipulation", "groupe de mots", "fonction de prédicat", "phrase", "remplacement", "verbe", "complément"]
+    page: 86
+    progression:
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.3.4
+    tableau: "Phrase"
+    numero: "3.4"
+    enonce: "Reconnaît et utilise des caractéristiques de la fonction de complément de phrase"
+    termes: ["fonction de complément de phrase"]
+    page: 87
+  - id: fr.grammaire-phrase.phrase.3.4.1
+    tableau: "Phrase"
+    numero: "3.4.1"
+    enonce: "Un groupe de mots qui occupe la fonction de complément de phrase peut exprimer différents sens, dont :"
+    termes: ["groupe de mots", "fonction de complément de phrase"]
+    page: 87
+  - id: fr.grammaire-phrase.phrase.3.4.1.1
+    tableau: "Phrase"
+    numero: "3.4.1.1"
+    enonce: "Le lieu (ex. : [Là-bas], les ouragans sont fréquents.) et le temps (ex. : Il pleut [aujourd’hui].)"
+    page: 87
+    progression:
+      1re: {statut: appropriation, competences: ["L", "É"]}
+      2e: {statut: consolidation, competences: ["L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.3.4.1.2
+    tableau: "Phrase"
+    numero: "3.4.1.2"
+    enonce: "Le but (ex. : Elle s’entraîne fort [pour gagner la course].) et la cause (ex. : Ma sœur étudie fort [parce qu’elle veut devenir vétérinaire].)"
+    page: 87
+    progression:
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.phrase.3.4.2
+    tableau: "Phrase"
+    numero: "3.4.2"
+    enonce: "La fonction de complément de phrase est facultative dans la phrase : le ou les groupes de mots qui occupent cette fonction peuvent donc être effacés sur le plan syntaxique (mais le sens de la phrase sera nécessairement altéré)"
+    termes: ["fonction de complément de phrase", "phrase", "groupes de mots", "effacés", "sens"]
+    page: 87
+    progression:
+      1re: {statut: appropriation, competences: ["L", "É"]}
+      2e: {statut: consolidation, competences: ["L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.3.4.3
+    tableau: "Phrase"
+    numero: "3.4.3"
+    enonce: "Différents groupes de mots peuvent occuper la fonction de complément de phrase, dont :"
+    termes: ["groupes de mots", "fonction de complément de phrase"]
+    page: 87
+  - id: fr.grammaire-phrase.phrase.3.4.3.1
+    tableau: "Phrase"
+    numero: "3.4.3.1"
+    enonce: "Un groupe du nom (ex. : [Le soir], lis-tu avant de te coucher?)"
+    termes: ["groupe du nom"]
+    page: 87
+    progression:
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: appropriation, competences: ["L", "É"]}
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.phrase.3.4.3.2
+    tableau: "Phrase"
+    numero: "3.4.3.2"
+    enonce: "Un groupe de mots introduit par une préposition (ex. : Termine tes devoirs [avant d’écouter la télé].)"
+    termes: ["groupe de mots", "préposition"]
+    page: 87
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.phrase.3.4.3.3
+    tableau: "Phrase"
+    numero: "3.4.3.3"
+    enonce: "Un groupe de mots comprenant un adverbe (ex. : [Hier], nous sommes allées au cinéma.)"
+    termes: ["groupe de mots", "adverbe"]
+    page: 87
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.phrase.3.4.4
+    tableau: "Phrase"
+    numero: "3.4.4"
+    enonce: "Les manipulations syntaxiques pour identifier le ou les groupes de mots qui occupent la fonction de complément de phrase dans une phrase sont :"
+    termes: ["manipulations", "groupes de mots", "fonction de complément de phrase", "phrase"]
+    page: 87
+  - id: fr.grammaire-phrase.phrase.3.4.4.1
+    tableau: "Phrase"
+    numero: "3.4.4.1"
+    enonce: "L’effacement du ou des groupes de mots"
+    termes: ["effacement", "groupes de mots"]
+    page: 87
+    progression:
+      1re: {statut: appropriation, competences: ["L", "É"]}
+      2e: {statut: consolidation, competences: ["L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.3.4.4.2
+    tableau: "Phrase"
+    numero: "3.4.4.2"
+    enonce: "Le déplacement du ou des groupes de mots"
+    termes: ["déplacement", "groupes de mots"]
+    page: 87
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: appropriation, competences: ["L"]}
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.3.4.4.3
+    tableau: "Phrase"
+    numero: "3.4.4.3"
+    enonce: "Le dédoublement par et ça se passe (ex. : Il fait de la natation [tous les mardis soir]. / Il fait de la natation [et ça se passe tous les mardis soir].) ou par et il/elle le fait (ex. : Il fait de la natation [et il le fait tous les mardis soir].)"
+    termes: ["dédoublement"]
+    notes: ["6"]
+    page: 87
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.phrase.3.4.5
+    tableau: "Phrase"
+    numero: "3.4.5"
+    enonce: "Un groupe de mots qui occupe la fonction de complément de phrase est isolé avec une virgule lorsqu’il est déplacé devant le groupe de mots qui occupe la fonction de sujet ou est encadré par des virgules lorsqu’il est déplacé entre le groupe de mots qui occupe la fonction de sujet et le groupe de mots qui occupe la fonction de prédicat"
+    termes: ["groupe de mots", "fonction de complément de phrase", "virgule", "déplacé", "fonction", "sujet", "encadré", "virgules", "prédicat"]
+    page: 88
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: appropriation, competences: ["L"]}
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: appropriation, competences: ["L"]}
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.phrase.4
+    tableau: "Phrase"
+    numero: "4"
+    enonce: "Reconnaît et utilise des caractéristiques de la phrase de base et d’une phrase transformée"
+    termes: ["phrase de base", "phrase"]
+    page: 88
+  - id: fr.grammaire-phrase.phrase.4.1
+    tableau: "Phrase"
+    numero: "4.1"
+    enonce: "Reconnaît des caractéristiques de la phrase de base et les utilise comme outil de comparaison pour observer et comprendre la structure de phrases transformées"
+    termes: ["phrase de base", "phrases"]
+    page: 88
+  - id: fr.grammaire-phrase.phrase.4.1.1
+    tableau: "Phrase"
+    numero: "4.1.1"
+    enonce: "Dans la phrase de base, les fonctions sont placées dans l’ordre suivant : sujet + prédicat + un ou des compléments de phrase s’il y a lieu"
+    termes: ["fonctions", "sujet", "prédicat", "compléments de phrase"]
+    page: 88
+    progression:
+      5e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.phrase.4.1.2
+    tableau: "Phrase"
+    numero: "4.1.2"
+    enonce: "La phrase de base est de type déclaratif et de forme positive"
+    termes: ["phrase de base", "type déclaratif", "forme positive"]
+    notes: ["7"]
+    page: 88
+    progression:
+      5e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.phrase.4.2
+    tableau: "Phrase"
+    numero: "4.2"
+    enonce: "Reconnaît et utilise des caractéristiques reliées à la forme de la phrase"
+    termes: ["forme de la phrase"]
+    page: 88
+  - id: fr.grammaire-phrase.phrase.4.2.1
+    tableau: "Phrase"
+    numero: "4.2.1"
+    enonce: "Une phrase est soit de forme positive, soit de forme négative"
+    termes: ["phrase", "forme positive", "forme négative"]
+    page: 88
+    progression:
+      1re: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      2e: {statut: consolidation, competences: ["L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.4.2.2
+    tableau: "Phrase"
+    numero: "4.2.2"
+    enonce: "La négation peut être marquée de différentes façons, dont :"
+    page: 88
+  - id: fr.grammaire-phrase.phrase.4.2.2.1
+    tableau: "Phrase"
+    numero: "4.2.2.1"
+    enonce: "L’encadrement du verbe conjugué à un mode personnel par ne/n’… pas"
+    termes: ["encadrement", "verbe"]
+    page: 88
+    progression:
+      1re: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      2e: {statut: consolidation, competences: ["L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.4.2.2.2
+    tableau: "Phrase"
+    numero: "4.2.2.2"
+    enonce: "L’encadrement du verbe conjugué à un mode personnel par ne/n’… jamais, ne/n’… plus, ne/n’… rien, ne/n’… aucun/aucune, ne/n’… point"
+    termes: ["encadrement", "verbe"]
+    page: 88
+    progression:
+      3e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.4.2.2.3
+    tableau: "Phrase"
+    numero: "4.2.2.3"
+    enonce: "L’ajout de personne ne/n’…, rien ne/n’… et l’encadrement d’un nom par aucun/aucune + nom suivi de ne/n’…"
+    termes: ["ajout", "encadrement", "nom"]
+    page: 88
+    progression:
+      5e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.phrase.4.2.3
+    tableau: "Phrase"
+    numero: "4.2.3"
+    enonce: "Le ne dans une phrase à la forme négative est souvent absent à l’oral et dans les dialogues écrits"
+    termes: ["phrase", "forme négative", "dialogues"]
+    page: 88
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L"]}
+      2e: {statut: appropriation, competences: ["O", "L"]}
+      3e: {statut: consolidation, competences: ["O", "L"]}
+      4e: {statut: consolidation, competences: ["O", "L"]}
+      5e: {statut: appropriation_et_consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-phrase.phrase.4.3
+    tableau: "Phrase"
+    numero: "4.3"
+    enonce: "Reconnaît et utilise des caractéristiques des différents types de phrases"
+    termes: ["types", "phrases"]
+    page: 89
+  - id: fr.grammaire-phrase.phrase.4.3.1
+    tableau: "Phrase"
+    numero: "4.3.1"
+    enonce: "Une phrase est de type déclaratif, exclamatif, impératif ou interrogatif"
+    termes: ["phrase", "type déclaratif", "exclamatif", "impératif", "interrogatif"]
+    page: 89
+    progression:
+      5e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.phrase.4.3.2
+    tableau: "Phrase"
+    numero: "4.3.2"
+    enonce: "Les caractéristiques d’une phrase de type déclaratif sont les suivantes :"
+    termes: ["phrase de type déclaratif"]
+    page: 89
+  - id: fr.grammaire-phrase.phrase.4.3.2.1
+    tableau: "Phrase"
+    numero: "4.3.2.1"
+    enonce: "Une phrase de type déclaratif contient obligatoirement les fonctions de sujet et de prédicat et, possiblement, celle de complément de phrase"
+    termes: ["phrase de type déclaratif", "fonctions de sujet", "prédicat", "complément de phrase"]
+    page: 89
+    progression:
+      5e: {statut: consolidation, competences: ["L", "É"]}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.4.3.2.2
+    tableau: "Phrase"
+    numero: "4.3.2.2"
+    enonce: "Une phrase de type déclaratif se termine généralement par un point (.), mais peut aussi se terminer par un point d’interrogation (?) (ex. : Tu n’aimes pas le chocolat?) ou d’exclamation (!) (ex. : Tu n’aimes pas le chocolat!)"
+    termes: ["phrase de type déclaratif", "point", "point d’interrogation", "d’exclamation"]
+    page: 89
+    progression:
+      5e: {statut: consolidation, competences: ["L", "É"]}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.4.3.3
+    tableau: "Phrase"
+    numero: "4.3.3"
+    enonce: "Les caractéristiques d’une phrase de type exclamatif sont les suivantes :"
+    termes: ["phrase de type exclamatif"]
+    page: 89
+  - id: fr.grammaire-phrase.phrase.4.3.3.1
+    tableau: "Phrase"
+    numero: "4.3.3.1"
+    enonce: "Une phrase de type exclamatif peut être construite en ajoutant un marqueur exclamatif (dont comme, que, quel, quelle, ce que) au début d’une phrase de type déclaratif (ex. : Comme tu es gentil! / Ce qu’elle est belle!)"
+    termes: ["phrase de type exclamatif", "ajoutant", "phrase de type déclaratif"]
+    page: 89
+    progression:
+      5e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.phrase.4.3.3.2
+    tableau: "Phrase"
+    numero: "4.3.3.2"
+    enonce: "Une phrase de type exclamatif se termine par un point d’exclamation (!)"
+    termes: ["phrase de type exclamatif", "point d’exclamation"]
+    page: 89
+    progression:
+      5e: {statut: consolidation, competences: ["L", "É"]}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.4.3.3.3
+    tableau: "Phrase"
+    numero: "4.3.3.3"
+    enonce: "La phrase de type exclamatif (ex. : Comme ta robe est belle!) se distingue de la phrase de type déclaratif ou impératif se terminant par un point d’exclamation (ex. : Ta robe est belle! / Mets ta robe!) et du groupe du nom suivi d’un point d’exclamation (ex. : Belle robe!)"
+    termes: ["phrase de type exclamatif", "phrase de type déclaratif", "impératif", "point d’exclamation", "groupe du nom"]
+    page: 89
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.phrase.4.3.4
+    tableau: "Phrase"
+    numero: "4.3.4"
+    enonce: "Les caractéristiques d’une phrase de type impératif sont les suivantes :"
+    termes: ["phrase de type impératif"]
+    page: 89
+  - id: fr.grammaire-phrase.phrase.4.3.4.1
+    tableau: "Phrase"
+    numero: "4.3.4.1"
+    enonce: "Une phrase de type impératif peut être construite par la conjugaison du verbe d’une phrase déclarative au mode impératif"
+    termes: ["phrase de type impératif", "verbe", "phrase déclarative", "mode impératif"]
+    page: 89
+    progression:
+      5e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.phrase.4.3.4.2
+    tableau: "Phrase"
+    numero: "4.3.4.2"
+    enonce: "Aucun groupe de mots n’occupe la fonction de sujet dans une phrase de type impératif, bien qu’il soit sous-entendu et qu’il puisse être identifié en revenant à la phrase de base"
+    termes: ["groupe de mots", "fonction de sujet", "phrase de type impératif", "phrase de base"]
+    page: 89
+    progression:
+      5e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.phrase.4.3.4.3
+    tableau: "Phrase"
+    numero: "4.3.4.3"
+    enonce: "Une phrase de type impératif se termine par un point (.) ou par un point d’exclamation (!) (ex. : Prenez la prochaine sortie. / Sortez!)"
+    termes: ["phrase de type impératif", "point", "point d’exclamation"]
+    page: 89
+    progression:
+      5e: {statut: consolidation, competences: ["L", "É"]}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.4.3.5
+    tableau: "Phrase"
+    numero: "4.3.5"
+    enonce: "Les caractéristiques d’une phrase de type interrogatif sont les suivantes :"
+    termes: ["phrase de type interrogatif"]
+    page: 90
+  - id: fr.grammaire-phrase.phrase.4.3.5.1
+    tableau: "Phrase"
+    numero: "4.3.5.1"
+    enonce: "Une phrase de type interrogatif peut être construite par :"
+    termes: ["phrase de type interrogatif"]
+    page: 90
+  - id: fr.grammaire-phrase.phrase.4.3.5.1.1
+    tableau: "Phrase"
+    numero: "4.3.5.1.1"
+    enonce: "L’ajout de est-ce que au début d’une phrase de type déclaratif pour poser une question fermée dont la réponse sera oui ou non (ex. : Est-ce que tu aimes le chocolat noir?)"
+    termes: ["ajout", "phrase de type déclaratif", "Est-ce que"]
+    page: 90
+    progression:
+      5e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.phrase.4.3.5.1.2
+    tableau: "Phrase"
+    numero: "4.3.5.1.2"
+    enonce: "Le déplacement du pronom qui occupe la fonction de sujet après le verbe pour poser une question fermée dont la réponse sera oui ou non (ex. : Aimes-tu le chocolat noir?)"
+    termes: ["déplacement", "pronom", "fonction de sujet", "verbe", "Aimes-tu"]
+    page: 90
+    progression:
+      5e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.phrase.4.3.5.1.3
+    tableau: "Phrase"
+    numero: "4.3.5.1.3"
+    enonce: "Le remplacement d’une partie de la phrase de type déclaratif par un marqueur ou un pronom interrogatif (dont qu’est-ce que, qui est-ce qui, qu’est-ce que, qu’est-ce qui, combien, combien de, comment, où, pourquoi, quand, que, qui, quoi, quel/quelle/quels/quelles) pour poser une question ouverte (ex. : Annie aime le chocolat noir. Qui aime le chocolat noir?)"
+    termes: ["remplacement", "phrase de type déclaratif", "Qui"]
+    page: 90
+    progression:
+      5e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.phrase.4.3.5.2
+    tableau: "Phrase"
+    numero: "4.3.5.2"
+    enonce: "Une phrase de type interrogatif se termine par un point d’interrogation (?)"
+    termes: ["phrase de type interrogatif", "point d’interrogation"]
+    page: 90
+    progression:
+      5e: {statut: consolidation, competences: ["L", "É"]}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.4.3.5.3
+    tableau: "Phrase"
+    numero: "4.3.5.3"
+    enonce: "La phrase de type interrogatif (ex. : Fais-tu du ski? Est-ce que tu fais du ski?) se distingue de la phrase de type déclaratif qui se termine par un point d’interrogation (ex. : Tu fais du ski?)"
+    termes: ["phrase de type interrogatif", "phrase de type déclaratif", "point d’interrogation"]
+    page: 90
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.phrase.5
+    tableau: "Phrase"
+    numero: "5"
+    enonce: "Reconnaît et utilise certaines phrases à construction particulière qui ne contiennent pas de verbe conjugué à un mode personnel"
+    termes: ["phrases", "verbe conjugué"]
+    page: 90
+  - id: fr.grammaire-phrase.phrase.5.1
+    tableau: "Phrase"
+    numero: "5.1"
+    enonce: "Une phrase peut être formée d’un verbe à l’infinitif suivi d’un groupe de mots (ex. : Mettre le carton au recyclage.)"
+    termes: ["phrase", "verbe", "infinitif", "groupe de mots", "Mettre"]
+    page: 90
+    progression:
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.phrase.5.2
+    tableau: "Phrase"
+    numero: "5.2"
+    enonce: "Une phrase peut être formée d’un groupe du nom seul suivi d’un point d’exclamation (ex. : Attention! / Quelle belle aventure!)"
+    termes: ["phrase", "groupe du nom", "point d’exclamation"]
+    page: 90
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.groupes-syntaxiques.1
+    tableau: "Groupes syntaxiques"
+    numero: "1"
+    enonce: "Reconnaît et utilise des caractéristiques d’un groupe syntaxique"
+    termes: ["groupe"]
+    page: 91
+  - id: fr.grammaire-phrase.groupes-syntaxiques.1.1
+    tableau: "Groupes syntaxiques"
+    numero: "1.1"
+    enonce: "Sait qu’un groupe syntaxique peut être formé d’un mot (ex. : [Karine]) ou plusieurs mots (ex. : [le chien de mon amie])"
+    termes: ["groupe", "mot", "mots"]
+    page: 91
+    progression:
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.groupes-syntaxiques.1.2
+    tableau: "Groupes syntaxiques"
+    numero: "1.2"
+    enonce: "Sait qu’un groupe syntaxique peut contenir un ou plusieurs autres groupes syntaxiques (ex. : [le chien [de mon amie [Karine]]])"
+    termes: ["groupe", "groupes"]
+    page: 91
+    progression:
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.groupes-syntaxiques.1.3
+    tableau: "Groupes syntaxiques"
+    numero: "1.3"
+    enonce: "Reconnaît et utilise des caractéristiques du groupe du nom"
+    termes: ["groupe du nom"]
+    page: 91
+  - id: fr.grammaire-phrase.groupes-syntaxiques.1.3.1
+    tableau: "Groupes syntaxiques"
+    numero: "1.3.1"
+    enonce: "Le noyau du groupe du nom est un nom : il y a obligatoirement un nom dans un groupe du nom"
+    termes: ["noyau", "groupe du nom", "nom"]
+    page: 91
+    progression:
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.groupes-syntaxiques.1.3.2
+    tableau: "Groupes syntaxiques"
+    numero: "1.3.2"
+    enonce: "Le groupe du nom peut être construit avec différents regroupements de mots, dont :"
+    termes: ["groupe du nom", "mots"]
+    page: 91
+  - id: fr.grammaire-phrase.groupes-syntaxiques.1.3.2.1
+    tableau: "Groupes syntaxiques"
+    numero: "1.3.2.1"
+    enonce: "Un déterminant et un nom (ex. : [Cette fillette] a un beau sourire.)"
+    termes: ["déterminant", "nom"]
+    page: 91
+    progression:
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.groupes-syntaxiques.1.3.2.2
+    tableau: "Groupes syntaxiques"
+    numero: "1.3.2.2"
+    enonce: "Un nom propre (ex. : [Corinne] a un beau sourire.) ou un nom commun (sans déterminant) (ex. : [Chats] à adopter)"
+    termes: ["nom propre", "nom commun", "déterminant"]
+    page: 91
+    progression:
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.groupes-syntaxiques.1.3.2.3
+    tableau: "Groupes syntaxiques"
+    numero: "1.3.2.3"
+    enonce: "Un déterminant et un nom avec un ou plusieurs groupes de mots occupant la fonction de complément du nom (ex. : Je suis [des cours [de guitare électrique]].)"
+    termes: ["déterminant", "nom", "groupes de mots", "fonction de complément du nom"]
+    notes: ["8"]
+    page: 91
+    progression:
+      3e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.groupes-syntaxiques.1.3.3
+    tableau: "Groupes syntaxiques"
+    numero: "1.3.3"
+    enonce: "Le premier nom dans un groupe du nom qui en contient plusieurs est le noyau (ex. : [les souliers de ma sœur])"
+    termes: ["nom", "groupe du nom", "noyau", "souliers"]
+    page: 91
+    progression:
+      3e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.groupes-syntaxiques.1.4
+    tableau: "Groupes syntaxiques"
+    numero: "1.4"
+    enonce: "Reconnaît et utilise des caractéristiques du groupe du verbe"
+    termes: ["groupe du verbe"]
+    page: 91
+  - id: fr.grammaire-phrase.groupes-syntaxiques.1.4.1
+    tableau: "Groupes syntaxiques"
+    numero: "1.4.1"
+    enonce: "Le noyau du groupe du verbe est un verbe, le plus souvent conjugué à un mode personnel : il y a obligatoirement un verbe dans un groupe du verbe"
+    termes: ["noyau", "groupe du verbe", "verbe", "conjugué"]
+    page: 91
+    progression:
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.groupes-syntaxiques.1.4.2
+    tableau: "Groupes syntaxiques"
+    numero: "1.4.2"
+    enonce: "Le groupe du verbe peut être construit avec différents regroupements de mots, dont :"
+    termes: ["groupe du verbe", "mots"]
+    page: 92
+  - id: fr.grammaire-phrase.groupes-syntaxiques.1.4.2.1
+    tableau: "Groupes syntaxiques"
+    numero: "1.4.2.1"
+    enonce: "Un verbe (ne nécessitant pas de complément) (ex. : Je [lis]. / Nous [courons].)"
+    termes: ["verbe", "complément"]
+    page: 92
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: appropriation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.groupes-syntaxiques.1.4.2.2
+    tableau: "Groupes syntaxiques"
+    numero: "1.4.2.2"
+    enonce: "Un verbe et un ou plusieurs groupes de mots occupant la fonction de complément du verbe (ex. : Il [ira au théâtre] ce soir.)"
+    termes: ["verbe", "groupes de mots", "fonction de complément du verbe"]
+    page: 92
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: appropriation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.groupes-syntaxiques.1.4.2.3
+    tableau: "Groupes syntaxiques"
+    numero: "1.4.2.3"
+    enonce: "Un verbe attributif et un ou plusieurs groupes de mots occupant la fonction d’attribut du sujet (ex. : Vous [deviendrez meilleures] si vous persévérez.)"
+    termes: ["verbe attributif", "groupes de mots", "fonction d’attribut du sujet"]
+    page: 92
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.groupes-syntaxiques.2
+    tableau: "Groupes syntaxiques"
+    numero: "2"
+    enonce: "Reconnaît et utilise des caractéristiques d’une fonction occupée par un groupe syntaxique"
+    termes: ["fonction", "groupe"]
+    notes: ["9"]
+    page: 92
+  - id: fr.grammaire-phrase.groupes-syntaxiques.2.1
+    tableau: "Groupes syntaxiques"
+    numero: "2.1"
+    enonce: "Sait qu’une fonction est nécessairement occupée par un groupe syntaxique"
+    termes: ["fonction", "groupe"]
+    page: 92
+    progression:
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.groupes-syntaxiques.2.2
+    tableau: "Groupes syntaxiques"
+    numero: "2.2"
+    enonce: "Reconnaît et utilise des caractéristiques de la fonction de complément du nom"
+    termes: ["fonction de complément du nom"]
+    page: 92
+  - id: fr.grammaire-phrase.groupes-syntaxiques.2.2.1
+    tableau: "Groupes syntaxiques"
+    numero: "2.2.1"
+    enonce: "La fonction de complément du nom est facultative dans la phrase : le groupe de mots qui occupe cette fonction peut donc être effacé sur le plan syntaxique (mais le sens de la phrase sera nécessairement altéré)"
+    termes: ["fonction de complément du nom", "groupe de mots", "effacé"]
+    page: 92
+    progression:
+      3e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.groupes-syntaxiques.2.2.2
+    tableau: "Groupes syntaxiques"
+    numero: "2.2.2"
+    enonce: "Le groupe de mots qui occupe la fonction de complément du nom se trouve généralement après le nom (ex. : la soupe [aux légumes], la [bonne] soupe, la soupe [chaude])"
+    termes: ["groupe de mots", "fonction de complément du nom", "nom"]
+    page: 92
+    progression:
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.groupes-syntaxiques.2.2.3
+    tableau: "Groupes syntaxiques"
+    numero: "2.2.3"
+    enonce: "Différents groupes de mots peuvent occuper la fonction de complément du nom, dont :"
+    termes: ["groupes de mots", "fonction de complément du nom"]
+    page: 92
+  - id: fr.grammaire-phrase.groupes-syntaxiques.2.2.3.1
+    tableau: "Groupes syntaxiques"
+    numero: "2.2.3.1"
+    enonce: "Un groupe de mots comprenant un adjectif (ex. : une carte [géographique])"
+    termes: ["groupe de mots", "adjectif"]
+    page: 92
+    progression:
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.groupes-syntaxiques.2.2.3.2
+    tableau: "Groupes syntaxiques"
+    numero: "2.2.3.2"
+    enonce: "Un groupe du nom (ex. : mon amie [Axelle])"
+    termes: ["groupe du nom"]
+    page: 92
+    progression:
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.groupes-syntaxiques.2.2.3.3
+    tableau: "Groupes syntaxiques"
+    numero: "2.2.3.3"
+    enonce: "Un groupe de mots introduit par à ou de (ex. : les chats [de ma mère])"
+    termes: ["groupe de mots"]
+    page: 92
+    progression:
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.groupes-syntaxiques.2.2.3.4
+    tableau: "Groupes syntaxiques"
+    numero: "2.2.3.4"
+    enonce: "Un groupe de mots comprenant minimalement un adjectif (ex. : un [très beau] veston)"
+    termes: ["groupe de mots", "adjectif"]
+    page: 92
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.groupes-syntaxiques.2.2.3.5
+    tableau: "Groupes syntaxiques"
+    numero: "2.2.3.5"
+    enonce: "Un groupe de mots introduit par une préposition (ex. : un billet [pour Paris], un foyer [pour se réchauffer])"
+    termes: ["groupe de mots", "préposition"]
+    page: 93
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.groupes-syntaxiques.2.3
+    tableau: "Groupes syntaxiques"
+    numero: "2.3"
+    enonce: "Reconnaît et utilise des caractéristiques de la fonction d’attribut du sujet"
+    termes: ["fonction d’attribut du sujet"]
+    page: 93
+  - id: fr.grammaire-phrase.groupes-syntaxiques.2.3.1
+    tableau: "Groupes syntaxiques"
+    numero: "2.3.1"
+    enonce: "La fonction d’attribut du sujet est obligatoire : le groupe de mots qui occupe cette fonction ne peut donc pas être effacé"
+    termes: ["fonction d’attribut du sujet", "groupe de mots", "effacé"]
+    page: 93
+    progression:
+      5e: {statut: consolidation, competences: ["L", "É"]}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.groupes-syntaxiques.2.3.2
+    tableau: "Groupes syntaxiques"
+    numero: "2.3.2"
+    enonce: "Le groupe de mots qui occupe la fonction d’attribut du sujet se trouve après un verbe attributif"
+    termes: ["groupe de mots", "fonction d’attribut du sujet", "verbe attributif"]
+    page: 93
+    progression:
+      5e: {statut: consolidation, competences: ["L", "É"]}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.groupes-syntaxiques.2.3.3
+    tableau: "Groupes syntaxiques"
+    numero: "2.3.3"
+    enonce: "Les verbes attributifs les plus courants sont demeurer, devenir, être, paraître, rester et sembler"
+    termes: ["verbes attributifs"]
+    page: 93
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.groupes-syntaxiques.2.3.4
+    tableau: "Groupes syntaxiques"
+    numero: "2.3.4"
+    enonce: "Différents groupes de mots peuvent occuper la fonction d’attribut du sujet, dont :"
+    termes: ["groupes de mots", "fonction d’attribut du sujet"]
+    page: 93
+  - id: fr.grammaire-phrase.groupes-syntaxiques.2.3.4.1
+    tableau: "Groupes syntaxiques"
+    numero: "2.3.4.1"
+    enonce: "Un groupe de mots comprenant minimalement un adjectif (ex. : Je suis [gêné]. / Il paraît [vraiment attentif].)"
+    termes: ["groupe de mots", "adjectif"]
+    page: 93
+    progression:
+      5e: {statut: consolidation, competences: ["L", "É"]}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.groupes-syntaxiques.2.3.4.2
+    tableau: "Groupes syntaxiques"
+    numero: "2.3.4.2"
+    enonce: "Un groupe du nom (ex. : Mon père est [plombier].)"
+    termes: ["groupe du nom"]
+    page: 93
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.classes-de-mots.1
+    tableau: "Classes de mots"
+    numero: "1"
+    enonce: "Reconnaît et utilise des caractéristiques permettant de différencier les classes de mots"
+    termes: ["classes de mots"]
+    page: 94
+  - id: fr.grammaire-phrase.classes-de-mots.1.1
+    tableau: "Classes de mots"
+    numero: "1.1"
+    enonce: "Sait que plusieurs mots, pris ensemble, peuvent parfois appartenir à une classe de mots (ex. : beaucoup de est un déterminant, à côté de est une préposition)"
+    termes: ["mots", "classe de mots"]
+    page: 94
+    progression:
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: appropriation, competences: ["L", "É"]}
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: appropriation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.classes-de-mots.1.2
+    tableau: "Classes de mots"
+    numero: "1.2"
+    enonce: "Reconnaît et utilise des caractéristiques du nom"
+    termes: ["nom"]
+    page: 94
+  - id: fr.grammaire-phrase.classes-de-mots.1.2.1
+    tableau: "Classes de mots"
+    numero: "1.2.1"
+    enonce: "Le nom désigne différentes réalités, comme une personne, un animal, un objet, une action, une qualité, un sentiment ou un lieu"
+    termes: ["nom"]
+    page: 94
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L", "É"]}
+      2e: {statut: consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.2.2
+    tableau: "Classes de mots"
+    numero: "1.2.2"
+    enonce: "Le nom peut être commun ou propre"
+    termes: ["nom", "commun", "propre"]
+    page: 94
+    progression:
+      1re: {statut: consolidation, competences: ["L", "É"]}
+      2e: {statut: reutilisation}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.2.3
+    tableau: "Classes de mots"
+    numero: "1.2.3"
+    enonce: "Le nom est souvent précédé d’un déterminant"
+    termes: ["nom", "déterminant"]
+    page: 94
+    progression:
+      1re: {statut: consolidation, competences: ["O", "L", "É"]}
+      2e: {statut: reutilisation}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.2.4
+    tableau: "Classes de mots"
+    numero: "1.2.4"
+    enonce: "Le nom a un genre en soi : féminin ou masculin"
+    termes: ["nom", "genre", "féminin", "masculin"]
+    page: 94
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L", "É"]}
+      2e: {statut: consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.2.5
+    tableau: "Classes de mots"
+    numero: "1.2.5"
+    enonce: "Certains noms ont un genre différent (et possiblement une forme différente) selon ce qu’ils désignent (ex. : un artiste ou une artiste, un écolier ou une écolière)"
+    termes: ["noms", "genre"]
+    page: 94
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L", "É"]}
+      2e: {statut: consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.2.6
+    tableau: "Classes de mots"
+    numero: "1.2.6"
+    enonce: "Le nom a un nombre, singulier ou pluriel, qui dépend du sens à exprimer"
+    termes: ["nom", "nombre", "singulier", "pluriel", "sens"]
+    page: 94
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L", "É"]}
+      2e: {statut: consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.2.7
+    tableau: "Classes de mots"
+    numero: "1.2.7"
+    enonce: "Le nom est donneur d’accord"
+    termes: ["nom", "donneur d’accord"]
+    page: 94
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L", "É"]}
+      2e: {statut: consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.2.8
+    tableau: "Classes de mots"
+    numero: "1.2.8"
+    enonce: "Le nom est toujours de la 3e personne du singulier ou du pluriel"
+    termes: ["nom", "3e", "personne du singulier", "du pluriel"]
+    page: 94
+    progression:
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.2.9
+    tableau: "Classes de mots"
+    numero: "1.2.9"
+    enonce: "Les manipulations syntaxiques pour identifier un nom dans une phrase sont :"
+    termes: ["manipulations", "nom", "phrase"]
+    page: 94
+  - id: fr.grammaire-phrase.classes-de-mots.1.2.9.1
+    tableau: "Classes de mots"
+    numero: "1.2.9.1"
+    enonce: "Le remplacement du nom par un autre nom ayant un sens proche"
+    termes: ["remplacement", "nom"]
+    page: 94
+    progression:
+      1re: {statut: appropriation, competences: ["L", "É"]}
+      2e: {statut: consolidation, competences: ["L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.2.9.2
+    tableau: "Classes de mots"
+    numero: "1.2.9.2"
+    enonce: "L’ajout d’un adjectif avant ou après le nom"
+    termes: ["ajout", "adjectif", "nom"]
+    page: 94
+    progression:
+      2e: {statut: appropriation, competences: ["L", "É"]}
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.3
+    tableau: "Classes de mots"
+    numero: "1.3"
+    enonce: "Reconnaît et utilise des caractéristiques du déterminant"
+    termes: ["déterminant"]
+    page: 95
+  - id: fr.grammaire-phrase.classes-de-mots.1.3.1
+    tableau: "Classes de mots"
+    numero: "1.3.1"
+    enonce: "Le déterminant apporte des nuances de sens au nom qu’il introduit"
+    termes: ["déterminant", "nom"]
+    page: 95
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L", "É"]}
+      2e: {statut: consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.3.2
+    tableau: "Classes de mots"
+    numero: "1.3.2"
+    enonce: "Le déterminant est placé avant un nom commun ou propre (ex. : le projecteur, le Saint-Laurent)"
+    termes: ["déterminan", "nom commun", "propre", "le"]
+    page: 95
+    progression:
+      1re: {statut: consolidation, competences: ["O", "L", "É"]}
+      2e: {statut: reutilisation}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.3.3
+    tableau: "Classes de mots"
+    numero: "1.3.3"
+    enonce: "Le déterminant est receveur d’accord : il reçoit son genre et son nombre du nom"
+    termes: ["déterminant", "receveur d’accord", "genre", "nombre", "nom"]
+    page: 95
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L", "É"]}
+      2e: {statut: consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.3.4
+    tableau: "Classes de mots"
+    numero: "1.3.4"
+    enonce: "La manipulation syntaxique permettant d’identifier un déterminant dans une phrase est le remplacement du déterminant par un autre déterminant (ex. : les souliers/tes souliers, ce bonbon/un bonbon)"
+    termes: ["manipulation", "déterminant", "phrase", "remplacement", "les", "tes", "ce", "un"]
+    page: 95
+    progression:
+      1re: {statut: appropriation, competences: ["L", "É"]}
+      2e: {statut: consolidation, competences: ["L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.4
+    tableau: "Classes de mots"
+    numero: "1.4"
+    enonce: "Reconnaît et utilise des caractéristiques de l’adjectif"
+    termes: ["adjectif"]
+    page: 95
+  - id: fr.grammaire-phrase.classes-de-mots.1.4.1
+    tableau: "Classes de mots"
+    numero: "1.4.1"
+    enonce: "L’adjectif décrit ou précise :"
+    termes: ["adjectif"]
+    page: 95
+  - id: fr.grammaire-phrase.classes-de-mots.1.4.1.1
+    tableau: "Classes de mots"
+    numero: "1.4.1.1"
+    enonce: "Un nom (ex. : Mon chien est poilu.)"
+    termes: ["nom", "Mon chien"]
+    page: 95
+    progression:
+      2e: {statut: appropriation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.4.1.2
+    tableau: "Classes de mots"
+    numero: "1.4.1.2"
+    enonce: "Un pronom (ex. : Il est poilu.)"
+    termes: ["pronom", "Il"]
+    page: 95
+    progression:
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.4.2
+    tableau: "Classes de mots"
+    numero: "1.4.2"
+    enonce: "L’adjectif peut occuper les positions suivantes :"
+    termes: ["adjectif"]
+    page: 95
+  - id: fr.grammaire-phrase.classes-de-mots.1.4.2.1
+    tableau: "Classes de mots"
+    numero: "1.4.2.1"
+    enonce: "Avant ou après le nom"
+    termes: ["nom"]
+    page: 95
+    progression:
+      2e: {statut: appropriation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.4.2.2
+    tableau: "Classes de mots"
+    numero: "1.4.2.2"
+    enonce: "Après le verbe être"
+    termes: ["verbe"]
+    page: 95
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.4.2.3
+    tableau: "Classes de mots"
+    numero: "1.4.2.3"
+    enonce: "Après un autre verbe attributif courant"
+    termes: ["verbe attributif"]
+    page: 95
+    progression:
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.4.3
+    tableau: "Classes de mots"
+    numero: "1.4.3"
+    enonce: "L’adjectif est receveur d’accord : il reçoit son genre et son nombre du nom ou du pronom qu’il décrit ou précise"
+    termes: ["adjectif", "receveur d’accord", "genre", "nombre", "nom", "pronom"]
+    page: 95
+    progression:
+      2e: {statut: appropriation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.4.4
+    tableau: "Classes de mots"
+    numero: "1.4.4"
+    enonce: "Les manipulations syntaxiques pour identifier un adjectif dans une phrase sont :"
+    termes: ["manipulations", "adjectif", "phrase"]
+    page: 95
+  - id: fr.grammaire-phrase.classes-de-mots.1.4.4.1
+    tableau: "Classes de mots"
+    numero: "1.4.4.1"
+    enonce: "Le remplacement d’un adjectif par un autre adjectif ayant un sens proche (ex. : ce beau sapin/ce joli sapin)"
+    termes: ["remplacement", "adjectif", "sens", "beau", "joli"]
+    page: 95
+    progression:
+      2e: {statut: appropriation, competences: ["L", "É"]}
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.4.4.2
+    tableau: "Classes de mots"
+    numero: "1.4.4.2"
+    enonce: "L’ajout de très devant un adjectif"
+    termes: ["ajout", "adjectif"]
+    notes: ["10"]
+    page: 96
+    progression:
+      2e: {statut: appropriation, competences: ["L", "É"]}
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.5
+    tableau: "Classes de mots"
+    numero: "1.5"
+    enonce: "Reconnaît et utilise des caractéristiques du verbe"
+    termes: ["verbe"]
+    page: 96
+  - id: fr.grammaire-phrase.classes-de-mots.1.5.1
+    tableau: "Classes de mots"
+    numero: "1.5.1"
+    enonce: "Le verbe situe généralement un événement ou un fait qui est en cours ou achevé dans le temps"
+    termes: ["verbe"]
+    page: 96
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L"]}
+      2e: {statut: appropriation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.5.2
+    tableau: "Classes de mots"
+    numero: "1.5.2"
+    enonce: "Le verbe conjugué à un mode personnel peut être précédé d’un pronom de conjugaison"
+    termes: ["verbe", "conjugué", "pronom"]
+    page: 96
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L", "É"]}
+      2e: {statut: appropriation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.5.3
+    tableau: "Classes de mots"
+    numero: "1.5.3"
+    enonce: "Le verbe se conjugue : il change de forme selon le mode et le temps de conjugaison ainsi que selon la personne et le nombre pour les modes personnels"
+    termes: ["verbe", "mode", "temps", "personne", "nombre"]
+    page: 96
+    progression:
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.5.4
+    tableau: "Classes de mots"
+    numero: "1.5.4"
+    enonce: "Le verbe conjugué à un mode personnel est receveur d’accord : il reçoit sa personne et son nombre du noyau du groupe de mots qui occupe la fonction de sujet"
+    termes: ["verbe conjugué", "mode personnel", "receveur d’accord", "personne", "nombre", "noyau", "groupe de mots", "fonction de sujet"]
+    page: 96
+    progression:
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.5.5
+    tableau: "Classes de mots"
+    numero: "1.5.5"
+    enonce: "Le participe passé dans un verbe conjugué à un temps composé à un mode personnel employé avec l’auxiliaire être est receveur d’accord : il reçoit son genre et son nombre du noyau du groupe de mots qui occupe la fonction de sujet (ex. : Elles sont restées très tard.)"
+    termes: ["participe passé", "verbe", "temps composé", "auxiliaire", "receveur d’accord", "genre", "nombre", "noyau", "groupe de mots", "fonction de sujet", "sont restées"]
+    page: 96
+    progression:
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-phrase.classes-de-mots.1.5.6
+    tableau: "Classes de mots"
+    numero: "1.5.6"
+    enonce: "Certains verbes nécessitent un complément, alors que d’autres non"
+    termes: ["verbes", "complément"]
+    page: 96
+    progression:
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-phrase.classes-de-mots.1.5.7
+    tableau: "Classes de mots"
+    numero: "1.5.7"
+    enonce: "Les manipulations syntaxiques pour identifier un verbe dans une phrase sont :"
+    termes: ["manipulations", "verbe", "phrase"]
+    page: 96
+  - id: fr.grammaire-phrase.classes-de-mots.1.5.7.1
+    tableau: "Classes de mots"
+    numero: "1.5.7.1"
+    enonce: "L’encadrement du verbe conjugué à un temps simple d’un mode personnel par ne/n’… pas"
+    termes: ["encadrement", "verbe conjugué", "temps simple"]
+    page: 96
+    progression:
+      1re: {statut: appropriation, competences: ["L", "É"]}
+      2e: {statut: consolidation, competences: ["L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.5.7.2
+    tableau: "Classes de mots"
+    numero: "1.5.7.2"
+    enonce: "Le remplacement d’un verbe à l’infinitif par un autre verbe à l’infinitif ayant un sens proche"
+    termes: ["remplacemen", "verbe", "infinitif"]
+    page: 96
+    progression:
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.5.7.3
+    tableau: "Classes de mots"
+    numero: "1.5.7.3"
+    enonce: "Le remplacement d’un verbe conjugué à un temps composé d’un mode personnel par le même verbe conjugué à un temps simple (ex. : dans Jasmine a chanté, le verbe est chanter, car on peut remplacer a chanté par chante ou chantera)"
+    termes: ["verbe", "temps composé", "temps simple"]
+    page: 96
+    progression:
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: appropriation, competences: ["L", "É"]}
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.classes-de-mots.1.6
+    tableau: "Classes de mots"
+    numero: "1.6"
+    enonce: "Reconnaît et utilise des caractéristiques du pronom"
+    termes: ["pronom"]
+    page: 97
+  - id: fr.grammaire-phrase.classes-de-mots.1.6.1
+    tableau: "Classes de mots"
+    numero: "1.6.1"
+    enonce: "Les pronoms de conjugaison sont je, tu, il, elle, on, nous, vous, ils et elles"
+    termes: ["pronoms"]
+    page: 97
+    progression:
+      1re: {statut: appropriation, competences: ["L", "É"]}
+      2e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.6.2
+    tableau: "Classes de mots"
+    numero: "1.6.2"
+    enonce: "Les pronoms de conjugaison ont une personne, un nombre et un genre"
+    termes: ["pronoms", "personne", "nombre", "genre"]
+    page: 97
+  - id: fr.grammaire-phrase.classes-de-mots.1.6.2.1
+    tableau: "Classes de mots"
+    numero: "1.6.2.1"
+    enonce: "La 1re personne (je, nous) représente la ou les personnes qui parlent"
+    termes: ["1re personne"]
+    page: 97
+    progression:
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.6.2.2
+    tableau: "Classes de mots"
+    numero: "1.6.2.2"
+    enonce: "La 2e personne (tu, vous) représente la ou les personnes à qui on s’adresse"
+    termes: ["2e personne"]
+    page: 97
+    progression:
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.6.2.3
+    tableau: "Classes de mots"
+    numero: "1.6.2.3"
+    enonce: "La 3e personne (il, elle, on, ils, elles) représente une ou des personnes ou une ou des choses qui ne font pas partie de la situation de communication"
+    termes: ["3e personne"]
+    page: 97
+    progression:
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.6.3
+    tableau: "Classes de mots"
+    numero: "1.6.3"
+    enonce: "Le pronom de conjugaison peut occuper les positions suivantes :"
+    termes: ["pronom"]
+    page: 97
+  - id: fr.grammaire-phrase.classes-de-mots.1.6.3.1
+    tableau: "Classes de mots"
+    numero: "1.6.3.1"
+    enonce: "Avant le verbe"
+    termes: ["verbe"]
+    page: 97
+    progression:
+      1re: {statut: appropriation, competences: ["L", "É"]}
+      2e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.6.3.2
+    tableau: "Classes de mots"
+    numero: "1.6.3.2"
+    enonce: "Avant le verbe, dont il est séparé par un autre pronom (ex. : Je les pose sur la table.)"
+    termes: ["verbe", "pronom", "les"]
+    page: 97
+    progression:
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: consolidation, competences: ["L"]}
+      5e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.classes-de-mots.1.6.3.3
+    tableau: "Classes de mots"
+    numero: "1.6.3.3"
+    enonce: "Après le verbe, auquel il est relié par un trait d’union"
+    termes: ["verbe", "trait d’union"]
+    page: 97
+    progression:
+      5e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.classes-de-mots.1.6.4
+    tableau: "Classes de mots"
+    numero: "1.6.4"
+    enonce: "Le pronom peut être donneur d’accord"
+    termes: ["pronom", "donneur d’accord"]
+    page: 97
+    progression:
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.6.5
+    tableau: "Classes de mots"
+    numero: "1.6.5"
+    enonce: "D’autres pronoms que les pronoms de conjugaison sont utilisés pour reprendre l’information : autres pronoms personnels, pronoms démonstratifs et pronoms possessifs"
+    termes: ["pronoms"]
+    page: 97
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: consolidation, competences: ["O", "L"]}
+      5e: {statut: appropriation_et_consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-phrase.classes-de-mots.1.6.6
+    tableau: "Classes de mots"
+    numero: "1.6.6"
+    enonce: "Le pronom peut reprendre différents éléments :"
+    page: 97
+  - id: fr.grammaire-phrase.classes-de-mots.1.6.6.1
+    tableau: "Classes de mots"
+    numero: "1.6.6.1"
+    enonce: "Un groupe du nom (ex. : [Le magicien] fait sortir trois lapins de son chapeau. → Il fait sortir trois lapins de son chapeau. / Le magicien fait sortir [trois lapins] de son chapeau. → Le magicien les fait sortir de son chapeau.)"
+    termes: ["groupe du nom", "Il", "les"]
+    page: 97
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L"]}
+      2e: {statut: consolidation, competences: ["O", "L"]}
+      3e: {statut: appropriation_et_consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.6.6.2
+    tableau: "Classes de mots"
+    numero: "1.6.6.2"
+    enonce: "D’autres groupes de mots (ex. : Jojo aime [recevoir des amis]. → Jojo aime cela. / Luc parle [à Marie]. → Luc lui parle. / Lily sera toujours [taquine]. → Lily le sera toujours.)"
+    termes: ["groupes de mots", "cela", "lui", "le"]
+    page: 97
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: consolidation, competences: ["O", "L"]}
+      5e: {statut: appropriation_et_consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-phrase.classes-de-mots.1.6.6.3
+    tableau: "Classes de mots"
+    numero: "1.6.6.3"
+    enonce: "Une phrase (ex. : [Je me baigne dans la mer tous les jours]. Cela me plaît beaucoup.)"
+    termes: ["phrase", "Cela"]
+    page: 97
+    progression:
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: appropriation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-phrase.classes-de-mots.1.6.7
+    tableau: "Classes de mots"
+    numero: "1.6.7"
+    enonce: "Le pronom qui reprend un groupe du nom a le même genre et le même nombre que le nom noyau de ce groupe"
+    termes: ["pronom", "groupe du nom", "genre", "nombre", "nom", "noyau"]
+    page: 98
+    progression:
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.7
+    tableau: "Classes de mots"
+    numero: "1.7"
+    enonce: "Reconnaît et utilise des caractéristiques de l’adverbe"
+    termes: ["adverbe"]
+    page: 98
+  - id: fr.grammaire-phrase.classes-de-mots.1.7.1
+    tableau: "Classes de mots"
+    numero: "1.7.1"
+    enonce: "Des mots (dont ici, lentement, ne pas, ne jamais, souvent, toujours, très) sont invariables"
+    termes: ["mots", "invariables"]
+    page: 98
+    progression:
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.7.2
+    tableau: "Classes de mots"
+    numero: "1.7.2"
+    enonce: "L’adverbe est un mot invariable"
+    termes: ["adverbe", "mot invariable"]
+    page: 98
+    progression:
+      5e: {statut: consolidation, competences: ["L", "É"]}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.7.3
+    tableau: "Classes de mots"
+    numero: "1.7.3"
+    enonce: "L’adverbe peut occuper différentes positions dans la phrase (ex. : Demain, je partirai. / Elle est vraiment gentille. / Il mange beaucoup. / Nous sommes déjà parties.)"
+    termes: ["adverbe", "phrase", "Demain", "vraiment", "beaucoup", "déjà"]
+    page: 98
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.classes-de-mots.1.8
+    tableau: "Classes de mots"
+    numero: "1.8"
+    enonce: "Reconnaît et utilise des caractéristiques de la préposition"
+    termes: ["préposition"]
+    page: 98
+  - id: fr.grammaire-phrase.classes-de-mots.1.8.1
+    tableau: "Classes de mots"
+    numero: "1.8.1"
+    enonce: "Des mots (dont à, de, pour, sur, à cause de) sont invariables"
+    termes: ["mots", "invariables"]
+    page: 98
+    progression:
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.8.2
+    tableau: "Classes de mots"
+    numero: "1.8.2"
+    enonce: "La préposition est un mot invariable"
+    termes: ["préposition", "mot invariable"]
+    page: 98
+    progression:
+      5e: {statut: consolidation, competences: ["L", "É"]}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.8.3
+    tableau: "Classes de mots"
+    numero: "1.8.3"
+    enonce: "La préposition introduit un groupe de mots (ex. : à Paris, d’aujourd’hui, de chez moi, pour voyager, vers elle)"
+    termes: ["préposition", "groupe de mots", "à", "d’", "de chez", "pour", "vers"]
+    page: 98
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.classes-de-mots.1.9
+    tableau: "Classes de mots"
+    numero: "1.9"
+    enonce: "Reconnaît et utilise des caractéristiques de la conjonction"
+    termes: ["conjonction"]
+    page: 98
+  - id: fr.grammaire-phrase.classes-de-mots.1.9.1
+    tableau: "Classes de mots"
+    numero: "1.9.1"
+    enonce: "Des mots (dont et, ou, mais, car, lorsque, pendant que) sont invariables"
+    termes: ["mots", "invariables"]
+    page: 98
+    progression:
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.9.2
+    tableau: "Classes de mots"
+    numero: "1.9.2"
+    enonce: "La conjonction est un mot invariable"
+    termes: ["conjonction", "mot invariable"]
+    page: 98
+    progression:
+      5e: {statut: consolidation, competences: ["L", "É"]}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.classes-de-mots.1.9.3
+    tableau: "Classes de mots"
+    numero: "1.9.3"
+    enonce: "La conjonction (sans la nommer au 2e cycle) permet de relier des groupes de mots (ex. : J’ai mangé un sandwich et une part de gâteau.)"
+    termes: ["conjonction", "groupes de mots", "et"]
+    page: 98
+    progression:
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: appropriation, competences: ["L", "É"]}
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.classes-de-mots.1.9.4
+    tableau: "Classes de mots"
+    numero: "1.9.4"
+    enonce: "La conjonction permet de relier des phrases (ex. : J’ai mangé un sandwich et j’ai bu du lait.)"
+    termes: ["conjonction", "phrases", "et"]
+    page: 98
+    progression:
+      3e: {statut: appropriation, competences: ["L"]}
+      4e: {statut: appropriation, competences: ["L"]}
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.accords.1
+    tableau: "Accords"
+    numero: "1"
+    enonce: "Reconnaît et effectue les accords dans le groupe du nom"
+    termes: ["groupe du nom"]
+    page: 99
+  - id: fr.grammaire-phrase.accords.1.1
+    tableau: "Accords"
+    numero: "1.1"
+    enonce: "Un déterminant (receveur) s’accorde avec le nom (donneur) qu’il introduit"
+    termes: ["déterminant", "receveur", "nom", "donneur"]
+    page: 99
+  - id: fr.grammaire-phrase.accords.1.1.1
+    tableau: "Accords"
+    numero: "1.1.1"
+    enonce: "Lorsque le déterminant précède immédiatement le nom qu’il introduit"
+    termes: ["déterminant", "nom"]
+    page: 99
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L", "É"]}
+      2e: {statut: consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.accords.1.1.2
+    tableau: "Accords"
+    numero: "1.1.2"
+    enonce: "Lorsque le déterminant est séparé du nom qu’il introduit par un mot écran (ex. : les belles robes)"
+    termes: ["déterminant", "nom", "mot", "belles"]
+    page: 99
+    progression:
+      2e: {statut: appropriation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.accords.1.2
+    tableau: "Accords"
+    numero: "1.2"
+    enonce: "Un adjectif (receveur) s’accorde avec le nom (donneur) qu’il décrit ou précise"
+    termes: ["adjectif", "receveur", "nom", "donneur"]
+    page: 99
+  - id: fr.grammaire-phrase.accords.1.2.1
+    tableau: "Accords"
+    numero: "1.2.1"
+    enonce: "Lorsque l’adjectif précède ou suit immédiatement le nom qu’il décrit ou qu’il précise (ex. : le jeune homme débrouillard)"
+    termes: ["adjectif", "nom"]
+    page: 99
+    progression:
+      2e: {statut: appropriation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.accords.1.2.2
+    tableau: "Accords"
+    numero: "1.2.2"
+    enonce: "Lorsque l’adjectif est séparé du nom qu’il décrit ou précise par un mot écran (ex. : le jeune homme particulièrement débrouillard)"
+    termes: ["adjectif", "nom", "mot", "particulièrement"]
+    page: 99
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.accords.2
+    tableau: "Accords"
+    numero: "2"
+    enonce: "Reconnaît et effectue les accords régis par le sujet"
+    termes: ["sujet"]
+    page: 99
+  - id: fr.grammaire-phrase.accords.2.1
+    tableau: "Accords"
+    numero: "2.1"
+    enonce: "Un verbe conjugué à un temps simple, ou l’auxiliaire d’un verbe conjugué à un temps composé, d’un mode personnel s’accorde en personne et en nombre avec le ou les noyaux du ou des groupes de mots qui occupent la fonction de sujet selon les cas à l’étude"
+    termes: ["verbe", "temps simple", "auxiliaire", "temps composé", "personne", "nombre", "noyaux", "groupes de mots", "fonction de sujet"]
+    page: 99
+    progression:
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-phrase.accords.2.2
+    tableau: "Accords"
+    numero: "2.2"
+    enonce: "Un adjectif qui suit le verbe être s’accorde en genre et en nombre avec le ou les noyaux du ou des groupes de mots qui occupent la fonction de sujet (ex. : Ces chansons sont [populaires]. / Elles ont été [sages].) selon les cas à l’étude"
+    termes: ["adjectif", "verbe", "genre", "nombre", "noyaux", "groupes de mots", "fonction de sujet", "sont", "ont été"]
+    page: 99
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.accords.2.3
+    tableau: "Accords"
+    numero: "2.3"
+    enonce: "Un adjectif qui suit un verbe attributif courant s’accorde en genre et en nombre avec le ou les noyaux du ou des groupes de mots qui occupent la fonction de sujet (ex. : Les pâtes semblent trop [cuites]. / Elle paraît [surprise].) selon les cas à l’étude"
+    termes: ["adjectif", "verbe attributif", "genre", "nombre", "noyaux", "groupes de mots", "fonction de sujet", "semblent", "paraît"]
+    page: 99
+    progression:
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-phrase.accords.2.4
+    tableau: "Accords"
+    numero: "2.4"
+    enonce: "Le participe passé employé avec l’auxiliaire être s’accorde en genre et en nombre avec le ou les noyaux du ou des groupes de mots qui occupent la fonction de sujet (ex. : Elles [sont restées] très tard.) selon les cas à l’étude"
+    termes: ["participe passé", "auxiliaire", "genre", "nombre", "noyaux", "groupes de mots", "fonction de sujet"]
+    page: 99
+    progression:
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-phrase.accords.2.5
+    tableau: "Accords"
+    numero: "2.5"
+    enonce: "L’accord avec le ou les noyaux du ou des groupes de mots qui occupent la fonction de sujet doit être effectué dans les cas suivants :"
+    termes: ["noyaux", "groupes de mots", "fonction de sujet"]
+    page: 100
+  - id: fr.grammaire-phrase.accords.2.5.1
+    tableau: "Accords"
+    numero: "2.5.1"
+    enonce: "Un pronom de conjugaison"
+    termes: ["pronom"]
+    page: 100
+  - id: fr.grammaire-phrase.accords.2.5.1.1
+    tableau: "Accords"
+    numero: "2.5.1.1"
+    enonce: "Qui précède immédiatement le verbe (ex. : [Vous] participez au concert.)"
+    termes: ["verbe"]
+    page: 100
+    progression:
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.accords.2.5.1.2
+    tableau: "Accords"
+    numero: "2.5.1.2"
+    enonce: "Séparé du verbe par un autre pronom (ex. : [Je] vous aime. / [Il] les mange.)"
+    termes: ["verbe", "pronom"]
+    page: 100
+    progression:
+      5e: {statut: consolidation, competences: ["L", "É"]}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.accords.2.5.1.3
+    tableau: "Accords"
+    numero: "2.5.1.3"
+    enonce: "Qui suit le verbe (ex. : Que voulez-[vous] manger?)"
+    termes: ["verbe"]
+    page: 100
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.accords.2.5.2
+    tableau: "Accords"
+    numero: "2.5.2"
+    enonce: "Un pronom démonstratif (ex. : celui-ci, celle-là) ou un pronom possessif (ex. : la mienne, le vôtre)"
+    termes: ["pronom"]
+    page: 100
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: appropriation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.accords.2.5.3
+    tableau: "Accords"
+    numero: "2.5.3"
+    enonce: "Un groupe du nom"
+    termes: ["groupe du nom"]
+    page: 100
+  - id: fr.grammaire-phrase.accords.2.5.3.1
+    tableau: "Accords"
+    numero: "2.5.3.1"
+    enonce: "Un déterminant et un nom (ex. : [L’enfant] s’endort.)"
+    termes: ["déterminant", "nom"]
+    page: 100
+    progression:
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.accords.2.5.3.2
+    tableau: "Accords"
+    numero: "2.5.3.2"
+    enonce: "Un nom propre (ex. : [Frédéric] s’endort.)"
+    termes: ["nom propre"]
+    page: 100
+    progression:
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.accords.2.5.3.3
+    tableau: "Accords"
+    numero: "2.5.3.3"
+    enonce: "Un groupe du nom comprenant un ou des adjectifs placés directement avant ou après le nom (ex. : [Le jeune enfant] s’endort. / [L’enfant reposé] s’endort. / [Le jeune enfant reposé] s’endort.)"
+    termes: ["groupe du nom", "adjectifs", "nom"]
+    page: 100
+    progression:
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.accords.2.5.3.4
+    tableau: "Accords"
+    numero: "2.5.3.4"
+    enonce: "Un groupe du nom comprenant un complément du nom de nombre similaire introduit par à ou de (ex. : [Le maire de la ville] prononce un discours.)"
+    termes: ["groupe du nom", "complément du nom", "nombre"]
+    page: 100
+    progression:
+      3e: {statut: appropriation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.accords.2.5.3.5
+    tableau: "Accords"
+    numero: "2.5.3.5"
+    enonce: "Un groupe du nom comprenant un adjectif précédé d’un adverbe (ex. : [un très beau veston])"
+    termes: ["groupe du nom", "adjectif", "adverbe"]
+    page: 100
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.accords.2.5.3.6
+    tableau: "Accords"
+    numero: "2.5.3.6"
+    enonce: "Un groupe du nom séparé du verbe par un pronom (ex. : [Stéphanie] vous aime.)"
+    termes: ["groupe du nom", "verbe", "pronom"]
+    page: 100
+    progression:
+      5e: {statut: consolidation, competences: ["L", "É"]}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.accords.2.5.3.7
+    tableau: "Accords"
+    numero: "2.5.3.7"
+    enonce: "Un groupe du nom comprenant un complément du nom de nombre similaire ou différent introduit par une préposition (ex. : [Les députés de la ville] prononcent des discours. / [La tarte aux pommes] est délicieuse.)"
+    termes: ["groupe du nom", "complément du nom", "nombre", "préposition"]
+    page: 100
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.accords.2.5.3.8
+    tableau: "Accords"
+    numero: "2.5.3.8"
+    enonce: "Un groupe du nom comprenant plus d’un complément du nom de nombre similaire ou différent (ex. : [La tarte aux pommes de ma grand-mère] est délicieuse.)"
+    termes: ["groupe du nom", "complément du nom", "nombre"]
+    page: 101
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.accords.2.5.4
+    tableau: "Accords"
+    numero: "2.5.4"
+    enonce: "Un groupe du nom coordonné à un autre groupe du nom par la conjonction et (ex. : [Pierre] et [Paul] vont en ville.)"
+    termes: ["groupe du nom"]
+    page: 101
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.conjugaison.1
+    tableau: "Conjugaison"
+    numero: "1"
+    enonce: "La conjugaison est l’ensemble des formes que peut prendre un verbe selon le mode-temps, la personne et le nombre."
+    termes: ["conjugaison", "verbe", "mode", "temps", "personne", "nombre"]
+    page: 101
+    progression:
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-phrase.conjugaison.2
+    tableau: "Conjugaison"
+    numero: "2"
+    enonce: "Reconnaît et utilise des caractéristiques d’un verbe au mode infinitif"
+    termes: ["verbe", "mode infinitif"]
+    page: 101
+  - id: fr.grammaire-phrase.conjugaison.2.1
+    tableau: "Conjugaison"
+    numero: "2.1"
+    enonce: "L’infinitif présent est employé pour désigner le verbe"
+    termes: ["infinitif", "présent", "verbe"]
+    page: 101
+    progression:
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.conjugaison.2.2
+    tableau: "Conjugaison"
+    numero: "2.2"
+    enonce: "Il est possible d’identifier l’infinitif présent d’un verbe conjugué à un autre mode-temps en :"
+    termes: ["infinitif présent", "verbe", "mode-temps"]
+    page: 101
+  - id: fr.grammaire-phrase.conjugaison.2.2.1
+    tableau: "Conjugaison"
+    numero: "2.2.1"
+    enonce: "S’appuyant sur le radical du verbe"
+    termes: ["radical", "verbe"]
+    page: 101
+    progression:
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.conjugaison.2.2.2
+    tableau: "Conjugaison"
+    numero: "2.2.2"
+    enonce: "Transformant le verbe au futur proche (sans nommer le temps) (ex. : dans je rends, il s’agit du verbe rendre parce qu’on peut dire je vais rendre)"
+    termes: ["verbe"]
+    page: 101
+    progression:
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.conjugaison.2.3
+    tableau: "Conjugaison"
+    numero: "2.3"
+    enonce: "L’infinitif présent est employé dans certains contextes, dont :"
+    termes: ["infinitif présent"]
+    page: 101
+  - id: fr.grammaire-phrase.conjugaison.2.3.1
+    tableau: "Conjugaison"
+    numero: "2.3.1"
+    enonce: "Après un verbe semi-auxiliaire (ex. : Nous devons travailler tard. Tu pourras présenter le document.)"
+    termes: ["verbe semi-auxiliaire", "devons travailler", "pourras présenter"]
+    page: 101
+    progression:
+      5e: {statut: consolidation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.conjugaison.2.3.2
+    tableau: "Conjugaison"
+    numero: "2.3.2"
+    enonce: "Après une préposition (ex. : Je tiens à parler.)"
+    termes: ["préposition", "à parler"]
+    page: 102
+    progression:
+      5e: {statut: appropriation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.conjugaison.3
+    tableau: "Conjugaison"
+    numero: "3"
+    enonce: "Reconnaît et utilise les deux parties d’un verbe (le radical et la terminaison)"
+    termes: ["verbe", "radical", "terminaison"]
+    page: 102
+  - id: fr.grammaire-phrase.conjugaison.3.1
+    tableau: "Conjugaison"
+    numero: "3.1"
+    enonce: "Le radical exprime le sens du verbe"
+    termes: ["radical", "verbe"]
+    page: 102
+  - id: fr.grammaire-phrase.conjugaison.3.1.1
+    tableau: "Conjugaison"
+    numero: "3.1.1"
+    enonce: "Les verbes qui se terminent en -er (sauf aller) ont généralement un seul radical"
+    termes: ["verbes", "radical"]
+    page: 102
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.conjugaison.3.1.2
+    tableau: "Conjugaison"
+    numero: "3.1.2"
+    enonce: "Les autres verbes peuvent avoir plus d’un radical"
+    termes: ["verbes", "radical"]
+    page: 102
+    progression:
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-phrase.conjugaison.3.2
+    tableau: "Conjugaison"
+    numero: "3.2"
+    enonce: "La terminaison exprime la personne, le nombre et le mode-temps"
+    termes: ["terminaison", "personne", "nombre", "mode-temps"]
+    page: 102
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.conjugaison.4
+    tableau: "Conjugaison"
+    numero: "4"
+    enonce: "Reconnaît et utilise les variations du radical, les régularités dans les terminaisons ou les formes irrégulières des verbes à l’étude selon les modes-temps prescrits :"
+    termes: ["radical", "terminaisons", "verbes", "modes-temps"]
+    page: 102
+  - id: fr.grammaire-phrase.conjugaison.4.1
+    tableau: "Conjugaison"
+    numero: "4.1"
+    enonce: "Les verbes aimer, aller, avoir, dire, être et faire à l’indicatif présent accompagnés de leur pronom de conjugaison (ex. : je suis, il a, ils vont) sont mémorisés sans découverte du système de conjugaison"
+    termes: ["verbes", "pronom", "conjugaison"]
+    page: 102
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L", "É"]}
+      2e: {statut: consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.conjugaison.4.2
+    tableau: "Conjugaison"
+    numero: "4.2"
+    enonce: "Les verbes à enseigner sont :"
+    termes: ["verbes"]
+    page: 102
+  - id: fr.grammaire-phrase.conjugaison.4.2.1
+    tableau: "Conjugaison"
+    numero: "4.2.1"
+    enonce: "Avoir et être"
+    page: 102
+    progression:
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.conjugaison.4.2.2
+    tableau: "Conjugaison"
+    numero: "4.2.2"
+    enonce: "Les verbes en -er :"
+    termes: ["verbes"]
+    page: 102
+  - id: fr.grammaire-phrase.conjugaison.4.2.2.1
+    tableau: "Conjugaison"
+    numero: "4.2.2.1"
+    enonce: "Qui ont un radical stable comme aimer"
+    termes: ["radical"]
+    page: 102
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.conjugaison.4.2.2.2
+    tableau: "Conjugaison"
+    numero: "4.2.2.2"
+    enonce: "Qui présentent une variation du radical comme les verbes en -cer et en -ger"
+    termes: ["radical", "verbes"]
+    page: 102
+    progression:
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.conjugaison.4.2.3
+    tableau: "Conjugaison"
+    numero: "4.2.3"
+    enonce: "Aller, dire, faire, ouvrir et partir"
+    page: 102
+    progression:
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.conjugaison.4.2.4
+    tableau: "Conjugaison"
+    numero: "4.2.4"
+    enonce: "Les verbes en -ir qui ont un participe présent en -issant (comme finir)"
+    termes: ["verbes", "participe présent"]
+    page: 102
+    progression:
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.conjugaison.4.2.5
+    tableau: "Conjugaison"
+    numero: "4.2.5"
+    enonce: "Les verbes tenir et venir et leurs dérivés"
+    termes: ["verbes"]
+    page: 102
+    progression:
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.conjugaison.4.2.6
+    tableau: "Conjugaison"
+    numero: "4.2.6"
+    enonce: "Devoir, pouvoir, savoir, voir et vouloir"
+    page: 102
+    progression:
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-phrase.conjugaison.4.2.7
+    tableau: "Conjugaison"
+    numero: "4.2.7"
+    enonce: "Les verbes en -dre qui ont un participe présent en -dant (comme rendre)"
+    termes: ["verbes", "participe présent"]
+    page: 103
+    progression:
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-phrase.conjugaison.4.2.8
+    tableau: "Conjugaison"
+    numero: "4.2.8"
+    enonce: "Le verbe mettre et ses dérivés"
+    termes: ["verbe"]
+    page: 103
+    progression:
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-phrase.conjugaison.4.2.9
+    tableau: "Conjugaison"
+    numero: "4.2.9"
+    enonce: "Le verbe prendre et ses dérivés"
+    termes: ["verbe"]
+    page: 103
+    progression:
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-phrase.conjugaison.4.3
+    tableau: "Conjugaison"
+    numero: "4.3"
+    enonce: "Les modes-temps à enseigner sont :"
+    termes: ["modes-temps"]
+    page: 103
+  - id: fr.grammaire-phrase.conjugaison.4.3.1
+    tableau: "Conjugaison"
+    numero: "4.3.1"
+    enonce: "Les temps simples des modes non personnels"
+    termes: ["temps simples", "modes non personnels"]
+    page: 103
+  - id: fr.grammaire-phrase.conjugaison.4.3.1.1
+    tableau: "Conjugaison"
+    numero: "4.3.1.1"
+    enonce: "Infinitif présent"
+    termes: ["Infinitif présent"]
+    page: 103
+    progression:
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.conjugaison.4.3.1.2
+    tableau: "Conjugaison"
+    numero: "4.3.1.2"
+    enonce: "Participe présent"
+    termes: ["Participe présent"]
+    page: 103
+    progression:
+      5e: {statut: consolidation, competences: ["L", "É"]}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.conjugaison.4.3.1.3
+    tableau: "Conjugaison"
+    numero: "4.3.1.3"
+    enonce: "Participe passé"
+    termes: ["Participe passé"]
+    page: 103
+    progression:
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.conjugaison.4.3.2
+    tableau: "Conjugaison"
+    numero: "4.3.2"
+    enonce: "Les temps simples des modes personnels à l’étude"
+    termes: ["temps simples", "modes personnels"]
+    page: 103
+  - id: fr.grammaire-phrase.conjugaison.4.3.2.1
+    tableau: "Conjugaison"
+    numero: "4.3.2.1"
+    enonce: "Présent, imparfait, futur simple et conditionnel présent de l’indicatif"
+    termes: ["Présent", "imparfait", "futur simple", "conditionnel présent", "indicatif"]
+    page: 103
+    progression:
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.conjugaison.4.3.2.2
+    tableau: "Conjugaison"
+    numero: "4.3.2.2"
+    enonce: "Présent de l’impératif"
+    termes: ["Présent", "impératif"]
+    page: 103
+  - id: fr.grammaire-phrase.conjugaison.4.3.2.2.1
+    tableau: "Conjugaison"
+    numero: "4.3.2.2.1"
+    enonce: "Reconnaît que certains verbes ne se conjuguent pas à ce mode-temps (ex. : falloir, pleuvoir, pouvoir)"
+    termes: ["verbes", "mode-temps"]
+    page: 103
+    progression:
+      5e: {statut: consolidation, competences: ["L", "É"]}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.conjugaison.4.3.2.2.2
+    tableau: "Conjugaison"
+    numero: "4.3.2.2.2"
+    enonce: "Reconnaît qu’un s euphonique est parfois ajouté à la forme verbale d’un verbe conjugué à la deuxième personne du singulier du présent de l’impératif suivi des pronoms en ou y (ex. : Parles-en. / Vas-y.)"
+    termes: ["verbe", "deuxième personne", "singulier", "présent", "impératif", "pronoms"]
+    page: 103
+    progression:
+      5e: {statut: consolidation, competences: ["L", "É"]}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.conjugaison.5
+    tableau: "Conjugaison"
+    numero: "5"
+    enonce: "Reconnaît et utilise les régularités des temps composés du mode indicatif suivants : passé composé, plus-que-parfait, futur antérieur et conditionnel passé"
+    termes: ["temps composés", "mode indicatif"]
+    page: 103
+  - id: fr.grammaire-phrase.conjugaison.5.1
+    tableau: "Conjugaison"
+    numero: "5.1"
+    enonce: "Un verbe conjugué à un temps composé est formé de l’auxiliaire avoir ou être et d’un participe passé porteur du sens du verbe"
+    termes: ["verbe", "temps composé", "auxiliaire", "participe passé"]
+    page: 103
+    progression:
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: consolidation, competences: ["L", "É"]}
+      6e: {statut: consolidation, competences: ["L", "É"]}
+  - id: fr.grammaire-phrase.conjugaison.5.2
+    tableau: "Conjugaison"
+    numero: "5.2"
+    enonce: "Certains verbes, dont aller, arriver, mourir, naître, partir, rester, tomber, venir et leurs dérivés (ex. : repartir, retomber, parvenir) forment toujours leurs temps composés avec l’auxiliaire être"
+    termes: ["verbes", "temps composés", "auxiliaire"]
+    page: 104
+    progression:
+      1re: {statut: appropriation, competences: ["O"]}
+      2e: {statut: consolidation, competences: ["O"]}
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: appropriation, competences: ["O", "L"]}
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-phrase.conjugaison.5.3
+    tableau: "Conjugaison"
+    numero: "5.3"
+    enonce: "L’emploi d’avoir et d’être comme auxiliaires se distingue de leur emploi comme verbes"
+    termes: ["auxiliaires", "verbes"]
+    page: 104
+    progression:
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.conjugaison.6
+    tableau: "Conjugaison"
+    numero: "6"
+    enonce: "Reconnaît et utilise les différentes valeurs des temps de conjugaison"
+    termes: ["temps"]
+    page: 104
+  - id: fr.grammaire-phrase.conjugaison.6.1
+    tableau: "Conjugaison"
+    numero: "6.1"
+    enonce: "Le temps de conjugaison peut exprimer une valeur aspectuelle qui détermine si l’action est accomplie ou non"
+    termes: ["temps"]
+    page: 104
+  - id: fr.grammaire-phrase.conjugaison.6.1.1
+    tableau: "Conjugaison"
+    numero: "6.1.1"
+    enonce: "Les temps simples permettent de relater des événements ou des faits en cours (inaccomplis)"
+    termes: ["temps simples"]
+    page: 104
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: appropriation, competences: ["O", "L"]}
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: appropriation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-phrase.conjugaison.6.1.2
+    tableau: "Conjugaison"
+    numero: "6.1.2"
+    enonce: "Les temps composés permettent de relater des événements ou des faits accomplis"
+    termes: ["temps composés"]
+    page: 104
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: appropriation, competences: ["O", "L"]}
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: appropriation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-phrase.conjugaison.6.2
+    tableau: "Conjugaison"
+    numero: "6.2"
+    enonce: "Un temps de conjugaison peut exprimer une valeur temporelle ou non"
+    page: 104
+  - id: fr.grammaire-phrase.conjugaison.6.2.1
+    tableau: "Conjugaison"
+    numero: "6.2.1"
+    enonce: "Une valeur temporelle principale qui peut être située sur une ligne du temps : passé, présent, futur"
+    termes: ["passé", "présent", "futur"]
+    page: 104
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: appropriation, competences: ["O", "L", "É"]}
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: appropriation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-phrase.conjugaison.6.2.2
+    tableau: "Conjugaison"
+    numero: "6.2.2"
+    enonce: "Des valeurs particulières temporelles ou non (ex. : le présent de l’indicatif peut désigner une situation du passé, une activité qui se fait régulièrement ou un fait considéré comme vrai en tout temps : Émile Nelligan meurt en 1941. / Je me brosse les dents tous les matins. / La Terre tourne autour du Soleil. L’imparfait peut marquer un souhait : Ah! si j’étais riche!)"
+    page: 104
+    progression:
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: appropriation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-phrase.conjugaison.6.3
+    tableau: "Conjugaison"
+    numero: "6.3"
+    enonce: "Certains verbes sont utilisés comme semi-auxiliaires avec un verbe à l’infinitif pour lui apporter des nuances"
+    termes: ["verbes", "semi-auxiliaires", "verbe", "infinitif"]
+    page: 104
+  - id: fr.grammaire-phrase.conjugaison.6.3.1
+    tableau: "Conjugaison"
+    numero: "6.3.1"
+    enonce: "Certains semi-auxiliaires (dont aller, être en train de, finir de, venir de) ajoutent des informations temporelles au verbe à l’infinitif (ex. : Je viens de laver la vaisselle. / Tu es en train de racler les feuilles)"
+    termes: ["semi-auxiliaires", "verbe", "infinitif", "viens de laver", "es en train de racler"]
+    page: 104
+    progression:
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-phrase.conjugaison.6.3.2
+    tableau: "Conjugaison"
+    numero: "6.3.2"
+    enonce: "Certains semi-auxiliaires (dont devoir, pouvoir, savoir et vouloir) indiquent le point de vue de l’énonciatrice ou de l’énonciateur en lien avec le verbe à l’infinitif (ex. : Je peux consulter un médecin. / Je dois consulter un médecin.)"
+    termes: ["semi-auxiliaires", "verbe", "infinitif", "peux consulter", "dois consulter"]
+    page: 104
+    progression:
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}

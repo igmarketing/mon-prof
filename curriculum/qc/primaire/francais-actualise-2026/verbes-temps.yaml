@@ -1,0 +1,255 @@
+# Données du programme officiel : NE PAS MODIFIER À LA MAIN sans refaire la vérification visuelle.
+# Énoncés recopiés mot pour mot. Pages : numéros de page du PDF (voir curriculum/sources.yaml).
+# Validation par le parent, année par année : a_valider → valide (seules les années « valide » servent avec les enfants).
+
+type: verbes-temps
+document: francais-actualise-2026
+page: 173
+"titre": "Annexe 8 : Tableau des verbes et des temps de conjugaison à enseigner aux 2e et 3e cycles"
+# Chaque colonne de l'indicatif regroupe un temps simple et le temps composé correspondant (même case).
+# null = case grise : non enseigné au primaire.
+validation:
+  3e: a_valider
+  4e: a_valider
+colonnes:
+  - {cle: infinitif-present, temps: ["infinitif présent"]}
+  - {cle: indicatif-present-passe-compose, temps: ["indicatif présent", "indicatif passé composé"]}
+  - {cle: indicatif-imparfait-plus-que-parfait, temps: ["indicatif imparfait", "indicatif plus-que-parfait"]}
+  - {cle: indicatif-futur-simple-futur-anterieur, temps: ["indicatif futur simple", "indicatif futur antérieur"]}
+  - {cle: indicatif-conditionnel-present-passe, temps: ["indicatif conditionnel présent", "indicatif conditionnel passé"]}
+  - {cle: indicatif-passe-simple-passe-anterieur, temps: ["indicatif passé simple", "indicatif passé antérieur"]}
+  - {cle: imperatif-present, temps: ["impératif présent"]}
+  - {cle: participe-present, temps: ["participe présent"]}
+  - {cle: participe-passe, temps: ["participe passé"]}
+verbes:
+  - verbe: "Avoir"
+    annees:
+      infinitif-present: "3e"
+      indicatif-present-passe-compose: "3e"
+      indicatif-imparfait-plus-que-parfait: "3e"
+      indicatif-futur-simple-futur-anterieur: "3e"
+      indicatif-conditionnel-present-passe: "3e"
+      indicatif-passe-simple-passe-anterieur: null
+      imperatif-present: "5e"
+      participe-present: "5e"
+      participe-passe: "3e"
+  - verbe: "Être"
+    annees:
+      infinitif-present: "3e"
+      indicatif-present-passe-compose: "3e"
+      indicatif-imparfait-plus-que-parfait: "3e"
+      indicatif-futur-simple-futur-anterieur: "3e"
+      indicatif-conditionnel-present-passe: "3e"
+      indicatif-passe-simple-passe-anterieur: null
+      imperatif-present: "5e"
+      participe-present: "5e"
+      participe-passe: "3e"
+  - verbe: "Aimer"
+    annees:
+      infinitif-present: "3e"
+      indicatif-present-passe-compose: "3e-4e"
+      indicatif-imparfait-plus-que-parfait: "3e-4e"
+      indicatif-futur-simple-futur-anterieur: "3e-4e"
+      indicatif-conditionnel-present-passe: "3e-4e"
+      indicatif-passe-simple-passe-anterieur: null
+      imperatif-present: "5e"
+      participe-present: "5e"
+      participe-passe: "3e-4e"
+  - verbe: "Manger"
+    annees:
+      infinitif-present: "3e"
+      indicatif-present-passe-compose: "4e"
+      indicatif-imparfait-plus-que-parfait: "4e"
+      indicatif-futur-simple-futur-anterieur: "4e"
+      indicatif-conditionnel-present-passe: "4e"
+      indicatif-passe-simple-passe-anterieur: null
+      imperatif-present: "5e"
+      participe-present: "5e"
+      participe-passe: "4e"
+  - verbe: "Commencer"
+    annees:
+      infinitif-present: "3e"
+      indicatif-present-passe-compose: "4e"
+      indicatif-imparfait-plus-que-parfait: "4e"
+      indicatif-futur-simple-futur-anterieur: "4e"
+      indicatif-conditionnel-present-passe: "4e"
+      indicatif-passe-simple-passe-anterieur: null
+      imperatif-present: "5e"
+      participe-present: "5e"
+      participe-passe: "4e"
+  - verbe: "Aller"
+    annees:
+      infinitif-present: "3e"
+      indicatif-present-passe-compose: "5e"
+      indicatif-imparfait-plus-que-parfait: "5e"
+      indicatif-futur-simple-futur-anterieur: "5e"
+      indicatif-conditionnel-present-passe: "5e"
+      indicatif-passe-simple-passe-anterieur: null
+      imperatif-present: "5e"
+      participe-present: "5e"
+      participe-passe: "5e"
+  - verbe: "Dire"
+    annees:
+      infinitif-present: "3e"
+      indicatif-present-passe-compose: "5e"
+      indicatif-imparfait-plus-que-parfait: "5e"
+      indicatif-futur-simple-futur-anterieur: "5e"
+      indicatif-conditionnel-present-passe: "5e"
+      indicatif-passe-simple-passe-anterieur: null
+      imperatif-present: "5e"
+      participe-present: "5e"
+      participe-passe: "5e"
+  - verbe: "Faire"
+    annees:
+      infinitif-present: "3e"
+      indicatif-present-passe-compose: "5e"
+      indicatif-imparfait-plus-que-parfait: "5e"
+      indicatif-futur-simple-futur-anterieur: "5e"
+      indicatif-conditionnel-present-passe: "5e"
+      indicatif-passe-simple-passe-anterieur: null
+      imperatif-present: "5e"
+      participe-present: "5e"
+      participe-passe: "5e"
+  - verbe: "Finir"
+    annees:
+      infinitif-present: "3e"
+      indicatif-present-passe-compose: "5e"
+      indicatif-imparfait-plus-que-parfait: "5e"
+      indicatif-futur-simple-futur-anterieur: "5e"
+      indicatif-conditionnel-present-passe: "5e"
+      indicatif-passe-simple-passe-anterieur: null
+      imperatif-present: "5e"
+      participe-present: "5e"
+      participe-passe: "5e"
+  - verbe: "Ouvrir"
+    annees:
+      infinitif-present: "3e"
+      indicatif-present-passe-compose: "5e"
+      indicatif-imparfait-plus-que-parfait: "5e"
+      indicatif-futur-simple-futur-anterieur: "5e"
+      indicatif-conditionnel-present-passe: "5e"
+      indicatif-passe-simple-passe-anterieur: null
+      imperatif-present: "5e"
+      participe-present: "5e"
+      participe-passe: "5e"
+  - verbe: "Partir"
+    annees:
+      infinitif-present: "3e"
+      indicatif-present-passe-compose: "5e"
+      indicatif-imparfait-plus-que-parfait: "5e"
+      indicatif-futur-simple-futur-anterieur: "5e"
+      indicatif-conditionnel-present-passe: "5e"
+      indicatif-passe-simple-passe-anterieur: null
+      imperatif-present: "5e"
+      participe-present: "5e"
+      participe-passe: "5e"
+  - verbe: "Tenir"
+    annees:
+      infinitif-present: "3e"
+      indicatif-present-passe-compose: "5e"
+      indicatif-imparfait-plus-que-parfait: "5e"
+      indicatif-futur-simple-futur-anterieur: "5e"
+      indicatif-conditionnel-present-passe: "5e"
+      indicatif-passe-simple-passe-anterieur: null
+      imperatif-present: "5e"
+      participe-present: "5e"
+      participe-passe: "5e"
+  - verbe: "Venir"
+    annees:
+      infinitif-present: "3e"
+      indicatif-present-passe-compose: "5e"
+      indicatif-imparfait-plus-que-parfait: "5e"
+      indicatif-futur-simple-futur-anterieur: "5e"
+      indicatif-conditionnel-present-passe: "5e"
+      indicatif-passe-simple-passe-anterieur: null
+      imperatif-present: "5e"
+      participe-present: "5e"
+      participe-passe: "5e"
+  - verbe: "Devoir"
+    annees:
+      infinitif-present: "3e"
+      indicatif-present-passe-compose: "6e"
+      indicatif-imparfait-plus-que-parfait: "6e"
+      indicatif-futur-simple-futur-anterieur: "6e"
+      indicatif-conditionnel-present-passe: "6e"
+      indicatif-passe-simple-passe-anterieur: null
+      imperatif-present: "6e"
+      participe-present: "6e"
+      participe-passe: "6e"
+  - verbe: "Mettre"
+    annees:
+      infinitif-present: "3e"
+      indicatif-present-passe-compose: "6e"
+      indicatif-imparfait-plus-que-parfait: "6e"
+      indicatif-futur-simple-futur-anterieur: "6e"
+      indicatif-conditionnel-present-passe: "6e"
+      indicatif-passe-simple-passe-anterieur: null
+      imperatif-present: "6e"
+      participe-present: "6e"
+      participe-passe: "6e"
+  - verbe: "Pouvoir"
+    annees:
+      infinitif-present: "3e"
+      indicatif-present-passe-compose: "6e"
+      indicatif-imparfait-plus-que-parfait: "6e"
+      indicatif-futur-simple-futur-anterieur: "6e"
+      indicatif-conditionnel-present-passe: "6e"
+      indicatif-passe-simple-passe-anterieur: null
+      imperatif-present: null
+      participe-present: "6e"
+      participe-passe: "6e"
+  - verbe: "Prendre"
+    annees:
+      infinitif-present: "3e"
+      indicatif-present-passe-compose: "6e"
+      indicatif-imparfait-plus-que-parfait: "6e"
+      indicatif-futur-simple-futur-anterieur: "6e"
+      indicatif-conditionnel-present-passe: "6e"
+      indicatif-passe-simple-passe-anterieur: null
+      imperatif-present: "6e"
+      participe-present: "6e"
+      participe-passe: "6e"
+  - verbe: "Rendre"
+    annees:
+      infinitif-present: "3e"
+      indicatif-present-passe-compose: "6e"
+      indicatif-imparfait-plus-que-parfait: "6e"
+      indicatif-futur-simple-futur-anterieur: "6e"
+      indicatif-conditionnel-present-passe: "6e"
+      indicatif-passe-simple-passe-anterieur: null
+      imperatif-present: "6e"
+      participe-present: "6e"
+      participe-passe: "6e"
+  - verbe: "Savoir"
+    annees:
+      infinitif-present: "3e"
+      indicatif-present-passe-compose: "6e"
+      indicatif-imparfait-plus-que-parfait: "6e"
+      indicatif-futur-simple-futur-anterieur: "6e"
+      indicatif-conditionnel-present-passe: "6e"
+      indicatif-passe-simple-passe-anterieur: null
+      imperatif-present: "6e"
+      participe-present: "6e"
+      participe-passe: "6e"
+  - verbe: "Voir"
+    annees:
+      infinitif-present: "3e"
+      indicatif-present-passe-compose: "6e"
+      indicatif-imparfait-plus-que-parfait: "6e"
+      indicatif-futur-simple-futur-anterieur: "6e"
+      indicatif-conditionnel-present-passe: "6e"
+      indicatif-passe-simple-passe-anterieur: null
+      imperatif-present: "6e"
+      participe-present: "6e"
+      participe-passe: "6e"
+  - verbe: "Vouloir"
+    annees:
+      infinitif-present: "3e"
+      indicatif-present-passe-compose: "6e"
+      indicatif-imparfait-plus-que-parfait: "6e"
+      indicatif-futur-simple-futur-anterieur: "6e"
+      indicatif-conditionnel-present-passe: "6e"
+      indicatif-passe-simple-passe-anterieur: null
+      imperatif-present: "6e"
+      participe-present: "6e"
+      participe-passe: "6e"

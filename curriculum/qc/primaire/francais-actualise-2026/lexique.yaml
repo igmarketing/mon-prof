@@ -1,0 +1,550 @@
+# Données du programme officiel : NE PAS MODIFIER À LA MAIN sans refaire la vérification visuelle.
+# Énoncés recopiés mot pour mot. Pages : numéros de page du PDF (voir curriculum/sources.yaml).
+# Validation par le parent, année par année : a_valider → valide (seules les années « valide » servent avec les enfants).
+
+type: progression
+document: francais-actualise-2026
+legende: francais-actualise-2026
+matiere: francais
+domaine: "Lexique"
+validation:
+  3e: a_valider
+  4e: a_valider
+elements:
+  - id: fr.lexique.connaissance-du-mot.1
+    tableau: "Connaissance du mot"
+    numero: "1"
+    enonce: "Reconnaît et utilise des caractéristiques reliées à la forme d’un mot ou d’une expression"
+    termes: ["mot", "expression"]
+    page: 105
+  - id: fr.lexique.connaissance-du-mot.1.1
+    tableau: "Connaissance du mot"
+    numero: "1.1"
+    enonce: "Un mot possède une forme orale et une forme écrite"
+    termes: ["mot"]
+    page: 105
+  - id: fr.lexique.connaissance-du-mot.1.1.1
+    tableau: "Connaissance du mot"
+    numero: "1.1.1"
+    enonce: "La forme orale et la forme écrite d’environ 500 mots à enseigner sont apprises au 1er cycle"
+    termes: ["mots"]
+    page: 105
+    progression:
+      1re: {statut: consolidation, competences: ["O", "L", "É"]}
+      2e: {statut: consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.lexique.connaissance-du-mot.1.1.2
+    tableau: "Connaissance du mot"
+    numero: "1.1.2"
+    enonce: "La forme orale et la forme écrite d’environ 1 000 mots à enseigner sont apprises au 2e cycle"
+    termes: ["mots"]
+    page: 105
+    progression:
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.lexique.connaissance-du-mot.1.1.3
+    tableau: "Connaissance du mot"
+    numero: "1.1.3"
+    enonce: "La forme orale et la forme écrite d’environ 1 500 mots à enseigner sont apprises au 3e cycle"
+    termes: ["mots"]
+    page: 105
+    progression:
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.lexique.connaissance-du-mot.1.2
+    tableau: "Connaissance du mot"
+    numero: "1.2"
+    enonce: "Un mot peut être formé par dérivation : une base précédée d’un préfixe (ex. : préjugé est formé du préfixe pré- suivi de la base -jugé) et/ou suivie d’un suffixe (ex. : cuisinier est formé de la base cuisin- suivie du suffixe -ier)"
+    termes: ["mot", "base", "préfixe", "suffixe"]
+    page: 105
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.lexique.connaissance-du-mot.1.3
+    tableau: "Connaissance du mot"
+    numero: "1.3"
+    enonce: "Un mot peut être formé par composition : forme soudée (ex. : marchepied est constitué des formes marche et pied) ou liée par un trait d’union (ex. : essuie-glace est constitué des formes essuie et glace)"
+    termes: ["mot", "trait d’union"]
+    page: 106
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L", "É"]}
+      2e: {statut: appropriation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.lexique.connaissance-du-mot.1.4
+    tableau: "Connaissance du mot"
+    numero: "1.4"
+    enonce: "Un mot peut être formé par troncation (ex. : ciné pour cinéma)"
+    termes: ["mot"]
+    page: 106
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: appropriation, competences: ["O", "L"]}
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.lexique.connaissance-du-mot.1.5
+    tableau: "Connaissance du mot"
+    numero: "1.5"
+    enonce: "Un mot peut être formé par télescopage (ex. : courriel est formé de courrier et électronique)"
+    termes: ["mot"]
+    page: 106
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: appropriation, competences: ["O", "L"]}
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.lexique.connaissance-du-mot.2
+    tableau: "Connaissance du mot"
+    numero: "2"
+    enonce: "Reconnaît et utilise des caractéristiques reliées au sens d’un mot ou d’une expression"
+    termes: ["sens", "mot"]
+    page: 106
+  - id: fr.lexique.connaissance-du-mot.2.1
+    tableau: "Connaissance du mot"
+    numero: "2.1"
+    enonce: "Un mot exprime au moins un sens propre"
+    termes: ["mot", "sens"]
+    page: 106
+  - id: fr.lexique.connaissance-du-mot.2.1.1
+    tableau: "Connaissance du mot"
+    numero: "2.1.1"
+    enonce: "Un mot peut exprimer plusieurs sens (polysémie) (ex. : carte peut signifier « petit carton servant dans différents jeux » ou « carton illustré sur une face et utilisé pour exprimer des souhaits »)"
+    termes: ["mot", "sens"]
+    page: 106
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L", "É"]}
+      2e: {statut: appropriation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.lexique.connaissance-du-mot.2.1.2
+    tableau: "Connaissance du mot"
+    numero: "2.1.2"
+    enonce: "Le ou les sens propres les plus fréquents des mots à enseigner sont appris en même temps que leurs formes orales et écrites"
+    termes: ["sens", "mots"]
+    page: 106
+    progression:
+      1re: {statut: consolidation, competences: ["O", "L", "É"]}
+      2e: {statut: consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.lexique.connaissance-du-mot.2.1.3
+    tableau: "Connaissance du mot"
+    numero: "2.1.3"
+    enonce: "Le ou les sens propres les plus fréquents d’autres mots rencontrés en classe, à l’oral ou à l’écrit, sont appris"
+    termes: ["sens", "mots"]
+    page: 106
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L", "É"]}
+      2e: {statut: appropriation, competences: ["O", "L", "É"]}
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: appropriation, competences: ["O", "L", "É"]}
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: appropriation, competences: ["O", "L", "É"]}
+  - id: fr.lexique.connaissance-du-mot.2.2
+    tableau: "Connaissance du mot"
+    numero: "2.2"
+    enonce: "Certains mots expriment un sens figuré (ex. : le sens propre de dévorer est « manger avidement, gloutonnement »; un sens figuré de dévorer est « lire avec avidité »)"
+    termes: ["sens"]
+    page: 106
+  - id: fr.lexique.connaissance-du-mot.2.2.1
+    tableau: "Connaissance du mot"
+    numero: "2.2.1"
+    enonce: "Les différents sens figurés d’un mot sont souvent proches les uns des autres (ex. : brûler un feu rouge, brûler les étapes)"
+    termes: ["sens"]
+    page: 106
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L", "É"]}
+      2e: {statut: appropriation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.lexique.connaissance-du-mot.2.2.2
+    tableau: "Connaissance du mot"
+    numero: "2.2.2"
+    enonce: "Des sens figurés fréquents des mots à enseigner sont appris en même temps que leurs formes orale et écrite, s’il y a lieu"
+    termes: ["sens", "mots"]
+    page: 106
+    progression:
+      1re: {statut: consolidation, competences: ["O", "L", "É"]}
+      2e: {statut: consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.lexique.connaissance-du-mot.2.2.3
+    tableau: "Connaissance du mot"
+    numero: "2.2.3"
+    enonce: "Des sens figurés d’autres mots rencontrés en classe, à l’oral ou à l’écrit, sont appris"
+    termes: ["sens"]
+    page: 106
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L", "É"]}
+      2e: {statut: appropriation, competences: ["O", "L", "É"]}
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: appropriation, competences: ["O", "L", "É"]}
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: appropriation, competences: ["O", "L", "É"]}
+  - id: fr.lexique.connaissance-du-mot.2.3
+    tableau: "Connaissance du mot"
+    numero: "2.3"
+    enonce: "Certains mots qui partagent la même forme orale (homophones) (ex. : une mère (maman) et une mer (étendue d’eau)) ou les mêmes formes orale et écrite (homonymes) (ex. : un manche (partie d’un outil) et une manche (partie d’un vêtement)) expriment un sens différent"
+    termes: ["mots", "sens"]
+    page: 106
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L"]}
+      2e: {statut: consolidation, competences: ["O", "L"]}
+      3e: {statut: appropriation_et_consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.lexique.connaissance-du-mot.2.4
+    tableau: "Connaissance du mot"
+    numero: "2.4"
+    enonce: "Un préfixe ou un suffixe modifie le sens du mot de base dans un mot formé par dérivation"
+    termes: ["préfixe", "suffixe", "sens", "mot de", "base", "mot"]
+    page: 106
+  - id: fr.lexique.connaissance-du-mot.2.4.1
+    tableau: "Connaissance du mot"
+    numero: "2.4.1"
+    enonce: "Un préfixe modifie le sens du mot de base, mais ne change pas la classe de ce mot (ex. : parascolaire, qui est un adjectif comme sa base, scolaire, signifie qu’une activité se déroule dans un cadre scolaire sans relever d’un enseignement formel)"
+    termes: ["préfixe", "sens", "mot de base", "classe"]
+    page: 107
+  - id: fr.lexique.connaissance-du-mot.2.4.1.1
+    tableau: "Connaissance du mot"
+    numero: "2.4.1.1"
+    enonce: "Le sens de préfixes fréquents dont dé-/dés-, in-/il-/im-/ir- et re-/r-/ré-"
+    termes: ["sens", "préfixes"]
+    page: 107
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: consolidation, competences: ["O", "L"]}
+      5e: {statut: appropriation_et_consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.lexique.connaissance-du-mot.2.4.1.2
+    tableau: "Connaissance du mot"
+    numero: "2.4.1.2"
+    enonce: "Les nuances de sens apportées par différents préfixes placés devant un même mot (ex. : millimètre, centimètre, décimètre)"
+    termes: ["sens", "préfixes"]
+    page: 107
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: consolidation, competences: ["O", "L"]}
+      5e: {statut: appropriation_et_consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.lexique.connaissance-du-mot.2.4.2
+    tableau: "Connaissance du mot"
+    numero: "2.4.2"
+    enonce: "Un suffixe permet d’ajouter un sens au mot de base (ex. : colle et collage sont deux noms dont le premier représente la matière et le second, l’action ou le résultat) ou de changer la classe du mot (ex. : acheteur est un nom qui dérive de la base acheter, un verbe)"
+    termes: ["suffixe", "sens", "mot de base", "classe du mot"]
+    page: 107
+  - id: fr.lexique.connaissance-du-mot.2.4.2.1
+    tableau: "Connaissance du mot"
+    numero: "2.4.2.1"
+    enonce: "Le sens de suffixes qui servent à désigner les habitants d’un lieu : -ain, -ais, -ien et -ois"
+    termes: ["sens", "suffixes"]
+    page: 107
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: consolidation, competences: ["O", "L"]}
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: reutilisation}
+  - id: fr.lexique.connaissance-du-mot.2.4.3
+    tableau: "Connaissance du mot"
+    numero: "2.4.3"
+    enonce: "Certains suffixes sont fréquemment utilisés pour former des noms (ex. : -age, -eur, -té, -tion), des adjectifs (ex. : -able, -eur, -eux, -ible) et des adverbes (ex. : -ment)"
+    termes: ["suffixes", "noms", "adjectifs", "adverbes"]
+    page: 107
+    progression:
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.lexique.connaissance-du-mot.2.5
+    tableau: "Connaissance du mot"
+    numero: "2.5"
+    enonce: "Les éléments savants placés en début ou en fin de mot dans un mot formé par composition sont porteurs de sens (ex. : l’élément savant franco-, qu’on trouve dans francophone et francophile, signifie « français »; l’élément savant -graphie, qu’on trouve dans biographie et calligraphie, signifie « écrire »)"
+    termes: ["mot", "sens"]
+    page: 107
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: appropriation, competences: ["O", "L"]}
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: appropriation, competences: ["O", "L", "É"]}
+  - id: fr.lexique.connaissance-du-mot.2.6
+    tableau: "Connaissance du mot"
+    numero: "2.6"
+    enonce: "Une expression est une unité lexicale formée de plusieurs mots utilisés ensemble (ex. : chemin de fer, langue de vipère)"
+    termes: ["expression", "mots"]
+    page: 107
+  - id: fr.lexique.connaissance-du-mot.2.6.1
+    tableau: "Connaissance du mot"
+    numero: "2.6.1"
+    enonce: "Une expression a un sens qui n’est pas toujours l’addition des sens des éléments qui la constituent (ex. : la locution tirer les vers du nez signifie « faire parler » et non « prendre des petits animaux cylindriques et mous dans la partie du visage qui abrite l’organe de l’odorat »)"
+    termes: ["expression", "sens"]
+    page: 107
+    progression:
+      1re: {statut: appropriation_et_consolidation, competences: ["O", "L", "É"]}
+      2e: {statut: consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.lexique.connaissance-du-mot.2.6.2
+    tableau: "Connaissance du mot"
+    numero: "2.6.2"
+    enonce: "Une expression est souvent propre à une région ou à une communauté (ex. : l’expression broche à foin, qui qualifie quelque chose de mal organisé, est propre au Québec)"
+    termes: ["expression"]
+    page: 107
+    progression:
+      5e: {statut: appropriation, competences: ["O", "L"]}
+      6e: {statut: appropriation, competences: ["O", "L"]}
+  - id: fr.lexique.connaissance-du-mot.3
+    tableau: "Connaissance du mot"
+    numero: "3"
+    enonce: "Constate que l’usage d’un mot ou d’une expression repose sur certaines propriétés"
+    termes: ["mot", "expression"]
+    page: 107
+  - id: fr.lexique.connaissance-du-mot.3.1
+    tableau: "Connaissance du mot"
+    numero: "3.1"
+    enonce: "Certains mots peuvent appartenir à différentes classes de mots selon leurs usages"
+    termes: ["classes de mots"]
+    page: 107
+    progression:
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.lexique.connaissance-du-mot.3.2
+    tableau: "Connaissance du mot"
+    numero: "3.2"
+    enonce: "Les déterminants mon, ton et son sont utilisés devant des mots féminins commençant par une voyelle ou un h muet (ex. : mon amie préférée)"
+    termes: ["déterminants", "mots féminins", "voyelle"]
+    page: 107
+    progression:
+      1re: {statut: consolidation, competences: ["O", "L"]}
+      2e: {statut: consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.lexique.connaissance-du-mot.3.3
+    tableau: "Connaissance du mot"
+    numero: "3.3"
+    enonce: "Le déterminant cet est utilisé devant des mots masculins commençant par une voyelle ou un h muet (ex. : cet adorable personnage)"
+    termes: ["déterminant", "mots masculins", "voyelle"]
+    page: 108
+    progression:
+      1re: {statut: consolidation, competences: ["O", "L"]}
+      2e: {statut: consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.lexique.connaissance-du-mot.3.4
+    tableau: "Connaissance du mot"
+    numero: "3.4"
+    enonce: "Le registre de langue auquel appartient un mot ou une expression désigne les contextes dans lesquels ce mot ou cette expression peut être employé"
+    termes: ["registre de langue", "mot", "expression"]
+    page: 108
+  - id: fr.lexique.connaissance-du-mot.3.4.1
+    tableau: "Connaissance du mot"
+    numero: "3.4.1"
+    enonce: "Certains mots qui appartiennent à un registre familier ont un équivalent appartenant au registre standard (ex. : maman/mère) ou soutenu (ex. : boulot/labeur)"
+    termes: ["mots", "registre familier", "registre standard"]
+    page: 108
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L", "É"]}
+      2e: {statut: appropriation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.lexique.connaissance-du-mot.3.4.2
+    tableau: "Connaissance du mot"
+    numero: "3.4.2"
+    enonce: "Les mots tronqués appartiennent généralement à un registre familier (ex. : prof)"
+    termes: ["mots", "registre familier"]
+    page: 108
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: consolidation, competences: ["O", "L"]}
+      5e: {statut: appropriation_et_consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.lexique.connaissance-du-mot.3.4.3
+    tableau: "Connaissance du mot"
+    numero: "3.4.3"
+    enonce: "Plusieurs expressions appartiennent au registre familier (ex. : Il s’est pété la gueule en faisant du vélo.)"
+    termes: ["expressions", "registre familier", "pété la gueule"]
+    page: 108
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: appropriation, competences: ["O", "L", "É"]}
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.lexique.connaissance-du-mot.3.4.4
+    tableau: "Connaissance du mot"
+    numero: "3.4.4"
+    enonce: "Un mot peut appartenir à plus d’un registre de langue (ex. : char employé dans une expression comme char allégorique appartient au registre standard; char employé dans le sens de « voiture » appartient au registre familier)"
+    termes: ["mot", "registre de langue"]
+    page: 108
+    progression:
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: appropriation, competences: ["O", "L", "É"]}
+  - id: fr.lexique.connaissance-du-mot.3.5
+    tableau: "Connaissance du mot"
+    numero: "3.5"
+    enonce: "Un mot se combine de manière habituelle avec certains mots (cooccurrents) avec lesquels il apparaît fréquemment dans les énoncés (ex. : le verbe prendre est un cooccurrent du mot douche)"
+    termes: ["mot"]
+    page: 108
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: appropriation, competences: ["O", "L", "É"]}
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: appropriation, competences: ["O", "L", "É"]}
+  - id: fr.lexique.relation-de-sens-entre-les-mots.1
+    tableau: "Relation de sens entre les mots"
+    numero: "1"
+    enonce: "Reconnaît et utilise les liens de sens qui unissent certains mots"
+    termes: ["sens"]
+    page: 108
+  - id: fr.lexique.relation-de-sens-entre-les-mots.1.1
+    tableau: "Relation de sens entre les mots"
+    numero: "1.1"
+    enonce: "Les mots qui appartiennent à une même famille morphologique (obtenus par dérivation ou par composition) ont un lien de sens (ex. : magie, magique, magicien)"
+    termes: ["mots", "famille", "sens"]
+    page: 108
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L", "É"]}
+      2e: {statut: appropriation_et_consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.lexique.relation-de-sens-entre-les-mots.1.2
+    tableau: "Relation de sens entre les mots"
+    numero: "1.2"
+    enonce: "Les mots qui appartiennent au même champ lexical (qui ont un lien de sens) n’appartiennent pas toujours à la même famille morphologique (ex. : santé, médecin, infirmier, hôpital, urgence, soins, malade, guéri, opération, médicament)"
+    termes: ["mots", "famille"]
+    page: 109
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L", "É"]}
+      2e: {statut: appropriation_et_consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.lexique.relation-de-sens-entre-les-mots.1.3
+    tableau: "Relation de sens entre les mots"
+    numero: "1.3"
+    enonce: "Certains mots partagent un lien de synonymie (ex. : bicyclette/vélo) ou d’antonymie (ex. : détester/adorer)"
+    termes: ["mots", "synonymie", "antonymie"]
+    page: 109
+  - id: fr.lexique.relation-de-sens-entre-les-mots.1.3.1
+    tableau: "Relation de sens entre les mots"
+    numero: "1.3.1"
+    enonce: "Un ordre d’intensité peut souvent être observé entre des mots qui partagent un lien de synonymie (ex. : microscopique, minuscule, petit)"
+    termes: ["mots", "synonymie"]
+    page: 109
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: appropriation, competences: ["O", "L", "É"]}
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.lexique.relation-de-sens-entre-les-mots.1.4
+    tableau: "Relation de sens entre les mots"
+    numero: "1.4"
+    enonce: "Certains mots permettent de désigner les parties d’un ensemble ou d’un tout (ex. : les mots toit, mur, porte et fenêtre représentent des parties du mot maison)"
+    termes: ["mots"]
+    page: 109
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L", "É"]}
+      2e: {statut: appropriation, competences: ["O", "L", "É"]}
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.lexique.relation-de-sens-entre-les-mots.1.5
+    tableau: "Relation de sens entre les mots"
+    numero: "1.5"
+    enonce: "Des mots génériques et des mots spécifiques partagent un lien de sens qui est réciproque (ex. : gorille est un mot spécifique pour singe et singe est un mot générique pour gorille)"
+    termes: ["mots génériques", "mots spécifiques"]
+    page: 109
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: consolidation, competences: ["O", "L"]}
+      5e: {statut: appropriation_et_consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.lexique.relation-de-sens-entre-les-mots.1.6
+    tableau: "Relation de sens entre les mots"
+    numero: "1.6"
+    enonce: "L’utilisation d’un verbe (son régime) implique généralement l’usage de participants de sens"
+    termes: ["verbe"]
+    page: 109
+  - id: fr.lexique.relation-de-sens-entre-les-mots.1.6.1
+    tableau: "Relation de sens entre les mots"
+    numero: "1.6.1"
+    enonce: "Les participants de sens d’un verbe peuvent être obligatoires ou non (ex. : dans la phrase Ibrahim va à l’école avec son ami, le participant à l’école est obligatoire, alors que le participant avec son ami ne l’est pas)"
+    termes: ["verbe"]
+    page: 109
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: appropriation, competences: ["O", "L"]}
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.lexique.relation-de-sens-entre-les-mots.1.6.2
+    tableau: "Relation de sens entre les mots"
+    numero: "1.6.2"
+    enonce: "Les participants de sens d’un verbe peuvent varier en nombre selon les différents sens de ce verbe (ex. : quelqu’un parle à quelqu’un (2), quelqu’un parle de quelque chose avec quelqu’un (3))"
+    termes: ["verbe"]
+    page: 109
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: appropriation, competences: ["O", "L"]}
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.lexique.relation-de-sens-entre-les-mots.1.6.3
+    tableau: "Relation de sens entre les mots"
+    numero: "1.6.3"
+    enonce: "Un verbe a généralement au moins un participant (acteur) qui correspond au sujet (ex. : pour voler au sens de « dérober », le sujet est le voleur)"
+    termes: ["verbe", "sujet"]
+    page: 109
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: appropriation, competences: ["O", "L"]}
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.lexique.relation-de-sens-entre-les-mots.1.6.4
+    tableau: "Relation de sens entre les mots"
+    numero: "1.6.4"
+    enonce: "Un verbe a possiblement d’autres participants (acteurs ou accessoires) qui correspondent à son ou ses compléments (ex. : pour voler au sens de « dérober », des compléments du verbe pourraient être la victime ou le butin)"
+    termes: ["verbe", "compléments"]
+    page: 109
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: appropriation, competences: ["O", "L"]}
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.lexique.relation-de-sens-entre-les-mots.1.6.5
+    tableau: "Relation de sens entre les mots"
+    numero: "1.6.5"
+    enonce: "Pour certains verbes, il existe des mots précis pour nommer les différents acteurs (ex. : pour voler au sens de « dérober », la personne qui commet le vol est une voleuse ou un voleur)"
+    termes: ["verbes"]
+    page: 109
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: appropriation, competences: ["O", "L"]}
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}

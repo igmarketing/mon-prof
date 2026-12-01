@@ -1,0 +1,170 @@
+import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, cpSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+import {
+  CurriculumError,
+  checkCurriculum,
+  defaultCurriculumRoot,
+  elementsForGrade,
+  loadCurriculum,
+  parentNumero,
+  type Curriculum,
+  type FrenchProgressionFile,
+  type MathProgressionFile,
+} from "./index";
+
+const curriculum: Curriculum = loadCurriculum();
+
+function frenchFile(name: string): FrenchProgressionFile {
+  const f = curriculum.files.find((x) => x.path.endsWith(`/${name}.yaml`));
+  if (f?.kind !== "francais") throw new Error(`fichier ${name} introuvable`);
+  return f.data;
+}
+
+function mathFile(name: string): MathProgressionFile {
+  const f = curriculum.files.find((x) => x.path.endsWith(`/${name}.yaml`));
+  if (f?.kind !== "mathematique") throw new Error(`fichier ${name} introuvable`);
+  return f.data;
+}
+
+describe("données du programme", () => {
+  it("passent le schéma et les vérifications de cohérence", () => {
+    expect(checkCurriculum(curriculum)).toEqual([]);
+  });
+
+  it("contiennent les fichiers attendus", () => {
+    const paths = curriculum.files.map((f) => f.path).sort();
+    expect(paths).toContain("qc/primaire/francais-actualise-2026/grammaire-phrase.yaml");
+    expect(paths).toContain("qc/primaire/francais-actualise-2026/orthographe.yaml");
+    expect(paths).toContain("qc/primaire/francais-actualise-2026/verbes-temps.yaml");
+    expect(paths).toContain("qc/primaire/mathematique-pda/arithmetique.yaml");
+    expect(paths).toHaveLength(15);
+  });
+
+  it("couvrent la 3e et la 4e année dans chaque fichier, encore à valider", () => {
+    for (const f of curriculum.files) {
+      expect(f.data.validation["3e"], f.path).toBeDefined();
+      expect(f.data.validation["4e"], f.path).toBeDefined();
+    }
+  });
+
+  it("gardent les statuts lus dans le PDF (français, p. 84 : phrase graphique)", () => {
+    const el = frenchFile("grammaire-phrase").elements.find((e) => e.id === "fr.grammaire-phrase.phrase.2.2.3");
+    expect(el?.enonce).toBe(
+      "Elle peut être formée de phrases syntaxiques liées par une virgule (juxtaposition) ou une conjonction comme et ou ou (coordination) (ex. : J’ai mangé un sandwich et j’ai bu du lait.)",
+    );
+    expect(el?.page).toBe(84);
+    expect(el?.progression?.["3e"]).toEqual({ statut: "appropriation", competences: ["L"] });
+    expect(el?.progression?.["4e"]).toEqual({ statut: "consolidation", competences: ["L"] });
+    expect(el?.progression?.["5e"]).toEqual({ statut: "appropriation_et_consolidation", competences: ["L", "É"] });
+  });
+
+  it("gardent les statuts lus dans le PDF (mathématique, p. 6 : nombre pair ou impair)", () => {
+    const el = mathFile("arithmetique").elements.find((e) => e.id === "ma.arithmetique.sens-et-ecriture-des-nombres.A.11.a");
+    expect(el?.enonce).toBe("nombre pair ou impair");
+    expect(el?.progression).toEqual({
+      "1re": "avec_intervention",
+      "2e": "seul_fin_annee",
+      "3e": "reutilisation",
+      "4e": "reutilisation",
+      "5e": "reutilisation",
+      "6e": "reutilisation",
+    });
+    const section = mathFile("arithmetique").elements.find((e) => e.id === "ma.arithmetique.sens-et-ecriture-des-nombres.A");
+    expect(section?.bornes_par_cycle).toEqual({ "1er": "1000", "2e": "100 000", "3e": "1 000 000" });
+  });
+
+  it("gardent la liste orthographique complète de 3e et de 4e année", () => {
+    const f = curriculum.files.find((x) => x.kind === "liste-orthographique");
+    if (f?.kind !== "liste-orthographique") throw new Error("liste absente");
+    expect(f.data.annees["3e"]?.entrees).toHaveLength(454);
+    expect(f.data.annees["4e"]?.entrees).toHaveLength(555);
+    expect(f.data.annees["3e"]?.entrees).toContainEqual({ mot: "boite", classe: "nom", genre: "féminin", nombre: "singulier", ro: true });
+  });
+
+  it("gardent le tableau des verbes de l'annexe 8", () => {
+    const f = curriculum.files.find((x) => x.kind === "verbes-temps");
+    if (f?.kind !== "verbes-temps") throw new Error("annexe 8 absente");
+    expect(f.data.verbes).toHaveLength(21);
+    const aimer = f.data.verbes.find((v) => v.verbe === "Aimer");
+    expect(aimer?.annees["indicatif-present-passe-compose"]).toBe("3e-4e");
+    const pouvoir = f.data.verbes.find((v) => v.verbe === "Pouvoir");
+    expect(pouvoir?.annees["imperatif-present"]).toBeNull();
+  });
+});
+
+describe("elementsForGrade", () => {
+  it("ne renvoie rien tant que le parent n'a pas validé l'année", () => {
+    expect(elementsForGrade(curriculum, "4e")).toEqual([]);
+  });
+
+  it("renvoie les éléments non validés seulement sur demande explicite", () => {
+    const all = elementsForGrade(curriculum, "4e", { includeUnvalidated: true });
+    expect(all.length).toBeGreaterThan(300);
+    expect(all.every((x) => x.element.progression?.["4e"])).toBe(true);
+    expect(all.some((x) => x.matiere === "mathematique")).toBe(true);
+  });
+
+  it("renvoie les éléments d'un fichier validé", () => {
+    const copy = structuredClone(curriculum);
+    const f = copy.files.find((x) => x.path.endsWith("/grammaire-phrase.yaml"));
+    if (!f) throw new Error("fichier absent");
+    f.data.validation["4e"] = "valide";
+    const out = elementsForGrade(copy, "4e");
+    expect(out.length).toBeGreaterThan(0);
+    expect(out.every((x) => x.file === f.path)).toBe(true);
+  });
+});
+
+describe("parentNumero", () => {
+  it("remonte d'un niveau", () => {
+    expect(parentNumero("2.2.3")).toBe("2.2");
+    expect(parentNumero("A.1.a")).toBe("A.1");
+    expect(parentNumero("1")).toBeNull();
+  });
+});
+
+describe("détection des erreurs", () => {
+  const dirs: string[] = [];
+  afterAll(() => dirs.forEach((d) => rmSync(d, { recursive: true, force: true })));
+
+  function tempCopy(): string {
+    const dir = mkdtempSync(join(tmpdir(), "curriculum-"));
+    dirs.push(dir);
+    cpSync(join(defaultCurriculumRoot(), "sources.yaml"), join(dir, "sources.yaml"));
+    mkdirSync(join(dir, "qc"), { recursive: true });
+    return dir;
+  }
+
+  it("refuse un statut inventé", () => {
+    const dir = tempCopy();
+    const src = readFileSync(join(defaultCurriculumRoot(), "qc/primaire/francais-actualise-2026/lexique.yaml"), "utf8");
+    writeFileSync(join(dir, "qc/lexique.yaml"), src.replace("statut: consolidation", "statut: maitrise"));
+    expect(() => loadCurriculum(dir)).toThrow(CurriculumError);
+  });
+
+  it("repère une liste de mots modifiée", () => {
+    const dir = tempCopy();
+    const src = readFileSync(join(defaultCurriculumRoot(), "qc/primaire/francais-actualise-2026/orthographe.yaml"), "utf8");
+    writeFileSync(join(dir, "qc/orthographe.yaml"), src.replace('{mot: "achat"', '{mot: "achats"'));
+    expect(checkCurriculum(loadCurriculum(dir)).join("\n")).toMatch(/empreinte de la liste modifiée/);
+  });
+
+  it("repère une page qui n'existe pas dans le document", () => {
+    const dir = tempCopy();
+    const src = readFileSync(join(defaultCurriculumRoot(), "qc/primaire/mathematique-pda/geometrie.yaml"), "utf8");
+    writeFileSync(join(dir, "qc/geometrie.yaml"), src.replace("page: 14", "page: 99"));
+    expect(checkCurriculum(loadCurriculum(dir)).join("\n")).toMatch(/page 99 > 24 pages/);
+  });
+
+  it("repère un élément dont le parent manque", () => {
+    const dir = tempCopy();
+    // fins de ligne normalisées : le dépôt peut être extrait en CRLF (core.autocrlf)
+    const src = readFileSync(join(defaultCurriculumRoot(), "qc/primaire/francais-actualise-2026/grammaire-texte.yaml"), "utf8").replace(/\r\n/g, "\n");
+    const broken = src.replace(/  - id: fr\.grammaire-texte\.organisation-et-progression-de-l-information\.1\.2\n(    .*\n)+?(?=  - id:)/, "");
+    expect(broken).not.toBe(src);
+    writeFileSync(join(dir, "qc/grammaire-texte.yaml"), broken);
+    expect(checkCurriculum(loadCurriculum(dir)).join("\n")).toMatch(/parent 1\.2 absent/);
+  });
+});

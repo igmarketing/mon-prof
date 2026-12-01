@@ -18,6 +18,7 @@
     "db:up": "docker compose --env-file .env -f docker/docker-compose.dev.yml up -d",
     "db:down": "docker compose --env-file .env -f docker/docker-compose.dev.yml down",
     "db:generate": "pnpm --filter @mon-prof/db generate",
-    "db:migrate": "pnpm --filter @mon-prof/db migrate"
+    "db:migrate": "pnpm --filter @mon-prof/db migrate",
+    "curriculum:validate": "pnpm --filter @mon-prof/curriculum validate"
   }
 }

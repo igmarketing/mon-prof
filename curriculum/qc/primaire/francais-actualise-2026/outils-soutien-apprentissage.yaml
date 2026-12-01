@@ -1,0 +1,307 @@
+# Données du programme officiel : NE PAS MODIFIER À LA MAIN sans refaire la vérification visuelle.
+# Énoncés recopiés mot pour mot. Pages : numéros de page du PDF (voir curriculum/sources.yaml).
+# Validation par le parent, année par année : a_valider → valide (seules les années « valide » servent avec les enfants).
+
+type: progression
+document: francais-actualise-2026
+legende: francais-actualise-2026
+matiere: francais
+domaine: "Outils de soutien à l’apprentissage"
+validation:
+  3e: a_valider
+  4e: a_valider
+elements:
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.1
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "1"
+    enonce: "S’initie à un éventail de dictionnaires numériques et imprimés"
+    termes: ["dictionnaires", "numériques", "imprimés"]
+    page: 123
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.1.1
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "1.1"
+    enonce: "Dictionnaire visuel, dictionnaire mural, outils créés par l’enseignante ou l’enseignant ou par les élèves"
+    termes: ["Dictionnaire", "dictionnaire"]
+    page: 123
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L", "É"]}
+      2e: {statut: consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.1.2
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "1.2"
+    enonce: "Dictionnaire unilingue français"
+    termes: ["Dictionnaire"]
+    page: 123
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.1.2.1
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "1.2.1"
+    enonce: "La connaissance de l’ordre alphabétique permet de trouver un mot dans un dictionnaire"
+    termes: ["mot", "dictionnaire"]
+    page: 123
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L", "É"]}
+      2e: {statut: appropriation, competences: ["O", "L", "É"]}
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.1.2.2
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "1.2.2"
+    enonce: "Divers éléments composent un article dans un dictionnaire"
+    termes: ["un article", "dictionnaire"]
+    page: 123
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.1.2.2.1
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "1.2.2.1"
+    enonce: "Des abréviations (ex. : n. m. pour « nom masculin », fam. pour « familier »)"
+    termes: ["abréviations"]
+    page: 123
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.1.2.2.2
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "1.2.2.2"
+    enonce: "La classe de mots et le genre des noms et des pronoms"
+    termes: ["classe de mots", "genre", "noms", "pronoms"]
+    page: 123
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.1.2.2.3
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "1.2.2.3"
+    enonce: "La forme féminine des noms et des adjectifs qui changent de forme selon le genre"
+    termes: ["féminine", "noms", "adjectifs", "genre"]
+    page: 123
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.1.2.2.4
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "1.2.2.4"
+    enonce: "La forme plurielle des noms et des adjectifs quand elle est irrégulière"
+    termes: ["plurielle", "noms", "adjectifs"]
+    page: 123
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.1.2.2.5
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "1.2.2.5"
+    enonce: "La présence d’autant de définitions que le mot a de sens"
+    termes: ["définitions", "mot", "sens"]
+    page: 123
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L", "É"]}
+      2e: {statut: appropriation, competences: ["O", "L", "É"]}
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.1.2.2.6
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "1.2.2.6"
+    enonce: "La présence d’exemples qui fournissent généralement les cooccurrents les plus fréquents du mot"
+    termes: ["exemples", "mot"]
+    page: 123
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: appropriation, competences: ["O", "L", "É"]}
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.1.2.2.7
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "1.2.2.7"
+    enonce: "La présence de mots appartenant à la même famille, de synonymes, d’antonymes ou d’expressions"
+    termes: ["mots", "famille", "synonymes", "antonymes", "expressions"]
+    page: 123
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.1.2.2.8
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "1.2.2.8"
+    enonce: "Le registre de langue, quand il n’est pas standard"
+    termes: ["registre de langue", "standard"]
+    page: 123
+    progression:
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.1.2.3
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "1.2.3"
+    enonce: "Les homonymes font l’objet de deux articles dans le dictionnaire quand leurs sens sont très éloignés (ex. : il y a deux articles pour avocat, soit un pour le métier et un pour le fruit)"
+    termes: ["articles", "dictionnaire", "sens"]
+    page: 124
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.1.3
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "1.3"
+    enonce: "Dictionnaire de synonymes"
+    termes: ["Dictionnaire", "synonymes"]
+    page: 124
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: appropriation, competences: ["O", "L", "É"]}
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.1.4
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "1.4"
+    enonce: "Dictionnaire de cooccurrences"
+    termes: ["Dictionnaire"]
+    page: 124
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: appropriation, competences: ["O", "L", "É"]}
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: appropriation, competences: ["O", "L", "É"]}
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.2
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "2"
+    enonce: "S’approprie l’organisation d’un tableau de conjugaison (numérique ou imprimé)"
+    termes: ["tableau de conjugaison", "numérique", "imprimé"]
+    page: 124
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.2.1
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "2.1"
+    enonce: "Les modes personnels et impersonnels, temporels et intemporels"
+    termes: ["modes personnels", "impersonnels", "temporels", "intemporels"]
+    page: 124
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: appropriation, competences: ["O", "L", "É"]}
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.2.2
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "2.2"
+    enonce: "Les temps simples et composés"
+    termes: ["temps simples", "composés"]
+    page: 124
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.2.3
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "2.3"
+    enonce: "Les pronoms de conjugaison marquant les personnes"
+    termes: ["pronoms de conjugaison", "personnes"]
+    page: 124
+    progression:
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.2.4
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "2.4"
+    enonce: "L’absence de pronom de conjugaison"
+    termes: ["pronom de conjugaison"]
+    page: 124
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.2.4.1
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "2.4.1"
+    enonce: "Avec les modes impersonnels"
+    termes: ["modes impersonnels"]
+    page: 124
+    progression:
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.2.4.2
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "2.4.2"
+    enonce: "Avec l’impératif présent"
+    termes: ["impératif présent"]
+    page: 124
+    progression:
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: reutilisation}
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.2.5
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "2.5"
+    enonce: "Le radical et la terminaison"
+    termes: ["radical", "terminaison"]
+    page: 124
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.3
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "3"
+    enonce: "S’initie à une grammaire (numérique ou imprimée) destinée au primaire"
+    termes: ["grammaire", "numérique", "imprimée"]
+    page: 124
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.3.1
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "3.1"
+    enonce: "Recourt à la table des matières ou à l’index pour trouver une règle grammaticale"
+    termes: ["table des matières", "index"]
+    page: 124
+    progression:
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.3.2
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "3.2"
+    enonce: "Recourt aux éléments qui permettent d’illustrer une règle grammaticale"
+    page: 124
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.3.2.1
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "3.2.1"
+    enonce: "L’énoncé"
+    page: 124
+    progression:
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.3.2.2
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "3.2.2"
+    enonce: "Le ou les exemples"
+    termes: ["exemples"]
+    page: 124
+    progression:
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.4
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "4"
+    enonce: "Se familiarise avec un outil d’aide à la correction orthographique intégré à un traitement de texte"
+    page: 124
+    progression:
+      5e: {statut: appropriation, competences: ["É"]}
+      6e: {statut: appropriation, competences: ["É"]}
+  - id: fr.outils-soutien-apprentissage.outils-de-soutien-a-l-apprentissage.5
+    tableau: "Outils de soutien à l’apprentissage"
+    numero: "5"
+    enonce: "Formule une requête dans un moteur de recherche à l’aide de mots-clés"
+    page: 124
+    progression:
+      5e: {statut: appropriation, competences: ["É"]}
+      6e: {statut: appropriation, competences: ["É"]}

@@ -96,11 +96,19 @@ Choix faits en cours de route :
 
 ## Phase 3 : Programme de 3e et 4e année
 
-- [ ] `sources.yaml` et schéma de validation.
-- [ ] Français : tableaux par année du programme actualisé (ressources langagières et culturelles), colonnes 3e et 4e vérifiées visuellement.
-- [ ] Français : liste orthographique (annexe 5), mots de 3e et 4e année.
-- [ ] Mathématique : tableaux de la Progression des apprentissages, colonnes 3e et 4e.
-- [ ] Relecture et validation par le parent, année par année.
+- [x] `curriculum/sources.yaml` (4 PDF avec empreinte SHA-256, Usito, texte des légendes) et paquet `packages/curriculum` : schéma Zod, chargement, vérifications de cohérence, `elementsForGrade()` (données validées seulement), `pnpm curriculum:validate`, 15 tests.
+- [x] Français : tableaux par année des ressources langagières et culturelles (p. 60 à 124), toutes les colonnes de 1re à 6e : 703 éléments dans 9 fichiers. Vérification visuelle de chaque page : conforme.
+- [x] Français : tableau des verbes et des temps (annexe 8, p. 173), 21 verbes.
+- [x] Français : liste orthographique (annexe 5) de 3e et 4e année, depuis Usito (454 et 555 entrées), copie confirmée par empreinte.
+- [x] Mathématique : tableaux de la Progression des apprentissages (p. 5 à 22), toutes les colonnes : 292 éléments dans 4 fichiers. Vérification visuelle de chaque page : 2 écarts trouvés et corrigés.
+- [ ] Relecture et validation par le parent, année par année (`a_valider` → `valide` dans chaque fichier).
+- [ ] Plus tard : tableaux de savoir-faire des compétences (p. 24 à 58 du programme de français), listes de mots des autres années.
+
+Choix faits en cours de route :
+
+- Validation par fichier et par année (plutôt que par élément) : la relecture se fait domaine par domaine.
+- Chaque document garde sa propre légende : les statuts du français (appropriation, consolidation…) et ceux du PDA de mathématique (avec intervention, seul à la fin de l'année, réutilisation) ne sont pas fusionnés.
+- Liste orthographique : le PDF renvoie à Usito ; les entrées sont gardées telles qu'Usito les affiche (une par classe de mots, graphies rectifiées comprises). Leur nombre ne recoupe pas exactement les 400 et 500 mots annoncés p. 150.
 
 ## Phase 4 : Le prof
 

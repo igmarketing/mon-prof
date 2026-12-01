@@ -1,0 +1,1634 @@
+# Données du programme officiel : NE PAS MODIFIER À LA MAIN sans refaire la vérification visuelle.
+# Énoncés recopiés mot pour mot. Pages : numéros de page du PDF (voir curriculum/sources.yaml).
+# Validation par le parent, année par année : a_valider → valide (seules les années « valide » servent avec les enfants).
+
+type: progression
+document: mathematique-pda-2009
+legende: mathematique-pda-2009
+matiere: mathematique
+validation:
+  3e: a_valider
+  4e: a_valider
+notes:
+  "1": "Le développement du répertoire mémorisé demande davantage que la seule « mémorisation des tables »."
+  "2": "Les faits numériques de base relatifs à l’addition (en lien avec les soustractions correspondantes) et à la multiplication (en lien avec les divisions correspondantes) regroupent les opérations dont les termes et les facteurs sont inférieurs à 11."
+elements:
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "A"
+    enonce: "Nombres naturels inférieurs à…"
+    bornes_par_cycle: {1er: "1000", 2e: "100 000", 3e: "1 000 000"}
+    page: 5
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.1
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "A.1"
+    enonce: "Compter ou réciter la comptine des nombres naturels"
+    page: 5
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.1.a
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "A.1.a"
+    enonce: "par ordre croissant à partir d’un nombre donné"
+    page: 5
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.1.b
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "A.1.b"
+    enonce: "par ordre croissant ou décroissant"
+    page: 5
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.1.c
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "A.1.c"
+    enonce: "par bonds"
+    page: 5
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.2
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "A.2"
+    enonce: "Dénombrer des collections réelles ou dessinées"
+    page: 5
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.2.a
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "A.2.a"
+    enonce: "coordonner le geste et le nombre correspondant (mot); reconnaître l’aspect cardinal d’un nombre et sa conservation dans différents arrangements"
+    page: 5
+    progression:
+      1re: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.2.b
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "A.2.b"
+    enonce: "dénombrer à partir d’un nombre donné"
+    page: 5
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.2.c
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "A.2.c"
+    enonce: "dénombrer une collection en groupant ou en regroupant"
+    page: 5
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.2.d
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "A.2.d"
+    enonce: "dénombrer une collection déjà groupée"
+    page: 5
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.3
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "A.3"
+    enonce: "Lire et écrire tout nombre naturel"
+    page: 5
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.4
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "A.4"
+    enonce: "Représenter des nombres naturels de différentes façons ou associer un nombre à un ensemble d’objets ou à des dessins"
+    page: 5
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.4.a
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "A.4.a"
+    enonce: "accent mis sur le groupement en utilisant du matériel aux groupements apparents et accessibles ou des dessins (matériel non structuré; ex. : jetons, cubes emboîtables, objets divers groupés par dix dans un sac et dix de ces sacs placés dans un autre contenant)"
+    page: 5
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.4.b
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "A.4.b"
+    enonce: "accent mis sur l’échange en utilisant du matériel aux groupements apparents et non accessibles (matériel structuré; ex. : blocs base 10, tableau de numération)"
+    page: 5
+    progression:
+      2e: avec_intervention
+      3e: avec_intervention
+      4e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.4.c
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "A.4.c"
+    enonce: "accent mis sur la valeur de position en utilisant un matériel aux groupements non apparents et non accessibles (matériel pour lequel les groupements sont symboliques; ex. : abaque, boulier, argent)"
+    page: 5
+    progression:
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.5
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "A.5"
+    enonce: "Composer et décomposer un nombre naturel de différentes façons (ex. : 123 = 100 + 23 123 = 100 + 20 + 3 123 = 50 + 50 + 20 + 3 123 = 2 × 50 + 30 − 7 123 = 2 × 60 + 3)"
+    page: 6
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.6
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "A.6"
+    enonce: "Reconnaître des expressions équivalentes (ex. : 52 = 40 + 12, 25 + 27 = 40 + 12, 52 = 104 ÷ 2)"
+    page: 6
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.7
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "A.7"
+    enonce: "Comparer entre eux des nombres naturels"
+    page: 6
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.8
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "A.8"
+    enonce: "Ordonner des nombres naturels par ordre croissant ou décroissant"
+    page: 6
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.9
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "A.9"
+    enonce: "Décrire dans ses mots et avec un vocabulaire mathématique approprié des régularités numériques (ex. : nombres pairs, nombres impairs, nombres carrés, nombres triangulaires, nombres premiers, nombres composés)"
+    page: 6
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.10
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "A.10"
+    enonce: "Situer des nombres naturels à l’aide de différents supports (ex. : grille de nombres, bande de nombres, axe de nombres [droite numérique])"
+    page: 6
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.11
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "A.11"
+    enonce: "Reconnaître les propriétés des nombres naturels"
+    page: 6
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.11.a
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "A.11.a"
+    enonce: "nombre pair ou impair"
+    page: 6
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: reutilisation
+      4e: reutilisation
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.11.b
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "A.11.b"
+    enonce: "nombre carré, premier ou composé"
+    page: 6
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.12
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "A.12"
+    enonce: "Classifier des nombres naturels de différentes façons selon leurs propriétés (ex. : nombres pairs, nombres composés)"
+    page: 6
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.13
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "A.13"
+    enonce: "Faire une approximation d’une collection réelle ou dessinée (estimer, arrondir à un ordre de grandeur donné, etc.)"
+    page: 6
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.14
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "A.14"
+    enonce: "Représenter la puissance d’un nombre naturel"
+    page: 6
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.vocabulaire-1
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    genre: vocabulaire
+    section: "A"
+    vocabulaire: ["Groupement, chiffre, nombre, unité, dizaine, centaine", "Nombre naturel, nombre pair, nombre impair", "Est égal à; est plus grand que (est supérieur à); est plus petit que (est inférieur à)", "Ordre croissant, ordre décroissant", "Droite numérique"]
+    symboles: ["0 à 9, <, >, =, nombres écrits en chiffres"]
+    page: 6
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: reutilisation
+      4e: reutilisation
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.vocabulaire-2
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    genre: vocabulaire
+    section: "A"
+    vocabulaire: ["Base dix, position, valeur de position, millier, unité de mille, dizaine de mille", "Est différent de; est supérieur à; est inférieur à", "Nombre carré, nombre composé, nombre premier"]
+    symboles: ["≠, nombres écrits en chiffres"]
+    page: 6
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.A.vocabulaire-3
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    genre: vocabulaire
+    section: "A"
+    vocabulaire: ["Centaine de mille, million", "Exposant, puissance, carré de (le), cube de (le)", "Parenthèse"]
+    symboles: ["( ), nombres écrits en chiffres, notation exponentielle"]
+    page: 6
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.B
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "B"
+    enonce: "Fractions (à l’aide de matériel concret ou de schémas)"
+    page: 6
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.B.1
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "B.1"
+    enonce: "Reconnaître des fractions se rapportant à des éléments du quotidien (représentations concrètes ou imagées)"
+    page: 6
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.B.2
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "B.2"
+    enonce: "Représenter une fraction de différentes façons à partir d’un tout ou d’une collection"
+    page: 6
+    progression:
+      1re: avec_intervention
+      2e: avec_intervention
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.B.3
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "B.3"
+    enonce: "Associer une fraction à une partie d’un tout (parties isométriques ou parties équivalentes) ou d’un groupe d’objets et vice versa"
+    page: 6
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.B.4
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "B.4"
+    enonce: "Reconnaître différents sens de la fraction (partage, division, rapport)"
+    page: 6
+    progression:
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: avec_intervention
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.B.5
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "B.5"
+    enonce: "Distinguer le rôle du numérateur de celui du dénominateur"
+    page: 6
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.B.6
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "B.6"
+    enonce: "Lire et écrire une fraction"
+    page: 7
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.B.7
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "B.7"
+    enonce: "Comparer une fraction à 0, à ½ ou à 1"
+    page: 7
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.B.8
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "B.8"
+    enonce: "Vérifier l’équivalence de deux fractions"
+    page: 7
+    progression:
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.B.9
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "B.9"
+    enonce: "Associer un nombre décimal ou un pourcentage à une fraction"
+    page: 7
+    progression:
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.B.10
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "B.10"
+    enonce: "Ordonner des fractions ayant un même dénominateur"
+    page: 7
+    progression:
+      4e: avec_intervention
+      5e: seul_fin_annee
+      6e: reutilisation
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.B.11
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "B.11"
+    enonce: "Ordonner des fractions, le dénominateur de l’une étant un multiple de l’autre (ou des autres)"
+    page: 7
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.B.12
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "B.12"
+    enonce: "Ordonner des fractions ayant un même numérateur"
+    page: 7
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.B.13
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "B.13"
+    enonce: "Situer des fractions sur un axe de nombres (droite numérique)"
+    page: 7
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.B.vocabulaire-1
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    genre: vocabulaire
+    section: "B"
+    vocabulaire: ["Fraction, demi, tiers, quart"]
+    page: 7
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: reutilisation
+      4e: reutilisation
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.B.vocabulaire-2
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    genre: vocabulaire
+    section: "B"
+    vocabulaire: ["Numérateur, dénominateur", "Entier, partie équivalente, fraction équivalente"]
+    symboles: ["Notation fractionnaire"]
+    page: 7
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.C
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "C"
+    enonce: "Nombres décimaux jusqu’à l’ordre des…"
+    bornes_par_cycle: {2e: "centièmes", 3e: "millièmes"}
+    page: 7
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.C.1
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "C.1"
+    enonce: "Représenter des nombres décimaux de différentes façons (concrètes ou imagées)"
+    page: 7
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.C.2
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "C.2"
+    enonce: "Reconnaître des représentations équivalentes (concrètes ou imagées)"
+    page: 7
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.C.3
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "C.3"
+    enonce: "Lire et écrire des nombres écrits en notation décimale"
+    page: 7
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.C.4
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "C.4"
+    enonce: "Comprendre le rôle de la virgule"
+    page: 7
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.C.5
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "C.5"
+    enonce: "Composer et décomposer un nombre décimal écrit en notation décimale"
+    page: 7
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.C.6
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "C.6"
+    enonce: "Reconnaître des expressions équivalentes (ex. : 12 dixièmes est équivalent à 1 unité et 2 dixièmes; 0,5 est équivalent à 0,50)"
+    page: 7
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.C.7
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "C.7"
+    enonce: "Situer des nombres décimaux sur un axe de nombres (droite numérique)"
+    page: 7
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.C.7.a
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "C.7.a"
+    enonce: "entre deux nombres naturels consécutifs"
+    page: 7
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.C.7.b
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "C.7.b"
+    enonce: "entre deux nombres décimaux"
+    page: 7
+    progression:
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.C.8
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "C.8"
+    enonce: "Comparer entre eux des nombres décimaux"
+    page: 7
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.C.9
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "C.9"
+    enonce: "Faire une approximation (estimer, arrondir à un ordre de grandeur donné, tronquer, etc.)"
+    page: 7
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.C.10
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "C.10"
+    enonce: "Ordonner des nombres décimaux par ordre croissant ou décroissant"
+    page: 7
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.C.11
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "C.11"
+    enonce: "Associer"
+    page: 7
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.C.11.a
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "C.11.a"
+    enonce: "une fraction à un nombre décimal"
+    page: 7
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.C.11.b
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "C.11.b"
+    enonce: "une fraction ou un pourcentage à un nombre décimal"
+    page: 7
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.C.vocabulaire-1
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    genre: vocabulaire
+    section: "C"
+    vocabulaire: ["Nombre décimal, dixième, centième"]
+    symboles: ["Notation décimale"]
+    page: 7
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.C.vocabulaire-2
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    genre: vocabulaire
+    section: "C"
+    vocabulaire: ["Millième"]
+    symboles: ["Notation décimale"]
+    page: 8
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.D
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "D"
+    enonce: "Nombres entiers"
+    page: 8
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.D.1
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "D.1"
+    enonce: "Représenter des nombres entiers de différentes façons (concrètes ou imagées) (ex. : jetons de deux couleurs différentes, droite numérique, thermomètre, terrain de football, ascenseur, montgolfière)"
+    page: 8
+    progression:
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.D.2
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "D.2"
+    enonce: "Lire et écrire des nombres entiers"
+    page: 8
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.D.3
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "D.3"
+    enonce: "Situer des nombres entiers sur un axe de nombres (droite numérique, plan cartésien)"
+    page: 8
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.D.4
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "D.4"
+    enonce: "Comparer entre eux des nombres entiers"
+    page: 8
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.D.5
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    numero: "D.5"
+    enonce: "Ordonner des nombres entiers par ordre croissant ou décroissant"
+    page: 8
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-et-ecriture-des-nombres.D.vocabulaire-1
+    domaine: "Arithmétique"
+    tableau: "Sens et écriture des nombres"
+    genre: vocabulaire
+    section: "D"
+    vocabulaire: ["Nombre entier", "Nombre négatif, nombre positif"]
+    symboles: ["Notation d’un nombre entier, touche +/– sur la calculatrice"]
+    page: 8
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.A
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    numero: "A"
+    enonce: "Nombres naturels inférieurs à…"
+    bornes_par_cycle: {1er: "1000", 2e: "100 000", 3e: "1 000 000"}
+    page: 9
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.A.1
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    numero: "A.1"
+    enonce: "Reconnaître l’opération ou les opérations à effectuer dans une situation"
+    page: 9
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.A.2
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    numero: "A.2"
+    enonce: "Traduire une situation à l’aide de matériel concret, de schémas ou d’équations et vice versa (exploitation des différents sens de l’addition et de la soustraction)"
+    page: 9
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.A.2.a
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    numero: "A.2.a"
+    enonce: "transformation (ajout, retrait), réunion, comparaison"
+    page: 9
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.A.2.b
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    numero: "A.2.b"
+    enonce: "composition de transformations : positive, négative"
+    page: 9
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.A.2.c
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    numero: "A.2.c"
+    enonce: "composition de transformations : mixte"
+    page: 9
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.A.3
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    numero: "A.3"
+    enonce: "Traduire une situation à l’aide de matériel concret, de schémas ou d’équations et vice versa (exploitation des différents sens de la multiplication et de la division)"
+    page: 9
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.A.3.a
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    numero: "A.3.a"
+    enonce: "disposition rectangulaire, addition répétée, produit cartésien, partage et contenance (à l’aide de matériel et de schémas)"
+    page: 9
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.A.3.b
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    numero: "A.3.b"
+    enonce: "disposition rectangulaire, addition répétée, produit cartésien, aire, volume, soustraction répétée, partage, contenance et comparaison (à l’aide de matériel concret, de schémas ou d’équations)"
+    page: 9
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.A.4
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    numero: "A.4"
+    enonce: "Établir la relation d’égalité entre des expressions numériques (ex. : 3 + 2 = 6 – 1)"
+    page: 9
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.A.5
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    numero: "A.5"
+    enonce: "Déterminer des équivalences numériques à l’aide de relations entre"
+    page: 9
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.A.5.a
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    numero: "A.5.a"
+    enonce: "les opérations (addition et soustraction) et la commutativité de l’addition"
+    page: 9
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.A.5.b
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    numero: "A.5.b"
+    enonce: "les opérations (les 4 opérations), la commutativité de l’addition et de la multiplication et l’associativité"
+    page: 9
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.A.5.c
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    numero: "A.5.c"
+    enonce: "les opérations (les 4 opérations), la commutativité de l’addition et de la multiplication, l’associativité et la distributivité de la multiplication sur l’addition ou la soustraction"
+    page: 9
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.A.6
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    numero: "A.6"
+    enonce: "Traduire une situation à l’aide d’une chaîne d’opérations en respectant la priorité des opérations"
+    page: 9
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.A.vocabulaire-1
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    genre: vocabulaire
+    section: "A"
+    vocabulaire: ["Plus, moins, de moins, de plus", "Addition, soustraction, somme, différence"]
+    symboles: ["+, –"]
+    page: 10
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: reutilisation
+      4e: reutilisation
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.A.vocabulaire-2
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    genre: vocabulaire
+    section: "A"
+    vocabulaire: ["Au moins, au plus, terme, terme manquant", "Multiplication, facteur, produit", "Division, diviseur, dividende, quotient, reste, partage", "Égalité, inégalité, équation, opération inverse, multiple"]
+    symboles: ["×, ÷"]
+    page: 10
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.B
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    numero: "B"
+    enonce: "Nombres décimaux jusqu’à l’ordre des…"
+    bornes_par_cycle: {2e: "centièmes", 3e: "millièmes"}
+    page: 10
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.B.1
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    numero: "B.1"
+    enonce: "Traduire une situation à l’aide de matériel concret, de schémas ou d’équations et vice versa (exploitation des différents sens de l’addition et de la soustraction)"
+    page: 10
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.B.1.a
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    numero: "B.1.a"
+    enonce: "transformation (ajout, retrait), réunion, comparaison"
+    page: 10
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.B.1.b
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    numero: "B.1.b"
+    enonce: "composition de transformations : positive, négative"
+    page: 10
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.B.1.c
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    numero: "B.1.c"
+    enonce: "composition de transformations : mixte"
+    page: 10
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.B.2
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    numero: "B.2"
+    enonce: "Traduire une situation à l’aide de matériel concret, de schémas ou d’équations et vice versa (exploitation des différents sens de la multiplication et de la division : disposition rectangulaire, produit cartésien, aire, volume, partage, contenance et comparaison)"
+    page: 10
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.B.3
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    numero: "B.3"
+    enonce: "Déterminer des équivalences numériques à l’aide"
+    page: 10
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.B.3.a
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    numero: "B.3.a"
+    enonce: "de la relation entre les opérations (addition et soustraction), la commutativité de l’addition et l’associativité"
+    page: 10
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.B.3.b
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    numero: "B.3.b"
+    enonce: "des relations entre les opérations (les 4 opérations), la commutativité de l’addition et de la multiplication, l’associativité et la distributivité de la multiplication sur l’addition ou la soustraction"
+    page: 10
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.B.4
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    numero: "B.4"
+    enonce: "Traduire une situation à l’aide d’une chaîne d’opérations en respectant la priorité des opérations"
+    page: 10
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.C
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    numero: "C"
+    enonce: "Fractions"
+    page: 10
+  - id: ma.arithmetique.sens-des-operations-sur-des-nombres.C.1
+    domaine: "Arithmétique"
+    tableau: "Sens des opérations sur des nombres"
+    numero: "C.1"
+    enonce: "Traduire une situation à l’aide de matériel concret, de schémas ou par une opération et vice versa (exploitation des différents sens de l’addition, de la soustraction et de la multiplication par un nombre naturel)"
+    page: 10
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.A
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A"
+    enonce: "Nombres naturels (selon les balises de chaque cycle)"
+    page: 11
+  - id: ma.arithmetique.operations-sur-des-nombres.A.1
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.1"
+    enonce: "Faire une approximation du résultat"
+    page: 11
+  - id: ma.arithmetique.operations-sur-des-nombres.A.1.a
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.1.a"
+    enonce: "d’une addition ou d’une soustraction de nombres naturels"
+    page: 11
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: reutilisation
+      4e: reutilisation
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.arithmetique.operations-sur-des-nombres.A.1.b
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.1.b"
+    enonce: "de l’une ou l’autre des opérations sur des nombres naturels"
+    page: 11
+    progression:
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.A.2
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.2"
+    enonce: "Développer le répertoire mémorisé de l’addition et de la soustraction"
+    notes: ["1"]
+    page: 11
+  - id: ma.arithmetique.operations-sur-des-nombres.A.2.a
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.2.a"
+    enonce: "Construire les faits numériques de l’addition (0 + 0 à 10 + 10) et les soustractions correspondantes à l’aide de matériel, de dessins, d’une grille ou d’une table"
+    notes: ["2"]
+    page: 11
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.A.2.b
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.2.b"
+    enonce: "Développer diverses stratégies favorisant la maîtrise des faits numériques et les lier aux propriétés de l’addition"
+    page: 11
+    progression:
+      1re: avec_intervention
+      2e: avec_intervention
+      3e: seul_fin_annee
+      4e: reutilisation
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.arithmetique.operations-sur-des-nombres.A.2.c
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.2.c"
+    enonce: "Maîtriser l’ensemble des faits numériques de l’addition (0 + 0 à 10 + 10) et les soustractions correspondantes"
+    page: 11
+    progression:
+      1re: avec_intervention
+      2e: avec_intervention
+      3e: seul_fin_annee
+      4e: reutilisation
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.arithmetique.operations-sur-des-nombres.A.3
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.3"
+    enonce: "Développer des processus de calcul mental"
+    page: 11
+  - id: ma.arithmetique.operations-sur-des-nombres.A.3.a
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.3.a"
+    enonce: "À l’aide de processus personnels, déterminer la somme ou la différence de deux nombres naturels"
+    page: 11
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: reutilisation
+      4e: reutilisation
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.arithmetique.operations-sur-des-nombres.A.3.b
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.3.b"
+    enonce: "À l’aide de processus personnels, déterminer le produit ou le quotient de deux nombres naturels"
+    page: 11
+    progression:
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.A.4
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.4"
+    enonce: "Développer des processus de calcul écrit (addition et soustraction)"
+    page: 11
+  - id: ma.arithmetique.operations-sur-des-nombres.A.4.a
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.4.a"
+    enonce: "À l’aide de processus personnels, en utilisant du matériel ou des dessins, déterminer la somme ou la différence de deux nombres naturels inférieurs à 1000"
+    page: 11
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.A.4.b
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.4.b"
+    enonce: "À l’aide de processus conventionnels, déterminer la somme de deux nombres naturels ayant au plus 4 chiffres"
+    page: 11
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.arithmetique.operations-sur-des-nombres.A.4.c
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.4.c"
+    enonce: "À l’aide de processus conventionnels, déterminer la différence de deux nombres naturels ayant au plus 4 chiffres dont le résultat est supérieur à 0"
+    page: 11
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.arithmetique.operations-sur-des-nombres.A.5
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.5"
+    enonce: "Déterminer un terme manquant dans une équation (relations entre les opérations) : a + b = □, a + □ = c, □ + b = c, a – b = □, a – □ = c, □ – b = c"
+    page: 12
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: reutilisation
+      4e: reutilisation
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.arithmetique.operations-sur-des-nombres.A.6
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.6"
+    enonce: "Développer le répertoire mémorisé de la multiplication et de la division"
+    page: 12
+  - id: ma.arithmetique.operations-sur-des-nombres.A.6.a
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.6.a"
+    enonce: "Construire les faits numériques de la multiplication (0 × 0 à 10 × 10) et les divisions correspondantes à l’aide de matériel, de dessins, d’une grille ou d’une table"
+    page: 12
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.A.6.b
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.6.b"
+    enonce: "Développer diverses stratégies favorisant la maîtrise des faits numériques et les lier aux propriétés de la multiplication"
+    page: 12
+    progression:
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: seul_fin_annee
+      6e: reutilisation
+  - id: ma.arithmetique.operations-sur-des-nombres.A.6.c
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.6.c"
+    enonce: "Maîtriser l’ensemble des faits numériques de la multiplication (0 × 0 à 10 × 10) et les divisions correspondantes"
+    page: 12
+    progression:
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: seul_fin_annee
+      6e: reutilisation
+  - id: ma.arithmetique.operations-sur-des-nombres.A.7
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.7"
+    enonce: "Développer des processus de calcul écrit (multiplication et division)"
+    page: 12
+  - id: ma.arithmetique.operations-sur-des-nombres.A.7.a
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.7.a"
+    enonce: "À l’aide de processus personnels, en utilisant du matériel ou des dessins, déterminer le produit ou le quotient d’un nombre naturel à 3 chiffres par un nombre naturel à 1 chiffre, exprimer le reste de la division sous forme de fraction, selon le contexte"
+    page: 12
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.A.7.b
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.7.b"
+    enonce: "À l’aide de processus conventionnels, déterminer le produit d’un nombre naturel à 3 chiffres par un nombre naturel à 2 chiffres"
+    page: 12
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.A.7.c
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.7.c"
+    enonce: "À l’aide de processus conventionnels, déterminer le quotient d’un nombre naturel à 4 chiffres par un nombre naturel à 2 chiffres, exprimer le reste de la division sous la forme d’un nombre en écriture décimale sans dépasser la position des centièmes"
+    page: 12
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.A.8
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.8"
+    enonce: "Déterminer un terme manquant dans une équation (relations entre les opérations) : a × b = □, a × □ = c, □ × b = c, a ÷ b = □, a ÷ □ = c, □ ÷ b = c"
+    page: 12
+    progression:
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.A.9
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.9"
+    enonce: "Décomposer un nombre en facteurs premiers"
+    page: 12
+    progression:
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.A.10
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.10"
+    enonce: "Calculer la puissance d’un nombre"
+    page: 12
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.A.11
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.11"
+    enonce: "Déterminer la divisibilité d’un nombre par 2, 3, 4, 5, 6, 8, 9, 10"
+    page: 12
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.A.12
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.12"
+    enonce: "Effectuer une chaîne d’opérations en respectant la priorité des opérations"
+    page: 12
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.A.13
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.13"
+    enonce: "Décrire, dans ses mots et à l’aide du langage mathématique propre à son cycle,"
+    page: 12
+  - id: ma.arithmetique.operations-sur-des-nombres.A.13.a
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.13.a"
+    enonce: "des régularités non numériques (ex. : suite de couleurs, de formes, de sons, de gestes)"
+    page: 12
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: reutilisation
+      4e: reutilisation
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.arithmetique.operations-sur-des-nombres.A.13.b
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.13.b"
+    enonce: "des régularités numériques (ex. : comptine des nombres, tableaux et grilles de nombres)"
+    page: 12
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: reutilisation
+      4e: reutilisation
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.arithmetique.operations-sur-des-nombres.A.13.c
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.13.c"
+    enonce: "des suites de nombres et famille d’opérations"
+    page: 12
+    progression:
+      1re: avec_intervention
+      2e: avec_intervention
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.A.14
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.14"
+    enonce: "Ajouter de nouveaux termes à une suite dont au moins les 3 premiers termes sont donnés"
+    page: 12
+    progression:
+      1re: avec_intervention
+      2e: avec_intervention
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.A.15
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.15"
+    enonce: "Utiliser la calculatrice en"
+    page: 12
+  - id: ma.arithmetique.operations-sur-des-nombres.A.15.a
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.15.a"
+    enonce: "s’appropriant les fonctions simples de la calculatrice (+, –, =, touches numériques de 0 à 9, touches de correction totale ou partielle)"
+    page: 12
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: reutilisation
+      4e: reutilisation
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.arithmetique.operations-sur-des-nombres.A.15.b
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.15.b"
+    enonce: "s’appropriant les fonctions × et ÷ de la calculatrice"
+    page: 12
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.arithmetique.operations-sur-des-nombres.A.15.c
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "A.15.c"
+    enonce: "s’appropriant les touches pour les mémoires et pour le changement de signe (+/–)"
+    page: 12
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.A.vocabulaire-1
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    genre: vocabulaire
+    section: "A"
+    vocabulaire: ["Régularité, suite"]
+    symboles: ["Touches de la calculatrice"]
+    page: 12
+    progression:
+      1re: avec_intervention
+      2e: seul_fin_annee
+      3e: reutilisation
+      4e: reutilisation
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.arithmetique.operations-sur-des-nombres.B
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "B"
+    enonce: "Fractions (à l’aide de matériel concret ou de schémas)"
+    page: 12
+  - id: ma.arithmetique.operations-sur-des-nombres.B.1
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "B.1"
+    enonce: "Construire un ensemble de fractions équivalentes"
+    page: 12
+    progression:
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.B.2
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "B.2"
+    enonce: "Réduire une fraction à sa plus simple expression"
+    page: 12
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.B.3
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "B.3"
+    enonce: "Additionner et soustraire des fractions dont le dénominateur de l’une est un multiple de l’autre"
+    page: 12
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.B.4
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "B.4"
+    enonce: "Multiplier un nombre naturel par une fraction"
+    page: 12
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.B.vocabulaire-1
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    genre: vocabulaire
+    section: "B"
+    vocabulaire: ["Fraction irréductible"]
+    page: 12
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.C
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "C"
+    enonce: "Nombres décimaux"
+    page: 13
+  - id: ma.arithmetique.operations-sur-des-nombres.C.1
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "C.1"
+    enonce: "Faire une approximation"
+    page: 13
+  - id: ma.arithmetique.operations-sur-des-nombres.C.1.a
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "C.1.a"
+    enonce: "du résultat d’une addition ou d’une soustraction"
+    page: 13
+    progression:
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.C.1.b
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "C.1.b"
+    enonce: "du résultat d’une multiplication ou d’une division"
+    page: 13
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.C.2
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "C.2"
+    enonce: "Développer des processus de calcul mental"
+    page: 13
+  - id: ma.arithmetique.operations-sur-des-nombres.C.2.a
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "C.2.a"
+    enonce: "Additionner et soustraire des nombres décimaux"
+    page: 13
+    progression:
+      3e: avec_intervention
+      4e: avec_intervention
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.C.2.b
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "C.2.b"
+    enonce: "Effectuer des opérations sur des nombres décimaux (multiplication, division par un nombre naturel)"
+    page: 13
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.C.2.c
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "C.2.c"
+    enonce: "Multiplier et diviser par 10, 100, 1000"
+    page: 13
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.C.3
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "C.3"
+    enonce: "Développer des processus de calcul écrit"
+    page: 13
+  - id: ma.arithmetique.operations-sur-des-nombres.C.3.a
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "C.3.a"
+    enonce: "Additionner et soustraire des nombres décimaux dont le résultat ne dépasse pas la position des centièmes"
+    page: 13
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.arithmetique.operations-sur-des-nombres.C.3.b
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "C.3.b"
+    enonce: "Multiplier des nombres décimaux dont le produit ne dépasse pas la position des centièmes"
+    page: 13
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.C.3.c
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "C.3.c"
+    enonce: "Diviser un nombre décimal par un nombre naturel inférieur à 11"
+    page: 13
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.C.vocabulaire-1
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    genre: vocabulaire
+    section: "C"
+    symboles: ["$, ¢"]
+    page: 13
+    progression:
+      3e: avec_intervention
+      4e: seul_fin_annee
+      5e: reutilisation
+      6e: reutilisation
+  - id: ma.arithmetique.operations-sur-des-nombres.D
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "D"
+    enonce: "Utilisation des nombres"
+    page: 13
+  - id: ma.arithmetique.operations-sur-des-nombres.D.1
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "D.1"
+    enonce: "Exprimer en notation fractionnaire un nombre exprimé en notation décimale et vice versa"
+    page: 13
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.D.2
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "D.2"
+    enonce: "Exprimer par un pourcentage un nombre exprimé en notation décimale et vice versa"
+    page: 13
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.D.3
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "D.3"
+    enonce: "Exprimer par un pourcentage un nombre exprimé en notation fractionnaire et vice versa"
+    page: 13
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.D.4
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    numero: "D.4"
+    enonce: "Choisir une forme d’écriture appropriée selon le contexte"
+    page: 13
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee
+  - id: ma.arithmetique.operations-sur-des-nombres.D.vocabulaire-1
+    domaine: "Arithmétique"
+    tableau: "Opérations sur des nombres"
+    genre: vocabulaire
+    section: "D"
+    vocabulaire: ["Pourcentage"]
+    symboles: ["%"]
+    page: 13
+    progression:
+      5e: avec_intervention
+      6e: seul_fin_annee

@@ -1,0 +1,235 @@
+# Données du programme officiel : NE PAS MODIFIER À LA MAIN sans refaire la vérification visuelle.
+# Énoncés recopiés mot pour mot. Pages : numéros de page du PDF (voir curriculum/sources.yaml).
+# Validation par le parent, année par année : a_valider → valide (seules les années « valide » servent avec les enfants).
+
+type: progression
+document: francais-actualise-2026
+legende: francais-actualise-2026
+matiere: francais
+domaine: "Conscience langagière"
+validation:
+  3e: a_valider
+  4e: a_valider
+notes:
+  "13": "La majorité des élèves développent leur conscience syllabique avant leur entrée au primaire. Il s’avère toutefois pertinent d’y revenir en début de 1re année afin d’activer les connaissances antérieures des élèves. Néanmoins, c’est le développement de leur conscience phonémique qui nourrira leur capacité à décoder et à encoder la langue écrite."
+elements:
+  - id: fr.conscience-langagiere.conscience-langagiere-a-l-oral.1
+    tableau: "Conscience langagière à l’oral"
+    numero: "1"
+    enonce: "Développe sa conscience phonologique"
+    page: 116
+  - id: fr.conscience-langagiere.conscience-langagiere-a-l-oral.1.1
+    tableau: "Conscience langagière à l’oral"
+    numero: "1.1"
+    enonce: "Développe sa conscience syllabique"
+    termes: ["Développe sa conscience syllabique"]
+    notes: ["13"]
+    page: 116
+  - id: fr.conscience-langagiere.conscience-langagiere-a-l-oral.1.1.1
+    tableau: "Conscience langagière à l’oral"
+    numero: "1.1.1"
+    enonce: "Segmente un mot en syllabes (ex. : animal → a + ni + mal)"
+    termes: ["mot", "syllabes"]
+    page: 116
+    progression:
+      1re: {statut: consolidation, competences: ["O"]}
+      2e: {statut: reutilisation}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.conscience-langagiere.conscience-langagiere-a-l-oral.1.1.2
+    tableau: "Conscience langagière à l’oral"
+    numero: "1.1.2"
+    enonce: "Fusionne des syllabes pour former un mot (ex. : a + ni + mal → animal)"
+    termes: ["syllabes", "mot"]
+    page: 116
+    progression:
+      1re: {statut: consolidation, competences: ["O"]}
+      2e: {statut: reutilisation}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.conscience-langagiere.conscience-langagiere-a-l-oral.1.2
+    tableau: "Conscience langagière à l’oral"
+    numero: "1.2"
+    enonce: "Développe sa conscience phonémique"
+    termes: ["conscience phonémique"]
+    page: 116
+  - id: fr.conscience-langagiere.conscience-langagiere-a-l-oral.1.2.1
+    tableau: "Conscience langagière à l’oral"
+    numero: "1.2.1"
+    enonce: "Identifie un phonème dans un mot oral (ex. : le mot rouge commence par le phonème /r/; le mot nuage se termine par le phonème /Ʒ/)"
+    termes: ["mot"]
+    page: 116
+    progression:
+      1re: {statut: consolidation, competences: ["O"]}
+      2e: {statut: reutilisation}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.conscience-langagiere.conscience-langagiere-a-l-oral.1.2.2
+    tableau: "Conscience langagière à l’oral"
+    numero: "1.2.2"
+    enonce: "Segmente une syllabe ou un mot oral en phonèmes (ex. : ami → /a/ + /m/ + /i/)"
+    termes: ["syllabe", "mot"]
+    page: 116
+  - id: fr.conscience-langagiere.conscience-langagiere-a-l-oral.1.2.2.1
+    tableau: "Conscience langagière à l’oral"
+    numero: "1.2.2.1"
+    enonce: "En débutant avec des mots ayant des structures syllabiques simples (ex. : CV, CVC, VC), puis en continuant avec des mots comportant des structures syllabiques plus complexes (ex. : CCV, CVCC, CCVC)"
+    page: 116
+    progression:
+      1re: {statut: consolidation, competences: ["O"]}
+      2e: {statut: reutilisation}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.conscience-langagiere.conscience-langagiere-a-l-oral.1.2.3
+    tableau: "Conscience langagière à l’oral"
+    numero: "1.2.3"
+    enonce: "Fusionne des phonèmes pour former une syllabe ou un mot oral (ex. : /a/ + /m/ + /i/ → ami)"
+    termes: ["syllabe", "mot"]
+    page: 116
+  - id: fr.conscience-langagiere.conscience-langagiere-a-l-oral.1.2.3.1
+    tableau: "Conscience langagière à l’oral"
+    numero: "1.2.3.1"
+    enonce: "En débutant avec des mots ayant des structures syllabiques simples (ex. : CV, CVC, VC), puis en continuant avec des mots comportant des structures syllabiques plus complexes (ex. : CCV, CVCC, CCVC)"
+    page: 116
+    progression:
+      1re: {statut: consolidation, competences: ["O"]}
+      2e: {statut: reutilisation}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.conscience-langagiere.conscience-langagiere-a-l-oral.2
+    tableau: "Conscience langagière à l’oral"
+    numero: "2"
+    enonce: "Développe sa conscience morphologique"
+    termes: ["conscience morphologique"]
+    page: 117
+  - id: fr.conscience-langagiere.conscience-langagiere-a-l-oral.2.1
+    tableau: "Conscience langagière à l’oral"
+    numero: "2.1"
+    enonce: "Identifie certaines unités minimales porteuses de sens (morphèmes) dans un mot à l’oral (ex. : refaire, fillette)"
+    termes: ["mot", "re", "ette"]
+    page: 117
+    progression:
+      1re: {statut: appropriation, competences: ["O"]}
+      2e: {statut: appropriation, competences: ["O"]}
+      3e: {statut: consolidation, competences: ["O"]}
+      4e: {statut: consolidation, competences: ["O"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.conscience-langagiere.conscience-langagiere-a-l-oral.2.2
+    tableau: "Conscience langagière à l’oral"
+    numero: "2.2"
+    enonce: "Nomme des mots de la même famille morphologique qu’un mot donné (ex. : fleur/fleurir)"
+    termes: ["famille", "mot"]
+    page: 117
+    progression:
+      1re: {statut: appropriation, competences: ["O"]}
+      2e: {statut: appropriation, competences: ["O"]}
+      3e: {statut: consolidation, competences: ["O"]}
+      4e: {statut: consolidation, competences: ["O"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.conscience-langagiere.conscience-langagiere-a-l-ecrit.1
+    tableau: "Conscience langagière à l’écrit"
+    numero: "1"
+    enonce: "Reconnaît et utilise différentes conventions liées à l’écrit"
+    page: 117
+  - id: fr.conscience-langagiere.conscience-langagiere-a-l-ecrit.1.1
+    tableau: "Conscience langagière à l’écrit"
+    numero: "1.1"
+    enonce: "Un mot écrit est constitué d’une ou plusieurs lettres"
+    termes: ["mot", "lettres"]
+    page: 117
+    progression:
+      1re: {statut: consolidation, competences: ["L", "É"]}
+      2e: {statut: reutilisation}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.conscience-langagiere.conscience-langagiere-a-l-ecrit.1.2
+    tableau: "Conscience langagière à l’écrit"
+    numero: "1.2"
+    enonce: "Un mot écrit se délimite par des blancs graphiques"
+    termes: ["mot"]
+    page: 117
+    progression:
+      1re: {statut: consolidation, competences: ["L", "É"]}
+      2e: {statut: reutilisation}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.conscience-langagiere.conscience-langagiere-a-l-ecrit.1.3
+    tableau: "Conscience langagière à l’écrit"
+    numero: "1.3"
+    enonce: "Le sens des mots écrits n’est pas représenté par le nombre de lettres ni par leur grosseur (ex. : le mot écrit train, qui est court, correspond à un objet qui est gros et long)"
+    termes: ["sens", "mots", "lettres"]
+    page: 117
+    progression:
+      1re: {statut: consolidation, competences: ["L", "É"]}
+      2e: {statut: reutilisation}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.conscience-langagiere.conscience-langagiere-a-l-ecrit.1.4
+    tableau: "Conscience langagière à l’écrit"
+    numero: "1.4"
+    enonce: "Une phrase est constituée d’un ou plusieurs mots écrits qui représentent une idée"
+    termes: ["phrase", "mots"]
+    page: 117
+    progression:
+      1re: {statut: consolidation, competences: ["L", "É"]}
+      2e: {statut: reutilisation}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.conscience-langagiere.conscience-langagiere-a-l-ecrit.1.5
+    tableau: "Conscience langagière à l’écrit"
+    numero: "1.5"
+    enonce: "Une phrase se caractérise par la présence, dans le bon ordre, de tous les mots nécessaires pour permettre sa compréhension"
+    termes: ["phrase", "mots"]
+    page: 117
+    progression:
+      1re: {statut: consolidation, competences: ["L", "É"]}
+      2e: {statut: reutilisation}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.conscience-langagiere.conscience-langagiere-a-l-ecrit.1.6
+    tableau: "Conscience langagière à l’écrit"
+    numero: "1.6"
+    enonce: "Une phrase peut tenir sur une ou plusieurs lignes"
+    termes: ["phrase"]
+    page: 117
+    progression:
+      1re: {statut: consolidation, competences: ["L", "É"]}
+      2e: {statut: reutilisation}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.conscience-langagiere.conscience-langagiere-a-l-ecrit.1.7
+    tableau: "Conscience langagière à l’écrit"
+    numero: "1.7"
+    enonce: "La lecture et l’écriture se font de gauche à droite et de haut en bas"
+    page: 117
+    progression:
+      1re: {statut: consolidation, competences: ["L", "É"]}
+      2e: {statut: reutilisation}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}

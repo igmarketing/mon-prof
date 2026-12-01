@@ -1,0 +1,347 @@
+# Données du programme officiel : NE PAS MODIFIER À LA MAIN sans refaire la vérification visuelle.
+# Énoncés recopiés mot pour mot. Pages : numéros de page du PDF (voir curriculum/sources.yaml).
+# Validation par le parent, année par année : a_valider → valide (seules les années « valide » servent avec les enfants).
+
+type: progression
+document: francais-actualise-2026
+legende: francais-actualise-2026
+matiere: francais
+domaine: "Grammaire du texte"
+validation:
+  3e: a_valider
+  4e: a_valider
+elements:
+  - id: fr.grammaire-texte.unite-du-sujet.1
+    tableau: "Unité du sujet"
+    numero: "1"
+    enonce: "Reconnaît qu’un discours ou un texte est formé d’une suite d’énoncés ou de phrases traduisant des idées reliées entre elles et formant un tout et s’en assure"
+    termes: ["phrases"]
+    page: 80
+    progression:
+      1re: {statut: consolidation, competences: ["O", "L", "É"]}
+      2e: {statut: reutilisation}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-texte.organisation-et-progression-de-l-information.1
+    tableau: "Organisation et progression de l’information"
+    numero: "1"
+    enonce: "Reconnaît et utilise différentes façons de découper un discours ou un texte"
+    page: 81
+  - id: fr.grammaire-texte.organisation-et-progression-de-l-information.1.1
+    tableau: "Organisation et progression de l’information"
+    numero: "1.1"
+    enonce: "Un titre ou des intertitres peuvent être présents ou absents dans certains genres de discours ou de textes"
+    termes: ["titre", "intertitres"]
+    page: 81
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L", "É"]}
+      2e: {statut: consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-texte.organisation-et-progression-de-l-information.1.2
+    tableau: "Organisation et progression de l’information"
+    numero: "1.2"
+    enonce: "Une introduction peut :"
+    termes: ["introduction"]
+    page: 81
+  - id: fr.grammaire-texte.organisation-et-progression-de-l-information.1.2.1
+    tableau: "Organisation et progression de l’information"
+    numero: "1.2.1"
+    enonce: "Être présente ou absente dans certains genres de discours ou de textes"
+    page: 81
+    progression:
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-texte.organisation-et-progression-de-l-information.1.2.2
+    tableau: "Organisation et progression de l’information"
+    numero: "1.2.2"
+    enonce: "Jouer différents rôles (dont annoncer le sujet, donner un aperçu du contenu, établir un contact avec la ou le destinataire, susciter l’intérêt)"
+    termes: ["sujet", "destinataire"]
+    page: 81
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: appropriation, competences: ["O", "L"]}
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-texte.organisation-et-progression-de-l-information.1.3
+    tableau: "Organisation et progression de l’information"
+    numero: "1.3"
+    enonce: "Une conclusion peut :"
+    termes: ["conclusion"]
+    page: 81
+  - id: fr.grammaire-texte.organisation-et-progression-de-l-information.1.3.1
+    tableau: "Organisation et progression de l’information"
+    numero: "1.3.1"
+    enonce: "Être présente ou absente dans certains genres de discours ou de textes"
+    page: 81
+    progression:
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-texte.organisation-et-progression-de-l-information.1.3.2
+    tableau: "Organisation et progression de l’information"
+    numero: "1.3.2"
+    enonce: "Jouer différents rôles (dont clore le sujet, rapporter l’essentiel, ouvrir sur d’autres perspectives)"
+    termes: ["sujet"]
+    page: 81
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: appropriation, competences: ["O", "L"]}
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-texte.organisation-et-progression-de-l-information.1.4
+    tableau: "Organisation et progression de l’information"
+    numero: "1.4"
+    enonce: "Un texte peut :"
+    page: 81
+  - id: fr.grammaire-texte.organisation-et-progression-de-l-information.1.4.1
+    tableau: "Organisation et progression de l’information"
+    numero: "1.4.1"
+    enonce: "Être divisé en plusieurs paragraphes ou se limiter à un seul"
+    termes: ["paragraphes"]
+    page: 81
+    progression:
+      1re: {statut: appropriation, competences: ["L"]}
+      2e: {statut: consolidation, competences: ["L"]}
+      3e: {statut: consolidation, competences: ["L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-texte.organisation-et-progression-de-l-information.1.4.2
+    tableau: "Organisation et progression de l’information"
+    numero: "1.4.2"
+    enonce: "Contenir un paragraphe, une strophe, un couplet ou un refrain constituant une partie du texte dans laquelle les idées sont liées entre elles (ex. : un moment dans le déroulement de l’histoire, un aspect dans une description, des idées regroupées autour d’une idée principale)"
+    termes: ["paragraphe"]
+    page: 81
+    progression:
+      2e: {statut: consolidation, competences: ["L"]}
+      3e: {statut: appropriation_et_consolidation, competences: ["L", "É"]}
+      4e: {statut: consolidation, competences: ["L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-texte.organisation-et-progression-de-l-information.1.4.3
+    tableau: "Organisation et progression de l’information"
+    numero: "1.4.3"
+    enonce: "Être divisé en sections ou en chapitres"
+    termes: ["chapitres"]
+    page: 81
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: appropriation, competences: ["O", "L"]}
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-texte.organisation-et-progression-de-l-information.2
+    tableau: "Organisation et progression de l’information"
+    numero: "2"
+    enonce: "Reconnaît et utilise différentes façons d’organiser des idées dans un discours ou un texte"
+    page: 82
+  - id: fr.grammaire-texte.organisation-et-progression-de-l-information.2.1
+    tableau: "Organisation et progression de l’information"
+    numero: "2.1"
+    enonce: "Les idées peuvent être organisées selon un ordre chronologique (ex. : suite d’événements situés sur une ligne du temps)"
+    page: 82
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L"]}
+      2e: {statut: appropriation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-texte.organisation-et-progression-de-l-information.2.2
+    tableau: "Organisation et progression de l’information"
+    numero: "2.2"
+    enonce: "Les idées peuvent être organisées selon un ordre non chronologique (ex. : saut dans le temps (ellipse), retour en arrière (analepse))"
+    page: 82
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: appropriation, competences: ["O", "L"]}
+      5e: {statut: appropriation, competences: ["O", "L"]}
+      6e: {statut: appropriation, competences: ["O", "L"]}
+  - id: fr.grammaire-texte.organisation-et-progression-de-l-information.2.3
+    tableau: "Organisation et progression de l’information"
+    numero: "2.3"
+    enonce: "Les idées peuvent être organisées selon un ordre séquentiel (ex. : marche à suivre, procédure)"
+    page: 82
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L"]}
+      2e: {statut: appropriation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-texte.organisation-et-progression-de-l-information.2.4
+    tableau: "Organisation et progression de l’information"
+    numero: "2.4"
+    enonce: "Les idées peuvent être organisées selon un ordre logique"
+    page: 82
+  - id: fr.grammaire-texte.organisation-et-progression-de-l-information.2.4.1
+    tableau: "Organisation et progression de l’information"
+    numero: "2.4.1"
+    enonce: "Un thème et ses aspects, un problème et des solutions"
+    page: 82
+    progression:
+      1re: {statut: appropriation, competences: ["O", "L"]}
+      2e: {statut: appropriation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-texte.organisation-et-progression-de-l-information.2.4.2
+    tableau: "Organisation et progression de l’information"
+    numero: "2.4.2"
+    enonce: "Une cause et ses conséquences"
+    page: 82
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: appropriation_et_consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-texte.organisation-et-progression-de-l-information.3
+    tableau: "Organisation et progression de l’information"
+    numero: "3"
+    enonce: "Reconnaît et utilise différents moyens pour faire progresser l’information dans un discours ou un texte"
+    page: 82
+  - id: fr.grammaire-texte.organisation-et-progression-de-l-information.3.1
+    tableau: "Organisation et progression de l’information"
+    numero: "3.1"
+    enonce: "Chaque énoncé ou chaque phrase d’un discours ou d’un texte apporte une information nouvelle"
+    termes: ["phrase"]
+    page: 82
+    progression:
+      1re: {statut: consolidation, competences: ["O", "L", "É"]}
+      2e: {statut: consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: reutilisation}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-texte.organisation-et-progression-de-l-information.3.2
+    tableau: "Organisation et progression de l’information"
+    numero: "3.2"
+    enonce: "Des organisateurs textuels sont utilisés pour marquer les transitions entre les différentes parties d’un discours ou d’un texte (dont premièrement, tout d’abord, il était une fois, deuxièmement, ensuite, puis, tout à coup, donc, finalement)"
+    page: 82
+    progression:
+      2e: {statut: appropriation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-texte.organisation-et-progression-de-l-information.3.3
+    tableau: "Organisation et progression de l’information"
+    numero: "3.3"
+    enonce: "Des marqueurs de relation sont utilisés pour établir des liens entre des idées dans un énoncé ou une phrase ou entre des énoncés ou des phrases (dont et, ou, puisque, parce que, car, comme, aussi, mais)"
+    termes: ["phrase", "phrases"]
+    page: 82
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-texte.reprise-de-l-information.1
+    tableau: "Reprise de l’information"
+    numero: "1"
+    enonce: "Reconnaît et utilise différentes façons de reprendre une même information (à l’aide d’un mot ou d’un groupe de mots de substitution)"
+    termes: ["mot", "groupe de mots"]
+    page: 83
+  - id: fr.grammaire-texte.reprise-de-l-information.1.1
+    tableau: "Reprise de l’information"
+    numero: "1.1"
+    enonce: "Le remplacement par un pronom"
+    termes: ["remplacement", "pronom"]
+    page: 83
+  - id: fr.grammaire-texte.reprise-de-l-information.1.1.1
+    tableau: "Reprise de l’information"
+    numero: "1.1.1"
+    enonce: "Un pronom de conjugaison"
+    termes: ["pronom"]
+    page: 83
+    progression:
+      1re: {statut: consolidation, competences: ["O", "L"]}
+      2e: {statut: appropriation_et_consolidation, competences: ["O", "L", "É"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-texte.reprise-de-l-information.1.1.2
+    tableau: "Reprise de l’information"
+    numero: "1.1.2"
+    enonce: "Un autre pronom personnel (ex. : J’aime les pommes. Je les aime bien sucrées.)"
+    termes: ["pronom", "les"]
+    page: 83
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: consolidation, competences: ["O", "L"]}
+      5e: {statut: appropriation_et_consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-texte.reprise-de-l-information.1.1.3
+    tableau: "Reprise de l’information"
+    numero: "1.1.3"
+    enonce: "Un pronom démonstratif ou un pronom possessif (ex. : Est-ce que tes souliers sont secs? Les miens sont mouillés, mais ceux-là sont secs.)"
+    termes: ["pronom", "miens", "ceux-là"]
+    page: 83
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: consolidation, competences: ["O", "L"]}
+      5e: {statut: appropriation_et_consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-texte.reprise-de-l-information.1.2
+    tableau: "Reprise de l’information"
+    numero: "1.2"
+    enonce: "L’utilisation d’un déterminant (ex. : Ismaël et Camilla dansent sous la pluie. Leurs souliers sont complètement mouillés.)"
+    termes: ["déterminant", "Leurs"]
+    page: 83
+    progression:
+      1re: {statut: consolidation, competences: ["O", "L"]}
+      2e: {statut: consolidation, competences: ["O", "L"]}
+      3e: {statut: consolidation, competences: ["O", "L", "É"]}
+      4e: {statut: reutilisation}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-texte.reprise-de-l-information.1.3
+    tableau: "Reprise de l’information"
+    numero: "1.3"
+    enonce: "Le remplacement par un mot ou un groupe de mots synonyme"
+    termes: ["remplacement", "mot", "groupe de mots synonyme"]
+    page: 83
+    progression:
+      2e: {statut: appropriation, competences: ["O", "L"]}
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: consolidation, competences: ["O", "L", "É"]}
+      5e: {statut: reutilisation}
+      6e: {statut: reutilisation}
+  - id: fr.grammaire-texte.reprise-de-l-information.1.4
+    tableau: "Reprise de l’information"
+    numero: "1.4"
+    enonce: "Le remplacement par un mot générique (ex. : … des marguerites. Ces fleurs…)"
+    termes: ["remplacement", "mot générique", "fleurs"]
+    page: 83
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L"]}
+      4e: {statut: consolidation, competences: ["O", "L"]}
+      5e: {statut: appropriation_et_consolidation, competences: ["O", "L", "É"]}
+      6e: {statut: consolidation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-texte.reprise-de-l-information.1.5
+    tableau: "Reprise de l’information"
+    numero: "1.5"
+    enonce: "La répétition du mot quand le contexte ne s’y prête pas (ex. : J’ai parlé à la mère de Julie ce matin. La mère de Julie m’a dit que Julie avait eu une excellente note en français.)"
+    termes: ["mot", "la mère de Julie", "La mère de Julie"]
+    page: 83
+    progression:
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: appropriation, competences: ["O", "L", "É"]}
+  - id: fr.grammaire-texte.non-contradiction.1
+    tableau: "Non-contradiction"
+    numero: "1"
+    enonce: "Reconnaît et s’assure qu’un discours ou un texte ne contient pas d’informations contradictoires (ex. : anachronisme)"
+    page: 83
+    progression:
+      3e: {statut: appropriation, competences: ["O", "L", "É"]}
+      4e: {statut: appropriation, competences: ["O", "L", "É"]}
+      5e: {statut: appropriation, competences: ["O", "L", "É"]}
+      6e: {statut: appropriation, competences: ["O", "L", "É"]}
