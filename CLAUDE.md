@@ -2,7 +2,7 @@
 
 Professeur virtuel propulsé par IA pour des enfants du primaire au **Québec**, **adapté au TDAH**. Un avatar 3D qui parle avec une voix québécoise explique, montre des exemples, fait faire des exercices et des mini-examens, et se souvient de chaque enfant. Utilisé sur un laptop, auto-hébergé sur un VPS (Coolify). Dépôt **public** sur GitHub.
 
-Utilisateurs : les deux enfants du propriétaire (les deux ont un TDAH ; l'un est en 4e année avec des difficultés en français et en mathématique). Portée actuelle : **4e année, français et mathématique**.
+Utilisateurs : les deux enfants du propriétaire (les deux ont un TDAH ; l'un est en 4e année avec des difficultés en français et en mathématique). Portée actuelle : **3e et 4e année, français et mathématique**. Français : **programme actualisé** (approuvé en 2026, obligatoire en 2027-2028). Mathématique : PFEQ + Progression des apprentissages en vigueur.
 
 ## Règles non négociables
 
@@ -10,7 +10,7 @@ Utilisateurs : les deux enfants du propriétaire (les deux ont un TDAH ; l'un es
 2. **TDAH d'abord.** Toute fonctionnalité visible par un enfant respecte la liste de vérification de [docs/tdah-pedagogie.md](docs/tdah-pedagogie.md) : explications simples, un exemple avant chaque règle, une chose à la fois, rétroaction immédiate et jamais punitive.
 3. **Français québécois.** Interface et prof en français du Québec. Notation : virgule décimale (`3,5`), espace pour les milliers (`12 450`), argent `2,50 $`, monnaie canadienne (pas de pièce de 1 ¢), `14 h 30`. Vocabulaire scolaire québécois (« 4e année », « 2e cycle », « plan de travail »). Jamais de termes propres à la France (CE2, CM1, euros, « collège » pour le secondaire, « petit-déjeuner » pour « déjeuner »).
 4. **Les maths sont calculées par le code.** Le modèle choisit les paramètres d'un exercice ; le code calcule la réponse et vérifie celle de l'enfant.
-5. **Les visuels sont dessinés par code** (composants SVG à partir de spécifications JSON validées). Pas de génération d'images par IA.
+5. **Les visuels sont dessinés par code** (composants SVG ou HTML animés, à partir de spécifications JSON validées), en mathématique comme en français. Pas de génération d'images par IA. → [docs/visuels-interactions.md](docs/visuels-interactions.md)
 6. **Dépôt public.** Jamais de secrets (clés, jetons, identifiants ChatGPT, `.env`) ni de données d'enfants (profils, conversations, photos, voix) dans le dépôt ou les journaux.
 7. **Contraintes de « Sign in with ChatGPT »** pour tout appel au modèle : `POST /v1/responses` avec `store: false` et `stream: true` ; jamais `temperature`, `max_output_tokens`, `top_p`, `previous_response_id`, `metadata`, `user` ni les autres champs refusés ; pas de rôle `system` (utiliser `instructions` ou `developer`). → [docs/ia-modeles.md](docs/ia-modeles.md)
 8. **Jamais d'identifiant de modèle codé en dur.** Le modèle et l'effort de raisonnement viennent des réglages par tâche (`conversation`, `generation`, `correction`, `bilan`), modifiables par l'admin. Défaut : GPT Terra 6.2, effort `high`.
@@ -21,10 +21,10 @@ Utilisateurs : les deux enfants du propriétaire (les deux ont un TDAH ; l'un es
 
 - **web** : Next.js (App Router), React, TypeScript strict, Tailwind CSS, shadcn/ui, Motion, Lucide, Drizzle ORM, Zod.
 - **Avatar** : three.js, @pixiv/three-vrm, @pixiv/three-vrm-animation ; modèles VRM créés avec VRoid Studio (femme et homme).
-- **Voix** : Azure Speech F0, voix fr-CA (`fr-CA-SylvieNeural` pour la femme, `fr-CA-ThierryNeural` par défaut pour l'homme) ; secours Pocket TTS.
+- **Voix** : Azure Speech F0, voix fr-CA (`fr-CA-SylvieNeural` pour la femme ; pour l'homme, Thierry, Antoine ou Jean, choisi par le parent après un test d'écoute) ; secours Pocket TTS. La voix est un réglage, jamais codée en dur.
 - **Reconnaissance vocale** : faster-whisper (service Python `speech`).
 - **Données** : PostgreSQL + pgvector ; Hindsight (Docker) avec le fournisseur `chatgpt`.
-- **Courriel** (optionnel) : Cloudflare Email Service.
+- **Pas de service de courriel** : mot de passe oublié = commande `pnpm admin:reset-password` dans le conteneur.
 - **Tests** : Vitest, Playwright. **Paquets** : pnpm (workspaces). **Déploiement** : Docker Compose sur Coolify.
 
 Détails et raisons : [docs/architecture.md](docs/architecture.md).
@@ -35,7 +35,7 @@ Détails et raisons : [docs/architecture.md](docs/architecture.md).
 apps/web/            Next.js : UI enfant, UI parent, API, orchestrateur
 packages/tutor/      Prompts, outils, règles TDAH du prof
 packages/curriculum/ Schéma et chargement du programme
-packages/visuals/    Composants SVG pédagogiques
+packages/visuals/    Visuels et interactions pédagogiques (maths et français)
 packages/exercises/  Générateurs d'exercices, vérification des réponses
 packages/db/         Schéma Drizzle, migrations
 services/speech/     Python : Whisper + Pocket TTS
@@ -72,6 +72,7 @@ docs/                Documentation de conception
 | [docs/architecture.md](docs/architecture.md) | Composants, flux, modèle de données, décisions |
 | [docs/tdah-pedagogie.md](docs/tdah-pedagogie.md) | Pédagogie TDAH, structure de séance, langage du prof |
 | [docs/design-ui.md](docs/design-ui.md) | Interface, système visuel, écrans |
+| [docs/visuels-interactions.md](docs/visuels-interactions.md) | Catalogue des visuels et interactions (maths et français) |
 | [docs/ia-modeles.md](docs/ia-modeles.md) | Connexion ChatGPT, modèles par tâche, outils, garde-fous |
 | [docs/voix-avatar.md](docs/voix-avatar.md) | Voix fr-CA, Whisper, avatars VRM, synchro des lèvres |
 | [docs/memoire.md](docs/memoire.md) | Hindsight, banques, maîtrise FSRS |

@@ -16,7 +16,7 @@ Mon Prof veut combler ce manque : un prof patient, toujours disponible, qui conn
 
 - **Un prof qui parle et qui bouge** : avatar 3D (femme ou homme, au choix de l'enfant), voix québécoise naturelle, lèvres synchronisées, gestes et expressions.
 - **On lui parle à voix haute** : l'enfant appuie sur un bouton et répond oralement ; il peut aussi cliquer, écrire ou dessiner.
-- **Un tableau interactif** : fractions, droites numériques, blocs base 10, horloges, monnaie canadienne, figures géométriques, analyse de phrases, textes à lire avec surlignage. Visuels dessinés par code, donc toujours exacts.
+- **Un tableau interactif, en maths comme en français** : fractions, blocs base 10, monnaie canadienne et figures géométriques ; mais aussi chaînes d'accords animées, manipulations de phrases, mots qui se construisent, lecture à voix haute avec surlignage. Visuels dessinés par code, donc toujours exacts. Voir le [catalogue](docs/visuels-interactions.md).
 - **Exercices et mini-examens** générés selon le programme ; les réponses mathématiques sont calculées et vérifiées par le code, pas par l'IA.
 - **Une mémoire propre à chaque enfant**, qui évolue avec lui : ses intérêts, sa façon d'apprendre, ses erreurs typiques, ses progrès. La relation avec le prof continue d'une année à l'autre.
 - **Aligné sur la classe** : le parent prend en photo le plan de travail ou les devoirs de la semaine, et le prof s'en sert pour cibler les séances.
@@ -38,9 +38,12 @@ Détails : [docs/tdah-pedagogie.md](docs/tdah-pedagogie.md).
 
 ## Programme québécois
 
-Le contenu est construit à partir des documents officiels du ministère de l'Éducation du Québec : Progression des apprentissages, Programme de formation de l'école québécoise, Liste orthographique. Chaque objectif enseigné cite sa source et sa page. **Rien n'est inventé.**
+Le contenu est construit à partir des documents officiels du ministère de l'Éducation du Québec. Chaque objectif enseigné cite sa source et sa page. **Rien n'est inventé.**
 
-Niveau disponible au départ : **4e année du primaire** (français et mathématique). D'autres années seront ajoutées.
+- **Français** : le programme actualisé de *Français, langue d'enseignement* (obligatoire dès 2027-2028), avec sa liste orthographique.
+- **Mathématique** : le Programme de formation de l'école québécoise et sa Progression des apprentissages.
+
+Niveaux disponibles au départ : **3e et 4e année du primaire** (français et mathématique). D'autres années seront ajoutées.
 
 Détails : [docs/programme-scolaire.md](docs/programme-scolaire.md).
 
@@ -68,7 +71,6 @@ Architecture complète : [docs/architecture.md](docs/architecture.md).
 - Un abonnement **ChatGPT** (Pro recommandé) pour l'IA.
 - Un compte **Azure** gratuit pour la voix (palier F0).
 - Un serveur avec **Docker** (par exemple un VPS avec Coolify) et un nom de domaine en HTTPS.
-- Optionnel : **Cloudflare Email Service** pour la réinitialisation du mot de passe par courriel.
 
 Aucune carte graphique n'est nécessaire.
 
@@ -81,6 +83,7 @@ Installation : [docs/deploiement.md](docs/deploiement.md).
 | Architecture | [docs/architecture.md](docs/architecture.md) |
 | Pédagogie TDAH | [docs/tdah-pedagogie.md](docs/tdah-pedagogie.md) |
 | Design de l'interface | [docs/design-ui.md](docs/design-ui.md) |
+| Visuels et interactions | [docs/visuels-interactions.md](docs/visuels-interactions.md) |
 | IA et modèles | [docs/ia-modeles.md](docs/ia-modeles.md) |
 | Voix et avatar | [docs/voix-avatar.md](docs/voix-avatar.md) |
 | Mémoire | [docs/memoire.md](docs/memoire.md) |
@@ -92,7 +95,7 @@ Installation : [docs/deploiement.md](docs/deploiement.md).
 ## Avertissements
 
 - Mon Prof est un outil d'aide aux devoirs. Il ne remplace ni l'enseignant ni les professionnels qui accompagnent l'enfant.
-- Ce projet n'est affilié ni au ministère de l'Éducation du Québec, ni à OpenAI, ni à Microsoft, ni à Cloudflare.
+- Ce projet n'est affilié ni au ministère de l'Éducation du Québec, ni à OpenAI, ni à Microsoft.
 
 ## Licence
 

@@ -7,7 +7,9 @@
 | Avatar | Voix Azure | Remarque |
 |---|---|---|
 | Femme | `fr-CA-SylvieNeural` | Seule voix féminine fr-CA du catalogue standard selon nos vérifications |
-| Homme | `fr-CA-ThierryNeural` (défaut), `fr-CA-AntoineNeural` ou `fr-CA-JeanNeural` | Choix final après un test d'écoute dans l'espace parent |
+| Homme | `fr-CA-ThierryNeural`, `fr-CA-AntoineNeural` ou `fr-CA-JeanNeural` | Choisie par le parent après un test d'écoute, une fois le compte Azure ouvert |
+
+La voix est un **réglage** de l'espace parent (stocké en base), jamais une valeur codée en dur.
 
 Les variantes « HD » ne sont pas couvertes par le palier gratuit : on ne les utilise pas.
 

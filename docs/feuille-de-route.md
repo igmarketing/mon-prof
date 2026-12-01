@@ -26,22 +26,21 @@ Critère de réussite : une conversation simple à voix haute avec l'avatar, jug
 - [ ] Installation (jeton + compte admin), authentification, mode parent protégé.
 - [ ] Profils enfants (tous les champs), choix de l'avatar et du nom du prof, NIP.
 - [ ] Réglages IA par tâche (modèle et effort) dans l'espace parent.
-- [ ] Réinitialisation du mot de passe : commande CLI, puis Cloudflare (optionnel).
+- [ ] Mot de passe oublié : commande `pnpm admin:reset-password`.
 
-## Phase 3 : Programme de 4e année
+## Phase 3 : Programme de 3e et 4e année
 
 - [ ] `sources.yaml` et schéma de validation.
-- [ ] Extraction de la Progression des apprentissages en mathématique (4e année).
-- [ ] Extraction de la Progression des apprentissages en français (4e année).
-- [ ] Liste orthographique de 4e année.
-- [ ] (Recommandé) Objectifs de 3e année pour la remédiation.
-- [ ] Relecture et validation par le parent.
+- [ ] Français : tableaux par année du programme actualisé (ressources langagières et culturelles), colonnes 3e et 4e vérifiées visuellement.
+- [ ] Français : liste orthographique (annexe 5), mots de 3e et 4e année.
+- [ ] Mathématique : tableaux de la Progression des apprentissages, colonnes 3e et 4e.
+- [ ] Relecture et validation par le parent, année par année.
 
 ## Phase 4 : Le prof
 
 - [ ] Orchestrateur : contexte, outils, balises de geste et d'émotion, streaming vers la voix.
 - [ ] Structure de séance TDAH (7 étapes), pauses bouge, échelle d'indices, signaux de décrochage.
-- [ ] Composants visuels SVG (fractions, droite numérique, blocs base 10, tableau de numération, horloge, monnaie canadienne, géométrie, diagrammes, texte à lire, analyse de phrase).
+- [ ] Visuels et interactions du [catalogue](visuels-interactions.md), en mathématique et en français (chaînes d'accords, manipulations syntaxiques, lecture à voix haute, etc.).
 - [ ] Générateurs d'exercices et vérification déterministe des réponses.
 - [ ] Mini-examens.
 - [ ] Écran de séance final (avatar + tableau), design complet.
@@ -66,6 +65,5 @@ Critère de réussite : une conversation simple à voix haute avec l'avatar, jug
 
 ## Plus tard
 
-- Autres années du primaire (le deuxième enfant, puis les années suivantes).
-- Nouveau programme de français et liste orthographique révisée (obligatoires en 2027-2028).
-- Rapport hebdomadaire au parent par courriel.
+- Autres années du primaire.
+- Nouveau programme de mathématique, si le ministère en publie un.

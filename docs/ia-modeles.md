@@ -90,7 +90,7 @@ L'ordre est stable pour profiter de la mise en cache automatique des préfixes :
 
 | Outil | Rôle |
 |---|---|
-| `afficher_visuel` | Affiche un visuel au tableau (fraction, droite numérique, blocs base 10, tableau de numération, horloge, monnaie, figure géométrique, diagramme, texte à lire, mot décomposé, analyse de phrase) |
+| `afficher_visuel` | Affiche un visuel au tableau, en maths ou en français (catalogue complet : [visuels-interactions.md](visuels-interactions.md)) |
 | `proposer_exercice` | Demande un exercice lié à un objectif du programme ; **le code génère l'exercice et calcule la réponse** |
 | `lancer_mini_examen` | Lance une courte évaluation sur un ou plusieurs objectifs |
 | `pause_bouge` | Déclenche une pause active guidée par l'avatar |

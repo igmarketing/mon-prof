@@ -33,15 +33,12 @@ Toutes les images sont **épinglées à une version précise** (jamais `latest` 
 | Variable | Service | Rôle |
 |---|---|---|
 | `DATABASE_URL` | web | Connexion PostgreSQL |
-| `APP_URL` | web | URL publique (liens de réinitialisation) |
+| `APP_URL` | web | URL publique de l'app |
 | `APP_DATA_DIR` | web | Dossier du volume `app-data` |
 | `AZURE_SPEECH_KEY` | web | Clé Azure Speech (palier F0) |
 | `AZURE_SPEECH_REGION` | web | Région de la ressource Azure |
 | `HINDSIGHT_URL` | web | URL interne de Hindsight (ex. `http://hindsight:8888`) |
 | `SPEECH_URL` | web | URL interne du service `speech` |
-| `CLOUDFLARE_ACCOUNT_ID` | web | Optionnel, courriel |
-| `CLOUDFLARE_EMAIL_API_TOKEN` | web | Optionnel, courriel |
-| `EMAIL_FROM` | web | Optionnel, adresse d'expédition |
 | `HINDSIGHT_API_*` | hindsight | Voir [memoire.md](memoire.md) |
 | `WHISPER_MODEL` | speech | Ex. `large-v3-turbo`, `medium`, `small` |
 
@@ -85,11 +82,9 @@ Connexion **séparée** de celle de l'app :
 2. Copier ce fichier dans le conteneur `hindsight`, puis, depuis le terminal Coolify du conteneur : `hindsight-admin chatgpt login --from-file <fichier>`.
 3. Sur le laptop : `hindsight-admin chatgpt logout --local-only`, puisque les jetons de renouvellement tournent.
 
-### 6. Courriel (optionnel)
+### Mot de passe oublié
 
-1. Configurer le domaine d'envoi dans Cloudflare Email Service.
-2. Vérifier l'adresse courriel du parent dans le compte Cloudflare (exigé par le palier gratuit).
-3. Renseigner `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_EMAIL_API_TOKEN` et `EMAIL_FROM`.
+Terminal Coolify du service `web` : `pnpm admin:reset-password <nom_utilisateur>` (voir [comptes-securite.md](comptes-securite.md)).
 
 ## Sauvegardes
 

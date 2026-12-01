@@ -19,7 +19,6 @@ flowchart LR
   end
   OAI["OpenAI Responses API<br/>forfait ChatGPT (Sign in with ChatGPT)"]
   AZ["Azure Speech F0<br/>voix fr-CA"]
-  CF["Cloudflare Email Service<br/>(optionnel)"]
 
   UI <-->|SSE + POST| WEB
   MIC --> UI
@@ -31,7 +30,6 @@ flowchart LR
   HS --> OAI
   WEB --> OAI
   WEB --> AZ
-  WEB -.-> CF
 ```
 
 | Composant | Rôle | Techno |
@@ -81,13 +79,13 @@ mon-prof/
 ├── packages/
 │   ├── tutor/                # Orchestration du prof : prompts, outils, règles TDAH
 │   ├── curriculum/           # Schéma, chargement et validation du programme
-│   ├── visuals/              # Composants SVG pédagogiques (fractions, droite numérique, etc.)
+│   ├── visuals/              # Visuels et interactions pédagogiques (voir visuels-interactions.md)
 │   ├── exercises/            # Générateurs d'exercices et vérification déterministe
 │   └── db/                   # Schéma Drizzle, migrations
 ├── services/
 │   └── speech/               # Python : Whisper (STT) + Pocket TTS (voix de secours)
 ├── curriculum/
-│   └── qc/primaire/4e/       # Données du programme (YAML) avec sources officielles
+│   └── qc/primaire/          # Données du programme par année (YAML) avec sources officielles
 ├── docker/                   # Dockerfiles et docker-compose
 ├── docs/                     # Cette documentation
 ├── CLAUDE.md
@@ -100,11 +98,10 @@ Gestionnaire de paquets : **pnpm** (workspaces). Node.js : version LTS active.
 
 | Table | Contenu principal |
 |---|---|
-| `users` | Comptes parents (admin) : nom d'utilisateur, hash Argon2id, courriel optionnel, rôle |
+| `users` | Comptes parents (admin) : nom d'utilisateur, hash Argon2id, rôle |
 | `auth_sessions` | Sessions (jeton haché, expiration) |
-| `password_reset_tokens` | Jetons de réinitialisation (hachés, usage unique, 1 h) |
 | `children` | Profil enfant : prénom, sexe, date de naissance, parcours (redoublement), notes TDAH, intérêts, avatar du prof choisi, NIP optionnel, préférences |
-| `school_years` | Une année scolaire d'un enfant : niveau (4e), année civile (2026-2027), version du programme, active ou non |
+| `school_years` | Une année scolaire d'un enfant : niveau (ex. 4e), année civile (2026-2027), version du programme par matière, active ou non |
 | `curriculum_objectives` | Objectifs du programme chargés depuis `curriculum/` (avec source et page) |
 | `mastery` | Maîtrise par enfant, année et objectif : état FSRS, réussites, erreurs, dernière pratique |
 | `tutoring_sessions` | Séances : début, fin, matière, plan, résumé |
@@ -126,7 +123,7 @@ Gestionnaire de paquets : **pnpm** (workspaces). Node.js : version LTS active.
 | Voix | Azure Speech (palier gratuit F0), voix fr-CA ; secours Pocket TTS | Vraies voix québécoises, gratuites |
 | Reconnaissance vocale | faster-whisper sur le VPS | Gratuit, illimité, privé |
 | Avatar | Modèles VRM créés avec VRoid Studio, rendus avec three.js + @pixiv/three-vrm | Gratuit, expressions de bouche intégrées (aa, ih, ou, ee, oh) |
-| Visuels | Composants SVG générés par code à partir de spécifications JSON | Exacts à 100 %, instantanés, gratuits |
+| Visuels | Composants SVG et HTML animés, générés par code à partir de spécifications JSON, pour toutes les matières | Exacts à 100 %, instantanés, gratuits |
 | Mémoire | Hindsight (narratif) + PostgreSQL (maîtrise, révisions FSRS) | Hindsight gère l'évolution des souvenirs ; la maîtrise doit être calculée, pas devinée |
-| Courriel | Cloudflare Email Service, optionnel | Gratuit pour envoyer aux adresses vérifiées du compte (le parent) |
+| Mot de passe oublié | Commande dans le conteneur (terminal Coolify), pas de courriel | Un ou deux comptes parents : un service de courriel ajouterait de la complexité pour rien |
 | Tests | Vitest (unitaires), Playwright (bout en bout) | Standard de l'écosystème |
