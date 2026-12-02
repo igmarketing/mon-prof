@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { FinishWaiter, joinTranscript } from "./live-azure";
+import { FinishWaiter, joinTranscript, LiveAzureRecognizer } from "./live-azure";
 import { SampleRing, StreamResampler } from "./resample";
 import { concatSamples, floatToPcm16, samplesForMs } from "./wav";
 
@@ -175,5 +175,29 @@ describe("FinishWaiter (fin de phrase après le relâchement)", () => {
     silent.start(3000, 200);
     expect(await outcomeAfter(silent, 2990)).toBeNull();
     expect(await outcomeAfter(silent, 20)).toBe("timeout");
+  });
+});
+
+describe("LiveAzureRecognizer (session qui ne s'ouvre pas)", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("abandonne après le délai d'ouverture, pour que Whisper prenne le relais", async () => {
+    vi.useFakeTimers();
+    // Connexion bloquée (politique de sécurité, réseau) : le jeton n'arrive jamais.
+    vi.stubGlobal("fetch", () => new Promise<Response>(() => undefined));
+    const live = new LiveAzureRecognizer({ phrases: [], onText: () => undefined });
+    let error: unknown = null;
+    const done = live.finish(3000, 5000).catch((e: unknown) => {
+      error = e;
+    });
+    await vi.advanceTimersByTimeAsync(4990);
+    expect(error).toBeNull();
+    await vi.advanceTimersByTimeAsync(20);
+    await done;
+    expect(error).toBeInstanceOf(Error);
+    expect((error as Error).message).toBe("Azure n'a pas pu ouvrir la session.");
   });
 });

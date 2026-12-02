@@ -21,7 +21,8 @@ const contentSecurityPolicy = [
   "img-src 'self' blob: data:",
   "media-src 'self' blob: data:",
   "font-src 'self'",
-  `connect-src 'self' blob: data:${isDev ? " ws: wss:" : ""}`,
+  // wss://…stt.speech.microsoft.com : reconnaissance Azure en direct, ouverte par le navigateur.
+  `connect-src 'self' blob: data: wss://*.stt.speech.microsoft.com${isDev ? " ws: wss:" : ""}`,
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

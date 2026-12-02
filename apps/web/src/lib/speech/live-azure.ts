@@ -36,6 +36,11 @@ const FINISH_TIMEOUT_MS = 3_000;
  * et on attendait pour rien (essais du 1er décembre 2026 : texte complet en 0,38 s, puis 8 s d'attente).
  */
 const SETTLE_MS = 200;
+/**
+ * Délai maximal pour ouvrir la session Azure, compté au relâchement. Si la connexion est
+ * bloquée (réseau, politique de sécurité), Whisper prend le relais au lieu d'attendre sans fin.
+ */
+const OPEN_TIMEOUT_MS = 5_000;
 
 let sdkPromise: Promise<Sdk> | null = null;
 let tokenPromise: Promise<CachedToken> | null = null;
@@ -219,8 +224,18 @@ export class LiveAzureRecognizer {
   }
 
   /** Fin de la parole : on confirme le dernier morceau et on rend le texte complet. */
-  async finish(timeoutMs = FINISH_TIMEOUT_MS): Promise<string> {
-    await this.ready;
+  async finish(timeoutMs = FINISH_TIMEOUT_MS, openTimeoutMs = OPEN_TIMEOUT_MS): Promise<string> {
+    let openTimer: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([
+      this.ready,
+      new Promise<void>((resolve) => {
+        openTimer = setTimeout(() => {
+          this.fail(new Error("Azure n'a pas pu ouvrir la session."));
+          resolve();
+        }, openTimeoutMs);
+      }),
+    ]);
+    clearTimeout(openTimer);
     const stream = this.stream;
     if (this.failure !== null || stream === null || this.closed) {
       this.close();
