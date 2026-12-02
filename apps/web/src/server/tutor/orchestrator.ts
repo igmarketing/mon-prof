@@ -8,9 +8,12 @@ import {
   computeProgressFacts,
   continueMiniExam,
   daysBetween,
+  dueReviews,
   executeTool,
   type Humeur,
   looksLikeAnswer,
+  MAX_FACTS,
+  masteryProgressFacts,
   noteChildMessage,
   PLAN_INFO,
   PLAN_STEPS,
@@ -24,14 +27,18 @@ import {
   rememberPraise,
   resolveObjectives,
   runTutorTurn,
+  type SessionMemory,
   type SessionState,
   SpokenTextStream,
   type ToolEnv,
   toolDefinitions,
+  warmupFromMastery,
+  withNotionMemories,
 } from "@mon-prof/tutor";
 import type { PlanView, SpokenSentence, TurnEvent, TurnMetrics } from "@/lib/speech/types";
 import { ChatGptApiError } from "../chatgpt/errors";
 import { type ChildProfile, getChild } from "../children/repository";
+import type { MemoryChild } from "../memory/service";
 import { describeError } from "../prototype/errors";
 import type { SynthesizedSpeech } from "../voice/azure-tts";
 import {
@@ -40,10 +47,13 @@ import {
   loadHistory,
   openSession,
   progressData,
+  readSessionMemory,
   recordAttempt,
   saveSessionState,
   upcomingExams,
+  writeSessionMemory,
 } from "./repository";
+import { masteryEntries, rebuildMastery, refreshMastery } from "./mastery";
 import { catalogFor, frenchFor, gradeOf } from "./resources";
 
 /**
@@ -86,6 +96,22 @@ export function planViewOf(state: SessionState, today: string, starDays: readonl
   };
 }
 
+/**
+ * Mémoire narrative (Hindsight, phase 5) vue par le tour : `ChildMemory` dans l'app, une fausse
+ * mémoire dans les tests.
+ */
+export interface TurnMemory {
+  startSession(child: MemoryChild, timeoutMs?: number): Promise<SessionMemory>;
+  ensureBanks(child: MemoryChild): Promise<void>;
+  recallNotion(child: MemoryChild, titre: string): Promise<string[]>;
+  recall(child: MemoryChild, question: string): Promise<string[]>;
+  retainSession(sessionId: string): Promise<boolean>;
+  sweep(now: Date, childId?: string): Promise<number>;
+}
+
+/** Lecture de la mémoire au début d'une séance : jamais plus longue que ça. */
+export const MEMORY_START_TIMEOUT_MS = 1_500;
+
 /** Voix du prof pour ce tour (Azure dans l'app ; absente dans les tests). */
 export interface Speaker {
   voice: string;
@@ -104,6 +130,13 @@ export interface TutorTurnDeps {
   model: { model: string; effort: string; serviceTier: string | null };
   /** Graine des exercices (fixe dans les tests). */
   newSeed?: () => number;
+  /** Mémoire narrative ; absente ou null = le prof travaille sans souvenirs. */
+  memory?: TurnMemory | null;
+  /**
+   * Travail qui continue après le tour (envoi à la mémoire, souvenirs sur la notion) : le flux
+   * se ferme sans l'attendre. Les tests s'en servent pour l'attendre.
+   */
+  waitUntil?: (work: Promise<unknown>) => void;
 }
 
 /** Phrases dites par le code quand le modèle ne peut pas répondre (jamais inventées par le modèle). */
@@ -153,7 +186,32 @@ export async function runTutorTurnForChild(
   const francais = frenchFor(sheet.grade);
   const session = await openSession(db, child.id, request.sessionId);
   send({ type: "session", sessionId: session.id });
-  const store = dbTutorStore(db, child.id, session.id);
+  const yearId = child.schoolYear?.id ?? null;
+  const store = dbTutorStore(db, child.id, session.id, yearId);
+  // Maîtrise (phase 5) : recalculée en entier au début d'une séance, elle se corrige toute seule.
+  if (session.isNew && yearId !== null) await rebuildMastery(db, child.id, yearId);
+
+  // Mémoire narrative : les modèles mentaux sont lus une fois, au premier tour de la séance.
+  const background = (work: Promise<unknown>) => {
+    // Erreurs ignorées (rien dans les journaux) : la mémoire n'empêche jamais une séance.
+    deps.waitUntil?.(work.catch(() => undefined));
+  };
+  const memoryChild: MemoryChild = {
+    id: child.id,
+    firstName: child.firstName,
+    sex: child.sex,
+    tutorName: child.tutorName,
+    schoolYear: child.schoolYear,
+  };
+  const memoryService = deps.memory ?? null;
+  let memory: SessionMemory | null = session.memory;
+  if (memoryService !== null && memory === null) {
+    memory = await memoryService.startSession(memoryChild, MEMORY_START_TIMEOUT_MS).catch(() => ({ notes: [], notions: [] }));
+    await writeSessionMemory(db, session.id, memory);
+    background(memoryService.ensureBanks(memoryChild));
+    // Séances précédentes laissées en plan : envoyées à la mémoire maintenant.
+    background(memoryService.sweep(now, child.id));
+  }
   const exams = await upcomingExams(db, child.id, today, catalog);
   // L'examen qui approche (7 jours ou moins) : notions par défaut d'un mini-examen.
   const soon = exams.find((e) => daysBetween(today, e.date) <= 7 && e.objectifs.length > 0);
@@ -167,6 +225,7 @@ export async function runTutorTurnForChild(
     francais,
     sessionMinutes: sheet.sessionMinutes,
     examen: soon === undefined ? null : { id: soon.id ?? null, objectifs: soon.objectifs.map((o) => o.id) },
+    memoire: memoryService === null ? null : { rappeler: (question) => memoryService.recall(memoryChild, question) },
   };
 
   const history = await loadHistory(db, session.id);
@@ -212,6 +271,13 @@ export async function runTutorTurnForChild(
         attemptNumber: applied.attempt.tentative,
         channel,
       });
+      if (yearId !== null) await refreshMastery(db, child.id, yearId, applied.attempt.objectif);
+      // Pour la mémoire : le verdict du code et l'erreur reconnue (jamais la bonne réponse).
+      await appendEvent(db, session.id, "outil", null, {
+        name: "verification",
+        ok: true,
+        event: { kind: "verification", juste: applied.attempt.correct, remarque: applied.result.remarque },
+      });
       send({
         type: "verification",
         exerciseId: applied.attempt.exerciseId,
@@ -246,14 +312,20 @@ export async function runTutorTurnForChild(
       .map((o) => o.id),
   );
   const titleOf = (objectif: string) => (familyForObjective(objectif)?.titre ?? objectif).replace(/\s*\(.*\)$/, "");
-  const warmup = warmupObjectives(progress.attempts, today, offered);
-  const progressFacts = computeProgressFacts({
-    today,
-    attempts: progress.attempts,
-    practiceDays: progress.practiceDays,
-    streak: state.consecutiveSuccesses,
-    titleOf,
-  });
+  // Révisions dues et réchauffement : la répétition espacée (FSRS), calculée par le code.
+  const entries = yearId === null ? [] : await masteryEntries(db, child.id, yearId);
+  const revisions = dueReviews(entries, now, offered).map((e) => ({ ...e, titre: titleOf(e.objectif) }));
+  const warmup = warmupFromMastery(entries, now, offered, warmupObjectives(progress.attempts, today, offered));
+  const progressFacts = [
+    ...masteryProgressFacts(entries, today, titleOf),
+    ...computeProgressFacts({
+      today,
+      attempts: progress.attempts,
+      practiceDays: progress.practiceDays,
+      streak: state.consecutiveSuccesses,
+      titleOf,
+    }),
+  ].slice(0, MAX_FACTS);
   const input = buildTurnInput({
     child: sheet,
     today,
@@ -267,7 +339,8 @@ export async function runTutorTurnForChild(
     rechauffement: warmup.map((id) => ({ id, titre: titleOf(id) })),
     justAnswered,
     progressFacts,
-    memories: [],
+    revisions,
+    memories: memory?.notes ?? [],
     history,
     latest,
   });
@@ -401,6 +474,25 @@ export async function runTutorTurnForChild(
   );
   await saveSessionState(db, session.id, nextState, deps.now());
   send({ type: "plan", plan: planViewOf(nextState, today, progress.starDays) });
+
+  if (memoryService !== null) {
+    // Séance terminée : elle part à la mémoire (Hindsight en extrait les faits en arrière-plan).
+    if (nextState.ended && !session.state.ended) background(memoryService.retainSession(session.id));
+    // Nouvelle notion : des souvenirs sur elle, prêts pour le prochain tour (sans faire attendre l'enfant).
+    const objectifs = nextState.focus?.objectifs ?? [];
+    const first = objectifs[0];
+    const known = memory?.notions ?? [];
+    if (first !== undefined && memory !== null && objectifs.some((o) => !known.includes(o))) {
+      const titre = titleOf(first);
+      background(
+        (async () => {
+          const found = await memoryService.recallNotion(memoryChild, titre).catch(() => []);
+          const current = (await readSessionMemory(db, session.id)) ?? { notes: [], notions: [] };
+          await writeSessionMemory(db, session.id, withNotionMemories(current, objectifs, titre, found));
+        })(),
+      );
+    }
+  }
   await emitChain;
 
   const metrics: TurnMetrics = {

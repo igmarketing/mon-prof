@@ -1,5 +1,6 @@
 # PostgreSQL pour le développement sur le laptop : `pnpm db:up` (lit le `.env` de la racine).
-# Écoute seulement sur 127.0.0.1. Même image que la production.
+# Mémoire Hindsight en plus (profil `memoire`) : `pnpm memory:up`, puis `pnpm memory:login`.
+# Tout écoute seulement sur 127.0.0.1. Mêmes images que la production.
 
 name: mon-prof-dev
 
@@ -21,5 +22,57 @@ services:
       timeout: 5s
       retries: 10
 
+  hindsight-db:
+    profiles: ["memoire"]
+    image: pgvector/pgvector:0.8.2-pg17
+    restart: "no"
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Définir POSTGRES_PASSWORD dans .env}
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        set -e
+        if ! psql -h postgres -U monprof -d monprof -tAc "SELECT 1 FROM pg_database WHERE datname = 'hindsight'" | grep -q 1; then
+          psql -h postgres -U monprof -d monprof -c "CREATE DATABASE hindsight"
+        fi
+        psql -h postgres -U monprof -d hindsight -c "CREATE EXTENSION IF NOT EXISTS vector"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  hindsight:
+    profiles: ["memoire"]
+    image: ghcr.io/vectorize-io/hindsight-api:1.3.0
+    restart: unless-stopped
+    environment:
+      HINDSIGHT_API_DATABASE_URL: postgresql://monprof:${POSTGRES_PASSWORD}@postgres:5432/hindsight
+      HINDSIGHT_API_LLM_PROVIDER: chatgpt
+      HINDSIGHT_API_LLM_MODEL: ${HINDSIGHT_LLM_MODEL:-gpt-6.1-terra}
+      HINDSIGHT_API_LLM_REASONING_EFFORT: ${HINDSIGHT_LLM_EFFORT:-high}
+      HINDSIGHT_API_LLM_CHATGPT_HOME: /home/hindsight/.cache/chatgpt
+      HINDSIGHT_API_LLM_OUTPUT_LANGUAGE: French
+      # Embeddings et reclassement multilingues (français compris), sur le processeur.
+      HINDSIGHT_API_EMBEDDINGS_PROVIDER: local
+      HINDSIGHT_API_EMBEDDINGS_LOCAL_MODEL: hindsight-ai/hs-embed-1
+      HINDSIGHT_API_RERANKER_PROVIDER: local
+      HINDSIGHT_API_RERANKER_LOCAL_MODEL: hindsight-ai/hs-rerank-1
+      HINDSIGHT_API_TEXT_SEARCH_EXTENSION: native
+      HINDSIGHT_API_TEXT_SEARCH_EXTENSION_NATIVE_LANGUAGE: french
+      # L'API exige la clé (Authorization: Bearer), même sur le réseau interne.
+      HINDSIGHT_API_TENANT_EXTENSION: hindsight_api.extensions.builtin.tenant:ApiKeyTenantExtension
+      # Vide : Hindsight refuse de démarrer (« HINDSIGHT_API_TENANT_API_KEY is required »).
+      HINDSIGHT_API_TENANT_API_KEY: ${HINDSIGHT_API_KEY:-}
+      HINDSIGHT_API_WORKER_ID: mon-prof-dev
+    ports:
+      - "127.0.0.1:${HINDSIGHT_PORT:-8888}:8888"
+    volumes:
+      - hindsight-data:/home/hindsight/.cache
+    shm_size: 1g
+    stop_grace_period: 75s
+    depends_on:
+      hindsight-db:
+        condition: service_completed_successfully
+
 volumes:
   pgdata:
+  hindsight-data:

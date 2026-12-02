@@ -51,6 +51,7 @@ Disponibles (à la racine) :
 
 - `pnpm dev` : serveur de développement sur <http://127.0.0.1:3000> (prototype : `/proto`, connexion requise). Au premier lancement, le jeton d'installation s'affiche dans le terminal.
 - `pnpm db:up` / `pnpm db:down` : PostgreSQL de développement dans Docker (lit `.env`) ; `pnpm db:migrate` ; `pnpm db:generate` après un changement de `packages/db/src/schema.ts`
+- `pnpm memory:up` : Hindsight de développement (mémoire narrative, `HINDSIGHT_API_KEY` dans `.env`) ; `pnpm memory:login` : sa connexion au forfait ChatGPT, séparée de celle de l'app (`--out <fichier>` pour le VPS)
 - `pnpm admin:reset-password <utilisateur>` : mot de passe temporaire, sans courriel (aussi dans le conteneur `web`)
 - `pnpm test` : tests unitaires (Vitest ; base PGlite en mémoire pour les tests qui touchent PostgreSQL)
 - `pnpm lint` et `pnpm typecheck`

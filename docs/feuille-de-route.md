@@ -344,12 +344,45 @@ Choix faits en cours de route :
 - À ajuster avec les enfants à la phase 7 : tailles, textes, durée des étoiles.
 - **À faire après la mise à jour** : redémarrer `pnpm dev` (nouveaux dossiers `components` et `lib/tutor`).
 
-## Phase 5 : Mémoire
+## Phase 5 : Mémoire ✅
 
-- [ ] Hindsight déployé, connecté au forfait, réglé pour le français.
-- [ ] Banques profil et année, missions, modèles mentaux.
-- [ ] Maîtrise par objectif avec FSRS, réchauffement basé sur les révisions dues.
-- [ ] Consultation et correction de la mémoire dans l'espace parent.
+Détails : [memoire.md](memoire.md).
+
+- [x] Hindsight 1.3.0 (`ghcr.io/vectorize-io/hindsight-api:1.3.0`, API seulement) dans les deux fichiers compose : base `hindsight` créée par un service d'initialisation (`hindsight-db`), réglé pour le français (faits et résumés en français, embeddings `hs-embed-1` et reclassement `hs-rerank-1` multilingues, recherche par mots-clés en français), API protégée par une clé (`HINDSIGHT_API_KEY`). Essayé pour de vrai dans un projet Docker isolé : base créée, prêt en 25 s, volume accessible, clé exigée (401 sans elle).
+- [x] Connexion au forfait **séparée** de celle de l'app : `pnpm memory:login` (CLI officiel par `uvx` ; installe dans le conteneur et le redémarre ; `--out` pour le VPS). Vérifié jusqu'à l'installation du fichier (un faux fichier est refusé) ; la connexion OAuth elle-même reste à faire par le parent.
+- [x] Client HTTP de Hindsight validé par Zod (`apps/web/src/server/memory/hindsight.ts`), routes vérifiées contre le vrai serveur (spécification OpenAPI) ; erreurs sans aucune donnée d'enfant.
+- [x] Banques profil et année (identifiants opaques), missions en français, 8 modèles mentaux, créés au premier besoin ; nouvelle année ensemencée avec les notions pas encore maîtrisées l'année d'avant.
+- [x] Dans les tours du prof : modèles mentaux lus au premier tour (gardés avec la séance), souvenirs sur la notion en cours cherchés après le tour, outil `rappeler_memoire`, consignes (« un souvenir glissé naturellement ; jamais un progrès tiré de la mémoire »). Si Hindsight ne répond pas, la séance continue sans souvenirs.
+- [x] Fin de séance : texte de la séance (résumé du code, puis la conversation avec « Prof » et « Élève », verdicts du code) envoyé aux deux banques, en arrière-plan ; séances laissées en plan envoyées au passage suivant (toutes les 10 minutes et au début de la séance suivante).
+- [x] Maîtrise par objectif avec FSRS (`ts-fsrs`), une révision par objectif et par jour, recalculée en rejouant les réponses vérifiées (table `mastery`, migration `0004`) ; révisions dues dans le contexte du prof ; réchauffement basé sur les révisions dues ; nouveau fait de progrès « notion qui monte de niveau ».
+- [x] Espace parent : « Mémoire » (résumés, souvenirs à retirer, note pour le prof, « Refaire les résumés ») et la maîtrise des notions dans « Suivi ».
+- [x] Tests : 13 pour la mémoire et 10 pour FSRS dans le prof (108 en tout), 15 pour la mémoire dans le web avec un faux Hindsight (220 en tout, 411 dans le dépôt). `pnpm tutor:eval` : 29 scénarios (plus « accueil avec des souvenirs » et « révision due »).
+
+Mesures (1er décembre 2026, laptop, Hindsight d'essai sans connexion ChatGPT ; GPT-6.1 Terra, effort `medium`, mode Fast, Sylvie) :
+
+| Mesure | Résultat |
+|---|---|
+| Hindsight : démarrage (migrations, modèles chargés) | 25 s ; 2,4 Go de mémoire vive au repos |
+| Lecture des modèles mentaux / recherche (banque vide) | 10 ms / 70 ms |
+| `/proto`, accueil avec lecture de la mémoire : premier mot / délai ressenti | 1,31 s / 2,00 s |
+| `/proto`, réponse au pavé (maîtrise recalculée), puis réaction du prof | 1,86 s |
+| `pnpm tutor:eval`, 3 scénarios d'accueil et de révision, 2 passages | 6 sur 6 conformes ; le prof reparle du chat de l'enfant sans citer « 8 sur 10 » tiré de la mémoire |
+
+Choix faits en cours de route :
+
+- `intfloat/multilingual-e5-small`, prévu au départ, demande ONNX, absent des images officielles : on prend `hindsight-ai/hs-embed-1`, recommandé par Hindsight pour le français.
+- Le rappel OAuth de Hindsight écoute sur `127.0.0.1` dans son processus : la connexion ne peut pas se faire dans le conteneur. Elle se fait sur le laptop, puis le fichier est installé dans le conteneur (`--from-file`).
+- Envoi synchrone de la séance (en arrière-plan) : en mode asynchrone, Hindsight accepte la séance même sans connexion ChatGPT, puis l'extraction échoue. En synchrone, il répond HTTP 500 et l'app réessaie plus tard. Un refus du contenu lui-même compte comme essai raté (5 au plus) ; Hindsight injoignable ou sans modèle, jamais.
+- Les séances d'avant la phase 5 (essais du parent) ne sont pas envoyées à la mémoire des enfants (migration `0004`).
+- Une révision FSRS par objectif et par jour (le premier exercice de la journée), plutôt qu'à chaque exercice : un exercice plus difficile raté le même jour ne compte pas comme un oubli.
+- Retirer un souvenir l'archive chez Hindsight (état `invalidated`) au lieu de l'effacer : réversible.
+- Premier essai au navigateur : la mémoire n'était pas branchée dans la route du tour (`/api/prof/tour`) et la maîtrise des réponses d'avant la phase 5 n'apparaissait qu'après une séance. Corrigé : branchement fait, maîtrise recalculée au démarrage du serveur.
+
+Reste à faire par le parent :
+
+1. Dans `.env` : `HINDSIGHT_API_KEY` (longue chaîne au hasard, lettres et chiffres), `HINDSIGHT_URL=http://127.0.0.1:8888`. Puis `pnpm db:migrate` (ou redémarrer `pnpm dev`), `pnpm memory:up` (image de 6,4 Go au premier lancement) et `pnpm memory:login`.
+2. Faire une séance dans `/proto` ou `/enfant`, la terminer, puis ouvrir « Mémoire » dans l'espace parent : les souvenirs et les résumés arrivent une ou deux minutes après la fin.
+3. Sur le VPS : `HINDSIGHT_API_KEY` dans Coolify, puis l'étape 5 de [deploiement.md](deploiement.md).
 
 ## Phase 6 : Devoirs et suivi parent
 

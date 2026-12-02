@@ -36,7 +36,7 @@ export interface ChildProfile {
   hasPin: boolean;
   preferences: ChildPreferences;
   /** Année scolaire active (niveau et année civile). */
-  schoolYear: { grade: number; label: string } | null;
+  schoolYear: { id: string; grade: number; label: string } | null;
 }
 
 export async function listChildren(db: Database): Promise<ChildCard[]> {
@@ -83,7 +83,7 @@ export async function getChild(db: Database, id: string): Promise<ChildProfile |
     tutorName: child.tutorName,
     preferences: child.preferences,
     hasPin: child.pinHash !== null,
-    schoolYear: row.year === null ? null : { grade: row.year.grade, label: row.year.label },
+    schoolYear: row.year === null ? null : { id: row.year.id, grade: row.year.grade, label: row.year.label },
   };
 }
 

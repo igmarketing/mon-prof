@@ -67,7 +67,7 @@ Les consignes données au modèle sont **des fichiers en français dans `package
 
 L'ordre va du plus stable au plus changeant, pour profiter du cache du modèle (voir [ia-modeles.md](ia-modeles.md)). L'état du moment est placé juste avant le dernier message de l'enfant, après l'historique : l'historique s'allonge par la fin et reste ainsi dans le préfixe gardé en cache.
 
-En phase 4, étape 1, la mémoire et les faits de progrès sont encore vides : le prof a alors la consigne de ne citer aucun souvenir ni aucun progrès passé.
+En phase 4, étape 1, la mémoire et les faits de progrès sont encore vides : le prof a alors la consigne de ne citer aucun souvenir ni aucun progrès passé. Depuis la phase 5, la couche « Mémoire » contient les modèles mentaux de Hindsight et des souvenirs sur la notion en cours ([memoire.md](memoire.md)). Le prof s'en sert pour personnaliser (un souvenir glissé naturellement, au plus un par réponse ; jamais « ma mémoire ») et ne cite jamais un progrès ou un résultat qui en vient : seulement les faits de progrès du code.
 
 **Le code compte, le modèle s'adapte.** Les compteurs (erreurs, détours, temps) sont tenus par le code et donnés au modèle à chaque tour. Le modèle n'a pas à s'en souvenir ni à les deviner.
 

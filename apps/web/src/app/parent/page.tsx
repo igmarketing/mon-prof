@@ -66,6 +66,9 @@ async function ParentHome({ searchParams }: Pick<PageProps<"/parent">, "searchPa
                       </span>
                     )}
                   </Link>
+                  <Link href={`/parent/enfants/${card.id}/memoire`} className="text-primary underline">
+                    Mémoire
+                  </Link>
                   <Link href={`/parent/enfants/${card.id}`} className="text-primary underline">
                     Modifier
                   </Link>

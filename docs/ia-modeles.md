@@ -65,7 +65,7 @@ Choix du parent le 1er décembre 2026, après mesure au prototype (une phrase co
 - Bouton « Tester » par tâche : envoie une courte requête et affiche le délai avant le premier mot. *Pas encore fait* : en attendant, `pnpm chatgpt:check --model <slug> --effort <niveau>`.
 - Les réglages sont relus à chaque requête (cache de 30 s) : un changement s'applique sans redémarrage.
 - Si le modèle choisi disparaît de la liste : bannière pour le parent (écran « Réglages IA ») et utilisation du modèle par défaut, sinon du premier modèle de la liste. L'enfant n'est jamais bloqué. L'enregistrement refuse un modèle absent de la liste ou un effort que le modèle n'accepte pas.
-- Le modèle et l'effort utilisés par Hindsight se règlent à part, par variables d'environnement (voir [memoire.md](memoire.md)).
+- Le modèle et l'effort utilisés par Hindsight se règlent à part, par variables d'environnement (`HINDSIGHT_LLM_MODEL`, `HINDSIGHT_LLM_EFFORT` ; voir [memoire.md](memoire.md)).
 
 L'effort « high » allonge le délai de réponse en conversation. Si l'enfant attend trop, on baisse seulement la tâche `conversation` ; le reste garde « high ».
 
@@ -77,8 +77,8 @@ L'ordre est stable pour profiter de la mise en cache automatique des préfixes :
 
 1. **Consignes fixes** (champ `instructions`, fichiers de `packages/tutor/consignes`) : identité et personnalité du prof, pédagogie TDAH ([tdah-pedagogie.md](tdah-pedagogie.md)), règles d'encouragement, règles pour garder le cap (détours, sujets sensibles), langue et oral, usage des outils. Les définitions des outils suivent, elles aussi identiques d'un appel à l'autre.
 2. **Fiche de l'enfant** (message `developer`) : prénom, sexe (pour les accords), âge, niveau, nom et sexe du prof (avatar), parcours (redoublement : à prendre en compte, jamais à mentionner), profil TDAH, durée de séance et pauses, intérêts, ce qui l'aide ou le décourage.
-3. **Mémoire** : modèles mentaux Hindsight (lecture instantanée) + souvenirs pertinents (recherche). Vide jusqu'à la phase 5.
-4. **Où il en est** : date du jour et année scolaire ; examens à venir avec les jours restants et leurs objectifs ; notions maîtrisées, en cours et à revoir ; **faits de progrès** calculés par le code ; devoirs de la semaine.
+3. **Mémoire** (phase 5) : modèles mentaux Hindsight lus au premier tour de la séance, puis souvenirs de l'année sur la notion en cours (cherchés après un tour, ajoutés au suivant). Gardée avec la séance : stable dans le préfixe en cache. Le prof s'en sert pour personnaliser, jamais pour citer un progrès (voir [memoire.md](memoire.md)).
+4. **Où il en est** : date du jour et année scolaire ; examens à venir avec les jours restants et leurs objectifs ; **faits de progrès** calculés par le code (dont les notions qui montent de niveau) ; **révisions dues** (maîtrise FSRS, phase 5) ; devoirs de la semaine.
 5. **Notion en cours** : objectifs du programme choisis (outil `choisir_notion`, ou l'objectif du dernier exercice), avec leur énoncé officiel, les titres parents, la page, le statut de l'année et les limites (ex. « nombres naturels inférieurs à 100 000 » au 2e cycle). Puis les **exercices offerts** : les objectifs validés de l'année pour lesquels le code génère des exercices, ceux d'un examen à venir en premier.
 6. **Plan de séance** et étape actuelle.
 7. **Historique de la séance** : les 30 derniers messages (résumé glissant des plus anciens : avec la mémoire).
@@ -112,18 +112,18 @@ Rôle, personnalité, rituels, encouragements, recentrage quand l'enfant sort du
 | `noter_detour` | Signale que l'enfant sort du sujet (avec la catégorie) ; le code tient le compte et adapte l'escalade (voir [prof-personnalite.md](prof-personnalite.md)) | Phase 4, étape 1 |
 | `signaler_au_parent` | Sujet sensible (tristesse, peur, intimidation, quelqu'un lui fait du mal, santé) : alerte visible dans l'espace parent. Le contenu inapproprié répété est signalé par le code lui-même | Phase 4, étape 1 |
 | `pause_bouge` | Déclenche une pause active guidée par l'avatar | Phase 4, étape 1 (guidée par la voix ; animations à l'étape 5) |
-| `noter_observation` | Note un fait utile pour la mémoire (traité en fin de séance) | Phase 4, étape 1 (gardé en base ; mémoire en phase 5) |
+| `noter_observation` | Note un fait utile pour la mémoire (envoyé à Hindsight avec la séance) | Phase 4, étape 1 ; envoyé à la mémoire depuis la phase 5 |
 | `terminer_seance` | Termine la séance (au revoir : un progrès réel, un avant-goût) ; le bilan viendra avec la mémoire | Phase 4, étape 1 |
 | `proposer_exercice` | Demande un exercice pour un objectif des « exercices offerts », au niveau conseillé et, au besoin, avec un thème tiré des intérêts de l'enfant (mathématique) ou le temps choisi avec l'enfant (conjugaison) ; **le code génère l'exercice, l'affiche (pavé, boutons, clavier ou manipulation : colorier, placer, construire, ranger, toucher) et calcule la réponse**, que le modèle ne reçoit pas | Phase 4, étape 2 (mathématique) ; étape 3 (français) ; étape 4 (manipulations) |
 | `montrer_aide_visuelle` | Dessine le visuel d'aide de l'exercice en cours (mêmes nombres ou mêmes mots, sans la réponse) | Phase 4, étape 2 |
 | `afficher_visuel` | Dessine au tableau un visuel créé par le prof ; le code valide la description (Zod) avant de la dessiner. Types et usages : [visuels-interactions.md](visuels-interactions.md#visuels-disponibles) | Phase 4, étape 2 (10 types en mathématique) ; étape 3 (5 types en français) |
 | `changer_etape` | Fait avancer le plan de séance (réchauffement, notion du jour, pause bouge, pratique, défi éclair, bilan), jamais en arrière ; l'étape quittée donne une étoile, une étape sautée non. Le code suit aussi tout seul (premier exercice, pause bouge, exercice après la pause, fin de séance). Rappelle le modèle pour qu'il lance l'étape | Phase 4, étape 5 ✅ |
 | `lancer_mini_examen` | Lance un mini-examen de 5 questions générées et corrigées par le code (notions demandées, sinon celles de l'examen annoncé dans les 7 jours, sinon la notion en cours) ; une chance par question, pas d'indice, pas de chronomètre. Le code pose lui-même les questions suivantes après chaque réponse, enregistre le résultat et rouvre la première question manquée. Il prend la place du défi éclair | Phase 4, étape 6 ✅ |
-| `rappeler_memoire` | Cherche un souvenir précis dans Hindsight | Phase 5 |
+| `rappeler_memoire` | Cherche un souvenir précis dans Hindsight (les deux banques, sans appel au modèle chez Hindsight), quand l'enfant parle d'une séance passée ; rend 5 souvenirs au plus, ou rien. Sans mémoire connectée : « continue sans souvenir, n'en invente pas » | Phase 5 ✅ |
 
 Chaque appel d'outil est validé par un schéma Zod. Un appel invalide est refusé et l'erreur est renvoyée au modèle pour qu'il corrige.
 
-Déroulement d'un tour avec outils (`runTutorTurn`, `packages/tutor/src/turn.ts`) : quatre appels au modèle au plus. Les outils qui ne font que noter ou montrer (`noter_detour`, `signaler_au_parent`, `noter_observation`, `pause_bouge`, `terminer_seance`, `montrer_aide_visuelle`, `afficher_visuel`) ne rappellent pas le modèle quand il a déjà répondu : le prof répond d'abord, puis note ou montre, et l'enfant n'attend pas. Les outils qui cherchent, enregistrent ou préparent un exercice le rappellent avec leur résultat ; le prof dit d'abord une très courte phrase (« Je te prépare un défi ! »), dite tout de suite.
+Déroulement d'un tour avec outils (`runTutorTurn`, `packages/tutor/src/turn.ts`) : quatre appels au modèle au plus. `rappeler_memoire` rappelle le modèle avec les souvenirs trouvés. Les outils qui ne font que noter ou montrer (`noter_detour`, `signaler_au_parent`, `noter_observation`, `pause_bouge`, `terminer_seance`, `montrer_aide_visuelle`, `afficher_visuel`) ne rappellent pas le modèle quand il a déjà répondu : le prof répond d'abord, puis note ou montre, et l'enfant n'attend pas. Les outils qui cherchent, enregistrent ou préparent un exercice le rappellent avec leur résultat ; le prof dit d'abord une très courte phrase (« Je te prépare un défi ! »), dite tout de suite.
 
 ### Réponses aux exercices
 

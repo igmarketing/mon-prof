@@ -4,6 +4,7 @@ import {
   boolean,
   check,
   date,
+  doublePrecision,
   index,
   integer,
   jsonb,
@@ -234,6 +235,16 @@ export const tutoringSessions = pgTable(
     endedAt: timestamp("ended_at", { withTimezone: true }),
     /** Validé par Zod dans packages/tutor (`SessionState`). */
     state: jsonb("state").notNull(),
+    /**
+     * Ce que le prof sait de l'enfant pour cette séance (modèles mentaux et souvenirs lus dans
+     * Hindsight), validé par Zod (`SessionMemory`). À part de `state` : la mémoire se complète en
+     * arrière-plan sans écraser l'état du tour.
+     */
+    memory: jsonb("memory"),
+    /** Séance envoyée à la mémoire narrative (Hindsight, phase 5) ; null = pas encore. */
+    memoryRetainedAt: timestamp("memory_retained_at", { withTimezone: true }),
+    /** Envois à la mémoire ratés (Hindsight injoignable) : on arrête de réessayer après quelques-uns. */
+    memoryAttempts: smallint("memory_attempts").notNull().default(0),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -327,6 +338,8 @@ export const exercises = pgTable(
       .notNull()
       .references(() => children.id, { onDelete: "cascade" }),
     sessionId: uuid("session_id").references(() => tutoringSessions.id, { onDelete: "set null" }),
+    /** Année scolaire de l'exercice (phase 5) : la maîtrise se compte par année. */
+    schoolYearId: uuid("school_year_id").references(() => schoolYears.id, { onDelete: "set null" }),
     objectiveId: text("objective_id").notNull(),
     family: text("family").notNull(),
     level: smallint("level").notNull(),
@@ -391,5 +404,51 @@ export const miniExams = pgTable(
   (t) => [
     check("mini_exams_successes_range", sql`${t.successes} between 0 and ${t.total}`),
     index("mini_exams_child_created_idx").on(t.childId, t.createdAt),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Maîtrise des objectifs (phase 5)
+// ---------------------------------------------------------------------------
+
+/**
+ * Maîtrise d'un objectif du programme, par enfant et par année scolaire : état FSRS recalculé
+ * par le code en rejouant les réponses vérifiées (packages/tutor/src/mastery.ts). Jamais déduite
+ * par l'IA. Une ligne par objectif pratiqué ; « non vue » = pas de ligne.
+ */
+export const mastery = pgTable(
+  "mastery",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    childId: uuid("child_id")
+      .notNull()
+      .references(() => children.id, { onDelete: "cascade" }),
+    schoolYearId: uuid("school_year_id")
+      .notNull()
+      .references(() => schoolYears.id, { onDelete: "cascade" }),
+    objectiveId: text("objective_id").notNull(),
+    /** Prochaine révision. */
+    due: timestamp("due", { withTimezone: true }).notNull(),
+    /** Jours avant que la probabilité de s'en souvenir passe sous 90 %. */
+    stability: doublePrecision("stability").notNull(),
+    difficulty: doublePrecision("difficulty").notNull(),
+    /** État FSRS (0 nouvelle, 1 apprentissage, 2 révision, 3 réapprentissage). */
+    state: smallint("state").notNull(),
+    reps: integer("reps").notNull(),
+    lapses: integer("lapses").notNull(),
+    lastReview: timestamp("last_review", { withTimezone: true }),
+    /** Jour de la dernière révision au Québec. */
+    lastReviewDay: date("last_review_day", { mode: "string" }),
+    /** Note de la dernière révision (1 Again, 2 Hard, 3 Good). */
+    lastRating: smallint("last_rating"),
+    previousStability: doublePrecision("previous_stability"),
+    attempts: integer("attempts").notNull(),
+    successes: integer("successes").notNull(),
+    lastPracticedAt: timestamp("last_practiced_at", { withTimezone: true }),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("mastery_child_year_objective_idx").on(t.childId, t.schoolYearId, t.objectiveId),
+    index("mastery_child_year_due_idx").on(t.childId, t.schoolYearId, t.due),
   ],
 );

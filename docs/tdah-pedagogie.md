@@ -39,7 +39,7 @@ Une barre de progression en étapes (pas un compte à rebours) montre en tout te
 Depuis la phase 4, étape 5, le code tient ce plan (`packages/tutor/src/plan.ts`) : l'étape en cours, son début, les étapes faites et le défi éclair. Les étapes « souples » (réchauffement, notion, pratique, défi) s'allongent avec la durée de séance du profil. Le prof passe à l'étape suivante avec `changer_etape` (jamais en arrière) ; le code suit aussi tout seul : le premier exercice ouvre le réchauffement, la pause bouge ouvre la pause, un exercice après la pause ouvre la pratique, la fin de séance fait le bilan. Le plan guide sans forcer : le prof raccourcit ou saute une étape si l'enfant est fatigué ou en plein élan.
 
 - **Accueil** : la météo de l'humeur (☀️ Super, ⛅ Correct, 🌧️ Pas fort) est demandée au tableau ; le prof s'y adapte (« pas fort » : douceur, deux choix faciles, tâches plus courtes, pause plus tôt) ; le parent la voit dans « Suivi ».
-- **Réchauffement** : des notions réussies du premier coup un autre jour (tirées des réponses vérifiées, en attendant la répétition espacée de la phase 5), au niveau 1.
+- **Réchauffement** : des révisions dues déjà réussies la dernière fois (répétition espacée FSRS, phase 5), puis des notions réussies du premier coup un autre jour, au niveau 1.
 - **Défi éclair** : 3 réussites sur la notion en cours, un cran plus difficile que le niveau conseillé ; une étoile bonus s'il va au bout.
 
 ## Choisir quoi pratiquer
@@ -48,7 +48,7 @@ Le prof ne force jamais l'enfant à travailler une notion précise (demande du p
 
 1. **Ce que l'enfant demande**, si c'est de l'école (français ou mathématique).
 2. **Ce que l'école fait en ce moment** : examens annoncés, plan de travail, devoirs de la semaine. Un examen proche passe avant le reste.
-3. **Les révisions dues** (répétition espacée, phase 5).
+3. **Les révisions dues** (répétition espacée FSRS calculée par le code, phase 5 ; voir [memoire.md](memoire.md)).
 4. Sinon, **deux choix** tirés du programme de l'année (« On fait des fractions ou de l'orthographe ? »). Si l'enfant nomme un sujet large (« la conjugaison »), le prof lui offre deux choix précis.
 
 La date du jour sert à connaître l'année scolaire et le nombre de jours avant un examen. Le ministère ne donne pas de calendrier mois par mois (les tableaux disent quoi apprendre dans l'année, pas quand) : le prof ne devine jamais où la classe est rendue.

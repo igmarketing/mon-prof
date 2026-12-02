@@ -4,7 +4,7 @@
 
 Mon Prof est un avatar 3D qui parle avec une voix québécoise naturelle. Il explique les notions avec des mots simples, montre des exemples au tableau, fait des exercices *avec* l'enfant, prépare des mini-examens et se souvient de chaque enfant d'une séance à l'autre. Tout suit le **Programme de formation de l'école québécoise**, pour que l'enfant ne soit jamais mélangé entre ce qu'il voit à l'école et ce qu'il fait à la maison.
 
-> **État du projet : phase 2, socle.** Le prototype de la phase 1 (connexion ChatGPT, voix Azure, avatar, micro) fonctionne. Le socle est en place : base PostgreSQL, installation et comptes, profils des enfants avec NIP, réglages IA dans l'espace parent. Reste le déploiement sur le VPS. Voir la [feuille de route](docs/feuille-de-route.md).
+> **État du projet : phase 5, mémoire.** Le prototype (phase 1), le socle (phase 2), le programme de 3e et 4e année (phase 3) et le prof (phase 4 : exercices et visuels corrigés par le code, séance TDAH, mini-examens, écran de séance) sont en place. La phase 5 ajoute la mémoire de chaque enfant (Hindsight) et la maîtrise des notions par répétition espacée (FSRS). Restent le déploiement sur le VPS et les essais avec les enfants. Voir la [feuille de route](docs/feuille-de-route.md).
 
 ## Pourquoi ce projet
 

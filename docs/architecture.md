@@ -36,7 +36,7 @@ flowchart LR
 |---|---|---|
 | `web` | Interface enfant, interface parent (admin), API, orchestrateur du prof, appels IA et voix | Next.js (App Router), React, TypeScript |
 | `postgres` | Données de l'app (comptes, profils, programme, progression, séances) + base séparée pour Hindsight | PostgreSQL + extension pgvector |
-| `hindsight` | Mémoire narrative évolutive par enfant et par année | Image Docker officielle de Hindsight |
+| `hindsight` | Mémoire narrative évolutive par enfant et par année (phase 5) | Image Docker officielle `hindsight-api` 1.3.0 |
 | `speech` | Reconnaissance de la voix de l'enfant (Whisper) et voix de secours (Pocket TTS) | Python, faster-whisper, Pocket TTS |
 | Navigateur | Rendu de l'avatar 3D, lecture audio, synchro des lèvres, micro | three.js, @pixiv/three-vrm, Web Audio |
 
@@ -52,7 +52,7 @@ Aucun composant n'a besoin d'une carte graphique : l'IA passe par le forfait Cha
 6. Le navigateur joue l'audio, anime la bouche de l'avatar, surligne les mots affichés au fur et à mesure.
 7. Si le prof appelle un outil (`afficher_visuel`, `proposer_exercice`, etc.), `web` valide les paramètres (Zod) et envoie l'élément à afficher sur le « tableau ».
 8. La réponse de l'enfant (clic, texte, voix ou dessin) est **vérifiée par le code**, puis le résultat est renvoyé au prof.
-9. En fin de séance : résumé, mise à jour de la maîtrise des notions (PostgreSQL), envoi des événements à Hindsight.
+9. Après chaque réponse vérifiée : mise à jour de la maîtrise de la notion (FSRS, PostgreSQL). En fin de séance : envoi de la séance à Hindsight (résumé du code et conversation), en arrière-plan (voir [memoire.md](memoire.md)).
 
 ### Transport
 
@@ -107,12 +107,12 @@ Schéma Drizzle dans [`packages/db/src/schema.ts`](../packages/db/src/schema.ts)
 | `children` ✅ | Profil enfant : prénom, sexe, date de naissance, parcours (années reprises), TDAH, durée de séance et pauses, ce qui aide ou décourage, intérêts, avatar et nom du prof, NIP haché optionnel, préférences (JSON validé par Zod) |
 | `school_years` ✅ | Une année scolaire d'un enfant : niveau (ex. 4e), année civile (2026-2027), version du programme par matière, active ou non (une seule active par enfant) |
 | (pas de table du programme) | Les objectifs sont lus en mémoire depuis `curriculum/` au démarrage (`objectivesForGrade()`, données validées seulement) ; les tables gardent leurs identifiants (ex. `ma.arithmetique.sens-et-ecriture-des-nombres.B.3`) |
-| `mastery` | Maîtrise par enfant, année et objectif : état FSRS, réussites, erreurs, dernière pratique |
-| `tutoring_sessions` ✅ | Séances : enfant, début, dernière activité, fin, état tenu par le code (JSON validé par Zod : détours, pauses, erreurs et réussites de suite, notion en cours, exercice en cours avec sa bonne réponse et, pour une dictée, le mot à dire ; plan de séance en 7 étapes, étoiles, défi éclair, météo de l'humeur et signaux de décrochage) ; le résumé viendra |
-| `session_events` ✅ | Ce qui se passe pendant une séance, dans l'ordre : messages de l'enfant et du prof, outils exécutés, observations pour la mémoire (exercices, réponses et indices viendront) |
+| `mastery` ✅ | Maîtrise par enfant, année scolaire et objectif (phase 5) : état FSRS (échéance, stabilité, difficulté, répétitions, oublis), dernière note, réponses et réussites, dernière pratique. Recalculée par le code en rejouant les réponses vérifiées |
+| `tutoring_sessions` ✅ | Séances : enfant, début, dernière activité, fin, état tenu par le code (JSON validé par Zod : détours, pauses, erreurs et réussites de suite, notion en cours, exercice en cours avec sa bonne réponse et, pour une dictée, le mot à dire ; plan de séance en 7 étapes, étoiles, défi éclair, météo de l'humeur et signaux de décrochage). Phase 5 : la mémoire lue pour la séance (`memory`, JSON validé par Zod), et son envoi à Hindsight (`memory_retained_at`, `memory_attempts`) |
+| `session_events` ✅ | Ce qui se passe pendant une séance, dans l'ordre : messages de l'enfant et du prof, outils exécutés, verdict du code pour chaque réponse (phase 5, sans la bonne réponse), observations pour la mémoire (exercices, réponses et indices viendront) |
 | `parent_alerts` ✅ | Alertes au parent : sujet sensible, contenu inapproprié répété, notion d'examen sans objectif ; lue ou non |
 | `exams` ✅ | Examens annoncés : matière, date, description, objectifs vérifiés, notions sans objectif (un par jour et par matière) |
-| `exercises` ✅ | Exercices générés par le code (phase 4, étapes 2 et 3, mathématique et français) : objectif, famille, niveau, graine, thème, énoncé et bonne réponse. La vérification se fait avec la réponse gardée dans l'état de la séance (les données de français peuvent changer entre deux versions du programme) |
+| `exercises` ✅ | Exercices générés par le code (phase 4, étapes 2 et 3, mathématique et français) : année scolaire (phase 5), objectif, famille, niveau, graine, thème, énoncé et bonne réponse. La vérification se fait avec la réponse gardée dans l'état de la séance (les données de français peuvent changer entre deux versions du programme) |
 | `mini_exams` ✅ | Mini-examens terminés (phase 4, étape 6) : enfant, séance, examen préparé s'il y en a un, objectifs, résultat de chaque question (JSON), réussites et total |
 | `attempts` ✅ | Réponses de l'enfant, vérifiées par le code : juste ou non, numéro d'essai, pavé, écrit ou voix. Base des faits de progrès |
 | `homework_uploads` | Photos de devoirs ou plans de travail, et notions extraites |

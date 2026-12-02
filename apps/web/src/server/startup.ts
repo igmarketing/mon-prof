@@ -2,8 +2,10 @@ import { runMigrations } from "@mon-prof/db";
 import { ensureInstallToken } from "./auth/install";
 import { purgeExpiredSessions } from "./auth/sessions";
 import { getDb } from "./db";
+import { startMemorySweeps } from "./memory/connect";
 import { migrationsDir } from "./paths";
 import { importLegacySettingsFile } from "./settings";
+import { rebuildAllMastery } from "./tutor/mastery";
 
 /** Démarrage avec gestion d'erreur : en production, pas de base à jour = pas de service. */
 export async function runStartup(): Promise<void> {
@@ -37,6 +39,10 @@ export async function startup(): Promise<void> {
     console.log("[mon-prof] Réglages du prototype (data/settings.json) repris dans la base.");
   }
   await purgeExpiredSessions(db);
+  // Maîtrise des notions (phase 5) : recalculée à partir des réponses vérifiées.
+  await rebuildAllMastery(db);
+  // Mémoire narrative (phase 5) : les séances laissées en plan partent à Hindsight.
+  startMemorySweeps(db);
   const token = await ensureInstallToken(db);
   if (token !== null) {
     console.log(

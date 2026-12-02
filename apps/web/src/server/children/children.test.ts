@@ -142,7 +142,7 @@ describe("profils enfants", () => {
       { label: "2026-2027", active: false },
       { label: "2027-2028", active: true },
     ]);
-    expect((await getChild(handle.db, id))?.schoolYear).toEqual({ grade: 4, label: "2027-2028" });
+    expect((await getChild(handle.db, id))?.schoolYear).toMatchObject({ grade: 4, label: "2027-2028" });
   });
 
   it("signale un profil disparu", async () => {

@@ -1,5 +1,15 @@
 import type { ParentAlertReason } from "@mon-prof/db";
-import { daysBetween, formatDateFr, formatDaysFromNow, HUMEUR_INFO, notionTitle, quebecDate } from "@mon-prof/tutor";
+import {
+  daysBetween,
+  formatDateFr,
+  formatDaysFromNow,
+  HUMEUR_INFO,
+  MASTERY_LEVEL_INFO,
+  MASTERY_LEVELS,
+  masteryLevel,
+  notionTitle,
+  quebecDate,
+} from "@mon-prof/tutor";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -9,6 +19,7 @@ import { childIdSchema } from "@/lib/forms/child";
 import { requireParent } from "@/server/auth/current";
 import { getChild } from "@/server/children/repository";
 import { getDb } from "@/server/db";
+import { masteryEntries } from "@/server/tutor/mastery";
 import { listAlerts, listMiniExams, listRecentSessions, listUpcomingExams } from "@/server/tutor/repository";
 import { catalogFor, gradeOf } from "@/server/tutor/resources";
 
@@ -55,13 +66,19 @@ async function FollowUp({ params }: Pick<PageProps<"/parent/enfants/[id]/suivi">
   if (child === null) {
     notFound();
   }
-  const today = quebecDate(new Date());
-  const [alerts, exams, sessions, miniExams] = await Promise.all([
+  const now = new Date();
+  const today = quebecDate(now);
+  const [alerts, exams, sessions, miniExams, mastery] = await Promise.all([
     listAlerts(db, child.id),
     listUpcomingExams(db, child.id, today),
     listRecentSessions(db, child.id),
     listMiniExams(db, child.id),
+    child.schoolYear === null ? Promise.resolve([]) : masteryEntries(db, child.id, child.schoolYear.id),
   ]);
+  // Maîtrise (phase 5) : calculée par le code (FSRS), jamais par l'IA. Les notions à revoir d'abord.
+  const levels = mastery
+    .map((m) => ({ ...m, level: masteryLevel(m.card, now) }))
+    .sort((a, b) => MASTERY_LEVELS.indexOf(b.level) - MASTERY_LEVELS.indexOf(a.level) || a.card.due.getTime() - b.card.due.getTime());
   const catalog = new Map(catalogFor(gradeOf(child.schoolYear?.grade)).map((o) => [o.id, o]));
 
   return (
@@ -90,6 +107,45 @@ async function FollowUp({ params }: Pick<PageProps<"/parent/enfants/[id]/suivi">
             ))}
           </ul>
         )}
+      </Card>
+
+      <Card>
+        <h2 className="mb-1 text-xl font-semibold">Maîtrise des notions</h2>
+        <p className="mb-4 text-sm text-ink-soft">
+          Calculée par le code à partir des réponses vérifiées (répétition espacée FSRS) : combien de temps la notion tient avant
+          d&apos;avoir besoin d&apos;une révision. Le premier exercice de la journée sur une notion compte comme révision.
+        </p>
+        {levels.length === 0 ? (
+          <p className="text-ink-soft">Aucune notion pratiquée cette année encore.</p>
+        ) : (
+          <ul className="divide-y divide-ink-soft/20">
+            {levels.map((m) => (
+              <li key={m.objectif} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2">
+                <span className="font-medium">
+                  {(() => {
+                    const o = catalog.get(m.objectif);
+                    return o === undefined ? notionTitle(m.objectif) : [...o.contexte.slice(-1), o.enonce].join(" › ");
+                  })()}
+                </span>
+                <span className={m.level === "a_revoir" ? "font-medium text-almost-ink" : m.level === "maitrisee" ? "text-success-ink" : ""}>
+                  {MASTERY_LEVEL_INFO[m.level].libelle}
+                </span>
+                <span className="w-full text-sm text-ink-soft">
+                  {m.card.successes} juste{m.card.successes > 1 ? "s" : ""} sur {m.card.attempts} réponse{m.card.attempts > 1 ? "s" : ""}
+                  {m.card.lastReviewDay !== null && ` · dernière pratique : ${formatDateFr(m.card.lastReviewDay)}`}
+                  {` · prochaine révision : ${m.card.due.getTime() <= now.getTime() ? "maintenant" : formatDateFr(quebecDate(m.card.due))}`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="mt-3 text-sm text-ink-soft">
+          {Object.values(MASTERY_LEVEL_INFO)
+            .slice(1)
+            .map((l) => `${l.libelle} : ${l.explication}`)
+            .join(" · ")}
+          .
+        </p>
       </Card>
 
       <Card>

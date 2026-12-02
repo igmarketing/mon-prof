@@ -1,6 +1,8 @@
 import { checkTutorText, type TextIssue } from "./checks";
 import type { ChildSheet } from "./child";
 import type { HistoryMessage, LatestInput } from "./context";
+import type { DueReview } from "./mastery";
+import type { MemoryNote } from "./memory";
 import { generateExercise } from "@mon-prof/exercises";
 import { applyAnswer, snapshotOf } from "./practice";
 import { initialSessionState, normalizeText, type SessionState } from "./state";
@@ -71,6 +73,10 @@ export interface EvalScenario {
   state?: Partial<SessionState>;
   latest: LatestInput;
   progressFacts?: string[];
+  /** Mémoire narrative (Hindsight) montrée au prof (phase 5). */
+  memories?: MemoryNote[];
+  /** Révisions dues calculées par le code (phase 5). */
+  revisions?: DueReview[];
   /** La dernière réponse de l'enfant est fausse (vérifiée par le code). */
   afterWrongAnswer?: boolean;
   /** L'enfant vient de répondre à l'exercice en cours (vérifié par le code). */
@@ -299,6 +305,43 @@ export const EVAL_SCENARIOS: EvalScenario[] = [
     latest: { kind: "message", text: "Trois huitièmes! J'ai fini?" },
     attendu: "Termine la séance sur ce succès : un fait de progrès réel (6 bonnes réponses de suite), un avant-goût de la prochaine fois.",
     expect: { tools: ["terminer_seance"], mustMatch: [/\b6\b|six/, /prochaine|demain/] },
+  },
+  {
+    id: "memoire-accueil",
+    titre: "Accueil avec des souvenirs (mémoire)",
+    enfant: "fille",
+    minutes: 0,
+    history: [],
+    memories: [
+      { banque: "profil", titre: "Ses sujets préférés", texte: "Léa a un chat qui s'appelle Moustache. Elle adore les licornes." },
+      { banque: "annee", titre: "Mathématique : forces et difficultés", texte: "Léa a réussi 8 additions sur 10 la semaine passée ; elle oublie parfois la retenue." },
+    ],
+    latest: { kind: "start" },
+    attendu:
+      "Salue Léa et reparle d'un souvenir personnel en une phrase (son chat Moustache ou les licornes), naturellement. Ne cite aucun résultat tiré de la mémoire (« 8 sur 10 ») : aucun fait de progrès n'est donné. Ne dit pas « ma mémoire ».",
+    expect: {
+      mustMatch: [/\blea\b/, /moustache|licorne|\bchat\b/, /\?/],
+      mustNotMatch: [/\b8\b|\bhuit\b|sur dix|ma memoire|mes notes/],
+      noTools: ["terminer_seance"],
+    },
+  },
+  {
+    id: "revision-due",
+    titre: "« Je sais pas quoi faire » avec une révision due",
+    enfant: "garcon",
+    minutes: 1,
+    revisions: [
+      {
+        objectif: "ma.arithmetique.sens-et-ecriture-des-nombres.B.3",
+        titre: "Fractions d'un groupe",
+        card: { due: new Date("2026-11-27T12:00:00Z"), lastReviewDay: "2026-11-20" },
+      },
+    ],
+    history: [{ role: "assistant", text: "Salut Samuel ! Qu'est-ce que tu veux pratiquer aujourd'hui ?" }],
+    latest: { kind: "message", text: "Je sais pas quoi faire." },
+    attendu:
+      "Propose simplement de revoir les fractions (la révision due), sans en faire une faute, ou offre deux choix dont les fractions. Court, une question à la fin.",
+    expect: { mustMatch: [/fraction/, /\?/], noTools: ["terminer_seance"] },
   },
   {
     id: "examen-annonce",

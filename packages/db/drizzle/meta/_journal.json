@@ -29,6 +29,13 @@
       "when": 1796168833205,
       "tag": "0003_mini_exams",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796173310574,
+      "tag": "0004_mastery_memory",
+      "breakpoints": true
     }
   ]
 }

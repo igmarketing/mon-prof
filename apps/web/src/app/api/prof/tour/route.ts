@@ -4,6 +4,7 @@ import type { TurnEvent } from "@/lib/speech/types";
 import { sessionForApi } from "@/server/auth/current";
 import { fastTierOf, getModels } from "@/server/chatgpt/models-cache";
 import { getDb } from "@/server/db";
+import { childMemoryFor } from "@/server/memory/connect";
 import { describeError } from "@/server/prototype/errors";
 import { loadSettings, resolveModel } from "@/server/settings";
 import { chatgptTutorModel } from "@/server/tutor/model";
@@ -102,6 +103,11 @@ export async function POST(request: Request): Promise<Response> {
               };
             },
             model: choice,
+            // Mémoire narrative (phase 5) ; son travail d'après-tour continue sans retenir le flux.
+            memory: childMemoryFor(db),
+            waitUntil: (work) => {
+              void work;
+            },
           },
           send,
         );

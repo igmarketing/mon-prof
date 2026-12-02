@@ -18,6 +18,8 @@
     "admin:reset-password": "pnpm --filter web admin:reset-password",
     "db:up": "docker compose --env-file .env -f docker/docker-compose.dev.yml up -d",
     "db:down": "docker compose --env-file .env -f docker/docker-compose.dev.yml down",
+    "memory:up": "docker compose --env-file .env -f docker/docker-compose.dev.yml --profile memoire up -d",
+    "memory:login": "pnpm --filter web memory:login",
     "db:generate": "pnpm --filter @mon-prof/db generate",
     "db:migrate": "pnpm --filter @mon-prof/db migrate",
     "curriculum:validate": "pnpm --filter @mon-prof/curriculum validate"

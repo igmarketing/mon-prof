@@ -4,6 +4,8 @@ import { daysBetween, formatDateFr, formatDaysFromNow, quebecTime, schoolYearOf 
 import { type ChildSheet, renderChildSheet } from "./child";
 import { renderObjective } from "./objectives";
 import { renderMiniExam } from "./exam";
+import { type DueReview, renderDueReviews } from "./mastery";
+import { type MemoryNote, renderMemories } from "./memory";
 import { DEFI_REUSSITES, HUMEUR_INFO, PLAN_INFO, PLAN_STEPS, starsOf, stepMinutes } from "./plan";
 import { renderExercise, renderOfferedExercises } from "./practice";
 import { escalationFor, type Matiere, type SessionState } from "./state";
@@ -69,8 +71,10 @@ export interface TurnContextInput {
   justAnswered: boolean;
   /** Faits de progrès calculés par le code (vide tant que les exercices n'existent pas). */
   progressFacts: string[];
-  /** Souvenirs de la mémoire (Hindsight, phase 5). */
-  memories: string[];
+  /** Révisions dues (maîtrise FSRS calculée par le code, phase 5). */
+  revisions?: readonly DueReview[];
+  /** Mémoire narrative (Hindsight, phase 5) : ce que le prof sait de l'enfant, par thème. */
+  memories: readonly MemoryNote[];
   history: HistoryMessage[];
   latest: LatestInput;
 }
@@ -88,12 +92,7 @@ function minutesBetween(from: Date, to: Date): number {
 export function renderSessionContext(input: TurnContextInput): string {
   const lines: string[] = [];
 
-  lines.push("# Mémoire", "");
-  if (input.memories.length === 0) {
-    lines.push("Aucun souvenir pour l'instant. Ne fais pas semblant de te souvenir de séances passées.");
-  } else {
-    lines.push(...input.memories.map((m) => `- ${m}`));
-  }
+  lines.push(...renderMemories(input.memories));
 
   lines.push("", "# Où il en est", "");
   lines.push(`- Date du jour : ${formatDateFr(input.today)} (année scolaire ${schoolYearOf(input.today)}).`);
@@ -120,7 +119,7 @@ export function renderSessionContext(input: TurnContextInput): string {
   } else {
     lines.push("- Faits de progrès (les seuls que tu peux citer) :", ...input.progressFacts.map((f) => `  - ${f}`));
   }
-  lines.push("- Révisions dues : aucune pour l'instant.", "- Devoirs et plan de travail : aucun de connu.");
+  lines.push(...renderDueReviews(input.revisions ?? [], input.today), "- Devoirs et plan de travail : aucun de connu.");
 
   lines.push("", "# Notion en cours", "");
   if (input.focus.length === 0) {

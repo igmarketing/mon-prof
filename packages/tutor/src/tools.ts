@@ -95,6 +95,14 @@ export const TOOL_SCHEMAS = {
       .optional()
       .describe("Notions du mini-examen (liste « Exercices offerts ») ; par défaut, celles de l'examen qui approche, sinon la notion en cours."),
   }),
+  rappeler_memoire: z.strictObject({
+    question: z
+      .string()
+      .trim()
+      .min(3)
+      .max(200)
+      .describe("Ce que tu cherches, ex. « le nom de son chien », « ce qui l'a aidé avec les fractions »."),
+  }),
   changer_etape: z.strictObject({
     etape: z
       .enum(["rechauffement", "notion", "pause", "pratique", "defi", "bilan"])
@@ -121,6 +129,8 @@ const TOOL_DESCRIPTIONS: Record<ToolName, string> = {
     "Avertit le parent d'un sujet sensible (tristesse, peur, intimidation, quelqu'un lui fait du mal, santé).",
   pause_bouge: "Lance une pause active d'une minute, que tu guides ensuite.",
   noter_observation: "Note un fait utile pour la mémoire (intérêt, stratégie qui marche, mot qui décourage).",
+  rappeler_memoire:
+    "Cherche un souvenir précis dans ta mémoire des séances passées, quand la section « Mémoire » ne suffit pas. Rend les souvenirs trouvés, ou rien.",
   terminer_seance:
     "Termine la séance. Ton au revoir : un progrès réel de la séance, puis un avant-goût de la prochaine fois.",
   proposer_exercice:
@@ -209,6 +219,8 @@ export interface ToolEnv {
   rechauffement?: readonly string[];
   /** Examen annoncé qui approche (7 jours ou moins) : notions par défaut du mini-examen. */
   examen?: { id: string | null; objectifs: string[] } | null;
+  /** Mémoire narrative (Hindsight, phase 5) ; absente si elle n'est pas connectée. */
+  memoire?: { rappeler(question: string): Promise<string[]> } | null;
 }
 
 /** Événement montré à l'écran (sans contenu sensible : jamais le texte d'une alerte). */
@@ -220,6 +232,7 @@ export type ToolEvent =
   | { kind: "alerte" }
   | { kind: "pause_bouge"; activite: (typeof MOVE_BREAK_ACTIVITIES)[number] }
   | { kind: "observation" }
+  | { kind: "memoire"; trouves: number }
   | { kind: "fin_seance" }
   | { kind: "etape"; etape: PlanStep; etoiles: number }
   | {
@@ -480,6 +493,38 @@ export async function executeTool(
         ok: true,
         needsFollowUp: false,
         event: { kind: "observation" },
+        state,
+      };
+    }
+
+    case "rappeler_memoire": {
+      const args = TOOL_SCHEMAS.rappeler_memoire.parse(parsed.data);
+      if (env.memoire === undefined || env.memoire === null) {
+        return {
+          output: { souvenirs: [], note: "Mémoire non connectée : continue sans souvenir, n'en invente pas." },
+          ok: true,
+          needsFollowUp: true,
+          event: { kind: "memoire", trouves: 0 },
+          state,
+        };
+      }
+      let found: string[];
+      try {
+        found = (await env.memoire.rappeler(args.question)).slice(0, 5);
+      } catch {
+        found = [];
+      }
+      return {
+        output: {
+          souvenirs: found,
+          note:
+            found.length === 0
+              ? "Aucun souvenir trouvé : dis-le simplement ou continue, sans inventer."
+              : "Souvenirs tirés des séances passées (peuvent être incomplets). Aucun progrès à citer d'ici.",
+        },
+        ok: true,
+        needsFollowUp: true,
+        event: { kind: "memoire", trouves: found.length },
         state,
       };
     }

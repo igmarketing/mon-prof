@@ -87,7 +87,8 @@ async function runScenario(
     francais,
     justAnswered: s.justAnswered ?? false,
     progressFacts: s.progressFacts ?? [],
-    memories: [],
+    revisions: s.revisions ?? [],
+    memories: s.memories ?? [],
     history: s.history,
     latest: s.latest,
   });

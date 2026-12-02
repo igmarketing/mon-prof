@@ -13,7 +13,8 @@
     "chatgpt:check": "tsx scripts/chatgpt-check.ts",
     "tts:check": "tsx scripts/tts-check.ts",
     "admin:reset-password": "tsx scripts/admin-reset-password.ts",
-    "tutor:eval": "tsx scripts/tutor-eval.ts"
+    "tutor:eval": "tsx scripts/tutor-eval.ts",
+    "memory:login": "tsx scripts/memory-login.ts"
   },
   "dependencies": {
     "@mon-prof/curriculum": "workspace:*",

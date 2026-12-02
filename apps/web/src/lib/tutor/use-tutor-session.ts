@@ -89,6 +89,8 @@ export function describeTool(name: string, event: ToolEvent): string {
       return "Pause bouge !";
     case "observation":
       return "Observation notée pour la mémoire";
+    case "memoire":
+      return `Mémoire consultée : ${event.trouves} souvenir${event.trouves > 1 ? "s" : ""} trouvé${event.trouves > 1 ? "s" : ""}`;
     case "fin_seance":
       return "Séance terminée";
     case "etape":

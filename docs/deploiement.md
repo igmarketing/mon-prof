@@ -12,16 +12,17 @@
 |---|---|---|---|
 | `web` | Construite depuis `docker/web.Dockerfile` | 0,5 à 1 Go | Oui (via le proxy de Coolify) |
 | `postgres` | `pgvector/pgvector:0.8.2-pg17` | 1 à 2 Go | Non |
-| `hindsight` | `ghcr.io/vectorize-io/hindsight` (version épinglée, image complète ; phase 5) | 1,5 à 2 Go | Non |
+| `hindsight-db` | `pgvector/pgvector:0.8.2-pg17` (crée la base `hindsight` et pgvector, puis s'arrête) | — | Non |
+| `hindsight` | `ghcr.io/vectorize-io/hindsight-api:1.3.0` (API seulement, modèles d'embeddings et de reclassement sur le processeur ; image de 6,4 Go) | 2,4 Go mesurés au repos | Non |
 | `speech` | Construite depuis `docker/speech.Dockerfile` (contexte `services/speech`) | 2 à 4 Go selon le modèle Whisper | Non |
 
 Total estimé : moins de 10 Go de RAM. Le VPS a une large marge.
 
 Toutes les images sont **épinglées à une version précise** (jamais `latest` en production).
 
-Fichiers : [`docker/docker-compose.yml`](../docker/docker-compose.yml) (services de base : `web`, `postgres`, `speech` ; Hindsight s'ajoutera à la phase 5) et [`docker/web.Dockerfile`](../docker/web.Dockerfile). L'image `web` garde l'espace de travail complet pour que `pnpm admin:reset-password` fonctionne dans le conteneur ; elle tourne avec l'utilisateur `node` et se vérifie par `/api/sante` (app et base).
+Fichiers : [`docker/docker-compose.yml`](../docker/docker-compose.yml) (`web`, `postgres`, `hindsight-db`, `hindsight`, `speech`) et [`docker/web.Dockerfile`](../docker/web.Dockerfile). L'image `web` garde l'espace de travail complet pour que `pnpm admin:reset-password` fonctionne dans le conteneur ; elle tourne avec l'utilisateur `node` et se vérifie par `/api/sante` (app et base).
 
-En développement, [`docker/docker-compose.dev.yml`](../docker/docker-compose.dev.yml) lance seulement PostgreSQL, sur 127.0.0.1 (`pnpm db:up`).
+En développement, [`docker/docker-compose.dev.yml`](../docker/docker-compose.dev.yml) lance PostgreSQL sur 127.0.0.1 (`pnpm db:up`) ; Hindsight s'ajoute avec `pnpm memory:up` (profil `memoire`, port 8888 sur 127.0.0.1, `HINDSIGHT_API_KEY` dans `.env`), puis `pnpm memory:login`. Dans `.env` de l'app : `HINDSIGHT_URL=http://127.0.0.1:8888` et la même `HINDSIGHT_API_KEY`. Sans `HINDSIGHT_URL`, le prof travaille sans mémoire narrative.
 
 ## Volumes
 
@@ -29,7 +30,7 @@ En développement, [`docker/docker-compose.dev.yml`](../docker/docker-compose.de
 |---|---|
 | `pgdata` | Données PostgreSQL (app + Hindsight) |
 | `app-data` | Identifiants ChatGPT de l'app (`0600`), photos de devoirs, cache audio |
-| `hindsight-data` | Identifiants ChatGPT de Hindsight, modèles téléchargés |
+| `hindsight-data` | Monté sur `/home/hindsight/.cache` : identifiants ChatGPT de Hindsight (`chatgpt/`), modèles téléchargés (`huggingface/`) |
 | `speech-models` | Modèles Whisper et Pocket TTS, voix de référence privées |
 
 ## Variables d'environnement
@@ -45,7 +46,10 @@ En développement, [`docker/docker-compose.dev.yml`](../docker/docker-compose.de
 | `APP_DATA_DIR` | web | Dossier du volume `app-data` |
 | `AZURE_SPEECH_KEY` | web | Clé Azure Speech (palier F0) |
 | `AZURE_SPEECH_REGION` | web | Région de la ressource Azure |
-| `HINDSIGHT_URL` | web | URL interne de Hindsight (ex. `http://hindsight:8888`) |
+| `HINDSIGHT_URL` | web | URL interne de Hindsight (`http://hindsight:8888` dans le compose) ; absente = pas de mémoire narrative |
+| `HINDSIGHT_API_KEY` | web, hindsight | Clé de l'API de Hindsight (longue chaîne au hasard, lettres et chiffres) ; obligatoire en production |
+| `HINDSIGHT_LLM_MODEL` | hindsight | Facultatif : modèle de la mémoire (défaut `gpt-6.1-terra`) |
+| `HINDSIGHT_LLM_EFFORT` | hindsight | Facultatif : effort de raisonnement de la mémoire (défaut `high`) |
 | `SPEECH_URL` | web | URL interne du service `speech` (ex. `http://speech:8100`) |
 | `CHATGPT_CREDENTIALS_FILE` | web | Facultatif ; par défaut `$APP_DATA_DIR/chatgpt/credentials.json` |
 | `HINDSIGHT_API_*` | hindsight | Voir [memoire.md](memoire.md) |
@@ -68,7 +72,7 @@ Le fichier [`.env.example`](../.env.example) documente ces variables, sans aucun
 ### 2. Déploiement dans Coolify
 
 1. Nouvelle ressource « Docker Compose » pointant sur le dépôt GitHub public, fichier `docker/docker-compose.yml`. Les chemins de construction sont relatifs à ce fichier (`context: ..` = racine du dépôt) : vérifier que Coolify les résout ainsi.
-2. Renseigner les variables d'environnement : `POSTGRES_PASSWORD`, `APP_URL`, `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`.
+2. Renseigner les variables d'environnement : `POSTGRES_PASSWORD`, `APP_URL`, `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`, `HINDSIGHT_API_KEY`.
 3. Associer le domaine au service `web` (port 3000).
 4. Déployer. Au démarrage, `web` applique les migrations ; s'il n'y arrive pas (base injoignable), il s'arrête et Coolify le relance.
 
@@ -91,11 +95,18 @@ Pour reconnecter le VPS plus tard (jetons refusés), refaire les étapes 2 à 4 
 
 ### 5. Connexion ChatGPT de Hindsight
 
-Connexion **séparée** de celle de l'app :
+Connexion **séparée** de celle de l'app (les jetons de renouvellement tournent : deux services ne partagent jamais le même fichier). Le rappel OAuth de Hindsight écoute sur `127.0.0.1:1455` **dans le processus qui fait la connexion** : elle se fait donc sur le laptop, avec le CLI officiel (`hindsight-admin`, paquet Python `hindsight-api-slim`, lancé par `uvx`), jamais dans le conteneur.
 
-1. Sur le laptop : `hindsight-admin chatgpt login`, qui produit un fichier d'identifiants.
-2. Copier ce fichier dans le conteneur `hindsight`, puis, depuis le terminal Coolify du conteneur : `hindsight-admin chatgpt login --from-file <fichier>`.
-3. Sur le laptop : `hindsight-admin chatgpt logout --local-only`, puisque les jetons de renouvellement tournent.
+Sur le laptop (développement) : `pnpm memory:up`, puis `pnpm memory:login`. Le navigateur s'ouvre ; après la connexion, le script installe les identifiants dans le conteneur `mon-prof-dev-hindsight-1`, le redémarre, et efface la copie du laptop.
+
+Pour le VPS :
+
+1. Sur le laptop : `pnpm memory:login --out hindsight-vps.json` (connexion, puis fichier d'identifiants ; la copie de travail du laptop est effacée).
+2. Terminal Coolify du service `hindsight` : `cat > /tmp/chatgpt.json`, coller le contenu du fichier, Entrée puis Ctrl-D ; ensuite `hindsight-admin chatgpt login --from-file /tmp/chatgpt.json && rm /tmp/chatgpt.json`.
+3. Redémarrer le service `hindsight` dans Coolify : Hindsight vérifie sa connexion au démarrage. `hindsight-admin chatgpt status` affiche le compte et l'expiration (sans les jetons).
+4. Effacer `hindsight-vps.json` du laptop.
+
+Tant que Hindsight n'a pas sa connexion, l'app fonctionne : les séances terminées attendent et partent dès qu'il est prêt (voir [memoire.md](memoire.md)).
 
 ### Mot de passe oublié
 
@@ -110,4 +121,4 @@ Terminal Coolify du service `web` : `pnpm admin:reset-password <nom_utilisateur>
 ## Mises à jour
 
 - Les migrations de base de données s'appliquent au démarrage du service `web` (Drizzle, dossier `packages/db/drizzle`). Nouvelle migration : modifier `packages/db/src/schema.ts`, puis `pnpm db:generate`.
-- Mettre à jour Hindsight : changer la version épinglée, lire les notes de version, sauvegarder avant.
+- Mettre à jour Hindsight : changer la version épinglée (dans les deux fichiers compose et dans `apps/web/scripts/memory-login.ts`), lire les notes de version, sauvegarder avant. Le client de l'app suit l'API 1.3 : vérifier ses routes contre `/openapi.json` du nouveau serveur.

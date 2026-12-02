@@ -16,8 +16,10 @@ import {
   type AttemptRecord,
   type HistoryMessage,
   initialSessionState,
+  parseSessionMemory,
   parseSessionState,
   quebecDate,
+  type SessionMemory,
   type SessionState,
   starsOf,
   type TutorStore,
@@ -36,6 +38,8 @@ export interface OpenSession {
   startedAt: Date;
   state: SessionState;
   isNew: boolean;
+  /** Mémoire lue pour cette séance (Hindsight), ou null si pas encore lue. */
+  memory: SessionMemory | null;
 }
 
 /** Reprend la séance demandée (si elle est bien à cet enfant), sinon en ouvre une nouvelle. */
@@ -47,7 +51,7 @@ export async function openSession(db: Database, childId: string, sessionId: stri
       .where(and(eq(tutoringSessions.id, sessionId), eq(tutoringSessions.childId, childId)))
       .limit(1);
     if (row !== undefined) {
-      return { id: row.id, startedAt: row.startedAt, state: parseSessionState(row.state), isNew: false };
+      return { id: row.id, startedAt: row.startedAt, state: parseSessionState(row.state), isNew: false, memory: parseSessionMemory(row.memory) };
     }
   }
   const state = initialSessionState();
@@ -55,7 +59,17 @@ export async function openSession(db: Database, childId: string, sessionId: stri
     .insert(tutoringSessions)
     .values({ childId, state })
     .returning({ id: tutoringSessions.id, startedAt: tutoringSessions.startedAt });
-  return { id: row.id, startedAt: row.startedAt, state, isNew: true };
+  return { id: row.id, startedAt: row.startedAt, state, isNew: true, memory: null };
+}
+
+/** Mémoire de la séance (modèles mentaux et souvenirs), écrite à part de l'état du tour. */
+export async function readSessionMemory(db: Database, sessionId: string): Promise<SessionMemory | null> {
+  const [row] = await db.select({ memory: tutoringSessions.memory }).from(tutoringSessions).where(eq(tutoringSessions.id, sessionId)).limit(1);
+  return row === undefined ? null : parseSessionMemory(row.memory);
+}
+
+export async function writeSessionMemory(db: Database, sessionId: string, memory: SessionMemory): Promise<void> {
+  await db.update(tutoringSessions).set({ memory }).where(eq(tutoringSessions.id, sessionId));
 }
 
 /** Messages de l'enfant et du prof, dans l'ordre. */
@@ -181,7 +195,7 @@ export async function saveSessionState(db: Database, sessionId: string, state: S
 }
 
 /** Ce que les outils du prof enregistrent, pour cet enfant et cette séance. */
-export function dbTutorStore(db: Database, childId: string, sessionId: string): TutorStore {
+export function dbTutorStore(db: Database, childId: string, sessionId: string, schoolYearId: string | null = null): TutorStore {
   return {
     saveExercise: async (exercise) => {
       const [row] = await db
@@ -189,6 +203,7 @@ export function dbTutorStore(db: Database, childId: string, sessionId: string): 
         .values({
           childId,
           sessionId,
+          schoolYearId,
           objectiveId: exercise.objectif,
           family: exercise.famille,
           level: exercise.niveau,
