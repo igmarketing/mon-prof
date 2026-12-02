@@ -71,9 +71,9 @@ Le fichier [`.env.example`](../.env.example) documente ces variables, sans aucun
 
 ### 2. Déploiement dans Coolify
 
-1. Nouvelle ressource « Docker Compose » pointant sur le dépôt GitHub public, fichier `docker/docker-compose.yml`. Les chemins de construction sont relatifs à ce fichier (`context: ..` = racine du dépôt) : vérifier que Coolify les résout ainsi.
+1. Nouvelle ressource « Docker Compose » pointant sur le dépôt GitHub public. **Base directory : `/docker`**, **Docker Compose location : `/docker-compose.yml`**. Coolify lance Compose dans le dossier de base : avec `/`, le `context: ..` du service `web` sortirait du dépôt et le déploiement échoue. N'importer aucune variable de `.env.example` (son `DATABASE_URL` vise le laptop) : le compose construit lui-même l'adresse de la base.
 2. Renseigner les variables d'environnement : `POSTGRES_PASSWORD`, `APP_URL`, `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`, `HINDSIGHT_API_KEY`.
-3. Associer le domaine au service `web` (port 3000).
+3. Associer le domaine au service `web` (port 3000), et à lui seul. Pour une app privée d'enfants, le marquer non indexable.
 4. Déployer. Au démarrage, `web` applique les migrations ; s'il n'y arrive pas (base injoignable), il s'arrête et Coolify le relance.
 
 ### 3. Création du compte administrateur
