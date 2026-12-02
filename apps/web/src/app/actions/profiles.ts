@@ -8,6 +8,8 @@ import { formatRetryDelay, limiters } from "@/server/auth/rate-limit";
 import { setActiveChild } from "@/server/auth/sessions";
 import { getChild, verifyChildPin } from "@/server/children/repository";
 import { getDb } from "@/server/db";
+import { childMemoryFor } from "@/server/memory/connect";
+import { closeOpenSessions } from "@/server/tutor/repository";
 
 /**
  * Choix du profil (mode enfant). Les textes de ces actions sont lus par l'enfant :
@@ -65,9 +67,21 @@ export async function enterPinAction(
   redirect("/enfant");
 }
 
-/** « Changer de profil » : retour au choix du profil. */
+/**
+ * « Changer de profil » ou « Arrêter pour aujourd'hui » : retour au choix du profil. La séance
+ * en cours est fermée et part tout de suite à la mémoire (en arrière-plan, sans faire attendre).
+ */
 export async function leaveProfileAction(): Promise<void> {
   const { session } = await requireSession("/enfant");
-  await setActiveChild(getDb(), session.id, null);
+  const db = getDb();
+  if (session.activeChildId !== null) {
+    const closed = await closeOpenSessions(db, session.activeChildId, new Date());
+    const memory = childMemoryFor(db);
+    if (memory !== null) {
+      // Hindsight injoignable : le passage régulier reprendra ces séances.
+      for (const id of closed) void memory.retainSession(id).catch(() => undefined);
+    }
+  }
+  await setActiveChild(db, session.id, null);
   redirect("/");
 }

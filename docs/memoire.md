@@ -59,7 +59,7 @@ Un modèle encore vide (« aucune information ») n'est pas montré au prof.
 
 1. **Début de séance** (premier tour) : lecture des modèles mentaux des deux banques (1,5 s au plus ; si Hindsight ne répond pas, la séance continue sans souvenirs). Le résultat est gardé avec la séance (colonne `tutoring_sessions.memory`) : il reste stable dans le préfixe en cache du modèle.
 2. **Pendant la séance** : quand la notion en cours change, l'app cherche des souvenirs de l'année sur cette notion **après** le tour (l'enfant n'attend pas) ; ils entrent au contexte au tour suivant (3 au plus par notion, une seule recherche par notion). Le prof peut aussi appeler `rappeler_memoire` quand l'enfant parle d'une séance passée. Les observations notées par le prof (`noter_observation`) sont gardées avec la séance.
-3. **Fin de séance** (`terminer_seance`, ou séance sans activité depuis 20 minutes) : envoi (`retain`) aux deux banques d'un texte de séance (`sessionDigest`) :
+3. **Fin de séance** (`terminer_seance`, « Arrêter pour aujourd'hui » ou « Changer de profil », ou séance sans activité depuis 20 minutes, reprise par le passage régulier aux 10 minutes) : envoi (`retain`) aux deux banques d'un texte de séance (`sessionDigest`) :
    - un résumé calculé par le code : date et durée, élève (prénom, fille ou garçon, année), prof, météo de l'humeur, étapes faites et étoiles, réponses vérifiées par notion ;
    - puis la conversation où chacun est nommé (« Prof : », « Élève : »), avec les exercices au tableau, le verdict du code (« juste » ou « pas encore juste », et l'erreur reconnue, jamais la bonne réponse), les visuels, les pauses bouge, les détours et les notes du prof.
 

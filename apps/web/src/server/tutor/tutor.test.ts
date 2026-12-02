@@ -18,7 +18,7 @@ import { createChildSchema } from "@/lib/forms/child";
 import { ChatGptApiError } from "../chatgpt/errors";
 import { createChild } from "../children/repository";
 import { FALLBACK_LINES, runTutorTurnForChild, type Speaker, type TutorTurnDeps } from "./orchestrator";
-import { listAlerts, listMiniExams, listUpcomingExams, unseenAlertCounts } from "./repository";
+import { closeOpenSessions, listAlerts, listMiniExams, listUpcomingExams, unseenAlertCounts } from "./repository";
 import { tutorInstructions } from "./resources";
 
 let handle: DatabaseHandle;
@@ -437,6 +437,16 @@ describe("espace parent", () => {
       { childId, reason: "tristesse", summary: "b", seenAt: new Date() },
     ]);
     expect((await unseenAlertCounts(handle.db)).get(childId)).toBe(1);
+  });
+
+  it("ferme les séances ouvertes quand l'enfant arrête pour aujourd'hui", async () => {
+    const [open] = await handle.db.insert(tutoringSessions).values({ childId, state: {} }).returning();
+    const earlier = new Date("2026-11-30T20:00:00Z");
+    await handle.db.insert(tutoringSessions).values({ childId, state: {}, endedAt: earlier });
+    expect(await closeOpenSessions(handle.db, childId, NOW)).toEqual([open.id]);
+    const rows = await handle.db.select().from(tutoringSessions).where(eq(tutoringSessions.childId, childId));
+    expect(rows.map((r) => r.endedAt?.getTime()).sort()).toEqual([earlier.getTime(), NOW.getTime()]);
+    expect(await closeOpenSessions(handle.db, childId, NOW)).toEqual([]);
   });
 
   it("garde un seul examen par jour et par matière", async () => {

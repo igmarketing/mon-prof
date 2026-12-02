@@ -194,6 +194,19 @@ export async function saveSessionState(db: Database, sessionId: string, state: S
     .where(eq(tutoringSessions.id, sessionId));
 }
 
+/**
+ * L'enfant arrête pour aujourd'hui : ses séances encore ouvertes sont fermées (le navigateur
+ * en ouvrira une nouvelle au retour). Rend leurs identifiants, pour les envoyer à la mémoire.
+ */
+export async function closeOpenSessions(db: Database, childId: string, now: Date): Promise<string[]> {
+  const rows = await db
+    .update(tutoringSessions)
+    .set({ endedAt: now })
+    .where(and(eq(tutoringSessions.childId, childId), isNull(tutoringSessions.endedAt)))
+    .returning({ id: tutoringSessions.id });
+  return rows.map((r) => r.id);
+}
+
 /** Ce que les outils du prof enregistrent, pour cet enfant et cette séance. */
 export function dbTutorStore(db: Database, childId: string, sessionId: string, schoolYearId: string | null = null): TutorStore {
   return {
