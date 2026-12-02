@@ -170,7 +170,7 @@ export function SessionScreen({ profile }: { profile: ProtoProfile }) {
           ))}
         </ol>
         <p className="text-lg font-semibold">
-          {current >= 0 ? `Étape ${current + 1} sur 7 : ${steps[current]?.titre ?? ""}` : `Salut ${profile.firstName} !`}
+          {current >= 0 ? `Étape ${current + 1} sur ${steps.length} : ${steps[current]?.titre ?? ""}` : `Salut ${profile.firstName} !`}
         </p>
         <p className="ml-auto flex items-center gap-1.5 text-lg font-semibold" aria-label={`${stars} ${stars > 1 ? "étoiles" : "étoile"}`}>
           <StarIcon className="text-reward" width={26} height={26} />

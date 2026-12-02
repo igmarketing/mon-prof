@@ -1,0 +1,1 @@
+ALTER TABLE "children" ADD COLUMN "move_breaks" boolean DEFAULT true NOT NULL;

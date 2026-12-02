@@ -1,14 +1,15 @@
 import type { Objective, Theme } from "@mon-prof/curriculum";
 import type { FrenchBank } from "@mon-prof/exercises";
 import { daysBetween, formatDateFr, formatDaysFromNow, quebecTime, schoolYearOf } from "./calendar";
-import { type ChildSheet, renderChildSheet } from "./child";
+import { type ChildSheet, firstNameMentions, renderChildSheet } from "./child";
 import { renderObjective } from "./objectives";
 import { renderMiniExam } from "./exam";
 import { type DueReview, renderDueReviews } from "./mastery";
 import { renderInsights, renderRecentSessions, renderSchoolNotes } from "./learner";
 import { type MemoryNote, renderMemories } from "./memory";
 import { type OpeningInput, renderOpening } from "./opening";
-import { DEFI_REUSSITES, HUMEUR_INFO, PLAN_INFO, PLAN_STEPS, starsOf, stepMinutes } from "./plan";
+import { type BreakSettings, breakStatus, renderBreakStatus } from "./breaks";
+import { DEFI_REUSSITES, HUMEUR_INFO, PLAN_INFO, planSteps, starsOf, stepMinutes } from "./plan";
 import { renderExercise, renderOfferedExercises } from "./practice";
 import { escalationFor, type Matiere, type OpeningQuestionKey, type SessionState } from "./state";
 
@@ -89,8 +90,31 @@ export interface TurnContextInput {
   ouvertureTour?: { bouton: string | null; voiceAnswerTo: OpeningQuestionKey | "humeur" | null };
 }
 
+/** Réglage des pauses bouge tiré de la fiche de l'enfant. */
+export function breakSettingsOf(child: Pick<ChildSheet, "moveBreaks" | "breakEveryMinutes">): BreakSettings {
+  return { enabled: child.moveBreaks, everyMinutes: child.breakEveryMinutes };
+}
+
 /** Nombre de messages de l'historique envoyés en entier. */
 export const HISTORY_LIMIT = 30;
+
+/**
+ * Le prénom revient au plus une fois toutes les NAME_EVERY_REPLIES réponses du prof (salutation
+ * du code comprise) : on ne dit pas le nom de quelqu'un à chaque phrase (demande du parent,
+ * 2 décembre 2026).
+ */
+export const NAME_EVERY_REPLIES = 5;
+
+/** Ligne de l'état du moment sur le prénom, calculée sur les dernières réponses du prof. */
+export function renderNameUse(child: Pick<ChildSheet, "firstName">, history: readonly HistoryMessage[]): string | null {
+  const replies = history.filter((m) => m.role === "assistant").slice(-(NAME_EVERY_REPLIES - 1));
+  if (replies.length === 0) return null;
+  const withName = replies.filter((m) => firstNameMentions(m.text, child.firstName) > 0).length;
+  if (withName > 0) return "- Son prénom : tu l'as dit il y a peu. Cette fois, dis seulement « tu », sans son prénom.";
+  return replies.length >= NAME_EVERY_REPLIES - 1
+    ? "- Son prénom : pas dit récemment. Tu peux le dire une fois, pour fêter une vraie réussite ou ramener son attention."
+    : null;
+}
 
 const MATIERE_LABEL: Record<Matiere, string> = { francais: "Français", mathematique: "Mathématique" };
 
@@ -218,8 +242,8 @@ export function renderSessionContext(input: TurnContextInput): string {
     "",
     "# Plan de séance",
     "",
-    `Chaque séance suit les mêmes 7 étapes (séance d'environ ${input.child.sessionMinutes} minutes). Le code tient l'étape en cours ; passe à la suivante avec changer_etape. C'est toi qui guides : tu proposes, il choisit parmi tes propositions (boutons au tableau).`,
-    ...PLAN_STEPS.map(
+    `Chaque séance suit les mêmes ${planSteps(input.child.moveBreaks).length} étapes (séance d'environ ${input.child.sessionMinutes} minutes). Le code tient l'étape en cours ; passe à la suivante avec changer_etape. C'est toi qui guides : tu proposes, il choisit parmi tes propositions (boutons au tableau).`,
+    ...planSteps(input.child.moveBreaks).map(
       (step, i) => `${i + 1}. ${PLAN_INFO[step].titre} (${stepMinutes(step, input.child.sessionMinutes)} min) : ${PLAN_INFO[step].aFaire}.`,
     ),
     "",
@@ -235,19 +259,21 @@ export function renderSessionContext(input: TurnContextInput): string {
 export function renderMomentState(input: TurnContextInput): string {
   const { state, now } = input;
   const elapsed = minutesBetween(input.sessionStartedAt, now);
-  const sinceBreak =
-    state.moveBreaks.lastAt === null ? elapsed : minutesBetween(new Date(state.moveBreaks.lastAt), now);
-  const breakDue = sinceBreak >= input.child.breakEveryMinutes;
+  const breaks = breakStatus(state, breakSettingsOf(input.child), now, input.sessionStartedAt);
   const plan = state.plan;
-  const stepIndex = PLAN_STEPS.indexOf(plan.etape);
+  const steps = planSteps(input.child.moveBreaks);
+  const stepIndex = Math.max(0, steps.indexOf(plan.etape));
   const inStep = minutesBetween(plan.depuis === null ? input.sessionStartedAt : new Date(plan.depuis), now);
   const target = stepMinutes(plan.etape, input.child.sessionMinutes);
-  const next = PLAN_STEPS[stepIndex + 1];
+  // La pause bouge vient quand le code la dit due, pas à sa place dans le plan : sinon, on la saute.
+  const following = steps[stepIndex + 1];
+  const next = following === "pause" && breaks.kind !== "due" ? steps[stepIndex + 2] : following;
+  const pauses = input.child.moveBreaks;
   const lines = [
     "# État du moment",
     "",
     `- Heure : ${quebecTime(now)}. Séance commencée depuis ${elapsed} min (visée : ${input.child.sessionMinutes} min).`,
-    `- Étape du plan : ${stepIndex + 1} sur 7, ${PLAN_INFO[plan.etape].titre}, depuis ${inStep} min (visée : ${target} min). À faire : ${PLAN_INFO[plan.etape].aFaire}.${
+    `- Étape du plan : ${stepIndex + 1} sur ${steps.length}, ${PLAN_INFO[plan.etape].titre}, depuis ${inStep} min (visée : ${target} min). À faire : ${PLAN_INFO[plan.etape].aFaire}.${
       inStep >= target && next !== undefined && !state.ended && (plan.etape !== "accueil" || state.ouverture.finie)
         ? ` Il est temps de passer à « ${PLAN_INFO[next].titre} » (changer_etape), sauf s'il est en plein élan.`
         : ""
@@ -265,9 +291,7 @@ export function renderMomentState(input: TurnContextInput): string {
         ? "- Météo de l'humeur : pas encore choisie (le tableau la lui demande)."
         : "- Météo de l'humeur : pas choisie."
       : `- Météo de l'humeur : ${HUMEUR_INFO[state.humeur].icone} ${HUMEUR_INFO[state.humeur].libelle} ; ${HUMEUR_INFO[state.humeur].consigne}.`,
-    state.moveBreaks.lastAt === null
-      ? `- Pause bouge : aucune encore${breakDue ? " ; c'est le temps d'en proposer une." : "."}`
-      : `- Dernière pause bouge : il y a ${sinceBreak} min${breakDue ? " ; c'est le temps d'en proposer une." : "."}`,
+    renderBreakStatus(breaks, state.moveBreaks.count),
     `- Erreurs de suite : ${state.consecutiveErrors}. Réussites de suite : ${state.consecutiveSuccesses}.`,
     `- Détours depuis le début : ${state.detours.total}. S'il sort du sujet à ce tour-ci : ${escalationFor(
       state.detours.total + 1,
@@ -276,6 +300,8 @@ export function renderMomentState(input: TurnContextInput): string {
       ? `- Tes dernières formules d'encouragement : ${state.recentPraise.join(", ")}. Varie.`
       : "- Tes dernières formules d'encouragement : aucune.",
   ];
+  const nameUse = renderNameUse(input.child, input.history);
+  if (nameUse !== null) lines.push(nameUse);
   // Signaux de décrochage comptés par le code (docs/tdah-pedagogie.md, « Signaux à surveiller »).
   if (state.consecutiveErrors >= 3) {
     lines.push("- Signal : 3 erreurs de suite. Change de représentation : un autre visuel ou une manipulation.");
@@ -283,10 +309,14 @@ export function renderMomentState(input: TurnContextInput): string {
     lines.push("- Signal : 2 erreurs de suite. Simplifie : le code baisse le niveau conseillé d'un cran.");
   }
   if (state.signaux.jeSaisPas >= 2) {
-    lines.push("- Signal de décrochage : « je sais pas » répétés. Nomme-le doucement, offre deux choix (plus facile ou pause bouge).");
+    lines.push(
+      `- Signal de décrochage : « je sais pas » répétés. Nomme-le doucement, offre deux choix (${pauses ? "plus facile ou pause bouge" : "plus facile ou un autre genre d'exercice"}).`,
+    );
   }
   if (state.signaux.rapides >= 2) {
-    lines.push("- Signal de décrochage : réponses au hasard, très rapides. Ralentis et propose une pause bouge.");
+    lines.push(
+      `- Signal de décrochage : réponses au hasard, très rapides. Ralentis et ${pauses ? "propose une pause bouge" : "propose un exercice plus facile"}.`,
+    );
   }
   if (elapsed >= input.child.sessionMinutes) {
     lines.push(
@@ -302,6 +332,9 @@ export function renderMomentState(input: TurnContextInput): string {
   if (opening.length === 0 && tour.bouton !== null) lines.push(`- ${tour.bouton}`);
   if (state.choix !== null && state.choix.source === "prof") {
     lines.push(`- Tes boutons au tableau : « ${state.choix.question} » (${state.choix.options.map((o) => o.libelle).join(" · ")}).`);
+  }
+  if (state.choix !== null && state.choix.source === "pause") {
+    lines.push("- Pause bouge en cours : le tableau montre le bouton « ✅ C'est fait ! ». Guide le mouvement ; il le touche quand il a fini.");
   }
   lines.push(...renderMiniExam(state));
   lines.push(...renderExercise(state, input.justAnswered));

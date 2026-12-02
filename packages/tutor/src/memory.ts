@@ -14,15 +14,20 @@ import { HUMEUR_INFO, type Humeur, PLAN_STEPS, starsOf, type PlanState } from ".
 
 export type MemoryBankKind = "profil" | "annee";
 
+/** Début commun des identifiants de banque d'un enfant (profil et chaque année). */
+export function childBankPrefix(childId: string): string {
+  return `enfant-${childId}-`;
+}
+
 /** Identifiant de banque opaque (jamais le prénom). */
 export function profileBankId(childId: string): string {
-  return `enfant-${childId}-profil`;
+  return `${childBankPrefix(childId)}profil`;
 }
 
 /** Banque d'une année scolaire, ex. `enfant-<id>-2026-2027`. */
 export function yearBankId(childId: string, schoolYearLabel: string): string {
   if (!/^\d{4}-\d{4}$/.test(schoolYearLabel)) throw new Error(`Année scolaire invalide : ${schoolYearLabel}`);
-  return `enfant-${childId}-${schoolYearLabel}`;
+  return `${childBankPrefix(childId)}${schoolYearLabel}`;
 }
 
 /** Ce que chaque banque doit retenir, et ignorer (en français : la mémoire écrit en français). */

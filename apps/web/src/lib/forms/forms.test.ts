@@ -109,6 +109,7 @@ const child = {
   adhd: "on",
   sessionMinutes: "20",
   breakEveryMinutes: "8",
+  moveBreaks: "on",
   helps: "  ",
   tutorCharacter: "femme-tresse",
   voiceSpeed: "normal",
@@ -159,6 +160,13 @@ describe("profil enfant", () => {
       createChildSchema.safeParse({ ...child, sessionMinutes: "15", breakEveryMinutes: "15" }),
     );
     expect(errors.breakEveryMinutes).toBeDefined();
+  });
+
+  it("pauses bouge : cochées par le formulaire, désactivables ; sans pause, la fréquence ne bloque pas", () => {
+    expect(createChildSchema.parse(child).moveBreaks).toBe(true);
+    // Case décochée : le navigateur n'envoie pas le champ.
+    const off = createChildSchema.safeParse({ ...child, moveBreaks: undefined, sessionMinutes: "15", breakEveryMinutes: "15" });
+    expect(off.success && off.data.moveBreaks).toBe(false);
   });
 
   it("refuse une année reprise inconnue", () => {

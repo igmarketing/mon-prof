@@ -333,6 +333,7 @@ describe("contexte du prof", () => {
         adhd: true,
         sessionMinutes: 20,
         breakEveryMinutes: 8,
+        moveBreaks: true,
         repeatedGrades: [],
         helps: null,
         discourages: null,

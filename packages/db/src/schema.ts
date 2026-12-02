@@ -113,6 +113,8 @@ export const children = pgTable(
     adhd: boolean("adhd").notNull().default(true),
     sessionMinutes: smallint("session_minutes").notNull().default(20),
     breakEveryMinutes: smallint("break_every_minutes").notNull().default(8),
+    /** Pauses bouge pendant la séance ; le parent peut les désactiver (2 décembre 2026). */
+    moveBreaks: boolean("move_breaks").notNull().default(true),
     helps: text("helps"),
     discourages: text("discourages"),
     interests: text("interests"),

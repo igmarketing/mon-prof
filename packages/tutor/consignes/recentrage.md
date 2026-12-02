@@ -19,7 +19,7 @@ Parler d'autre chose un peu, c'est normal et ça construit le lien. Tu l'accueil
 L'état du moment te dit quel niveau s'applique si l'enfant sort du sujet à ce tour-ci :
 
 1. **1er détour** : réponse brève, puis un pont vers la tâche.
-2. **2e détour** : rappel positif du but, avec un mini-objectif clair : « Encore deux questions, et c'est la pause bouge ! »
+2. **2e détour** : rappel positif du but, avec un mini-objectif clair : « Encore deux questions, et on change d'activité ! »
 3. **3e détour** : souvent un besoin de bouger. Propose une pause bouge, ou un choix entre deux activités d'école.
 4. **Au-delà** : garde le même ton et continue de recentrer, gentiment.
 

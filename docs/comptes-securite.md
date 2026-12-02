@@ -36,13 +36,14 @@ D'autres comptes parents pourront être ajoutés depuis l'espace parent (pas enc
 
 | Champ | Obligatoire | Utilité |
 |---|---|---|
-| Prénom | oui | Le prof l'appelle par son prénom |
+| Prénom | oui | Le prof le salue par son prénom, puis lui dit « tu » ; il garde le prénom pour les moments qui comptent (voir [prof-personnalite.md](prof-personnalite.md)) |
 | Sexe | oui | **Accords grammaticaux** du prof (« Tu es prêt / prête ? ») et pronoms |
 | Date de naissance | oui | Âge pour adapter le ton et les exemples ; le prof souhaite bon anniversaire |
 | Niveau et année scolaire | oui | Ex. 4e année, 2026-2027 ; détermine le programme (3e ou 4e année pour l'instant). Table `school_years` : une année active par enfant ; les années passées sont gardées |
 | Parcours scolaire | non | Année(s) reprise(s). Le prof en tient compte pour la confiance en soi et la remédiation, **sans jamais en parler** à l'enfant |
 | TDAH | oui (par défaut : oui) | Active les réglages ci-dessous |
-| Durée de séance et fréquence des pauses | oui (valeurs par défaut) | Structure des séances |
+| Durée de séance et fréquence des pauses | oui (valeurs par défaut) | Structure des séances ; la fréquence se compte en minutes de travail (l'accueil ne compte pas) |
+| Pauses bouge | oui (cochée par défaut) | Décochée : séances sans pause bouge (colonne `move_breaks`, migration `0007`) |
 | Ce qui l'aide / ce qui le décourage | non | Transmis au prof et à la mémoire |
 | Intérêts | non | Exemples personnalisés (la mémoire les enrichit ensuite) |
 | Prof | oui | Un des **six profs illustrés**, choisi **par l'enfant** après avoir vu leur portrait et écouté chacun se présenter (voir [voix-avatar.md](voix-avatar.md#les-six-profs)) |
@@ -50,9 +51,19 @@ D'autres comptes parents pourront être ajoutés depuis l'espace parent (pas enc
 | NIP | non | Accès au profil |
 | Préférences | non | Mode calme, vitesse de la voix, taille du texte, espacement des lettres |
 
-Valeurs par défaut : TDAH oui, séance de 20 minutes, pause bouge toutes les 8 minutes (la pause doit revenir avant la fin de la séance). En base, le sexe est `female` ou `male`, le prof un des six identifiants (`tutor_character`), sa voix (`femme` ou `homme`) et son nom en découlent, le parcours une liste d'années reprises (0 = maternelle). Changer de prof dans l'écran de modification change aussi son nom : seulement si l'enfant le demande, pour que la relation se construise.
+Valeurs par défaut : TDAH oui, séance de 20 minutes, pause bouge toutes les 8 minutes de travail (la pause doit revenir avant la fin de la séance, sauf si les pauses sont désactivées). En base, le sexe est `female` ou `male`, le prof un des six identifiants (`tutor_character`), sa voix (`femme` ou `homme`) et son nom en découlent, le parcours une liste d'années reprises (0 = maternelle). Changer de prof dans l'écran de modification change aussi son nom : seulement si l'enfant le demande, pour que la relation se construise.
 
 Pourquoi un champ « parcours » plutôt que déduire de l'âge : l'âge seul ne dit pas pourquoi un enfant est dans un niveau donné. Le champ explicite évite que l'IA fasse des suppositions.
+
+### Supprimer un profil
+
+Espace parent → « Supprimer » (au bas de « Modifier le profil », `/parent/enfants/<id>#supprimer`). Le parent ouvre la confirmation, puis écrit le prénom de l'enfant (majuscules et accents ne comptent pas). La suppression est **définitive** et efface tout ce qui touche l'enfant (`apps/web/src/server/children/delete.ts`) :
+
+1. **La mémoire d'abord** : toutes ses banques Hindsight (profil, chaque année, et toute autre banque `enfant-<id>-…` trouvée dans la liste de Hindsight). Si Hindsight ne répond pas, **rien n'est supprimé** et la page le dit : on ne laisse jamais des souvenirs d'enfant sans profil.
+2. **La base, en cascade** : années scolaires, séances et leurs événements, exercices et réponses, maîtrise, mini-examens, examens, notes d'école, alertes du parent. Le profil choisi dans une session de connexion est oublié.
+3. Un second passage dans Hindsight, au cas où une séance s'y envoyait pendant la suppression.
+
+Sans mémoire connectée (`HINDSIGHT_URL` absent), seule la base est effacée.
 
 ## Mot de passe oublié
 

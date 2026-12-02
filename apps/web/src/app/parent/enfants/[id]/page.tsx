@@ -8,6 +8,7 @@ import { requireParent } from "@/server/auth/current";
 import { getChild } from "@/server/children/repository";
 import { getDb } from "@/server/db";
 import { ChildForm, type ChildFormValues } from "../child-form";
+import { DeleteChildForm } from "./delete-child-form";
 
 export const metadata: Metadata = { title: "Profil · Mon Prof" };
 
@@ -42,6 +43,7 @@ async function EditChild({ params }: Pick<PageProps<"/parent/enfants/[id]">, "pa
     adhd: child.adhd,
     sessionMinutes: String(child.sessionMinutes),
     breakEveryMinutes: String(child.breakEveryMinutes),
+    moveBreaks: child.moveBreaks,
     helps: child.helps ?? "",
     discourages: child.discourages ?? "",
     interests: child.interests ?? "",
@@ -59,6 +61,7 @@ async function EditChild({ params }: Pick<PageProps<"/parent/enfants/[id]">, "pa
         {child.schoolYear !== null && ` · ${child.schoolYear.grade}e année (${child.schoolYear.label})`}
       </p>
       <ChildForm mode="edit" action={updateChildAction.bind(null, child.id)} initial={initial} />
+      <DeleteChildForm childId={child.id} firstName={child.firstName} girl={child.sex === "female"} />
     </>
   );
 }

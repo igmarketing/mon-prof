@@ -50,6 +50,13 @@
       "when": 1796231771561,
       "tag": "0006_tutor_character",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796240517972,
+      "tag": "0007_move_breaks",
+      "breakpoints": true
     }
   ]
 }

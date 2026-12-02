@@ -4,6 +4,8 @@ import {
   ageOn,
   applyAnswer,
   applyChoiceClick,
+  asksForBreak,
+  breakSettingsOf,
   buildTurnInput,
   type ChildSheet,
   computeProgressFacts,
@@ -21,7 +23,7 @@ import {
   type OpeningInput,
   pendingOpeningQuestion,
   PLAN_INFO,
-  PLAN_STEPS,
+  planSteps,
   practiceWeek,
   starsOf,
   warmupObjectives,
@@ -90,11 +92,14 @@ export interface TutorTurnRequest {
   choix?: { id: string; option: string } | undefined;
 }
 
-/** Ce que le tableau montre du plan de séance (étapes, étoiles, semaine, humeur). */
-export function planViewOf(state: SessionState, today: string, starDays: readonly string[]): PlanView {
+/**
+ * Ce que le tableau montre du plan de séance (étapes, étoiles, semaine, humeur). Sans pauses bouge
+ * (réglage du parent), l'étape « Pause bouge » n'est pas montrée.
+ */
+export function planViewOf(state: SessionState, today: string, starDays: readonly string[], moveBreaks = true): PlanView {
   const stars = starsOf(state.plan);
   return {
-    etapes: PLAN_STEPS.map((id) => ({
+    etapes: planSteps(moveBreaks).map((id) => ({
       id,
       titre: PLAN_INFO[id].titre,
       icone: PLAN_INFO[id].icone,
@@ -168,6 +173,7 @@ export function childSheetOf(child: ChildProfile, today: string): ChildSheet {
     adhd: child.adhd,
     sessionMinutes: child.sessionMinutes,
     breakEveryMinutes: child.breakEveryMinutes,
+    moveBreaks: child.moveBreaks,
     repeatedGrades: child.repeatedGrades,
     helps: child.helps,
     discourages: child.discourages,
@@ -241,7 +247,7 @@ export async function runTutorTurnForChild(
       today,
     );
     const { starDays } = await progressData(db, child.id, now);
-    send({ type: "plan", plan: planViewOf(session.state, today, starDays) });
+    send({ type: "plan", plan: planViewOf(session.state, today, starDays, sheet.moveBreaks) });
     send({ type: "delta", text: line });
     const greeter = deps.speakerFor(child.tutorAvatar);
     let greetAudioMs: number | null = null;
@@ -313,6 +319,12 @@ export async function runTutorTurnForChild(
     request.start || said === undefined
       ? ({ kind: "start" } as const)
       : ({ kind: "message", text: said, image: request.image } as const);
+  // Pauses bouge : le code dit quand elles sont dues (réglage du parent) ; l'enfant peut en demander une.
+  toolEnv.pauses = {
+    settings: breakSettingsOf(sheet),
+    sessionStartedAt: session.startedAt,
+    demande: latest.kind === "message" && asksForBreak(latest.text),
+  };
   if (latest.kind === "message") {
     // La photo n'est pas gardée : seul le texte entre dans l'historique.
     await appendEvent(db, session.id, "enfant", latest.text, latest.image !== undefined ? { photo: true } : null);
@@ -411,7 +423,7 @@ export async function runTutorTurnForChild(
   const focus =
     state.focus === null ? [] : resolveObjectives(catalog, state.focus.objectifs, state.focus.matiere).found;
   const progress = await progressData(db, child.id, now);
-  send({ type: "plan", plan: planViewOf(state, today, progress.starDays) });
+  send({ type: "plan", plan: planViewOf(state, today, progress.starDays, sheet.moveBreaks) });
   const titleOf = (objectif: string) => (familyForObjective(objectif)?.titre ?? objectif).replace(/\s*\(.*\)$/, "");
   // Révisions dues et réchauffement : la répétition espacée (FSRS), calculée par le code.
   const entries = yearId === null ? [] : await masteryEntries(db, child.id, yearId);
@@ -604,7 +616,7 @@ export async function runTutorTurnForChild(
     text,
   );
   await saveSessionState(db, session.id, nextState, deps.now());
-  send({ type: "plan", plan: planViewOf(nextState, today, progress.starDays) });
+  send({ type: "plan", plan: planViewOf(nextState, today, progress.starDays, sheet.moveBreaks) });
 
   if (memoryService !== null) {
     // Séance terminée : elle part à la mémoire (Hindsight en extrait les faits en arrière-plan).

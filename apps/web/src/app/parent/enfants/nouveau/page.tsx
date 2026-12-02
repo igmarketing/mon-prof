@@ -31,6 +31,7 @@ async function NewChild() {
     adhd: true,
     sessionMinutes: "20",
     breakEveryMinutes: "8",
+    moveBreaks: true,
     helps: "",
     discourages: "",
     interests: "",

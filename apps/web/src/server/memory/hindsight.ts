@@ -33,7 +33,7 @@ export class HindsightError extends Error {
 }
 
 /** Délais : la lecture au début d'une séance ne doit jamais faire attendre l'enfant. */
-export const HINDSIGHT_TIMEOUTS = { read: 2_000, recall: 6_000, write: 15_000, retain: 300_000 } as const;
+export const HINDSIGHT_TIMEOUTS = { read: 2_000, recall: 6_000, write: 15_000, remove: 60_000, retain: 300_000 } as const;
 
 const MentalModel = z.looseObject({
   id: z.string(),
@@ -69,6 +69,13 @@ export type HindsightMemory = z.infer<typeof MemoryItem>;
 const MemoryList = z.looseObject({ items: z.array(MemoryItem), total: z.number().int() });
 
 const RetainResponse = z.looseObject({ success: z.boolean() });
+
+const DeleteResponse = z.looseObject({ success: z.boolean() });
+
+const BankList = z.looseObject({ banks: z.array(z.looseObject({ bank_id: z.string() })), total: z.number().int() });
+
+/** Banques lues par page de la liste. */
+const BANK_PAGE = 100;
 
 const Anything = z.unknown();
 
@@ -255,6 +262,30 @@ export class HindsightClient {
       allow404: true,
     });
     return result ?? { items: [], total: 0 };
+  }
+
+  /** Identifiants des banques qui commencent par `prefix` (toutes les pages de la liste). */
+  async listBankIds(prefix: string): Promise<string[]> {
+    const ids: string[] = [];
+    for (let offset = 0; ; offset += BANK_PAGE) {
+      const query = new URLSearchParams({ q: prefix, limit: String(BANK_PAGE), offset: String(offset) });
+      const page = await this.request("GET", `/v1/default/banks?${query}`, BankList, { timeoutMs: HINDSIGHT_TIMEOUTS.read * 2 });
+      // La recherche de Hindsight est large : on ne garde que le préfixe exact.
+      ids.push(...page.banks.map((b) => b.bank_id).filter((id) => id.startsWith(prefix)));
+      if (page.banks.length < BANK_PAGE || offset + BANK_PAGE >= page.total) return ids;
+    }
+  }
+
+  /**
+   * Supprime une banque et tout ce qu'elle contient (souvenirs, documents, modèles mentaux).
+   * Définitif. Une banque qui n'existe pas n'est pas une erreur.
+   */
+  async deleteBank(bankId: string): Promise<void> {
+    const result = await this.request("DELETE", this.bank(bankId), DeleteResponse, {
+      timeoutMs: HINDSIGHT_TIMEOUTS.remove,
+      allow404: true,
+    });
+    if (result !== null && !result.success) throw new HindsightError("Hindsight n'a pas supprimé la banque.", null);
   }
 
   /** Retire un souvenir erroné (archivé chez Hindsight, donc réversible). */

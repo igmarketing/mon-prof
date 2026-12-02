@@ -77,6 +77,8 @@ const profileShape = {
     .transform((grades) => [...new Set(grades)].sort((a, b) => a - b)),
   adhd: checkbox,
   sessionMinutes: minutes(10, 60, "Durée de séance"),
+  /** Pauses bouge pendant la séance (case cochée par défaut ; le parent peut les désactiver). */
+  moveBreaks: checkbox,
   breakEveryMinutes: minutes(3, 30, "Pause bouge"),
   helps: optionalText(500, "Ce qui l'aide"),
   discourages: optionalText(500, "Ce qui le décourage"),
@@ -98,8 +100,8 @@ const optionalPin = z
   .pipe(z.string().regex(PIN_PATTERN, "Le NIP doit avoir exactement 4 chiffres.").nullable());
 
 const breakShorterThanSession = {
-  check: (data: { sessionMinutes: number; breakEveryMinutes: number }) =>
-    data.breakEveryMinutes < data.sessionMinutes,
+  check: (data: { sessionMinutes: number; breakEveryMinutes: number; moveBreaks: boolean }) =>
+    !data.moveBreaks || data.breakEveryMinutes < data.sessionMinutes,
   options: {
     message: "La pause bouge doit revenir avant la fin de la séance.",
     path: ["breakEveryMinutes"],
@@ -135,6 +137,25 @@ export const pinEntrySchema = z.object({
 });
 
 export const childIdSchema = z.uuid();
+
+/** Compare sans majuscules, accents, espaces superflus ni apostrophe typographique. */
+function comparableName(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/’/g, "'")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+/**
+ * Suppression d'un profil : le parent confirme en écrivant le prénom de l'enfant (protège d'un
+ * clic de trop). Majuscules et accents ne comptent pas.
+ */
+export function confirmsChildName(typed: unknown, firstName: string): boolean {
+  return typeof typed === "string" && comparableName(typed) !== "" && comparableName(typed) === comparableName(firstName);
+}
 
 /** Âge en années révolues à une date donnée. */
 export function ageOn(birthDate: string, now: Date): number {

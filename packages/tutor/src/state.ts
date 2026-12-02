@@ -177,8 +177,11 @@ export type ChoiceOption = z.infer<typeof ChoiceOption>;
 export const BoardChoice = z.object({
   id: z.string(),
   question: z.string(),
-  /** « ouverture » : préparés par le code ; « prof » : proposés par le prof (`proposer_choix`). */
-  source: z.enum(["ouverture", "prof"]),
+  /**
+   * « ouverture » : préparés par le code ; « prof » : proposés par le prof (`proposer_choix`) ;
+   * « pause » : le bouton « C'est fait ! » de la pause bouge, mis par le code.
+   */
+  source: z.enum(["ouverture", "prof", "pause"]),
   ouverture: OpeningQuestionKey.nullable(),
   /** Une grille de thèmes (plus de 4 boutons, en images). */
   grille: z.boolean(),
@@ -221,6 +224,7 @@ export const SessionState = z.object({
       defi: z
         .object({ objectif: z.string(), niveau: Level, reussites: z.number().int().min(0), bonus: z.boolean() })
         .nullable(),
+      travail: z.string().nullable().optional(),
     })
     .default(initialPlan),
   /** Mini-examen de la séance (phase 4, étape 6). */

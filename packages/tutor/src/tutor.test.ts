@@ -9,6 +9,7 @@ import {
   EVAL_CHILDREN,
   EVAL_SCENARIOS,
   escalationFor,
+  firstNameMentions,
   formatDateFr,
   formatDaysFromNow,
   initialSessionState,
@@ -362,11 +363,16 @@ describe("contexte d'un tour", () => {
   it("annonce le niveau d'escalade du prochain détour et la pause due", () => {
     const moment = buildTurnInput({
       ...base,
-      state: { ...initialSessionState(), detours: { total: 2, byCategory: { personnel: 2 } } },
+      state: {
+        ...initialSessionState(),
+        detours: { total: 2, byCategory: { personnel: 2 } },
+        // Le travail a commencé une minute après le début : 9 minutes de travail sans pause.
+        plan: { etape: "pratique", depuis: null, faites: ["accueil"], defi: null, travail: "2026-12-01T21:01:00Z" },
+      },
     })[4];
     const text = moment && "content" in moment ? moment.content : "";
     expect(text).toContain("Détours depuis le début : 2. S'il sort du sujet à ce tour-ci : 3e détour");
-    expect(text).toContain("c'est le temps d'en proposer une");
+    expect(text).toContain("Pause bouge : c'est le temps, 9 min de travail sans pause");
   });
 
   it("ouvre la séance sans message de l'enfant, et joint une photo au dernier message", () => {
@@ -386,6 +392,21 @@ describe("contexte d'un tour", () => {
         { type: "input_image", image_url: "data:image/png;base64,AAAA" },
       ],
     });
+  });
+
+  it("garde le prénom pour les moments qui comptent : « tu » s'il vient de l'entendre", () => {
+    const momentOf = (history: TurnContextInput["history"]) => {
+      const moment = buildTurnInput({ ...base, history }).at(-2);
+      return moment && "content" in moment && typeof moment.content === "string" ? moment.content : "";
+    };
+    // La salutation du code dit déjà son prénom.
+    expect(momentOf(base.history)).toContain("Son prénom : tu l'as dit il y a peu. Cette fois, dis seulement « tu »");
+    const fourWithoutName = Array.from({ length: 4 }, (_, i) => [
+      { role: "user" as const, text: `réponse ${i}` },
+      { role: "assistant" as const, text: "Bien vu ! Essaie la suivante." },
+    ]).flat();
+    expect(momentOf([...base.history, ...fourWithoutName])).toContain("Son prénom : pas dit récemment. Tu peux le dire une fois");
+    expect(momentOf([{ role: "user", text: "Allô" }])).not.toContain("Son prénom");
   });
 
   it("n'envoie que les 30 derniers messages", () => {
@@ -436,6 +457,28 @@ describe("vérifications du texte du prof", () => {
     expect(rules).toEqual(
       expect.arrayContaining(["notation_ecrite", "mise_en_forme", "balise_inconnue"]),
     );
+  });
+});
+
+describe("prénom de l'enfant dans le texte du prof", () => {
+  it("compte le prénom sans accents ni majuscules, mot entier seulement", () => {
+    expect(firstNameMentions("Bravo Léa ! LEA, regarde. Léandre aussi.", "Léa")).toBe(2);
+    expect(firstNameMentions("Bonjour Jean Éloi ! Allô jean-eloi.", "Jean-Éloi")).toBe(2);
+    expect(firstNameMentions("D'Arcy, tu es prêt ?", "D'Arcy")).toBe(1);
+    expect(firstNameMentions("Bonjour !", "  ")).toBe(0);
+  });
+
+  it("signale un prénom répété ou précédé de « enfant »", () => {
+    const rules = (t: string) => checkTutorText(t, { firstName: "Samuel" }).map((i) => i.rule);
+    expect(rules("Ton examen est demain. On va le préparer ensemble !")).toEqual([]);
+    expect(rules("Bravo Samuel ! Tu as trouvé.")).toEqual([]);
+    expect(rules("D'accord Samuel. On le prépare ensemble, Samuel.")).toContain("prenom_repete");
+    expect(rules("D'accord, ton examen est demain, enfant Samuel.")).toContain("appel_enfant");
+    expect(rules("On y va, mon enfant !")).toContain("appel_enfant");
+    expect(rules("Bien joué, enfant !")).toContain("appel_enfant");
+    expect(rules("Quand j'étais enfant, j'aimais les fractions.")).toEqual([]);
+    // Un prénom qui commence par « Enfant » (profil d'essai) n'est pas un appel « enfant ».
+    expect(checkTutorText("D'accord, Enfant test.", { firstName: "Enfant test" })).toEqual([]);
   });
 });
 

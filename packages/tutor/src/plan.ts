@@ -51,7 +51,8 @@ export const PLAN_INFO: Record<PlanStep, PlanStepInfo> = {
     icone: "🤸",
     minutes: 1,
     souple: false,
-    aFaire: "lance pause_bouge et guide le mouvement",
+    aFaire:
+      "seulement quand l'état du moment dit que la pause est due : lance pause_bouge et guide le mouvement ; le tableau lui donne le bouton « C'est fait ! »",
   },
   pratique: {
     titre: "Pratique",
@@ -94,6 +95,14 @@ export const HUMEUR_INFO: Record<Humeur, { icone: string; libelle: string; consi
   },
 };
 
+/**
+ * Étapes de la séance de cet enfant : sans « Pause bouge » si le parent a désactivé les pauses.
+ * La pause bouge vient quand le code la dit due (breaks.ts), pas à heure fixe dans le plan.
+ */
+export function planSteps(moveBreaks: boolean): readonly PlanStep[] {
+  return moveBreaks ? PLAN_STEPS : PLAN_STEPS.filter((s) => s !== "pause");
+}
+
 /** Durée visée d'une étape pour une séance de `sessionMinutes` minutes (au demi-minute près). */
 export function stepMinutes(step: PlanStep, sessionMinutes: number): number {
   const info = PLAN_INFO[step];
@@ -109,6 +118,11 @@ export interface PlanState {
   faites: PlanStep[];
   /** Défi éclair en cours ou fait. */
   defi: { objectif: string; niveau: 1 | 2 | 3; reussites: number; bonus: boolean } | null;
+  /**
+   * Début du travail (ISO 8601) : la fin de l'accueil. Le temps avant la première pause bouge
+   * se compte de là : les questions de l'ouverture ne comptent pas. Absent dans les anciennes séances.
+   */
+  travail?: string | null;
 }
 
 export function initialPlan(): PlanState {
@@ -144,8 +158,22 @@ export function moveToStep(
       depuis: now.toISOString(),
       faites,
       defi: target === "defi" && defi !== null ? { ...defi, reussites: 0, bonus: false } : plan.defi,
+      travail: plan.etape === "accueil" ? now.toISOString() : (plan.travail ?? null),
     },
   };
+}
+
+/**
+ * Une pause bouge faite : avant la pratique, le plan passe à l'étape « Pause bouge » ; plus tard
+ * (elle vient quand elle est due), l'étape compte quand même comme faite (son étoile).
+ */
+export function planAfterMoveBreak(plan: PlanState, now: Date): PlanState {
+  if (plan.faites.includes("pause") || plan.etape === "pause") return plan;
+  if (indexOf(plan.etape) < indexOf("pause")) {
+    const moved = moveToStep(plan, "pause", now);
+    return moved.ok ? moved.plan : plan;
+  }
+  return { ...plan, faites: [...plan.faites, "pause"] };
 }
 
 /** Fin de séance : le bilan est fait (une étoile). */

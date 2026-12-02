@@ -119,3 +119,5 @@ Espace parent → « Mémoire » (`/parent/enfants/<id>/memoire`) :
 - « Une note pour le prof » (ex. « Il a eu une journée difficile à l'école aujourd'hui »), envoyée à la banque profil. Si Hindsight n'a pas sa connexion ChatGPT, la page le dit.
 
 Espace parent → « Suivi » : la maîtrise des notions (niveau, réponses justes, dernière pratique, prochaine révision).
+
+Supprimer le profil d'un enfant supprime aussi **toutes ses banques** (`DELETE /v1/default/banks/{bank_id}`, définitif), avant la base : si Hindsight ne répond pas, rien n'est supprimé. Détails : [comptes-securite.md](comptes-securite.md#supprimer-un-profil).

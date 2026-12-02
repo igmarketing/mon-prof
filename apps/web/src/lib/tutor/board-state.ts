@@ -13,6 +13,15 @@ export function withVisual(board: BoardState, visual: NonNullable<BoardState["vi
   return { ...board, exercise: board.exercise?.statut === "juste" ? null : board.exercise, visual };
 }
 
+/**
+ * Pause bouge : le tableau ne montre qu'elle, avec le bouton « C'est fait ! ». Un exercice
+ * réussi et un visuel s'en vont ; un exercice pas encore réussi reste en dessous, pour après.
+ */
+export function withMoveBreak(board: BoardState, choice: Omit<BoardChoiceView, "touched">): BoardState {
+  const exercise = board.exercise !== null && isAnswered(board.exercise) ? null : board.exercise;
+  return { exercise, visual: null, choice: { ...choice, touched: null } };
+}
+
 /** De nouveaux boutons arrivent : ils remplacent les précédents. */
 export function withBoardChoice(board: BoardState, choice: Omit<BoardChoiceView, "touched">): BoardState {
   return { ...board, choice: { ...choice, touched: null } };

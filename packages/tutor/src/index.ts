@@ -10,8 +10,10 @@ export {
   quebecTime,
   schoolYearOf,
 } from "./calendar";
-export { ageOn, type ChildSheet, gradeLabel, renderChildSheet } from "./child";
+export { asksForBreak, type BreakSettings, type BreakStatus, breakStatus, earlyBreakReason, renderBreakStatus } from "./breaks";
+export { ageOn, type ChildSheet, firstNameMentions, gradeLabel, renderChildSheet } from "./child";
 export {
+  breakSettingsOf,
   buildTurnInput,
   type ContentPart,
   HISTORY_LIMIT,
@@ -72,6 +74,7 @@ export {
   TOOL_NAMES,
   TOOL_SCHEMAS,
   toolDefinitions,
+  type ChoiceView,
   type ToolEnv,
   type ToolEvent,
   type ToolName,
@@ -125,6 +128,8 @@ export {
   moveToStep,
   PLAN_INFO,
   PLAN_STEPS,
+  planAfterMoveBreak,
+  planSteps,
   type PlanState,
   type PlanStep,
   practiceWeek,
@@ -165,6 +170,7 @@ export {
   NOTION_MEMORIES_MAX,
   parentNoteDigest,
   parseSessionMemory,
+  childBankPrefix,
   profileBankId,
   renderMemories,
   type SessionDigestInput,

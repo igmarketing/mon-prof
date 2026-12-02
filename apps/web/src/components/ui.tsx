@@ -163,9 +163,11 @@ export function Button({
   variant = "primary",
   className = "",
   ...props
-}: ComponentProps<"button"> & { variant?: "primary" | "secondary" | "link" }) {
+}: ComponentProps<"button"> & { variant?: "primary" | "secondary" | "link" | "danger" }) {
   const styles = {
     primary: "rounded-full bg-primary px-6 py-3 font-semibold text-white disabled:opacity-60",
+    /** Action définitive (espace parent seulement) : orange foncé, jamais de rouge. */
+    danger: "rounded-full bg-almost-ink px-6 py-3 font-semibold text-white disabled:opacity-60",
     secondary:
       "rounded-full border border-ink-soft/40 bg-surface px-5 py-2 font-medium text-ink disabled:opacity-60",
     link: "text-ink-soft underline",

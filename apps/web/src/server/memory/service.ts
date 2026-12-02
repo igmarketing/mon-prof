@@ -1,6 +1,7 @@
 import { attempts, children, type Database, exercises, mastery, schoolYears, sessionEvents, tutoringSessions } from "@mon-prof/db";
 import {
   BANK_MISSIONS,
+  childBankPrefix,
   gradeLabel,
   MASTERY_LEVEL_INFO,
   masteryLevel,
@@ -389,6 +390,22 @@ export class ChildMemory {
 
   async invalidate(bank: ChildBank, memoryId: string): Promise<void> {
     await this.client.invalidateMemory(bank.id, memoryId, "Retiré par le parent : souvenir erroné.");
+  }
+
+  /**
+   * Profil supprimé par le parent : efface toutes les banques de l'enfant (profil et chaque
+   * année, même celles que la base ne connaît plus). Définitif. Attend d'abord les envois de
+   * séance en cours, qui recréeraient une banque. Rend le nombre de banques effacées.
+   */
+  async forgetChild(childId: string, scope: { sessionIds: readonly string[]; yearLabels: readonly string[] }): Promise<number> {
+    await Promise.all(scope.sessionIds.map((id) => retaining.get(id)?.catch(() => false)));
+    const ids = new Set([profileBankId(childId), ...scope.yearLabels.map((label) => yearBankId(childId, label))]);
+    for (const id of await this.client.listBankIds(childBankPrefix(childId))) ids.add(id);
+    for (const id of ids) {
+      await this.client.deleteBank(id);
+      ensured.delete(id);
+    }
+    return ids.size;
   }
 }
 

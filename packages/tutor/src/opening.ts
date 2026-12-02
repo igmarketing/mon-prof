@@ -22,7 +22,7 @@ import {
   type OpeningTopic,
   type SessionState,
 } from "./state";
-import type { ToolEvent, TutorStore } from "./tools";
+import type { ChoiceView, ToolEvent, TutorStore } from "./tools";
 
 /**
  * Ouverture guidée de la séance (demande du parent, 2 décembre 2026) : « c'est le prof qui
@@ -477,8 +477,12 @@ function buildQuestion(question: OpeningQuestionKey | "humeur", state: SessionSt
 
 /** Événement du tableau pour des boutons (sans ce qu'ils veulent dire pour le code). */
 export function choiceEventOf(choice: BoardChoice): ToolEvent {
+  return { kind: "choix", ...choiceViewOf(choice) };
+}
+
+/** Ce que l'écran montre d'un choix (sans les valeurs gardées par le code). */
+export function choiceViewOf(choice: BoardChoice): ChoiceView {
   return {
-    kind: "choix",
     id: choice.id,
     question: choice.question,
     grille: choice.grille,
@@ -569,6 +573,10 @@ export async function applyChoiceClick(state: SessionState, choiceId: string, op
   const saveNote = async (kind: SchoolNoteKind, matiere: Matiere, themes: string[], note: string | null) => {
     await env.store.saveSchoolNote?.({ kind, matiere, themes, objectifs: [], note });
   };
+
+  if (choice.source === "pause") {
+    return { state: next, libelle, bouton: `${touched} : sa pause bouge est finie. Félicite-le en une phrase, puis reprends le travail.` };
+  }
 
   if (choice.source === "prof") {
     const details =

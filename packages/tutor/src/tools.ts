@@ -5,8 +5,9 @@ import { z } from "zod";
 import { addDays, daysBetween, formatDateFr, formatDaysFromNow, isIsoDate } from "./calendar";
 import { renderObjective, resolveObjectives, searchObjectives, summarizeObjective } from "./objectives";
 import { notionTitle, startMiniExam } from "./exam";
-import { choiceEventOf, nextOpeningQuestion, type OpeningInput, profChoiceOptions, settleTopic, themeObjectives, withChoice } from "./opening";
-import { finishPlan, moveToStep, PLAN_INFO, type PlanStep, starsOf, stepMinutes } from "./plan";
+import { choiceEventOf, choiceViewOf, nextOpeningQuestion, type OpeningInput, profChoiceOptions, settleTopic, themeObjectives, withChoice } from "./opening";
+import { type BreakSettings, breakStatus, earlyBreakReason } from "./breaks";
+import { finishPlan, moveToStep, PLAN_INFO, planAfterMoveBreak, type PlanStep, starsOf, stepMinutes } from "./plan";
 import { exerciseEventOf, exerciseVisual, practiceFor, recommendedLevel, snapshotOf } from "./practice";
 import { DetourCategory, escalationFor, Level, Matiere, recordDetour, type SessionState } from "./state";
 
@@ -40,6 +41,14 @@ export const ALERT_REASONS = [
 export type AlertReason = (typeof ALERT_REASONS)[number];
 
 export const MOVE_BREAK_ACTIVITIES = ["etirements", "sauts", "respiration", "au_choix"] as const;
+
+/** Titre de la pause au tableau, au-dessus du bouton « C'est fait ! ». */
+const MOVE_BREAK_TITLES: Record<(typeof MOVE_BREAK_ACTIVITIES)[number], string> = {
+  etirements: "Pause bouge : on s'étire !",
+  sauts: "Pause bouge : on saute !",
+  respiration: "Pause bouge : on respire !",
+  au_choix: "Pause bouge : à toi de bouger !",
+};
 export const END_REASONS = ["fin_prevue", "enfant_fatigue", "demande_enfant", "autre"] as const;
 
 export const TOOL_SCHEMAS = {
@@ -272,6 +281,30 @@ export interface ToolEnv {
   memoire?: { rappeler(question: string): Promise<string[]> } | null;
   /** Thèmes de l'année et ce que le code sait pour l'ouverture guidée (boutons, question suivante). */
   ouverture?: OpeningInput | null;
+  /**
+   * Pauses bouge : réglage du parent, début de la séance, et si l'enfant vient d'en demander une.
+   * Absent (anciens essais) : le code ne contrôle pas le moment de la pause.
+   */
+  pauses?: { settings: BreakSettings; sessionStartedAt: Date; demande: boolean } | null;
+}
+
+/** Choix du tableau, tel qu'un événement le montre. */
+export type ChoiceView = { id: string; question: string; grille: boolean; options: { id: string; libelle: string; icone: string | null; detail: string | null }[] };
+
+/**
+ * Une pause bouge est-elle permise maintenant ? Null si oui, sinon la raison du refus : le parent
+ * les a désactivées, ou elle n'est pas encore due et rien ne justifie de la devancer.
+ */
+function breakRefusal(state: SessionState, env: ToolEnv): string | null {
+  if (env.pauses === undefined || env.pauses === null) return null;
+  const { settings, sessionStartedAt, demande } = env.pauses;
+  const status = breakStatus(state, settings, env.now, sessionStartedAt);
+  if (status.kind === "desactivees") {
+    return "Le parent a désactivé les pauses bouge : pas de pause. Continue le travail (ou propose un exercice plus facile).";
+  }
+  if (status.kind === "due" || earlyBreakReason(state, status, settings, demande) !== null) return null;
+  const dans = status.kind === "pas_encore" ? `dans environ ${status.dans} min de travail` : "après l'accueil";
+  return `Pas encore de pause bouge : elle vient ${dans}, le code te le dira. Continue le travail, sans parler de pause.`;
 }
 
 function themesOfEnv(env: ToolEnv): readonly Theme[] {
@@ -293,7 +326,7 @@ export type ToolEvent =
   | { kind: "examen"; date: string; matiere: Matiere; joursRestants: number }
   | { kind: "detour"; total: number }
   | { kind: "alerte" }
-  | { kind: "pause_bouge"; activite: (typeof MOVE_BREAK_ACTIVITIES)[number] }
+  | { kind: "pause_bouge"; activite: (typeof MOVE_BREAK_ACTIVITIES)[number]; choix?: ChoiceView }
   | { kind: "observation" }
   | { kind: "memoire"; trouves: number }
   | { kind: "fin_seance" }
@@ -596,23 +629,31 @@ export async function executeTool(
 
     case "pause_bouge": {
       const args = TOOL_SCHEMAS.pause_bouge.parse(parsed.data);
+      const refusal = breakRefusal(state, env);
+      if (refusal !== null) return refuse(state, refusal);
+      const paused: SessionState = {
+        ...state,
+        moveBreaks: { count: state.moveBreaks.count + 1, lastAt: env.now.toISOString() },
+        // L'étape « Pause bouge » du plan est faite (son étoile), où qu'on en soit.
+        plan: planAfterMoveBreak(state.plan, env.now),
+      };
+      // Au tableau : un bouton pour dire qu'il a fini, sans avoir à parler.
+      const placed = withChoice(paused, "pause", {
+        texte: `${MOVE_BREAK_TITLES[args.activite]} 🤸`,
+        options: [{ libelle: "C'est fait !", icone: "✅", detail: null, valeur: { kind: "libre" } }],
+        grille: false,
+        ouverture: null,
+      });
       return {
-        output: { pause: "lancée", duree: "environ une minute" },
+        output: {
+          pause: "lancée",
+          duree: "environ une minute",
+          tableau: "bouton « C'est fait ! » : il le touche quand il a fini",
+        },
         ok: true,
         needsFollowUp: false,
-        event: { kind: "pause_bouge", activite: args.activite },
-        state: {
-          ...state,
-          moveBreaks: { count: state.moveBreaks.count + 1, lastAt: env.now.toISOString() },
-          // La pause du plan : une pause bouge avant la pratique fait passer à l'étape « Pause bouge ».
-          plan:
-            !state.plan.faites.includes("pause") && ["accueil", "rechauffement", "notion"].includes(state.plan.etape)
-              ? (() => {
-                  const moved = moveToStep(state.plan, "pause", env.now);
-                  return moved.ok ? moved.plan : state.plan;
-                })()
-              : state.plan,
-        },
+        event: { kind: "pause_bouge", activite: args.activite, choix: choiceViewOf(placed.choice) },
+        state: placed.state,
       };
     }
 
@@ -679,6 +720,10 @@ export async function executeTool(
         args.etape === "defi" && objectif !== null && practiceFor(env.catalog, objectif, env.francais ?? null) !== null
           ? { objectif, niveau: Math.min(3, recommendedLevel(state, objectif) + 1) as 1 | 2 | 3 }
           : null;
+      if (args.etape === "pause") {
+        const refusal = breakRefusal(state, env);
+        if (refusal !== null) return refuse(state, refusal);
+      }
       const moved = moveToStep(state.plan, args.etape, env.now, defi);
       if (!moved.ok) return refuse(state, moved.erreur);
       const info = PLAN_INFO[args.etape];

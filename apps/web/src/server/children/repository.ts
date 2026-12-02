@@ -31,6 +31,8 @@ export interface ChildProfile {
   adhd: boolean;
   sessionMinutes: number;
   breakEveryMinutes: number;
+  /** Pauses bouge activées (réglage du parent). */
+  moveBreaks: boolean;
   helps: string | null;
   discourages: string | null;
   interests: string | null;
@@ -81,6 +83,7 @@ export async function getChild(db: Database, id: string): Promise<ChildProfile |
     adhd: child.adhd,
     sessionMinutes: child.sessionMinutes,
     breakEveryMinutes: child.breakEveryMinutes,
+    moveBreaks: child.moveBreaks,
     helps: child.helps,
     discourages: child.discourages,
     interests: child.interests,
@@ -102,6 +105,7 @@ function profileValues(input: CreateChildInput | UpdateChildInput) {
     adhd: input.adhd,
     sessionMinutes: input.sessionMinutes,
     breakEveryMinutes: input.breakEveryMinutes,
+    moveBreaks: input.moveBreaks,
     helps: input.helps,
     discourages: input.discourages,
     interests: input.interests,
@@ -176,6 +180,16 @@ export async function updateChild(
       });
     return true;
   });
+}
+
+/**
+ * Supprime le profil et, en cascade, tout ce qui lui est lié dans la base : années scolaires,
+ * séances et leurs événements, exercices et réponses, maîtrise, mini-examens, examens, notes
+ * d'école, alertes du parent. La mémoire (Hindsight) est effacée à part (`deleteChildEverywhere`).
+ */
+export async function deleteChild(db: Database, id: string): Promise<boolean> {
+  const deleted = await db.delete(children).where(eq(children.id, id)).returning({ id: children.id });
+  return deleted.length > 0;
 }
 
 /** Vérifie le NIP d'un enfant. Sans NIP, il n'y a rien à vérifier : `true`. */

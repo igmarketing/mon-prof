@@ -1,10 +1,11 @@
+import { firstNameMentions, firstNamePattern } from "./child";
 import { parseCue, TagStripper } from "./speech";
 import { normalizeText } from "./state";
 
 /**
  * Vérifications automatiques du texte du prof (docs/prof-personnalite.md, « Scénarios
  * d'essai ») : phrases interdites, longueur des phrases, faux « bravo », notation écrite,
- * termes de France, balises inconnues. Le ton, lui, est jugé par une grille et par le parent.
+ * termes de France, balises inconnues, prénom répété ou précédé de « enfant ». Le ton, lui, est jugé par une grille et par le parent.
  */
 
 export interface TextIssue {
@@ -16,7 +17,9 @@ export interface TextIssue {
     | "terme_de_france"
     | "notation_ecrite"
     | "mise_en_forme"
-    | "balise_inconnue";
+    | "balise_inconnue"
+    | "prenom_repete"
+    | "appel_enfant";
   detail: string;
 }
 
@@ -71,7 +74,13 @@ export function wordCount(sentence: string): number {
   return sentence.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 }
 
-export function checkTutorText(text: string, options: { afterWrongAnswer?: boolean } = {}): TextIssue[] {
+/** « Mon enfant », « …, enfant ! » : le prof ne l'appelle pas ainsi (comparé sans accents). */
+const CALLED_CHILD = /\bmon (?:cher |cheres? )?enfant\b|,\s*(?:mon )?enfant\s*(?:[.!?,]|$)/;
+
+export function checkTutorText(
+  text: string,
+  options: { afterWrongAnswer?: boolean; firstName?: string } = {},
+): TextIssue[] {
   const issues: TextIssue[] = [];
   const { clean, unknownTags } = stripTags(text);
   for (const tag of unknownTags) issues.push({ rule: "balise_inconnue", detail: tag });
@@ -83,6 +92,15 @@ export function checkTutorText(text: string, options: { afterWrongAnswer?: boole
   for (const f of FRANCE_TERMS) {
     if (f.pattern.test(normalized)) issues.push({ rule: "terme_de_france", detail: f.label });
   }
+  const name = options.firstName === undefined ? null : firstNamePattern(options.firstName);
+  if (options.firstName !== undefined && name !== null) {
+    const mentions = firstNameMentions(clean, options.firstName);
+    if (mentions > 1) issues.push({ rule: "prenom_repete", detail: `prénom dit ${mentions} fois dans la même réponse` });
+    if (new RegExp(`(?<![\\p{L}])(?:enfant|eleve)[\\s,]+${name}`, "u").test(normalized)) {
+      issues.push({ rule: "appel_enfant", detail: "« enfant » devant son prénom" });
+    }
+  }
+  if (CALLED_CHILD.test(normalized)) issues.push({ rule: "appel_enfant", detail: "l'appelle « enfant »" });
   if (options.afterWrongAnswer) {
     const match = PRAISE_FOR_RIGHT_ANSWER.exec(normalized);
     if (match !== null) issues.push({ rule: "faux_bravo", detail: `« ${match[0]} » après une réponse fausse` });

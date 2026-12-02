@@ -1,4 +1,5 @@
 import type { Grade } from "@mon-prof/curriculum";
+import { normalizeText } from "./state";
 
 /**
  * Fiche de l'enfant (couche 7) : ce que le prof doit savoir avant chaque échange.
@@ -15,7 +16,10 @@ export interface ChildSheet {
   tutorAvatar: "femme" | "homme";
   adhd: boolean;
   sessionMinutes: number;
+  /** Minutes de travail entre deux pauses bouge. */
   breakEveryMinutes: number;
+  /** Pauses bouge activées par le parent. */
+  moveBreaks: boolean;
   /** Années reprises (0 = maternelle, 1 à 6 = 1re à 6e année). */
   repeatedGrades: number[];
   helps: string | null;
@@ -29,6 +33,25 @@ function freeText(value: string | null): string | null {
   const trimmed = value?.replace(/\s+/g, " ").trim() ?? "";
   if (trimmed === "") return null;
   return trimmed.length > MAX_FREE_TEXT ? `${trimmed.slice(0, MAX_FREE_TEXT)}…` : trimmed;
+}
+
+/**
+ * Motif d'expression régulière du prénom, à chercher dans un texte passé par `normalizeText`
+ * (sans accents ni majuscules ; « Jean-Éloi » et « Jean Éloi » se valent). Null si vide.
+ */
+export function firstNamePattern(firstName: string): string | null {
+  const words = normalizeText(firstName)
+    .split(/[\s'-]+/)
+    .filter((w) => w !== "")
+    .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return words.length === 0 ? null : `(?<![\\p{L}\\p{N}])${words.join("[\\s'-]+")}(?![\\p{L}\\p{N}])`;
+}
+
+/** Nombre de fois où le prénom revient dans un texte. Sert à le garder pour les moments qui comptent. */
+export function firstNameMentions(text: string, firstName: string): number {
+  const pattern = firstNamePattern(firstName);
+  if (pattern === null) return 0;
+  return [...normalizeText(text).matchAll(new RegExp(pattern, "gu"))].length;
 }
 
 export function gradeLabel(grade: number): string {
@@ -78,7 +101,11 @@ export function renderChildSheet(child: ChildSheet): string {
         : "Tu es un prof : quand tu parles de toi, accorde au masculin (« Je suis content »)."
     }`,
     child.adhd ? "- TDAH : oui." : "- TDAH : non indiqué. Garde quand même les mêmes règles.",
-    `- Séance visée : environ ${child.sessionMinutes} minutes. Pause bouge toutes les ${child.breakEveryMinutes} minutes environ.`,
+    `- Séance visée : environ ${child.sessionMinutes} minutes. ${
+      child.moveBreaks
+        ? `Pause bouge après environ ${child.breakEveryMinutes} minutes de travail (l'accueil ne compte pas) : l'état du moment te dit quand.`
+        : "Pauses bouge : désactivées par le parent. N'en propose jamais."
+    }`,
     child.repeatedGrades.length > 0
       ? `- Parcours : a repris ${child.repeatedGrades.map((g) => `sa ${gradeLabel(g)}`).join(" et ")}. Prends-le en compte (plus de consolidation, plus d'encouragements), mais n'en parle jamais.`
       : null,

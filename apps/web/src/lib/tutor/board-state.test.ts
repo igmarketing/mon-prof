@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import type { BoardExercise, BoardState } from "@/components/board";
-import { afterTurn, isAnswered, manipulationKey, showsManipulation, touchChoice, untouchChoice, withBoardChoice, withVisual } from "./board-state";
+import {
+  afterTurn,
+  isAnswered,
+  manipulationKey,
+  showsManipulation,
+  touchChoice,
+  untouchChoice,
+  withBoardChoice,
+  withMoveBreak,
+  withVisual,
+} from "./board-state";
 
 function exercise(over: Partial<BoardExercise> = {}): BoardExercise {
   return {
@@ -38,6 +48,20 @@ describe("tableau : un élément actif à la fois", () => {
       const ex = exercise({ statut, tentatives: statut === "faux" ? 1 : 0 });
       expect(withVisual({ exercise: ex, visual: null }, VISUAL)).toEqual({ exercise: ex, visual: VISUAL });
     }
+  });
+});
+
+describe("tableau : pause bouge", () => {
+  const PAUSE = { id: "choix-3", question: "Pause bouge : on saute ! 🤸", grille: false, options: [{ id: "o1", libelle: "C'est fait !", icone: "✅", detail: null }] };
+
+  it("la pause et son bouton prennent le tableau ; un exercice réussi et le visuel s'en vont", () => {
+    const board = withMoveBreak({ exercise: exercise({ statut: "juste", tentatives: 1 }), visual: VISUAL }, PAUSE);
+    expect(board).toEqual({ exercise: null, visual: null, choice: { ...PAUSE, touched: null } });
+  });
+
+  it("un exercice pas encore réussi reste, pour après la pause", () => {
+    const ex = exercise({ statut: "faux", tentatives: 1 });
+    expect(withMoveBreak({ exercise: ex, visual: null }, PAUSE).exercise).toEqual(ex);
   });
 });
 

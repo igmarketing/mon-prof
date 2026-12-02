@@ -13,6 +13,7 @@ export const metadata: Metadata = { title: "Espace parent · Mon Prof" };
 const NOTICES: Record<string, string> = {
   cree: "Profil créé.",
   modifie: "Profil enregistré.",
+  supprime: "Profil supprimé, avec son historique et la mémoire du prof.",
   change: "Mot de passe changé. Les autres appareils ont été déconnectés.",
 };
 
@@ -71,6 +72,9 @@ async function ParentHome({ searchParams }: Pick<PageProps<"/parent">, "searchPa
                   </Link>
                   <Link href={`/parent/enfants/${card.id}`} className="text-primary underline">
                     Modifier
+                  </Link>
+                  <Link href={`/parent/enfants/${card.id}#supprimer`} className="text-almost-ink underline">
+                    Supprimer
                   </Link>
                 </span>
               </li>

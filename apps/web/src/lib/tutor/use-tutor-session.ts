@@ -14,7 +14,7 @@ import type { PlanView, SpokenSentence, TurnEvent, TurnMetrics } from "@/lib/spe
 import { encodeWav, SPEECH_SAMPLE_RATE } from "@/lib/speech/wav";
 import type { Humeur } from "@mon-prof/tutor/plan";
 import { type BoardState, EMPTY_BOARD } from "@/components/board";
-import { afterTurn, touchChoice, untouchChoice, withBoardChoice, withVisual } from "@/lib/tutor/board-state";
+import { afterTurn, touchChoice, untouchChoice, withBoardChoice, withMoveBreak, withVisual } from "@/lib/tutor/board-state";
 
 
 /**
@@ -606,6 +606,9 @@ export function useTutorSession({ profiles }: { profiles: ProtoProfile[] }) {
               }
             } else if (shown.kind === "choix") {
               setBoard((b) => withBoardChoice(b, { id: shown.id, question: shown.question, grille: shown.grille, options: shown.options }));
+            } else if (shown.kind === "pause_bouge" && shown.choix !== undefined) {
+              const choix = shown.choix;
+              setBoard((b) => withMoveBreak(b, choix));
             } else if (shown.kind === "fin_seance") {
               setEnded(true);
             } else if (shown.kind === "visuel") {

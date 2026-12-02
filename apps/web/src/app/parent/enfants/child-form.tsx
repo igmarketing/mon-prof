@@ -18,6 +18,7 @@ export interface ChildFormValues {
   adhd: boolean;
   sessionMinutes: string;
   breakEveryMinutes: string;
+  moveBreaks: boolean;
   helps: string;
   discourages: string;
   interests: string;
@@ -204,7 +205,15 @@ export function ChildForm({
             required
             defaultValue={text("breakEveryMinutes")}
             errors={errors.breakEveryMinutes}
-            hint="Conseillé : 8 à 10 minutes."
+            hint="Minutes de travail : l'accueil du début ne compte pas. Conseillé : 8 à 10 minutes."
+          />
+        </div>
+        <div className="mt-2">
+          <Checkbox
+            label="Pauses bouge pendant la séance"
+            name="moveBreaks"
+            defaultChecked={checked("moveBreaks")}
+            hint="Décoche pour des séances sans pause bouge : le prof n'en proposera plus."
           />
         </div>
       </fieldset>

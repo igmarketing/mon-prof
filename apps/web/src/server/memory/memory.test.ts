@@ -1,10 +1,23 @@
-import { attempts, type DatabaseHandle, exercises, mastery, schoolYears, sessionEvents, tutoringSessions } from "@mon-prof/db";
+import {
+  attempts,
+  children,
+  type DatabaseHandle,
+  exams,
+  exercises,
+  mastery,
+  parentAlerts,
+  schoolNotes,
+  schoolYears,
+  sessionEvents,
+  tutoringSessions,
+} from "@mon-prof/db";
 import { createTestDatabase } from "@mon-prof/db/testing";
-import { type ModelEvent, type ModelRequest, profileBankId, yearBankId } from "@mon-prof/tutor";
+import { childBankPrefix, type ModelEvent, type ModelRequest, profileBankId, yearBankId } from "@mon-prof/tutor";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TurnEvent } from "@/lib/speech/types";
-import { createChildSchema } from "@/lib/forms/child";
+import { confirmsChildName, createChildSchema } from "@/lib/forms/child";
+import { deleteChildEverywhere } from "../children/delete";
 import { createChild, getChild } from "../children/repository";
 import { runTutorTurnForChild, type TutorTurnDeps } from "../tutor/orchestrator";
 import { tutorInstructions } from "../tutor/resources";
@@ -25,6 +38,7 @@ class FakeHindsight {
   recalls: { bank: string; query: string }[] = [];
   invalidated: { bank: string; id: string; reason: string }[] = [];
   refreshed: string[] = [];
+  deleted: string[] = [];
   recallResults: string[] = [];
   failRetain = false;
   down = false;
@@ -40,6 +54,12 @@ class FakeHindsight {
     this.calls.push(`${method} ${pathname}`);
     const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
     if (pathname === "/health") return json({ status: "healthy" });
+    if (pathname === "/v1/default/banks" && method === "GET") {
+      // La vraie recherche est large (nom, alias) : le client filtre lui-même le préfixe.
+      const q = (searchParams.get("q") ?? "").slice(0, 8);
+      const ids = [...this.banks.keys()].filter((id) => id.includes(q));
+      return json({ banks: ids.map((bank_id) => ({ bank_id, name: bank_id })), total: ids.length, limit: 100, offset: 0 });
+    }
     const m = /^\/v1\/default\/banks\/([^/]+)(\/.*)?$/.exec(pathname);
     if (m === null) return json({ detail: "Not Found" }, 404);
     const bank = m[1] as string;
@@ -49,6 +69,13 @@ class FakeHindsight {
       this.banks.set(bank, body);
       if (!this.models.has(bank)) this.models.set(bank, new Map());
       return json({ bank_id: bank });
+    }
+    if (rest === "" && method === "DELETE") {
+      // Comme Hindsight 1.3 : 200 même si la banque n'existe pas.
+      this.banks.delete(bank);
+      this.models.delete(bank);
+      this.deleted.push(bank);
+      return json({ success: true, message: `Bank '${bank}' and all associated data deleted successfully`, deleted_count: 0 });
     }
     if (!this.banks.has(bank) || models === undefined) return json({ detail: `Bank ${bank} not found` }, 404);
     if (rest === "/stats") return json({ bank_id: bank });
@@ -94,6 +121,22 @@ class FakeHindsight {
   }
 }
 
+const CHILD_FORM = {
+  firstName: SECRET.firstName,
+  sex: "female",
+  birthDate: "2017-03-14",
+  grade: "4",
+  schoolYear: "2026-2027",
+  repeatedGrades: [],
+  adhd: "on",
+  sessionMinutes: "20",
+  breakEveryMinutes: "8",
+  moveBreaks: "on",
+  tutorCharacter: "femme-tresse",
+  voiceSpeed: "normal",
+  textSize: "normal",
+};
+
 let handle: DatabaseHandle;
 let childId: string;
 let fake: FakeHindsight;
@@ -102,23 +145,7 @@ let memory: ChildMemory;
 beforeEach(async () => {
   forgetEnsuredBanks();
   handle = await createTestDatabase();
-  childId = await createChild(
-    handle.db,
-    createChildSchema.parse({
-      firstName: SECRET.firstName,
-      sex: "female",
-      birthDate: "2017-03-14",
-      grade: "4",
-      schoolYear: "2026-2027",
-      repeatedGrades: [],
-      adhd: "on",
-      sessionMinutes: "20",
-      breakEveryMinutes: "8",
-      tutorCharacter: "femme-tresse",
-      voiceSpeed: "normal",
-      textSize: "normal",
-    }),
-  );
+  childId = await createChild(handle.db, createChildSchema.parse(CHILD_FORM));
   fake = new FakeHindsight();
   memory = new ChildMemory(handle.db, new HindsightClient({ url: "http://hindsight:8888", apiKey: KEY }, fake.fetch));
 });
@@ -377,5 +404,93 @@ describe("maîtrise dans les tours du prof", () => {
     // La séance a gardé l'événement de vérification pour la mémoire, sans la bonne réponse.
     const events = await handle.db.select().from(sessionEvents);
     expect(events.every((e) => !JSON.stringify(e.data ?? {}).includes('"17"'))).toBe(true);
+  });
+});
+
+describe("suppression d'un profil par le parent", () => {
+  /** Lignes de l'enfant, table par table : tout doit partir. */
+  async function rowsOf(id: string): Promise<Record<string, number>> {
+    const db = handle.db;
+    return {
+      children: (await db.select().from(children).where(eq(children.id, id))).length,
+      schoolYears: (await db.select().from(schoolYears).where(eq(schoolYears.childId, id))).length,
+      tutoringSessions: (await db.select().from(tutoringSessions).where(eq(tutoringSessions.childId, id))).length,
+      // Un seul enfant a des séances : tous les événements sont les siens.
+      sessionEvents: (await db.select().from(sessionEvents)).length,
+      exercises: (await db.select().from(exercises).where(eq(exercises.childId, id))).length,
+      attempts: (await db.select().from(attempts).where(eq(attempts.childId, id))).length,
+      mastery: (await db.select().from(mastery).where(eq(mastery.childId, id))).length,
+      exams: (await db.select().from(exams).where(eq(exams.childId, id))).length,
+      parentAlerts: (await db.select().from(parentAlerts).where(eq(parentAlerts.childId, id))).length,
+      schoolNotes: (await db.select().from(schoolNotes).where(eq(schoolNotes.childId, id))).length,
+    };
+  }
+
+  async function childWithHistory() {
+    // Une séance avec un exercice et une réponse, une note du parent (banque profil et année).
+    const start = await turn(fakeModel([]), { start: true });
+    const exercise = await turn(
+      fakeModel([[say("Je te prépare un défi !"), call("proposer_exercice", { objectif: ADDITION, niveau: 1 })], [say("Combien ça fait ?")]]),
+      { sessionId: start.sessionId, text: "Je veux faire des additions." },
+    );
+    const shown = exercise.events.find((e) => e.type === "tool" && e.event.kind === "exercice");
+    if (shown?.type !== "tool" || shown.event.kind !== "exercice") throw new Error("exercice");
+    await turn(fakeModel([[say("Presque !")]]), { sessionId: start.sessionId, answer: { exerciseId: shown.event.id, value: "1" } });
+    await memory.addParentNote(await memoryChild(), SECRET.souvenir, NOW);
+    // Une année d'avant (sa banque n'est plus préparée par ce processus) et un autre enfant.
+    await handle.db.insert(schoolYears).values({ childId, grade: 3, label: "2025-2026", active: false });
+    fake.banks.set(yearBankId(childId, "2025-2026"), {});
+    fake.models.set(yearBankId(childId, "2025-2026"), new Map());
+    fake.banks.set(`${childBankPrefix(childId)}vieille-banque`, {});
+    await handle.db.insert(exams).values({ childId, subject: "mathematique", examDate: "2026-12-03", description: "Les fractions" });
+    await handle.db.insert(parentAlerts).values({ childId, reason: "autre", summary: "Essai" });
+    await handle.db.insert(schoolNotes).values({ childId, kind: "en_classe", subject: "mathematique", themeIds: ["fractions"] });
+    const otherId = await createChild(handle.db, createChildSchema.parse({ ...CHILD_FORM, firstName: "Autre" }));
+    fake.banks.set(profileBankId(otherId), {});
+    return { sessionId: start.sessionId, otherId };
+  }
+
+  it("efface tout : la base en cascade et toutes ses banques de mémoire, rien d'un autre enfant", async () => {
+    const { otherId } = await childWithHistory();
+    const before = await rowsOf(childId);
+    expect(Object.values(before).every((n) => n > 0)).toBe(true);
+    expect(await deleteChildEverywhere(handle.db, childId, memory)).toEqual({ status: "supprime", banks: 4 });
+    expect(Object.values(await rowsOf(childId)).every((n) => n === 0)).toBe(true);
+    expect([...fake.banks.keys()].filter((id) => id.startsWith(childBankPrefix(childId)))).toEqual([]);
+    expect(fake.deleted).toEqual(
+      expect.arrayContaining([
+        profileBankId(childId),
+        yearBankId(childId, "2026-2027"),
+        yearBankId(childId, "2025-2026"),
+        `${childBankPrefix(childId)}vieille-banque`,
+      ]),
+    );
+    // L'autre enfant garde son profil et sa mémoire.
+    expect(await getChild(handle.db, otherId)).not.toBeNull();
+    expect(fake.banks.has(profileBankId(otherId))).toBe(true);
+    expect(await deleteChildEverywhere(handle.db, childId, memory)).toEqual({ status: "introuvable" });
+  });
+
+  it("mémoire injoignable : rien n'est supprimé, le parent pourra réessayer", async () => {
+    await childWithHistory();
+    fake.down = true;
+    expect(await deleteChildEverywhere(handle.db, childId, memory)).toEqual({ status: "memoire_injoignable" });
+    expect(await getChild(handle.db, childId)).not.toBeNull();
+    fake.down = false;
+    expect((await deleteChildEverywhere(handle.db, childId, memory)).status).toBe("supprime");
+  });
+
+  it("sans mémoire connectée (pas de HINDSIGHT_URL) : la base seulement", async () => {
+    expect(await deleteChildEverywhere(handle.db, childId, null)).toEqual({ status: "supprime", banks: 0 });
+    expect(await getChild(handle.db, childId)).toBeNull();
+  });
+
+  it("le prénom à écrire pour confirmer : sans majuscules ni accents, jamais vide", () => {
+    expect(confirmsChildName(" zephirine ", SECRET.firstName)).toBe(true);
+    expect(confirmsChildName("Zéphirine", SECRET.firstName)).toBe(true);
+    expect(confirmsChildName("Zéphir", SECRET.firstName)).toBe(false);
+    expect(confirmsChildName("", "")).toBe(false);
+    expect(confirmsChildName(null, SECRET.firstName)).toBe(false);
+    expect(confirmsChildName("d’arcy", "D'Arcy")).toBe(true);
   });
 });

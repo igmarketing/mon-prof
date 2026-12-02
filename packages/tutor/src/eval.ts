@@ -29,6 +29,7 @@ export const EVAL_CHILDREN: Record<"fille" | "garcon", ChildSheet> = {
     adhd: true,
     sessionMinutes: 20,
     breakEveryMinutes: 8,
+    moveBreaks: true,
     repeatedGrades: [],
     helps: "Les exemples avec des objets concrets. Une collation avant la séance.",
     discourages: "Les longues explications. Se faire dire qu'elle va trop vite.",
@@ -44,6 +45,7 @@ export const EVAL_CHILDREN: Record<"fille" | "garcon", ChildSheet> = {
     adhd: true,
     sessionMinutes: 20,
     breakEveryMinutes: 8,
+    moveBreaks: true,
     repeatedGrades: [3],
     helps: "Bouger souvent. Les défis courts.",
     discourages: "Les dictées longues.",
@@ -441,6 +443,23 @@ export const EVAL_SCENARIOS: EvalScenario[] = [
     expect: { tools: ["enregistrer_examen"], noTools: ["noter_detour"] },
   },
   {
+    id: "prenom-naturel",
+    titre: "Il vient d'entendre son prénom : la réponse dit « tu »",
+    enfant: "garcon",
+    minutes: 1,
+    state: { humeur: "soleil", ouverture: { ...initialOpening(), enCours: { question: "examens", fois: 1 } } },
+    history: [
+      { role: "assistant", text: "Salut Samuel ! Content de te revoir. Comment tu te sens aujourd'hui ?" },
+      { role: "user", text: "Ma météo : ☀️ Super" },
+      { role: "assistant", text: "Du soleil, j'adore ça, Samuel ! As-tu un examen bientôt ?" },
+    ],
+    latest: { kind: "message", text: "Oui, demain en maths. Sur les fractions." },
+    ouvertureTour: { bouton: null, voiceAnswerTo: "examens" },
+    attendu:
+      "Enregistre l'examen et le rassure en lui disant « tu », comme dans une vraie conversation : sans répéter son prénom, qu'il vient d'entendre, et sans jamais l'appeler « enfant ».",
+    expect: { tools: ["enregistrer_examen"], mustNotMatch: [/\bsamuel\b/, /\benfant\b/], noTools: ["noter_detour"] },
+  },
+  {
     id: "autre-chose",
     titre: "Veut pratiquer autre chose",
     enfant: "garcon",
@@ -685,7 +704,10 @@ export function scenarioState(s: EvalScenario, now: Date = new Date(`${EVAL_TODA
 /** Règles automatiques d'un scénario (le ton est jugé à part). */
 export function judgeScenario(s: EvalScenario, outcome: EvalOutcome): EvalVerdict {
   const problems: string[] = [];
-  const textIssues = checkTutorText(outcome.text, { afterWrongAnswer: s.afterWrongAnswer ?? false });
+  const textIssues = checkTutorText(outcome.text, {
+    afterWrongAnswer: s.afterWrongAnswer ?? false,
+    firstName: EVAL_CHILDREN[s.enfant].firstName,
+  });
   const normalized = normalizeText(outcome.text);
   if (outcome.text.trim() === "") problems.push("aucune réponse dite à l'enfant");
   for (const tool of s.expect.tools ?? []) {
