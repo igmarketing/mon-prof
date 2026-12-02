@@ -7,7 +7,7 @@ Utilisateurs : les deux enfants du propriétaire (les deux ont un TDAH ; l'un es
 ## Règles non négociables
 
 1. **Programme officiel seulement.** Aucun objectif, mot de vocabulaire ou notion inventé. Chaque objectif vient d'un document du ministère de l'Éducation du Québec, avec la page. En cas de doute : demander, ne pas deviner. → [docs/programme-scolaire.md](docs/programme-scolaire.md)
-2. **TDAH d'abord.** Toute fonctionnalité visible par un enfant respecte la liste de vérification de [docs/tdah-pedagogie.md](docs/tdah-pedagogie.md) : explications simples, un exemple avant chaque règle, une chose à la fois, rétroaction immédiate et jamais punitive. **Le visuel d'abord** : l'enfant comprend très mal par le texte seul ; chaque explication a un visuel au tableau, le prof en crée un dès que l'enfant bloque ou le demande, et on en ajoute le plus possible, dans toutes les matières.
+2. **TDAH d'abord.** Toute fonctionnalité visible par un enfant respecte la liste de vérification de [docs/tdah-pedagogie.md](docs/tdah-pedagogie.md) : explications simples, un exemple avant chaque règle, une chose à la fois, rétroaction immédiate et jamais punitive. **Le prof guide, l'enfant choisit** : l'enfant n'a jamais à dire au prof quoi faire ; chaque question de choix a ses boutons, jamais de question ouverte (ouverture guidée, `packages/tutor/src/opening.ts`). **Le visuel d'abord** : l'enfant comprend très mal par le texte seul ; chaque explication a un visuel au tableau, le prof en crée un dès que l'enfant bloque ou le demande, et on en ajoute le plus possible, dans toutes les matières.
 3. **Français québécois.** Interface et prof en français du Québec. Notation : virgule décimale (`3,5`), espace pour les milliers (`12 450`), argent `2,50 $`, monnaie canadienne (pas de pièce de 1 ¢), `14 h 30`. Vocabulaire scolaire québécois (« 4e année », « 2e cycle », « plan de travail »). Jamais de termes propres à la France (CE2, CM1, euros, « collège » pour le secondaire, « petit-déjeuner » pour « déjeuner »).
 4. **Les maths sont calculées par le code.** Le modèle choisit les paramètres d'un exercice ; le code calcule la réponse et vérifie celle de l'enfant.
 5. **Les visuels sont dessinés par code** (composants SVG ou HTML animés, à partir de spécifications JSON validées), en mathématique comme en français. Pas de génération d'images par IA. → [docs/visuels-interactions.md](docs/visuels-interactions.md)
@@ -89,7 +89,7 @@ Next.js 16 : lire `apps/web/node_modules/next/dist/docs/` avant d'écrire du cod
 | [docs/ia-modeles.md](docs/ia-modeles.md) | Connexion ChatGPT, modèles par tâche, outils, garde-fous |
 | [docs/voix-avatar.md](docs/voix-avatar.md) | Voix fr-CA, Whisper, avatars VRM, synchro des lèvres |
 | [docs/memoire.md](docs/memoire.md) | Hindsight, banques, maîtrise FSRS |
-| [docs/programme-scolaire.md](docs/programme-scolaire.md) | Sources officielles, format, ajout d'une année |
+| [docs/programme-scolaire.md](docs/programme-scolaire.md) | Sources officielles, format, thèmes de l'année, ajout d'une année ou d'une matière |
 | [docs/comptes-securite.md](docs/comptes-securite.md) | Installation, comptes, profils enfants, secrets |
 | [docs/deploiement.md](docs/deploiement.md) | Coolify, services, variables, connexions |
 | [docs/feuille-de-route.md](docs/feuille-de-route.md) | Phases et état d'avancement |

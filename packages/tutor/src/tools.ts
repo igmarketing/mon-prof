@@ -1,10 +1,11 @@
-import type { Objective } from "@mon-prof/curriculum";
+import type { Objective, Theme } from "@mon-prof/curriculum";
 import { CONJUGATION_CHOICES, type FrenchBank, generateExercise } from "@mon-prof/exercises";
 import { describeVisual, type Manipulation, parseVisual, VISUAL_DESCRIPTIONS, VISUAL_STEPS, VisualSpec, visualSteps } from "@mon-prof/visuals";
 import { z } from "zod";
 import { addDays, daysBetween, formatDateFr, formatDaysFromNow, isIsoDate } from "./calendar";
 import { renderObjective, resolveObjectives, searchObjectives, summarizeObjective } from "./objectives";
 import { notionTitle, startMiniExam } from "./exam";
+import { choiceEventOf, nextOpeningQuestion, type OpeningInput, profChoiceOptions, settleTopic, themeObjectives, withChoice } from "./opening";
 import { finishPlan, moveToStep, PLAN_INFO, type PlanStep, starsOf, stepMinutes } from "./plan";
 import { exerciseEventOf, exerciseVisual, practiceFor, recommendedLevel, snapshotOf } from "./practice";
 import { DetourCategory, escalationFor, Level, Matiere, recordDetour, type SessionState } from "./state";
@@ -55,6 +56,11 @@ export const TOOL_SCHEMAS = {
     matiere: Matiere,
     description: z.string().trim().min(2).max(200).describe("Ce que l'enfant a dit de l'examen, en une phrase."),
     objectifs: z.array(ObjectiveId).max(12).default([]).describe("Identifiants trouvés avec chercher_objectifs."),
+    themes: z
+      .array(z.string().trim().min(2).max(40))
+      .max(3)
+      .default([])
+      .describe("Thèmes de la section « Programme de l'année » (ex. « fractions ») : le code ajoute leurs objectifs."),
     notions_sans_objectif: z
       .array(z.string().trim().min(2).max(120))
       .max(8)
@@ -103,6 +109,37 @@ export const TOOL_SCHEMAS = {
       .max(200)
       .describe("Ce que tu cherches, ex. « le nom de son chien », « ce qui l'a aidé avec les fractions »."),
   }),
+  proposer_choix: z.strictObject({
+    question: z.string().trim().min(3).max(90).describe("La question écrite au tableau, courte (ex. « Une pause ou plus facile ? »)."),
+    type: z
+      .enum(["libre", "themes", "date_examen", "matiere"])
+      .default("libre")
+      .describe("libre : tes 2 à 4 choix ; themes : les thèmes de l'année d'une matière ; date_examen : les prochains jours d'école ; matiere : maths ou français."),
+    matiere: Matiere.optional().describe("Pour le type « themes »."),
+    options: z
+      .array(
+        z.strictObject({
+          libelle: z.string().trim().min(1).max(40),
+          icone: z.string().trim().min(1).max(8).optional().describe("Un emoji."),
+        }),
+      )
+      .min(2)
+      .max(4)
+      .optional()
+      .describe("Pour le type « libre » : 2 à 4 choix courts, chacun avec un emoji."),
+  }),
+  noter_ecole: z.strictObject({
+    type: z
+      .enum(["en_classe", "difficulte", "facile"])
+      .describe("en_classe : ce qu'il fait en classe en ce moment ; difficulte : ce qu'il trouve difficile ; facile : ce qui va bien."),
+    matiere: Matiere,
+    themes: z
+      .array(z.string().trim().min(2).max(40))
+      .max(3)
+      .default([])
+      .describe("Thèmes de la section « Programme de l'année » (ex. « conjugaison »)."),
+    precision: z.string().trim().min(2).max(150).optional().describe("Ses mots, courts (ex. « l'imparfait »)."),
+  }),
   changer_etape: z.strictObject({
     etape: z
       .enum(["rechauffement", "notion", "pause", "pratique", "defi", "bilan"])
@@ -119,8 +156,12 @@ const TOOL_DESCRIPTIONS: Record<ToolName, string> = {
   choisir_notion:
     "Choisit la notion en cours (objectifs du programme). Le code rend les énoncés officiels et les garde dans le contexte.",
   enregistrer_examen:
-    "Enregistre un examen annoncé par l'enfant ou son parent : date, matière, notions. Le code vérifie chaque objectif.",
+    "Enregistre un examen annoncé par l'enfant ou son parent : date, matière, notions (objectifs ou thèmes de l'année). Le code vérifie chaque objectif.",
   noter_detour: "Note que l'enfant sort du sujet. Le code tient le compte et rend le niveau d'escalade.",
+  proposer_choix:
+    "Montre des boutons au tableau pour ta question : l'enfant choisit d'un clic (ou en parlant). Pour toute question de choix : quoi pratiquer, pause ou plus facile, quel temps de verbe, quel thème, la date d'un examen.",
+  noter_ecole:
+    "Note ce qu'il t'a dit de l'école : ce qu'il fait en classe en ce moment, ce qu'il trouve difficile ou ce qui va bien. Le code le garde pour les prochaines séances et règle cette question de l'ouverture.",
   lancer_mini_examen:
     "Lance un mini-examen de 5 questions générées et corrigées par le code, sans chronomètre : une seule chance par question, pas d'indice ; le code passe seul à la question suivante et donne les réussites à la fin. Il prend la place du défi éclair.",
   changer_etape:
@@ -191,6 +232,14 @@ export interface TutorStore {
     successes: number;
     total: number;
   }): Promise<void>;
+  /** Ce que l'enfant dit de l'école (ouverture guidée). */
+  saveSchoolNote?(note: {
+    kind: "en_classe" | "difficulte" | "facile";
+    matiere: Matiere;
+    themes: string[];
+    objectifs: string[];
+    note: string | null;
+  }): Promise<void>;
   saveExam(exam: {
     date: string;
     matiere: Matiere;
@@ -221,6 +270,20 @@ export interface ToolEnv {
   examen?: { id: string | null; objectifs: string[] } | null;
   /** Mémoire narrative (Hindsight, phase 5) ; absente si elle n'est pas connectée. */
   memoire?: { rappeler(question: string): Promise<string[]> } | null;
+  /** Thèmes de l'année et ce que le code sait pour l'ouverture guidée (boutons, question suivante). */
+  ouverture?: OpeningInput | null;
+}
+
+function themesOfEnv(env: ToolEnv): readonly Theme[] {
+  return env.ouverture?.themes ?? [];
+}
+
+/** La question d'ouverture qui suit, pour le résultat d'un outil (le prof la pose ensuite). */
+function openingFollowUp(state: SessionState, env: ToolEnv): string | null {
+  if (env.ouverture === undefined || env.ouverture === null || state.ouverture.finie) return null;
+  const next = nextOpeningQuestion(state, env.ouverture);
+  if (next === null || next.question === "humeur") return null;
+  return `Question suivante de l'ouverture, à poser maintenant : « ${next.texte} » (le code met les boutons au tableau).`;
 }
 
 /** Événement montré à l'écran (sans contenu sensible : jamais le texte d'une alerte). */
@@ -261,6 +324,15 @@ export type ToolEvent =
       /** Le prof a placé des `<etape/>` dans ce tour : le visuel part de l'étape 0 (ajouté par l'orchestrateur). */
       anime?: boolean;
     }
+  | {
+      kind: "choix";
+      id: string;
+      question: string;
+      /** Grille de thèmes (plus de 4 boutons, en images). */
+      grille: boolean;
+      options: { id: string; libelle: string; icone: string | null; detail: string | null }[];
+    }
+  | { kind: "ecole"; type: "en_classe" | "difficulte" | "facile"; matiere: Matiere }
   | { kind: "refus"; erreur: string };
 
 export interface ToolResult {
@@ -381,7 +453,16 @@ export async function executeTool(
       if (days > MAX_EXAM_DAYS) {
         return refuse(state, `Date trop loin (plus de ${MAX_EXAM_DAYS} jours, après ${addDays(env.today, MAX_EXAM_DAYS)}).`);
       }
-      const resolved = resolveObjectives(env.catalog, args.objectifs, args.matiere);
+      const themes = themesOfEnv(env);
+      const unknownThemes = args.themes.filter((id) => !themes.some((t) => t.id === id && t.matiere === args.matiere));
+      if (unknownThemes.length > 0) {
+        return refuse(state, `Thèmes inconnus en ${args.matiere} : ${unknownThemes.join(", ")}. Prends un thème de la section « Programme de l'année ».`);
+      }
+      const fromThemes = args.themes.flatMap((id) => {
+        const theme = themes.find((t) => t.id === id);
+        return theme === undefined ? [] : themeObjectives(theme, env.ouverture?.offered ?? new Set(), 8);
+      });
+      const resolved = resolveObjectives(env.catalog, [...args.objectifs, ...fromThemes].slice(0, 16), args.matiere);
       const bad = [...resolved.unknown, ...resolved.wrongSubject];
       if (bad.length > 0) {
         return refuse(
@@ -396,9 +477,11 @@ export async function executeTool(
         date: args.date,
         matiere: args.matiere,
         description: args.description,
-        objectifs: resolved.found.map((o) => o.id),
+        objectifs: resolved.found.map((o) => o.id).slice(0, 12),
         notionsSansObjectif: args.notions_sans_objectif,
       });
+      // L'examen est noté : la question des examens de l'ouverture est réglée.
+      const examState: SessionState = { ...state, ouverture: settleTopic(state.ouverture, "examens") };
       if (args.notions_sans_objectif.length > 0) {
         await env.store.saveAlert({
           motif: "notion_hors_programme",
@@ -413,12 +496,14 @@ export async function executeTool(
           quand: `${formatDateFr(args.date)} (${formatDaysFromNow(days)})`,
           jours_restants: days,
           parent_averti: args.notions_sans_objectif.length > 0,
-          suite: "Propose un petit plan selon les jours restants, puis commence par une notion de l'examen.",
+          suite:
+            openingFollowUp(examState, env) ??
+            "Propose un petit plan selon les jours restants, puis commence par une notion de l'examen.",
         },
         ok: true,
         needsFollowUp: true,
         event: { kind: "examen", date: args.date, matiere: args.matiere, joursRestants: days },
-        state,
+        state: examState,
       };
     }
 
@@ -445,6 +530,52 @@ export async function executeTool(
         needsFollowUp: false,
         event: { kind: "detour", total: number },
         state: updated,
+      };
+    }
+
+    case "proposer_choix": {
+      const args = TOOL_SCHEMAS.proposer_choix.parse(parsed.data);
+      if (state.miniExam !== null && !state.miniExam.fini) {
+        return refuse(state, "Mini-examen en cours : pas de boutons de choix. Encourage et lis la consigne.");
+      }
+      const built = profChoiceOptions(args, env.ouverture ?? null, env.today);
+      if (!built.ok) return refuse(state, built.erreur);
+      const placed = withChoice(state, "prof", { texte: args.question, options: built.options, grille: false, ouverture: null });
+      return {
+        output: { boutons: "au tableau", choix: built.options.map((o) => o.libelle) },
+        ok: true,
+        needsFollowUp: false,
+        event: choiceEventOf(placed.choice),
+        state: placed.state,
+      };
+    }
+
+    case "noter_ecole": {
+      const args = TOOL_SCHEMAS.noter_ecole.parse(parsed.data);
+      const themes = themesOfEnv(env);
+      const unknown = args.themes.filter((id) => !themes.some((t) => t.id === id && t.matiere === args.matiere));
+      if (unknown.length > 0) {
+        return refuse(
+          state,
+          `Thèmes inconnus en ${args.matiere} : ${unknown.join(", ")}. Prends un thème de la section « Programme de l'année », ou mets ses mots dans precision.`,
+        );
+      }
+      await env.store.saveSchoolNote?.({
+        kind: args.type,
+        matiere: args.matiere,
+        themes: args.themes,
+        objectifs: [],
+        note: args.precision ?? null,
+      });
+      const topic = args.type === "en_classe" ? (args.matiere === "francais" ? "en_classe_francais" : "en_classe_mathematique") : "difficultes";
+      const next: SessionState = { ...state, ouverture: settleTopic(state.ouverture, topic) };
+      const suite = openingFollowUp(next, env);
+      return {
+        output: { note: "gardée", ...(suite !== null ? { suite } : {}) },
+        ok: true,
+        needsFollowUp: false,
+        event: { kind: "ecole", type: args.type, matiere: args.matiere },
+        state: next,
       };
     }
 

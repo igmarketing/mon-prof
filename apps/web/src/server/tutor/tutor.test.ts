@@ -106,6 +106,7 @@ async function turn(
     answer?: { exerciseId: string; value: string };
     via?: "voix" | "ecrit";
     humeur?: "soleil" | "nuage" | "pluie";
+    choix?: { id: string; option: string };
   },
   speaker: Speaker | null = null,
 ): Promise<TurnEvent[]> {
@@ -120,6 +121,7 @@ async function turn(
       answer: request.answer,
       via: request.via,
       humeur: request.humeur,
+      choix: request.choix,
     },
     deps(model, speaker),
     (e) => events.push(e),
@@ -139,22 +141,65 @@ function contentOf(request: ModelRequest | undefined, index: number): string {
 }
 
 describe("tour du prof", () => {
-  it("ouvre la séance avec l'accueil, le contexte de l'enfant et les consignes en couches", async () => {
-    const model = fakeModel([[say(`Salut ${SECRET.firstName} ! On pratique quoi aujourd'hui ?`)]]);
-    const events = await turn(model, { start: true });
+  it("ouvre la séance : salutation du code tout de suite, puis le prof après la météo, avec le contexte en couches", async () => {
+    // Début : le code dit bonjour et le tableau demande la météo ; le modèle n'est pas appelé.
+    const unused = fakeModel([[say("Ne devrait pas parler.")]]);
+    const events = await turn(unused, { start: true });
+    expect(unused.requests).toHaveLength(0);
+    expect(events.map((e) => e.type)).toEqual(["session", "plan", "delta", "done"]);
+    const greeting = `Bonjour ${SECRET.firstName} ! Moi, c'est Mélodie. Comment tu te sens aujourd'hui ?`;
+    const done = events.at(-1);
+    expect(done?.type === "done" ? done.text : "").toBe(greeting);
+    const rows = await handle.db.select().from(sessionEvents).orderBy(asc(sessionEvents.seq));
+    expect(rows.map((r) => [r.kind, r.text])).toEqual([["prof", greeting]]);
+
+    // La météo touchée : un seul tour du prof, qui réagit et pose la première question de l'ouverture.
+    const model = fakeModel([[say("Une journée de soleil, super ! As-tu un examen bientôt ?")]]);
+    const mood = await turn(model, { sessionId: sessionIdOf(events), text: "Ma météo : ☀️ Super", humeur: "soleil" });
     const request = model.requests[0];
     expect(request?.instructions).toBe(tutorInstructions());
-    expect(request?.tools.map((t) => t.name)).toContain("enregistrer_examen");
+    expect(request?.tools.map((t) => t.name)).toEqual(expect.arrayContaining(["enregistrer_examen", "proposer_choix", "noter_ecole"]));
     expect(contentOf(request, 0)).toContain(`Prénom : ${SECRET.firstName}. C'est une fille`);
     expect(contentOf(request, 0)).toContain("4e année du primaire");
     expect(contentOf(request, 1)).toContain("Date du jour : mardi 1er décembre 2026");
-    expect(request?.input.at(-1)).toMatchObject({ role: "developer", content: expect.stringContaining("La séance commence") });
-    expect(events.map((e) => e.type)).toEqual(["session", "plan", "status", "delta", "plan", "done"]);
-    const done = events.at(-1);
-    expect(done?.type === "done" && done.text).toBe(`Salut ${SECRET.firstName} ! On pratique quoi aujourd'hui ?`);
+    expect(contentOf(request, 1)).toContain("# Programme de l'année");
+    expect(request?.input).toContainEqual({ role: "assistant", content: greeting });
+    const moment = contentOf(request, (request?.input.length ?? 0) - 2);
+    expect(moment).toContain("# Ouverture de la séance");
+    expect(moment).toContain("« As-tu un examen bientôt ? »");
+    // Les boutons de la question arrivent au tableau, après la voix du prof.
+    const choice = mood.find((e) => e.type === "tool" && e.event.kind === "choix");
+    expect(choice).toMatchObject({ name: "ouverture", event: { kind: "choix", question: "As-tu un examen bientôt ?" } });
+  });
 
-    const rows = await handle.db.select().from(sessionEvents).orderBy(asc(sessionEvents.seq));
-    expect(rows.map((r) => r.kind)).toEqual(["prof"]);
+  it("guide l'enfant par boutons : un examen noté par le code, puis ce qu'il fait en classe", async () => {
+    const start = await turn(fakeModel([]), { start: true });
+    const sessionId = sessionIdOf(start);
+    const mood = await turn(fakeModel([[say("Super ! As-tu un examen bientôt ?")]]), { sessionId, text: "Ma météo : ☀️ Super", humeur: "soleil" });
+    const pickIn = (events: TurnEvent[], libelle: string) => {
+      const shown = events.filter((e) => e.type === "tool" && e.event.kind === "choix").at(-1);
+      if (shown?.type !== "tool" || shown.event.kind !== "choix") throw new Error("pas de boutons");
+      const option = shown.event.options.find((o) => o.libelle === libelle);
+      if (option === undefined) throw new Error(`bouton ${libelle} absent`);
+      return { id: shown.event.id, option: option.id };
+    };
+    const yes = await turn(fakeModel([[say("D'accord ! C'est quand ?")]]), { sessionId, text: "🔢 Oui, en maths", choix: pickIn(mood, "Oui, en maths") });
+    const when = await turn(fakeModel([[say("Et c'est sur quoi ?")]]), { sessionId, text: "📅 Demain", choix: pickIn(yes, "Demain") });
+    const model = fakeModel([[say("C'est noté ! En maths, vous faites quoi en classe ?")]]);
+    const what = await turn(model, { sessionId, text: "🍕 Les fractions", choix: pickIn(when, "Les fractions") });
+    // Le code a enregistré l'examen lui-même, sans appel d'outil du prof.
+    const saved = await listUpcomingExams(handle.db, childId, "2026-12-01");
+    expect(saved).toMatchObject([{ subject: "mathematique", examDate: "2026-12-02" }]);
+    expect(saved[0]?.objectiveIds).toContain(FRACTION);
+    const moment = contentOf(model.requests[0], (model.requests[0]?.input.length ?? 0) - 2);
+    expect(moment).toContain("examen enregistré, maths, mercredi 2 décembre 2026 (demain), sur « Les fractions »");
+    expect(moment).toContain("« En maths, vous faites quoi en classe ces temps-ci ? »");
+    expect(what.find((e) => e.type === "tool" && e.event.kind === "choix")).toMatchObject({
+      event: { question: "En maths, vous faites quoi en classe ces temps-ci ?", grille: true },
+    });
+    // L'historique garde le libellé du bouton comme message de l'enfant.
+    const rows = await handle.db.select().from(sessionEvents).where(eq(sessionEvents.kind, "enfant")).orderBy(asc(sessionEvents.seq));
+    expect(rows.map((r) => r.text)).toEqual(["Ma météo : ☀️ Super", "🔢 Oui, en maths", "📅 Demain", "🍕 Les fractions"]);
   });
 
   it("garde la météo de l'humeur, la dit au prof et montre le plan de séance au tableau", async () => {
@@ -172,7 +217,7 @@ describe("tour du prof", () => {
   });
 
   it("reprend la séance : historique, détour compté par le code, escalade au tour suivant", async () => {
-    const first = await turn(fakeModel([[say("Salut ! On fait des fractions ?")]]), { start: true });
+    const first = await turn(fakeModel([]), { start: true });
     const sessionId = sessionIdOf(first);
     const model = fakeModel([
       [say("Ha, ton chat est drôle ! "), say("On revient aux fractions ?"), call("noter_detour", { categorie: "personnel" })],
@@ -184,7 +229,7 @@ describe("tour du prof", () => {
     // Outil qui note seulement, après une réponse : pas de deuxième appel au modèle.
     expect(model.requests).toHaveLength(1);
     const input = model.requests[0]?.input ?? [];
-    expect(input).toContainEqual({ role: "assistant", content: "Salut ! On fait des fractions ?" });
+    expect(input).toContainEqual({ role: "assistant", content: expect.stringContaining(`Bonjour ${SECRET.firstName} !`) });
     expect(input.at(-1)).toEqual({ role: "user", content: "Mon chat a mangé une mouche!" });
 
     const [session] = await handle.db.select().from(tutoringSessions).where(eq(tutoringSessions.id, sessionId));
@@ -212,9 +257,11 @@ describe("tour du prof", () => {
     ]);
     const events = await turn(model, { text: "J'ai un examen de maths demain sur les fractions." });
     expect(model.requests).toHaveLength(3);
+    // Après l'examen annoncé en parlant, l'ouverture passe à la question suivante (boutons au tableau).
     expect(events.filter((e) => e.type === "tool").map((e) => (e.type === "tool" ? e.event.kind : ""))).toEqual([
       "recherche",
       "examen",
+      "choix",
     ]);
     const saved = await listUpcomingExams(handle.db, childId, "2026-12-01");
     expect(saved).toMatchObject([

@@ -61,7 +61,16 @@ L'écran de séance est à `/enfant`, juste après le choix du profil (`apps/web
 ## Autres écrans enfant
 
 - **Choix du profil** : grandes cartes avec le prénom et l'avatar du prof choisi. NIP à 4 chiffres si le parent l'a activé (pavé numérique géant).
-- **Accueil** : l'avatar salue l'enfant par son prénom, puis 2 choix maximum (ex. « Mes devoirs de la semaine » ou « Continuer ma mission »).
+- **Accueil** : l'avatar salue l'enfant par son prénom (phrase dite par le code, tout de suite) et le tableau montre la météo ; puis l'ouverture guidée, une question à la fois, avec ses boutons.
+
+### Boutons de choix (2 décembre 2026)
+
+Le prof guide ; l'enfant répond en touchant un bouton ou en parlant (`ChoiceCard`, `apps/web/src/components/board.tsx`) :
+
+- La question en gros au-dessus, puis de gros boutons (au moins 80 px de haut) avec une image (emoji) et un mot ; une petite ligne sous le bouton dit la raison d'une proposition (« Ton examen vendredi », « Comme en classe », « On s'y entraîne encore »).
+- Au plus 4 boutons en rangée. Pour situer la classe ou choisir un thème : une grille des thèmes de l'année en images (2 ou 3 colonnes, 9 boutons au plus).
+- « Touche ta réponse, ou dis-la au micro. » sous les boutons. Touché, le bouton reste en couleur (`--primary`) et les autres pâlissent le temps que le prof réponde ; puis la question suivante remplace la carte.
+- Un seul élément actif : la météo d'abord, puis les boutons ; un exercice qui arrive remplace les boutons.
 - **Mes étoiles** : collection de badges, série de jours, notions maîtrisées en images.
 
 ## Système visuel

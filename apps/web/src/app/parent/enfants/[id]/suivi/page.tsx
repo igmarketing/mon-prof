@@ -1,3 +1,4 @@
+import { themeDef } from "@mon-prof/curriculum";
 import type { ParentAlertReason } from "@mon-prof/db";
 import {
   daysBetween,
@@ -13,14 +14,14 @@ import {
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { deleteExamAction, markAlertSeenAction } from "@/app/actions/tutor";
+import { deleteExamAction, deleteSchoolNoteAction, markAlertSeenAction } from "@/app/actions/tutor";
 import { Button, Card, Loading, PageShell } from "@/components/ui";
 import { childIdSchema } from "@/lib/forms/child";
 import { requireParent } from "@/server/auth/current";
 import { getChild } from "@/server/children/repository";
 import { getDb } from "@/server/db";
 import { masteryEntries } from "@/server/tutor/mastery";
-import { listAlerts, listMiniExams, listRecentSessions, listUpcomingExams } from "@/server/tutor/repository";
+import { listAlerts, listMiniExams, listRecentSessions, listSchoolNotes, listUpcomingExams } from "@/server/tutor/repository";
 import { catalogFor, gradeOf } from "@/server/tutor/resources";
 
 export const metadata: Metadata = { title: "Suivi · Mon Prof" };
@@ -37,6 +38,8 @@ const REASON_LABEL: Record<ParentAlertReason, string> = {
 };
 
 const SUBJECT_LABEL = { francais: "Français", mathematique: "Mathématique" } as const;
+
+const NOTE_LABEL = { en_classe: "En classe en ce moment", difficulte: "Trouve ça difficile", facile: "Ça va bien" } as const;
 
 const dateTime = new Intl.DateTimeFormat("fr-CA", {
   timeZone: "America/Toronto",
@@ -68,12 +71,13 @@ async function FollowUp({ params }: Pick<PageProps<"/parent/enfants/[id]/suivi">
   }
   const now = new Date();
   const today = quebecDate(now);
-  const [alerts, exams, sessions, miniExams, mastery] = await Promise.all([
+  const [alerts, exams, sessions, miniExams, mastery, schoolNotes] = await Promise.all([
     listAlerts(db, child.id),
     listUpcomingExams(db, child.id, today),
     listRecentSessions(db, child.id),
     listMiniExams(db, child.id),
     child.schoolYear === null ? Promise.resolve([]) : masteryEntries(db, child.id, child.schoolYear.id),
+    listSchoolNotes(db, child.id),
   ]);
   // Maîtrise (phase 5) : calculée par le code (FSRS), jamais par l'IA. Les notions à revoir d'abord.
   const levels = mastery
@@ -102,6 +106,38 @@ async function FollowUp({ params }: Pick<PageProps<"/parent/enfants/[id]/suivi">
                 <span>
                   ⭐ {s.etoiles} {s.etoiles > 1 ? "étoiles" : "étoile"} ({s.etapes} {s.etapes > 1 ? "étapes faites" : "étape faite"} sur 7)
                   {!s.ended && <span className="ml-2 text-sm text-ink-soft">non terminée</span>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+
+      <Card>
+        <h2 className="mb-1 text-xl font-semibold">Ce que {child.firstName} dit de l&apos;école</h2>
+        <p className="mb-4 text-sm text-ink-soft">
+          Au début des séances, le prof {child.sex === "female" ? "lui demande ce qu'elle fait en classe et ce qui est difficile pour elle" : "lui demande ce qu'il fait en classe et ce qui est difficile pour lui"}, avec des boutons. Il s&apos;en sert pour proposer quoi pratiquer. Retirez ce qui est mal compris.
+        </p>
+        {schoolNotes.length === 0 ? (
+          <p className="text-ink-soft">Rien encore.</p>
+        ) : (
+          <ul className="divide-y divide-ink-soft/20">
+            {schoolNotes.map((n) => (
+              <li key={n.id} className="flex flex-wrap items-center justify-between gap-3 py-2">
+                <span>
+                  <span className="font-medium">
+                    {NOTE_LABEL[n.kind]} ({SUBJECT_LABEL[n.matiere]}) :
+                  </span>{" "}
+                  {n.themes.length > 0 ? n.themes.map((t) => themeDef(t)?.libelle ?? t).join(", ") : n.note === "rien de difficile" ? "rien de difficile" : "ne sait pas"}
+                  {n.note !== null && n.themes.length > 0 && <span className="text-ink-soft"> (« {n.note} »)</span>}
+                </span>
+                <span className="flex items-center gap-3 text-sm text-ink-soft">
+                  {formatDateFr(n.day)}
+                  <form action={deleteSchoolNoteAction.bind(null, child.id, n.id)}>
+                    <Button type="submit" variant="link">
+                      Retirer
+                    </Button>
+                  </form>
                 </span>
               </li>
             ))}

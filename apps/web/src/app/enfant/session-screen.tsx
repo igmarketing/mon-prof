@@ -4,7 +4,7 @@ import { HUMEUR_INFO } from "@mon-prof/tutor/plan";
 import { Visual } from "@mon-prof/visuals/components";
 import { type CSSProperties, type FormEvent, useEffect, useRef, useState } from "react";
 import { leaveProfileAction } from "@/app/actions/profiles";
-import { ExerciseCard, MoodPicker } from "@/components/board";
+import { ChoiceCard, ExerciseCard, MoodPicker } from "@/components/board";
 import { KeyboardIcon, MicIcon, PauseIcon, PlayIcon, SendIcon, StarIcon } from "@/components/icons";
 import type { SpokenSentence } from "@/lib/speech/types";
 import { type ProtoProfile, useTutorSession } from "@/lib/tutor/use-tutor-session";
@@ -104,6 +104,15 @@ export function SessionScreen({ profile }: { profile: ProtoProfile }) {
     void sendTurn(value, null, { answer: { exerciseId, value } });
   };
 
+  /** Bouton du prof touché : son libellé part comme réponse, avec ce qu'il veut dire pour le code. */
+  const pick = (choiceId: string, option: { id: string; libelle: string; icone: string | null }) => {
+    playerRef.current?.unlock();
+    playerRef.current?.stop();
+    timingRef.current.releaseAt = performance.now();
+    setMetrics({});
+    void sendTurn(`${option.icone !== null ? `${option.icone} ` : ""}${option.libelle}`, null, { choix: { id: choiceId, option: option.id } });
+  };
+
   const begin = () => {
     setStarted(true);
     startSession();
@@ -132,7 +141,9 @@ export function SessionScreen({ profile }: { profile: ProtoProfile }) {
   const steps = planView?.etapes ?? [];
   const current = steps.findIndex((s) => s.courante);
   const stars = planView?.etoiles ?? 0;
-  const showMood = started && !ended && planView !== null && planView.humeur === null && steps[0]?.courante === true;
+  const choice = board.choice ?? null;
+  // La météo, puis les boutons du prof : un seul élément actif à la fois.
+  const showMood = started && !ended && planView !== null && planView.humeur === null && steps[0]?.courante === true && choice === null;
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-bg text-ink">
@@ -245,6 +256,7 @@ export function SessionScreen({ profile }: { profile: ProtoProfile }) {
                     }}
                   />
                 )}
+                {choice !== null && <ChoiceCard choice={choice} busy={busy} onPick={pick} />}
                 {board.visual !== null && (
                   <figure className={`flex w-full justify-center [--visual-max-h:34vh] ${calm ? "[--visual-anim:0ms]" : ""}`}>
                     <div className="w-full max-w-xl">
@@ -256,7 +268,7 @@ export function SessionScreen({ profile }: { profile: ProtoProfile }) {
                 {board.exercise !== null && (
                   <ExerciseCard exercise={board.exercise} busy={busy} plain onAnswer={answer} onListen={(id) => void playDictation(id)} />
                 )}
-                {!showMood && board.visual === null && board.exercise === null && (
+                {!showMood && choice === null && board.visual === null && board.exercise === null && (
                   <p className="m-auto text-xl text-ink-soft">{profile.tutorName} va écrire ici.</p>
                 )}
               </>

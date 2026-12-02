@@ -243,7 +243,7 @@ describe("banques de l'enfant", () => {
 
 describe("séances envoyées à la mémoire", () => {
   async function finishedSession() {
-    const start = await turn(fakeModel([[say(`Salut ${SECRET.firstName} !`)]]), { start: true });
+    const start = await turn(fakeModel([]), { start: true });
     const exercise = await turn(
       fakeModel([[say("Je te prépare un défi !"), call("proposer_exercice", { objectif: ADDITION, niveau: 1 })], [say("Combien ça fait ?")]]),
       { sessionId: start.sessionId, text: "Je veux faire des additions." },
@@ -267,7 +267,8 @@ describe("séances envoyées à la mémoire", () => {
     expect(item?.document_id).toBe(`seance-${sessionId}`);
     expect(item?.context).toContain("« Prof »");
     expect(item?.content).toContain(`Élève : ${SECRET.firstName} (une fille, 4e année)`);
-    expect(item?.content).toContain(`Prof : Salut ${SECRET.firstName} !`);
+    // La salutation du code fait partie de la séance.
+    expect(item?.content).toContain(`Prof : Bonjour ${SECRET.firstName} !`);
     expect(item?.content).toContain("Élève : Je veux faire des additions.");
     expect(item?.content).toContain("- Addition et soustraction posées : 0 juste sur 1.");
     expect(item?.content).toContain("[Vérification du code : pas encore juste");
@@ -291,7 +292,7 @@ describe("séances envoyées à la mémoire", () => {
   });
 
   it("une séance sans message de l'enfant n'envoie rien", async () => {
-    const { sessionId } = await turn(fakeModel([[say("Salut !")]]), { start: true });
+    const { sessionId } = await turn(fakeModel([]), { start: true });
     expect(await memory.retainSession(sessionId)).toBe(true);
     expect(fake.retained).toEqual([]);
   });
@@ -313,15 +314,12 @@ describe("la mémoire dans les tours du prof", () => {
   it("le prof reçoit ses souvenirs au début, et des souvenirs sur la notion au tour suivant", async () => {
     await memory.ensureBanks(await memoryChild());
     fake.setModel(profileBankId(childId), "sujets-preferes", SECRET.souvenir);
-    const model = fakeModel([[say("Salut !")]]);
-    const { sessionId } = await turn(model, { start: true });
-    expect(allText(model.requests[0])).toContain(`Ses sujets préférés : ${SECRET.souvenir}`);
-
+    // La mémoire se lit pendant la salutation du code ; le prof la reçoit dès son premier tour.
+    const { sessionId } = await turn(fakeModel([]), { start: true });
     fake.recallResults = ["Oublie souvent la retenue ; les blocs base 10 l'aident."];
-    await turn(fakeModel([[say("Je te prépare un défi !"), call("proposer_exercice", { objectif: ADDITION, niveau: 1 })], [say("À toi !")]]), {
-      sessionId,
-      text: "Des additions !",
-    });
+    const model = fakeModel([[say("Je te prépare un défi !"), call("proposer_exercice", { objectif: ADDITION, niveau: 1 })], [say("À toi !")]]);
+    await turn(model, { sessionId, text: "Des additions !" });
+    expect(allText(model.requests[0])).toContain(`Ses sujets préférés : ${SECRET.souvenir}`);
     expect(fake.recalls).toHaveLength(1);
     expect(fake.recalls[0]?.bank).toBe(yearBankId(childId, "2026-2027"));
     const next = fakeModel([[say("On continue !")]]);
@@ -343,9 +341,10 @@ describe("la mémoire dans les tours du prof", () => {
 
   it("si la mémoire ne répond pas, la séance continue sans souvenirs", async () => {
     fake.down = true;
+    const start = await turn(fakeModel([]), { start: true });
     const model = fakeModel([[say("Salut !")]]);
-    const { events } = await turn(model, { start: true });
-    expect(events.some((e) => e.type === "error")).toBe(false);
+    const { events } = await turn(model, { sessionId: start.sessionId, text: "Ma météo : ☀️ Super" });
+    expect([...start.events, ...events].some((e) => e.type === "error")).toBe(false);
     expect(allText(model.requests[0])).toContain("Aucun souvenir pour l'instant");
   });
 });
@@ -368,8 +367,9 @@ describe("maîtrise dans les tours du prof", () => {
       channel: "pave",
       createdAt: new Date("2026-11-21T21:00:00Z"),
     });
+    const start = await turn(fakeModel([]), { start: true });
     const model = fakeModel([[say("Salut !")]]);
-    await turn(model, { start: true });
+    await turn(model, { sessionId: start.sessionId, text: "Ma météo : ☀️ Super" });
     const [row] = await handle.db.select().from(mastery).where(eq(mastery.childId, childId));
     expect(row).toMatchObject({ objectiveId: ADDITION, reps: 1, lastRating: 3, attempts: 1, successes: 1 });
     const context = allText(model.requests[0]);

@@ -63,3 +63,10 @@ export type ParentAlertReason = (typeof PARENT_ALERT_REASONS)[number];
 /** Par où l'enfant a répondu à un exercice. */
 export const ANSWER_CHANNELS = ["pave", "ecrit", "voix"] as const;
 export type AnswerChannel = (typeof ANSWER_CHANNELS)[number];
+
+/**
+ * Ce que l'enfant (ou son parent) dit de l'école, noté à l'ouverture de la séance : ce qu'il
+ * voit en classe en ce moment, ce qui est difficile pour lui, ce qui va bien.
+ */
+export const SCHOOL_NOTE_KINDS = ["en_classe", "difficulte", "facile"] as const;
+export type SchoolNoteKind = (typeof SCHOOL_NOTE_KINDS)[number];

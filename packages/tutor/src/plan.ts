@@ -5,8 +5,8 @@ import type { AttemptRecord } from "./progress";
  * Plan de séance (phase 4, étape 5 ; docs/tdah-pedagogie.md, « Structure d'une séance »).
  * Chaque séance suit les mêmes 7 étapes : l'enfant sait toujours où il en est. Le code tient
  * l'étape en cours, son début, les étapes faites (une étoile chacune : l'effort, pas la réussite)
- * et le défi éclair ; le prof avance avec `changer_etape`. Ce qu'on pratique reste au choix de
- * l'enfant (« Choisir quoi pratiquer »).
+ * et le défi éclair ; le prof avance avec `changer_etape`. Ce qu'on pratique, le prof le propose
+ * (ouverture guidée, opening.ts) et l'enfant choisit parmi ses propositions.
  */
 
 export const PLAN_STEPS = ["accueil", "rechauffement", "notion", "pause", "pratique", "defi", "bilan"] as const;
@@ -27,9 +27,10 @@ export const PLAN_INFO: Record<PlanStep, PlanStepInfo> = {
   accueil: {
     titre: "Accueil",
     icone: "👋",
-    minutes: 1,
+    minutes: 3,
     souple: false,
-    aFaire: "le tableau lui demande sa météo de l'humeur ; réagis-y en une phrase, puis demande-lui ce qu'il veut pratiquer",
+    aFaire:
+      "le code dit bonjour et le tableau demande la météo ; réagis-y en une phrase, puis suis l'ouverture guidée (examens, ce qu'il fait en classe, ce qui est difficile, choix du jour), une question à la fois, avec les boutons du tableau",
   },
   rechauffement: {
     titre: "Réchauffement",
@@ -43,7 +44,7 @@ export const PLAN_INFO: Record<PlanStep, PlanStepInfo> = {
     icone: "💡",
     minutes: 6,
     souple: true,
-    aFaire: "je fais, on fait, tu fais, avec un visuel au tableau",
+    aFaire: "je fais, on fait, tu fais, avec un visuel au tableau, sur le choix du jour",
   },
   pause: {
     titre: "Pause bouge",
@@ -57,7 +58,7 @@ export const PLAN_INFO: Record<PlanStep, PlanStepInfo> = {
     icone: "✏️",
     minutes: 6,
     souple: true,
-    aFaire: "exercices courts avec proposer_exercice, au niveau conseillé",
+    aFaire: "exercices courts avec proposer_exercice, au niveau conseillé, sur le choix du jour",
   },
   defi: {
     titre: "Défi éclair",

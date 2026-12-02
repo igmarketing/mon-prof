@@ -1,14 +1,16 @@
-import type { Objective } from "@mon-prof/curriculum";
+import type { Objective, Theme } from "@mon-prof/curriculum";
 import type { FrenchBank } from "@mon-prof/exercises";
 import { daysBetween, formatDateFr, formatDaysFromNow, quebecTime, schoolYearOf } from "./calendar";
 import { type ChildSheet, renderChildSheet } from "./child";
 import { renderObjective } from "./objectives";
 import { renderMiniExam } from "./exam";
 import { type DueReview, renderDueReviews } from "./mastery";
+import { renderInsights, renderRecentSessions, renderSchoolNotes } from "./learner";
 import { type MemoryNote, renderMemories } from "./memory";
+import { type OpeningInput, renderOpening } from "./opening";
 import { DEFI_REUSSITES, HUMEUR_INFO, PLAN_INFO, PLAN_STEPS, starsOf, stepMinutes } from "./plan";
 import { renderExercise, renderOfferedExercises } from "./practice";
-import { escalationFor, type Matiere, type SessionState } from "./state";
+import { escalationFor, type Matiere, type OpeningQuestionKey, type SessionState } from "./state";
 
 /**
  * Contexte envoyé au modèle à chaque tour (couches 7 à 12 de docs/prof-personnalite.md),
@@ -77,6 +79,14 @@ export interface TurnContextInput {
   memories: readonly MemoryNote[];
   history: HistoryMessage[];
   latest: LatestInput;
+  /**
+   * Ce que le code sait pour guider l'enfant (demande du parent, 2 décembre 2026) : thèmes du
+   * programme de l'année, ce qu'il dit de l'école, forces et difficultés observées, dernières
+   * séances, propositions du jour. Absent = sections omises (anciens essais).
+   */
+  ouverture?: OpeningInput | null;
+  /** Ce tour-ci : un bouton touché (ce qu'il veut dire), ou une réponse libre à la question d'ouverture en cours. */
+  ouvertureTour?: { bouton: string | null; voiceAnswerTo: OpeningQuestionKey | "humeur" | null };
 }
 
 /** Nombre de messages de l'historique envoyés en entier. */
@@ -86,6 +96,53 @@ const MATIERE_LABEL: Record<Matiere, string> = { francais: "Français", mathemat
 
 function minutesBetween(from: Date, to: Date): number {
   return Math.max(0, Math.floor((to.getTime() - from.getTime()) / 60_000));
+}
+
+const STATUT_COURT: Record<string, string> = {
+  appropriation: "nouveau",
+  appropriation_et_consolidation: "nouveau",
+  consolidation: "consolidation",
+  reutilisation: "déjà vu",
+  avec_intervention: "avec aide",
+  seul_fin_annee: "seul à la fin de l'année",
+};
+
+/** Objectifs listés par thème (les autres : chercher_objectifs). */
+export const PROGRAMME_OBJECTIVES_PER_THEME = 6;
+
+/**
+ * Programme de l'année, par thème : ce que l'enfant doit apprendre cette année. Les objectifs
+ * avec des exercices du code d'abord ; énoncés officiels abrégés (le détail : chercher_objectifs).
+ */
+export function renderProgramme(themes: readonly Theme[], offered: ReadonlySet<string>): string[] {
+  if (themes.length === 0) return [];
+  const lines = [
+    "",
+    "# Programme de l'année (ce qu'il doit apprendre cette année, d'après les documents officiels)",
+    "",
+    "Thèmes [identifiant] pour proposer_choix, noter_ecole et enregistrer_examen. Énoncés abrégés : le détail d'un objectif avec chercher_objectifs.",
+  ];
+  for (const matiere of ["mathematique", "francais"] as const) {
+    const own = themes.filter((t) => t.matiere === matiere);
+    if (own.length === 0) continue;
+    lines.push("", `## ${matiere === "mathematique" ? "Mathématique" : "Français"}`);
+    for (const t of own) {
+      const withExercises = t.objectifs.filter((o) => offered.has(o.id));
+      const ordered = [...withExercises, ...t.objectifs.filter((o) => !offered.has(o.id))];
+      lines.push(
+        `- ${t.icone} ${t.libelle} [${t.id}] : ${t.objectifs.length} objectif${t.objectifs.length > 1 ? "s" : ""}${
+          withExercises.length > 0 ? `, dont ${withExercises.length} avec exercices du code` : ", sans exercice du code (explique avec des visuels)"
+        }.`,
+      );
+      for (const o of ordered.slice(0, PROGRAMME_OBJECTIVES_PER_THEME)) {
+        // L'énoncé seul ; son titre seulement s'il est trop court pour être compris (« par bonds »).
+        const text = o.enonce.length < 40 ? [...o.contexte.slice(-1), o.enonce].join(" › ") : o.enonce;
+        lines.push(`  - [${o.id}] ${text.length > 110 ? `${text.slice(0, 109)}…` : text} (${STATUT_COURT[o.statut] ?? o.statut})`);
+      }
+      if (ordered.length > PROGRAMME_OBJECTIVES_PER_THEME) lines.push(`  - (+${ordered.length - PROGRAMME_OBJECTIVES_PER_THEME} autres)`);
+    }
+  }
+  return lines;
 }
 
 /** Section 2 : mémoire, où il en est, notion en cours, plan. */
@@ -121,9 +178,35 @@ export function renderSessionContext(input: TurnContextInput): string {
   }
   lines.push(...renderDueReviews(input.revisions ?? [], input.today), "- Devoirs et plan de travail : aucun de connu.");
 
+  const ouverture = input.ouverture ?? null;
+  if (ouverture !== null) {
+    const themeLabel = (id: string) => ouverture.themes.find((t) => t.id === id)?.libelle ?? id;
+    lines.push(
+      ...renderSchoolNotes(ouverture.notes, input.today, themeLabel),
+      ...renderInsights(ouverture.insights),
+      ...renderRecentSessions(ouverture.recent, input.today, ouverture.titleOf),
+      ...renderProgramme(ouverture.themes, ouverture.offered),
+    );
+  }
+
+  const choixDuJour = input.state.choixDuJour;
+  if (choixDuJour !== null) {
+    const byId = new Map(input.catalog.map((o) => [o.id, o]));
+    lines.push(
+      "",
+      "# Choix du jour (choisi avec lui à l'ouverture)",
+      "",
+      `« ${choixDuJour.libelle} » (${choixDuJour.matiere === "francais" ? "français" : "mathématique"}). Après le réchauffement, la notion du jour, la pratique et le défi portent là-dessus (sauf s'il demande autre chose). Objectifs :`,
+      ...choixDuJour.objectifs.slice(0, 6).map((id) => {
+        const o = byId.get(id);
+        return o === undefined ? `- [${id}]` : renderObjective(o);
+      }),
+    );
+  }
+
   lines.push("", "# Notion en cours", "");
   if (input.focus.length === 0) {
-    lines.push("Aucune pour l'instant : suis « Choisir quoi pratiquer ».");
+    lines.push("Aucune pour l'instant : l'ouverture de la séance mène au choix du jour (c'est toi qui proposes).");
   } else {
     lines.push(...input.focus.map(renderObjective));
   }
@@ -135,7 +218,7 @@ export function renderSessionContext(input: TurnContextInput): string {
     "",
     "# Plan de séance",
     "",
-    `Chaque séance suit les mêmes 7 étapes (séance d'environ ${input.child.sessionMinutes} minutes). Le code tient l'étape en cours ; passe à la suivante avec changer_etape. Ce qu'on pratique, l'enfant le choisit avec toi (« Choisir quoi pratiquer »).`,
+    `Chaque séance suit les mêmes 7 étapes (séance d'environ ${input.child.sessionMinutes} minutes). Le code tient l'étape en cours ; passe à la suivante avec changer_etape. C'est toi qui guides : tu proposes, il choisit parmi tes propositions (boutons au tableau).`,
     ...PLAN_STEPS.map(
       (step, i) => `${i + 1}. ${PLAN_INFO[step].titre} (${stepMinutes(step, input.child.sessionMinutes)} min) : ${PLAN_INFO[step].aFaire}.`,
     ),
@@ -165,7 +248,9 @@ export function renderMomentState(input: TurnContextInput): string {
     "",
     `- Heure : ${quebecTime(now)}. Séance commencée depuis ${elapsed} min (visée : ${input.child.sessionMinutes} min).`,
     `- Étape du plan : ${stepIndex + 1} sur 7, ${PLAN_INFO[plan.etape].titre}, depuis ${inStep} min (visée : ${target} min). À faire : ${PLAN_INFO[plan.etape].aFaire}.${
-      inStep >= target && next !== undefined && !state.ended ? ` Il est temps de passer à « ${PLAN_INFO[next].titre} » (changer_etape), sauf s'il est en plein élan.` : ""
+      inStep >= target && next !== undefined && !state.ended && (plan.etape !== "accueil" || state.ouverture.finie)
+        ? ` Il est temps de passer à « ${PLAN_INFO[next].titre} » (changer_etape), sauf s'il est en plein élan.`
+        : ""
     }`,
     `- Étoiles de la séance : ${starsOf(plan)} (étapes faites : ${plan.faites.length > 0 ? plan.faites.map((s) => PLAN_INFO[s].titre).join(", ") : "aucune"}).`,
     ...(plan.etape === "defi" && plan.defi !== null
@@ -211,6 +296,13 @@ export function renderMomentState(input: TurnContextInput): string {
   if (state.ended) {
     lines.push("- La séance est terminée. Si l'enfant parle encore, réponds brièvement et dis au revoir.");
   }
+  const tour = input.ouvertureTour ?? { bouton: null, voiceAnswerTo: null };
+  const opening = input.ouverture !== undefined && input.ouverture !== null ? renderOpening(state, input.ouverture, tour) : [];
+  lines.push(...opening);
+  if (opening.length === 0 && tour.bouton !== null) lines.push(`- ${tour.bouton}`);
+  if (state.choix !== null && state.choix.source === "prof") {
+    lines.push(`- Tes boutons au tableau : « ${state.choix.question} » (${state.choix.options.map((o) => o.libelle).join(" · ")}).`);
+  }
   lines.push(...renderMiniExam(state));
   lines.push(...renderExercise(state, input.justAnswered));
   return lines.join("\n");
@@ -234,7 +326,7 @@ export function buildTurnInput(input: TurnContextInput): ModelInputItem[] {
   if (input.latest.kind === "start") {
     items.push({
       role: "developer",
-      content: "La séance commence. Fais l'accueil, puis demande à l'enfant ce qu'il veut pratiquer aujourd'hui.",
+      content: "La séance commence : salue-le par son prénom en une phrase, puis demande-lui comment il va (le tableau montre la météo de l'humeur).",
     });
   } else if (input.latest.image !== undefined) {
     items.push({

@@ -1,6 +1,6 @@
 "use client";
 
-import { EMPTY_BOARD, ExerciseCard, MoodPicker, SessionSteps, VisualCard } from "@/components/board";
+import { ChoiceCard, EMPTY_BOARD, ExerciseCard, MoodPicker, SessionSteps, VisualCard } from "@/components/board";
 import {
   describeMic,
   ENGINE_LABEL,
@@ -380,7 +380,22 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
 
         <section className="flex min-h-[420px] flex-col gap-4 lg:min-h-0" aria-label="Conversation">
           <SessionSteps plan={profile !== null ? planView : null} />
-          {profile !== null && planView !== null && planView.humeur === null && planView.etapes[0]?.courante === true && (
+          {profile !== null && board.choice != null && (
+            <section className="rounded-3xl bg-surface p-4 shadow-sm">
+              <ChoiceCard
+                choice={board.choice}
+                busy={status === "thinking" || status === "transcribing"}
+                onPick={(choiceId, option) => {
+                  playerRef.current?.unlock();
+                  playerRef.current?.stop();
+                  timingRef.current.releaseAt = performance.now();
+                  setMetrics({});
+                  void sendTurn(`${option.icone !== null ? `${option.icone} ` : ""}${option.libelle}`, null, { choix: { id: choiceId, option: option.id } });
+                }}
+              />
+            </section>
+          )}
+          {profile !== null && planView !== null && planView.humeur === null && planView.etapes[0]?.courante === true && board.choice == null && (
             <MoodPicker
               busy={status === "thinking" || status === "transcribing"}
               onPick={(humeur) => {

@@ -3,6 +3,7 @@ import { familyForObjective, frenchFamilyReady, newSeed } from "@mon-prof/exerci
 import {
   ageOn,
   applyAnswer,
+  applyChoiceClick,
   buildTurnInput,
   type ChildSheet,
   computeProgressFacts,
@@ -10,11 +11,15 @@ import {
   daysBetween,
   dueReviews,
   executeTool,
+  greetingLine,
   type Humeur,
+  learnerInsights,
   looksLikeAnswer,
   MAX_FACTS,
   masteryProgressFacts,
   noteChildMessage,
+  type OpeningInput,
+  pendingOpeningQuestion,
   PLAN_INFO,
   PLAN_STEPS,
   practiceWeek,
@@ -29,6 +34,7 @@ import {
   runTutorTurn,
   type SessionMemory,
   type SessionState,
+  settleOpeningAfterTurn,
   SpokenTextStream,
   type ToolEnv,
   toolDefinitions,
@@ -44,17 +50,20 @@ import type { SynthesizedSpeech } from "../voice/azure-tts";
 import {
   appendEvent,
   dbTutorStore,
+  hasPreviousSession,
   loadHistory,
   openSession,
   progressData,
   readSessionMemory,
+  recentSessions,
   recordAttempt,
   saveSessionState,
+  schoolNotesFor,
   upcomingExams,
   writeSessionMemory,
 } from "./repository";
 import { masteryEntries, rebuildMastery, refreshMastery } from "./mastery";
-import { catalogFor, frenchFor, gradeOf } from "./resources";
+import { catalogFor, frenchFor, gradeOf, themesFor } from "./resources";
 
 /**
  * Un tour de parole avec le vrai prof : contexte construit par le code (fiche, date,
@@ -77,6 +86,8 @@ export interface TutorTurnRequest {
   via?: "voix" | "ecrit" | undefined;
   /** Météo de l'humeur touchée à l'accueil (phase 4, étape 5). */
   humeur?: Humeur | undefined;
+  /** Bouton touché au tableau (ouverture guidée ou question du prof), avec son libellé dans `text`. */
+  choix?: { id: string; option: string } | undefined;
 }
 
 /** Ce que le tableau montre du plan de séance (étapes, étoiles, semaine, humeur). */
@@ -206,13 +217,80 @@ export async function runTutorTurnForChild(
   const memoryService = deps.memory ?? null;
   let memory: SessionMemory | null = session.memory;
   if (memoryService !== null && memory === null) {
-    memory = await memoryService.startSession(memoryChild, MEMORY_START_TIMEOUT_MS).catch(() => ({ notes: [], notions: [] }));
-    await writeSessionMemory(db, session.id, memory);
+    const read = memoryService.startSession(memoryChild, MEMORY_START_TIMEOUT_MS).catch(() => ({ notes: [], notions: [] }));
+    if (request.start) {
+      // Salutation dite par le code : la mémoire se lit pendant que l'enfant choisit sa météo.
+      background(read.then((m) => writeSessionMemory(db, session.id, m)));
+    } else {
+      memory = await read;
+      await writeSessionMemory(db, session.id, memory);
+    }
     background(memoryService.ensureBanks(memoryChild));
     // Séances précédentes laissées en plan : envoyées à la mémoire maintenant.
     background(memoryService.sweep(now, child.id));
   }
-  const exams = await upcomingExams(db, child.id, today, catalog);
+
+  // Début de séance : la salutation vient du code, tout de suite, et le tableau demande la météo.
+  // Le prof (le modèle) parle seulement après la météo : sa réponse n'arrive plus avant le choix
+  // de l'enfant, et il n'y a plus deux réponses de suite (demande du parent, 2 décembre 2026).
+  if (request.start) {
+    const returning = await hasPreviousSession(db, child.id, session.id);
+    const line = greetingLine(
+      { prenom: child.firstName, tutorName: child.tutorName, tutorFemme: child.tutorAvatar === "femme" },
+      !returning,
+      today,
+    );
+    const { starDays } = await progressData(db, child.id, now);
+    send({ type: "plan", plan: planViewOf(session.state, today, starDays) });
+    send({ type: "delta", text: line });
+    const greeter = deps.speakerFor(child.tutorAvatar);
+    let greetAudioMs: number | null = null;
+    if (greeter !== null) {
+      const started = performance.now();
+      try {
+        const result = await greeter.synthesize(line);
+        greetAudioMs = Math.round(performance.now() - t0);
+        send({ type: "status", phase: "speaking" });
+        send({
+          type: "sentence",
+          sentence: {
+            index: 0,
+            text: line,
+            audioBase64: result.audio.toString("base64"),
+            mime: "audio/mpeg",
+            visemes: result.visemes,
+            words: result.words,
+            durationMs: result.durationMs,
+            playbackRate: greeter.playbackRate,
+            ttsMs: Math.round(performance.now() - started),
+            cues: [],
+          },
+        });
+      } catch (error) {
+        send({ type: "error", code: "tts_failed", message: describeError(error).message });
+      }
+    }
+    await appendEvent(db, session.id, "prof", line);
+    send({
+      type: "done",
+      text: line,
+      metrics: {
+        model: deps.model.model,
+        effort: deps.model.effort,
+        serviceTier: deps.model.serviceTier,
+        voice: greeter?.voice ?? "",
+        firstTokenMs: null,
+        modelTotalMs: Math.round(performance.now() - t0),
+        firstAudioMs: greetAudioMs,
+        sentences: 1,
+        characters: line.length,
+        modelCalls: 0,
+        toolCalls: 0,
+      },
+    });
+    return;
+  }
+  let exams = await upcomingExams(db, child.id, today, catalog);
   // L'examen qui approche (7 jours ou moins) : notions par défaut d'un mini-examen.
   const soon = exams.find((e) => daysBetween(today, e.date) <= 7 && e.objectifs.length > 0);
   const toolEnv: ToolEnv = {
@@ -243,6 +321,30 @@ export async function runTutorTurnForChild(
   // Réponse à l'exercice en cours : vérifiée par le code avant d'appeler le modèle.
   let state = session.state;
   if (request.humeur !== undefined) state = { ...state, humeur: request.humeur };
+  // Objectifs pour lesquels le code génère des exercices (réchauffement, propositions du jour).
+  const offered = new Set(
+    catalog
+      .filter((o) => {
+        const family = familyForObjective(o.id);
+        return family !== null && frenchFamilyReady(family, francais);
+      })
+      .map((o) => o.id),
+  );
+  const themes = themesFor(sheet.grade);
+  let notes = await schoolNotesFor(db, child.id, yearId);
+  // Bouton touché au tableau : le code note la réponse (ouverture) ou dit au prof ce qu'il veut dire.
+  let bouton: string | null = null;
+  if (request.choix !== undefined) {
+    const applied = await applyChoiceClick(state, request.choix.id, request.choix.option, { today, store, themes, offered, notes });
+    if (applied !== null) {
+      state = applied.state;
+      bouton = applied.bouton;
+      [exams, notes] = await Promise.all([upcomingExams(db, child.id, today, catalog), schoolNotesFor(db, child.id, yearId)]);
+    }
+  }
+  const clicked = bouton !== null;
+  // Un message de l'enfant répond aux boutons du tableau : ils s'en vont (ceux de l'ouverture reviennent au besoin).
+  if (latest.kind === "message") state = { ...state, choix: null };
   let justAnswered = false;
   const padAnswer = request.answer !== undefined && state.exercise?.id === request.answer.exerciseId;
   // Orthographe (dictée, pluriel, conjugaison…) : une réponse dite à voix haute ne compte pas,
@@ -253,6 +355,7 @@ export async function runTutorTurnForChild(
   const spokenAnswer =
     !padAnswer &&
     !boardOnly &&
+    !clicked &&
     request.humeur === undefined &&
     request.text !== undefined &&
     looksLikeAnswer(request.text) &&
@@ -298,21 +401,17 @@ export async function runTutorTurnForChild(
   }
 
   // « Je sais pas » répétés : un signal de décrochage compté par le code.
-  if (latest.kind === "message" && !justAnswered && request.humeur === undefined) state = noteChildMessage(state, latest.text);
+  if (latest.kind === "message" && !justAnswered && !clicked && request.humeur === undefined) state = noteChildMessage(state, latest.text);
+  // Ouverture guidée : un message libre répond à la question en cours (le code la règle après le tour).
+  const voiceAnswerTo =
+    latest.kind === "message" && !clicked && request.humeur === undefined && !justAnswered && !padAnswer
+      ? pendingOpeningQuestion(session.state)
+      : null;
 
   const focus =
     state.focus === null ? [] : resolveObjectives(catalog, state.focus.objectifs, state.focus.matiere).found;
   const progress = await progressData(db, child.id, now);
   send({ type: "plan", plan: planViewOf(state, today, progress.starDays) });
-  // Réchauffement : des objectifs offerts, déjà réussis du premier coup un autre jour.
-  const offered = new Set(
-    catalog
-      .filter((o) => {
-        const family = familyForObjective(o.id);
-        return family !== null && frenchFamilyReady(family, francais);
-      })
-      .map((o) => o.id),
-  );
   const titleOf = (objectif: string) => (familyForObjective(objectif)?.titre ?? objectif).replace(/\s*\(.*\)$/, "");
   // Révisions dues et réchauffement : la répétition espacée (FSRS), calculée par le code.
   const entries = yearId === null ? [] : await masteryEntries(db, child.id, yearId);
@@ -328,6 +427,19 @@ export async function runTutorTurnForChild(
       titleOf,
     }),
   ].slice(0, MAX_FACTS);
+  // Ce que le code sait pour guider l'enfant : thèmes de l'année, ce qu'il dit de l'école, ses
+  // forces et ses difficultés, ses dernières séances, et les propositions du jour qui en viennent.
+  const openingInput: OpeningInput = {
+    today,
+    themes,
+    offered,
+    exams,
+    notes,
+    insights: learnerInsights(progress.attempts, entries, now, titleOf),
+    recent: await recentSessions(db, child.id, session.id),
+    revisions,
+    titleOf,
+  };
   const input = buildTurnInput({
     child: sheet,
     today,
@@ -345,6 +457,8 @@ export async function runTutorTurnForChild(
     memories: memory?.notes ?? [],
     history,
     latest,
+    ouverture: openingInput,
+    ouvertureTour: { bouton, voiceAnswerTo },
   });
   const modelRequest: ModelRequest = { instructions: deps.instructions, input, tools: toolDefinitions() };
   const speaker = deps.speakerFor(child.tutorAvatar);
@@ -401,6 +515,8 @@ export async function runTutorTurnForChild(
   let modelCalls = 0;
   let toolCalls = 0;
   let toolsRan = false;
+  /** Outils réussis de ce tour (l'ouverture avance selon ce que le prof a fait). */
+  const calledTools = new Set<string>();
 
   const attempt = async () => {
     const stream = new SpokenTextStream();
@@ -417,7 +533,7 @@ export async function runTutorTurnForChild(
     for await (const out of runTutorTurn(modelRequest, state, {
       callModel: deps.callModel,
       executeTool: (name, args, current) =>
-        executeTool(name, args, current, { ...toolEnv, rechauffement: warmup }),
+        executeTool(name, args, current, { ...toolEnv, rechauffement: warmup, ouverture: openingInput }),
     })) {
       if (out.type === "text_delta") {
         if (firstTokenMs === null) firstTokenMs = Math.round(performance.now() - t0);
@@ -425,6 +541,7 @@ export async function runTutorTurnForChild(
         pushOut(stream.push(out.delta));
       } else if (out.type === "tool") {
         toolsRan = true;
+        if (out.ok) calledTools.add(out.name);
         const event =
           out.event.kind === "visuel" ? { ...out.event, anime: out.event.etapes > 0 && STEP_TAG_IN_TEXT.test(raw) } : out.event;
         send({ type: "tool", name: out.name, ok: out.ok, event });
@@ -465,12 +582,24 @@ export async function runTutorTurnForChild(
 
   const text = spoken.replace(/\s+/g, " ").trim();
   await appendEvent(db, session.id, "prof", text, errorCode !== null ? { erreur: errorCode } : null);
+  // Ouverture guidée : les boutons de la question que le prof vient de poser arrivent au tableau.
+  let afterState: SessionState = finalState;
+  if (["proposer_exercice", "lancer_mini_examen"].some((t) => calledTools.has(t))) afterState = { ...afterState, choix: null };
+  if (!afterState.ouverture.finie && errorCode === null) {
+    const [examsAfter, notesAfter] = await Promise.all([upcomingExams(db, child.id, today, catalog), schoolNotesFor(db, child.id, yearId)]);
+    const settled = settleOpeningAfterTurn(afterState, { ...openingInput, exams: examsAfter, notes: notesAfter }, { voiceAnswerTo, calledTools });
+    afterState = settled.state;
+    if (settled.event !== null) {
+      send({ type: "tool", name: "ouverture", ok: true, event: settled.event });
+      await appendEvent(db, session.id, "outil", null, { name: "ouverture", ok: true, event: settled.event });
+    }
+  }
   const nextState: SessionState = rememberPraise(
     {
-      ...finalState,
-      childTurns: finalState.childTurns + (latest.kind === "message" ? 1 : 0),
+      ...afterState,
+      childTurns: afterState.childTurns + (latest.kind === "message" ? 1 : 0),
       // Les résultats du mini-examen ne s'annoncent qu'une fois.
-      miniExam: finalState.miniExam?.annonce === true ? { ...finalState.miniExam, annonce: false } : finalState.miniExam,
+      miniExam: afterState.miniExam?.annonce === true ? { ...afterState.miniExam, annonce: false } : afterState.miniExam,
     },
     text,
   );

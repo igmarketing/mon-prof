@@ -4,3 +4,4 @@ export { checkCurriculum, canonicalConjugationSha256, canonicalWordLine, canonic
 export { elementsForGrade, fileValidation, type GradeElement } from "./query";
 export { objectivesForGrade, type Objective } from "./objectives";
 export { type FrenchData, frenchDataForGrade, type FrenchVerb } from "./french";
+export { matchesPrefix, type Theme, type ThemeDef, THEMES, themeDef, themeIdsOf, themesForCatalog } from "./themes";

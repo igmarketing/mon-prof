@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { BoardExercise, BoardState } from "@/components/board";
-import { isAnswered, manipulationKey, showsManipulation, withVisual } from "./board-state";
+import { afterTurn, isAnswered, manipulationKey, showsManipulation, touchChoice, untouchChoice, withBoardChoice, withVisual } from "./board-state";
 
 function exercise(over: Partial<BoardExercise> = {}): BoardExercise {
   return {
@@ -72,5 +72,48 @@ describe("tableau : réponse par manipulation", () => {
   it("colorier : l'enfant garde son travail d'un essai à l'autre", () => {
     expect(manipulationKey(exercise({ statut: "faux", tentatives: 3 }))).toBe("ex-1");
     expect(manipulationKey(exercise({ statut: "juste", tentatives: 4 }))).toBe("ex-1");
+  });
+});
+
+describe("tableau : boutons de choix", () => {
+  const CHOICE = {
+    id: "choix-1",
+    question: "As-tu un examen bientôt ?",
+    grille: false,
+    options: [
+      { id: "o1", libelle: "Oui, en maths", icone: "🔢", detail: null },
+      { id: "o2", libelle: "Non", icone: "🙂", detail: null },
+    ],
+  };
+
+  it("les boutons touchés restent figés pendant la réponse du prof, puis s'en vont", () => {
+    const shown = withBoardChoice({ exercise: null, visual: null }, CHOICE);
+    expect(shown.choice?.touched).toBeNull();
+    const touched = touchChoice(shown, "o2");
+    expect(touched.choice?.touched).toBe("o2");
+    // Un deuxième toucher ne change rien.
+    expect(touchChoice(touched, "o1").choice?.touched).toBe("o2");
+    expect(afterTurn(touched).choice).toBeNull();
+  });
+
+  it("il répond en parlant : les boutons se figent aussi ; de nouveaux boutons restent après le tour", () => {
+    const spoken = touchChoice(withBoardChoice({ exercise: null, visual: null }, CHOICE), null);
+    expect(spoken.choice?.touched).toBe("voix");
+    const next = withBoardChoice(spoken, { ...CHOICE, id: "choix-2", question: "En maths, vous faites quoi en classe ?" });
+    expect(afterTurn(next).choice?.id).toBe("choix-2");
+    // Un visuel n'efface pas les boutons.
+    expect(withVisual(next, VISUAL).choice?.id).toBe("choix-2");
+  });
+});
+
+describe("tableau : un tour raté", () => {
+  it("rend les boutons touchés à l'enfant (il n'est jamais laissé sans rien)", () => {
+    const board = {
+      exercise: null,
+      visual: null,
+      choice: { id: "choix-1", question: "Q ?", grille: false, options: [{ id: "o1", libelle: "Oui", icone: null, detail: null }], touched: "o1" },
+    };
+    expect(untouchChoice(board).choice?.touched).toBeNull();
+    expect(untouchChoice({ exercise: null, visual: null })).toEqual({ exercise: null, visual: null });
   });
 });

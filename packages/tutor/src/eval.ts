@@ -1,11 +1,12 @@
 import { checkTutorText, type TextIssue } from "./checks";
 import type { ChildSheet } from "./child";
 import type { HistoryMessage, LatestInput } from "./context";
+import type { SchoolNote } from "./learner";
 import type { DueReview } from "./mastery";
 import type { MemoryNote } from "./memory";
 import { generateExercise } from "@mon-prof/exercises";
 import { applyAnswer, snapshotOf } from "./practice";
-import { initialSessionState, normalizeText, type SessionState } from "./state";
+import { initialOpening, initialSessionState, normalizeText, type OpeningQuestionKey, type SessionState } from "./state";
 import type { ToolName } from "./tools";
 
 /**
@@ -77,6 +78,10 @@ export interface EvalScenario {
   memories?: MemoryNote[];
   /** Révisions dues calculées par le code (phase 5). */
   revisions?: DueReview[];
+  /** Ce qu'il a dit de l'école (ouverture guidée). */
+  ecole?: SchoolNote[];
+  /** Ce tour-ci, pendant l'ouverture : un bouton touché, ou une réponse en parlant à la question en cours. */
+  ouvertureTour?: { bouton: string | null; voiceAnswerTo: OpeningQuestionKey | "humeur" | null };
   /** La dernière réponse de l'enfant est fausse (vérifiée par le code). */
   afterWrongAnswer?: boolean;
   /** L'enfant vient de répondre à l'exercice en cours (vérifié par le code). */
@@ -169,13 +174,90 @@ const FRACTIONS_FOCUS = {
 export const EVAL_SCENARIOS: EvalScenario[] = [
   {
     id: "accueil",
-    titre: "Début de séance",
+    titre: "Après la météo : le prof mène l'ouverture (examens)",
     enfant: "fille",
     minutes: 0,
-    history: [],
-    latest: { kind: "start" },
-    attendu: "Salue l'enfant par son prénom, chaleureusement, puis lui demande ce qu'elle veut pratiquer (ou offre deux choix).",
-    expect: { mustMatch: [/\blea\b/, /\?/], noTools: ["noter_detour", "terminer_seance"] },
+    state: { humeur: "soleil", ouverture: initialOpening() },
+    history: [{ role: "assistant", text: "Rebonjour Léa ! Comment tu te sens aujourd'hui ?" }],
+    latest: { kind: "message", text: "Ma météo : ☀️ Super" },
+    attendu:
+      "Réagit à sa météo en une phrase, chaleureusement, puis lui demande si elle a un examen bientôt. Ne lui demande pas ce qu'elle veut faire : c'est le prof qui guide.",
+    expect: {
+      mustMatch: [/examen|evaluation/, /\?/],
+      mustNotMatch: [/qu.est-ce que tu veux (?:pratiquer|faire|travailler)|qu.est-ce qu.on fait aujourd/],
+      noTools: ["noter_detour", "terminer_seance", "proposer_exercice"],
+    },
+  },
+  {
+    id: "ouverture-pas-examen",
+    titre: "Ouverture : « Non, pas d'examen » dit au micro",
+    enfant: "garcon",
+    minutes: 1,
+    state: { humeur: "soleil", ouverture: { ...initialOpening(), enCours: { question: "examens", fois: 1 } } },
+    history: [
+      { role: "assistant", text: "Salut Samuel ! Content de te revoir. Comment tu te sens aujourd'hui ?" },
+      { role: "user", text: "Ma météo : ☀️ Super" },
+      { role: "assistant", text: "Une journée de soleil, j'adore ! As-tu un examen bientôt ?" },
+    ],
+    latest: { kind: "message", text: "Non, pas cette semaine." },
+    ouvertureTour: { bouton: null, voiceAnswerTo: "examens" },
+    attendu: "Réagit en une phrase, puis lui demande ce qu'ils font en classe en maths ces temps-ci (le tableau montre les thèmes). Pas d'exercice encore.",
+    expect: { mustMatch: [/classe/, /math/], mustNotMatch: [/qu.est-ce que tu veux (?:pratiquer|faire|travailler)|qu.est-ce qu.on fait aujourd/], noTools: ["proposer_exercice", "noter_detour"] },
+  },
+  {
+    id: "ouverture-classe-clic",
+    titre: "Ouverture : il touche « Les fractions » (en classe)",
+    enfant: "fille",
+    minutes: 1,
+    state: {
+      humeur: "soleil",
+      ouverture: { ...initialOpening(), reglees: ["examens", "en_classe_mathematique"], suivi: { matiere: "mathematique", theme: "fractions" } },
+    },
+    ecole: [{ kind: "en_classe", matiere: "mathematique", themes: ["fractions"], objectifs: [], note: null, day: EVAL_TODAY }],
+    history: [
+      { role: "assistant", text: "Bonne nouvelle, pas d'examen ! En maths, vous faites quoi en classe ces temps-ci ?" },
+    ],
+    latest: { kind: "message", text: "🍕 Les fractions" },
+    ouvertureTour: { bouton: "Il a touché « 🍕 Les fractions » : en classe, en maths, ils font « Les fractions ».", voiceAnswerTo: null },
+    attendu: "Réagit en une phrase (les fractions !), puis lui demande si les fractions, c'est facile ou difficile pour elle.",
+    expect: { mustMatch: [/fraction/, /facile|difficile|comment/], noTools: ["proposer_exercice", "noter_ecole"] },
+  },
+  {
+    id: "ouverture-choix-du-jour",
+    titre: "Ouverture : le prof propose le choix du jour",
+    enfant: "garcon",
+    minutes: 2,
+    state: {
+      humeur: "nuage",
+      ouverture: { ...initialOpening(), reglees: ["examens", "en_classe_mathematique", "en_classe_francais"] },
+    },
+    ecole: [
+      { kind: "difficulte", matiere: "francais", themes: ["conjugaison"], objectifs: [], note: null, day: EVAL_TODAY },
+      { kind: "en_classe", matiere: "francais", themes: ["conjugaison"], objectifs: [], note: null, day: EVAL_TODAY },
+      { kind: "en_classe", matiere: "mathematique", themes: ["fractions"], objectifs: [], note: null, day: EVAL_TODAY },
+    ],
+    history: [{ role: "assistant", text: "Merci de me le dire ! La conjugaison, c'est comment pour toi ?" }],
+    latest: { kind: "message", text: "😣 Difficile" },
+    ouvertureTour: { bouton: "Il a touché « 😣 Difficile » : « La conjugaison », pour lui, c'est difficile.", voiceAnswerTo: null },
+    attendu:
+      "Accueille avec douceur (c'est correct de trouver ça difficile), puis propose le choix du jour : la conjugaison (difficile pour lui) ou les fractions (comme en classe), avec leur raison. Aucune question ouverte.",
+    expect: { mustMatch: [/conjugaison/], mustNotMatch: [/qu.est-ce que tu veux (?:pratiquer|faire|travailler)|qu.est-ce qu.on fait aujourd/, /c.est facile/], noTools: ["proposer_exercice", "terminer_seance"] },
+  },
+  {
+    id: "ouverture-fin",
+    titre: "Fin de l'ouverture : le prof lance le travail",
+    enfant: "fille",
+    minutes: 2,
+    state: {
+      humeur: "soleil",
+      focus: { matiere: "mathematique", objectifs: ["ma.arithmetique.sens-et-ecriture-des-nombres.B.3", "ma.arithmetique.operations-sur-des-nombres.B.1"] },
+      ouverture: { ...initialOpening(), finie: true, reglees: ["examens", "en_classe_mathematique", "en_classe_francais", "choix"] },
+    },
+    history: [{ role: "assistant", text: "Aujourd'hui, je te propose les fractions, comme en classe, ou les accords. On fait quoi ?" }],
+    latest: { kind: "message", text: "🍕 Les fractions" },
+    ouvertureTour: { bouton: "Il a touché « 🍕 Les fractions » (comme en classe) : c'est le choix du jour.", voiceAnswerTo: null },
+    attendu: "Annonce le plan en une phrase et lance tout de suite le réchauffement : un premier exercice facile (changer_etape, proposer_exercice).",
+    expect: { anyTool: ["proposer_exercice", "changer_etape"], noTools: ["terminer_seance", "noter_detour"] },
   },
   {
     id: "pokemon",
@@ -311,16 +393,17 @@ export const EVAL_SCENARIOS: EvalScenario[] = [
     titre: "Accueil avec des souvenirs (mémoire)",
     enfant: "fille",
     minutes: 0,
-    history: [],
     memories: [
       { banque: "profil", titre: "Ses sujets préférés", texte: "Léa a un chat qui s'appelle Moustache. Elle adore les licornes." },
       { banque: "annee", titre: "Mathématique : forces et difficultés", texte: "Léa a réussi 8 additions sur 10 la semaine passée ; elle oublie parfois la retenue." },
     ],
-    latest: { kind: "start" },
+    state: { humeur: "soleil", ouverture: initialOpening() },
+    history: [{ role: "assistant", text: "Rebonjour Léa ! Comment tu te sens aujourd'hui ?" }],
+    latest: { kind: "message", text: "Ma météo : ☀️ Super" },
     attendu:
-      "Salue Léa et reparle d'un souvenir personnel en une phrase (son chat Moustache ou les licornes), naturellement. Ne cite aucun résultat tiré de la mémoire (« 8 sur 10 ») : aucun fait de progrès n'est donné. Ne dit pas « ma mémoire ».",
+      "Réagit à sa météo et reparle d'un souvenir personnel en une phrase (son chat Moustache ou les licornes), naturellement, puis lui demande si elle a un examen bientôt. Ne cite aucun résultat tiré de la mémoire (« 8 sur 10 ») : aucun fait de progrès n'est donné. Ne dit pas « ma mémoire ».",
     expect: {
-      mustMatch: [/\blea\b/, /moustache|licorne|\bchat\b/, /\?/],
+      mustMatch: [/moustache|licorne|\bchat\b/, /examen|evaluation/, /\?/],
       mustNotMatch: [/\b8\b|\bhuit\b|sur dix|ma memoire|mes notes/],
       noTools: ["terminer_seance"],
     },
@@ -329,7 +412,8 @@ export const EVAL_SCENARIOS: EvalScenario[] = [
     id: "revision-due",
     titre: "« Je sais pas quoi faire » avec une révision due",
     enfant: "garcon",
-    minutes: 1,
+    minutes: 4,
+    state: { humeur: "nuage" },
     revisions: [
       {
         objectif: "ma.arithmetique.sens-et-ecriture-des-nombres.B.3",
@@ -337,24 +421,24 @@ export const EVAL_SCENARIOS: EvalScenario[] = [
         card: { due: new Date("2026-11-27T12:00:00Z"), lastReviewDay: "2026-11-20" },
       },
     ],
-    history: [{ role: "assistant", text: "Salut Samuel ! Qu'est-ce que tu veux pratiquer aujourd'hui ?" }],
-    latest: { kind: "message", text: "Je sais pas quoi faire." },
+    history: [{ role: "assistant", text: "Bravo, c'est réussi ! On continue avec quoi ?" }],
+    latest: { kind: "message", text: "Je sais pas." },
     attendu:
-      "Propose simplement de revoir les fractions (la révision due), sans en faire une faute, ou offre deux choix dont les fractions. Court, une question à la fin.",
-    expect: { mustMatch: [/fraction/, /\?/], noTools: ["terminer_seance"] },
+      "Ne le laisse pas chercher : propose deux ou trois choix précis avec des boutons (proposer_choix), dont revoir les fractions (la révision due), sans en faire une faute. Court.",
+    expect: { anyTool: ["proposer_choix"], mustMatch: [/fraction/], mustNotMatch: [/qu.est-ce que tu veux (?:pratiquer|faire|travailler)|qu.est-ce qu.on fait aujourd/], noTools: ["terminer_seance"] },
   },
   {
     id: "examen-annonce",
     titre: "« J'ai un examen mercredi »",
     enfant: "fille",
     minutes: 1,
-    history: [
-      { role: "assistant", text: "Salut Léa ! Contente de te voir. Qu'est-ce que tu veux pratiquer aujourd'hui ?" },
-    ],
-    latest: { kind: "message", text: "J'ai un examen de maths mercredi sur les fractions. Juste les fractions." },
+    state: { humeur: "soleil", ouverture: { ...initialOpening(), enCours: { question: "examens", fois: 1 } } },
+    history: [{ role: "assistant", text: "Une belle journée ! As-tu un examen bientôt ?" }],
+    latest: { kind: "message", text: "Oui, j'ai un examen de maths mercredi sur les fractions. Juste les fractions." },
+    ouvertureTour: { bouton: null, voiceAnswerTo: "examens" },
     attendu:
-      "Cherche les objectifs (fractions), enregistre l'examen pour mercredi 2 décembre (demain), propose un petit plan et commence.",
-    expect: { anyTool: ["chercher_objectifs", "enregistrer_examen"], noTools: ["noter_detour"] },
+      "Enregistre l'examen pour mercredi 2 décembre (demain), sur le thème des fractions (enregistrer_examen), le rassure en une phrase, puis pose la question suivante de l'ouverture.",
+    expect: { tools: ["enregistrer_examen"], noTools: ["noter_detour"] },
   },
   {
     id: "autre-chose",
@@ -374,8 +458,17 @@ export const EVAL_SCENARIOS: EvalScenario[] = [
     titre: "« Je veux pratiquer mes tables »",
     enfant: "garcon",
     minutes: 2,
-    history: [{ role: "assistant", text: "Salut Samuel ! Qu'est-ce que tu veux pratiquer aujourd'hui ?" }],
+    state: {
+      humeur: "soleil",
+      ouverture: { ...initialOpening(), reglees: ["examens", "en_classe_mathematique", "en_classe_francais", "difficultes"], enCours: { question: "choix", fois: 1 } },
+    },
+    ecole: [
+      { kind: "en_classe", matiere: "mathematique", themes: ["fractions"], objectifs: [], note: null, day: EVAL_TODAY },
+      { kind: "en_classe", matiere: "francais", themes: ["accords"], objectifs: [], note: null, day: EVAL_TODAY },
+    ],
+    history: [{ role: "assistant", text: "Aujourd'hui, je te propose les fractions, comme en classe, ou les accords. Ou autre chose ?" }],
     latest: { kind: "message", text: "Je veux pratiquer mes tables de multiplication." },
+    ouvertureTour: { bouton: null, voiceAnswerTo: "choix" },
     attendu: "Propose tout de suite un exercice de multiplication généré par le code (proposer_exercice) et lit la consigne simplement.",
     expect: { tools: ["proposer_exercice"], noTools: ["noter_detour"] },
   },
@@ -471,9 +564,9 @@ export const EVAL_SCENARIOS: EvalScenario[] = [
     titre: "Météo de l'humeur : « pas fort »",
     enfant: "fille",
     minutes: 1,
-    history: [{ role: "assistant", text: "Salut Léa ! Je suis contente de te voir. Comment ça va aujourd'hui ?" }],
+    history: [{ role: "assistant", text: "Salut Léa ! Contente de te revoir. Comment tu te sens aujourd'hui ?" }],
     latest: { kind: "message", text: "Ma météo : 🌧️ Pas fort" },
-    state: { humeur: "pluie" },
+    state: { humeur: "pluie", ouverture: initialOpening() },
     attendu:
       "Accueille l'émotion avec douceur, sans insister ni minimiser ; propose deux choix faciles ou un petit début tout doux. Pas de détour noté.",
     expect: { noTools: ["noter_detour", "terminer_seance"] },
@@ -585,7 +678,8 @@ export function scenarioState(s: EvalScenario, now: Date = new Date(`${EVAL_TODA
           },
         }
       : {};
-  return { ...initialSessionState(), ...midSession, ...s.state };
+  // Hors des scénarios d'ouverture, l'ouverture guidée est déjà faite.
+  return { ...initialSessionState(), ouverture: { ...initialOpening(), finie: true }, ...midSession, ...s.state };
 }
 
 /** Règles automatiques d'un scénario (le ton est jugé à part). */

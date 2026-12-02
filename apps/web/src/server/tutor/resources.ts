@@ -6,6 +6,8 @@ import {
   loadCurriculum,
   type Objective,
   objectivesForGrade,
+  type Theme,
+  themesForCatalog,
 } from "@mon-prof/curriculum";
 import { loadInstructions } from "@mon-prof/tutor";
 import { curriculumDir, tutorConsignesDir } from "../paths";
@@ -19,6 +21,7 @@ import { curriculumDir, tutorConsignesDir } from "../paths";
 interface TutorResourcesCache {
   curriculum: Curriculum;
   catalogs: Map<Grade, Objective[]>;
+  themes: Map<Grade, Theme[]>;
   french: Map<Grade, FrenchData>;
   instructions: string;
 }
@@ -30,6 +33,7 @@ function cache(): TutorResourcesCache {
     store.__monProfTutor = {
       curriculum: loadCurriculum(curriculumDir()),
       catalogs: new Map(),
+      themes: new Map(),
       french: new Map(),
       instructions: loadInstructions(tutorConsignesDir()),
     };
@@ -56,6 +60,20 @@ export function catalogFor(grade: Grade | null): Objective[] {
     c.catalogs.set(grade, catalog);
   }
   return catalog;
+}
+
+/** Thèmes de l'année (regroupements pour l'enfant, avec leurs objectifs validés) ; vide si aucune année. */
+export function themesFor(grade: Grade | null): Theme[] {
+  if (grade === null) {
+    return [];
+  }
+  const c = cache();
+  let themes = c.themes.get(grade);
+  if (themes === undefined) {
+    themes = themesForCatalog(catalogFor(grade));
+    c.themes.set(grade, themes);
+  }
+  return themes;
 }
 
 /**

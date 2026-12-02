@@ -373,7 +373,7 @@ describe("contexte d'un tour", () => {
     const start = buildTurnInput({ ...base, history: [], latest: { kind: "start" } });
     expect(start.at(-1)).toEqual({
       role: "developer",
-      content: "La séance commence. Fais l'accueil, puis demande à l'enfant ce qu'il veut pratiquer aujourd'hui.",
+      content: "La séance commence : salue-le par son prénom en une phrase, puis demande-lui comment il va (le tableau montre la météo de l'humeur).",
     });
     const photo = buildTurnInput({
       ...base,

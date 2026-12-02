@@ -5,7 +5,7 @@
 ## Portée actuelle
 
 - **3e et 4e année du primaire** (2e cycle), en **français** et en **mathématique**.
-- Les autres années seront ajoutées plus tard. Ajouter une année = valider sa colonne dans les données existantes et sa liste de mots, **sans modifier le code**.
+- Les autres années seront ajoutées plus tard. Ajouter une année = valider sa colonne dans les données existantes et sa liste de mots, puis vérifier les thèmes de l'année ; presque sans modifier le code. Ajouter une matière demande du code : voir [Ajouter une année ou une matière](#ajouter-une-année-ou-une-matière).
 
 ## Versions retenues
 
@@ -126,6 +126,16 @@ elements:
 - `progression` permet au prof de savoir ce qui est nouveau pour l'enfant (appropriation), ce qu'il doit solidifier (consolidation) et ce qu'il est censé réutiliser seul. Il ne présente jamais comme acquis ce que le programme place encore en appropriation.
 - `packages/curriculum` valide chaque fichier avec Zod et vérifie la cohérence : documents et légendes connus, pages existantes, identifiants uniques, parent de chaque numéro présent, notes définies, empreinte des listes de mots. `elementsForGrade()` ne renvoie que les éléments des fichiers validés pour l'année demandée.
 
+## Thèmes de l'année (pour guider l'enfant)
+
+Depuis le 2 décembre 2026, le prof **guide** l'enfant : il lui propose quoi pratiquer et lui demande ce qu'il fait en classe, toujours avec des boutons (voir [tdah-pedagogie.md](tdah-pedagogie.md#le-prof-guide--louverture-et-le-choix-du-jour)). Un enfant ne choisit pas parmi 549 objectifs : il choisit parmi des **thèmes** simples, avec une image.
+
+- Définis dans `packages/curriculum/src/themes.ts` (`THEMES`) : un identifiant court (`fractions`), la matière, un libellé pour l'enfant (« Les fractions »), un emoji, et des **préfixes d'identifiants d'objectifs officiels** (un tableau du programme ou une de ses sections : `ma.arithmetique.sens-et-ecriture-des-nombres.B` prend `…B.3`, pas `…B3`).
+- **Seuls le libellé et l'image sont à nous.** Un thème ne contient que les objectifs officiels validés de l'année qui commencent par ses préfixes (`themesForCatalog()`) ; un thème sans objectif pour l'année n'est pas offert. Un objectif peut appartenir à deux thèmes (ex. « reconnaître l'opération à effectuer » : additions et multiplications). Des objectifs restent hors thème (l'oral, le geste d'écriture, les outils de soutien) : le prof les trouve avec `chercher_objectifs`.
+- 8 thèmes en mathématique (les grands nombres, additions et soustractions, multiplications et divisions, fractions, nombres décimaux, géométrie, mesure, diagrammes et hasard) et 8 en français (orthographe des mots, féminin et pluriel, classes de mots, accords, conjugaison, phrase et ponctuation, vocabulaire, lire et écrire des textes).
+- Testés contre les vraies données (`themes.test.ts`) : identifiants uniques, libellés de 32 caractères au plus, chaque préfixe trouve au moins un élément réel du programme, chaque thème est offert en 3e et en 4e année avec des objectifs de sa matière.
+- Ils servent à : la grille de boutons de l'ouverture (ce qu'il fait en classe, ce qui est difficile, le sujet d'un examen, le choix du thème) ; la section « Programme de l'année » du contexte du prof (chaque thème avec ses objectifs, ceux qui ont des exercices du code d'abord) ; `enregistrer_examen` et `noter_ecole`, qui acceptent des thèmes (le code les remplace par leurs objectifs validés) ; ce que l'enfant dit de l'école (table `school_notes`, qui garde les identifiants de thèmes).
+
 ## Processus d'extraction et de validation
 
 1. Télécharger les documents officiels et consigner URL, version et SHA-256 dans `sources.yaml`.
@@ -146,11 +156,34 @@ Si un énoncé est ambigu ou illisible dans le document : **on demande, on ne de
 
 Les tableaux disent *quoi* apprendre dans l'année, pas *dans quel ordre* ni *quelle semaine*. Chaque école a son rythme, et en 2026-2027 la classe peut encore suivre l'ancien programme de français. Le seul repère officiel dans l'année, ce sont les trois bulletins. **On n'invente pas de calendrier** : la date du jour sert à connaître l'année scolaire et les jours avant un examen, jamais à deviner où la classe est rendue. Pour s'aligner :
 
+- **Le prof le demande à l'ouverture de la séance** (2 décembre 2026) : les examens qui s'en viennent (à chaque séance), ce qu'ils font en classe en maths et en français (aux 10 jours environ), ce qui est difficile pour l'enfant. Les réponses sont des thèmes de l'année, touchés au tableau ou dits au micro, gardés avec leur date (table `school_notes`) ; le parent les voit et peut les retirer dans « Suivi ». C'est ce qui permet au prof de proposer ce que la classe voit en ce moment, sans jamais le deviner.
 - L'enfant (ou le parent) **annonce un examen** au prof (« J'ai un examen mercredi sur… »), avec une photo de la feuille s'il en a une. Le prof rattache les notions aux objectifs validés de l'année (le code vérifie chaque identifiant) et l'examen est enregistré avec sa date ; jusqu'à l'examen, le prof pratique surtout ces notions. Phase 4, étape 1 (voir [tdah-pedagogie.md](tdah-pedagogie.md#préparer-un-examen)).
 - Le parent téléverse une photo du **plan de travail** ou des **devoirs de la semaine**.
 - La tâche `correction` lit la photo et en extrait les notions et les mots de vocabulaire.
 - Les notions sont rattachées aux éléments du programme ; le prof les met en priorité dans les séances de la semaine.
 - Ce que l'école enseigne mais qui ne correspond à aucun élément connu est **signalé au parent** au lieu d'être deviné.
+
+## Ajouter une année ou une matière
+
+### Une nouvelle année (ex. 5e année)
+
+1. Extraire et valider sa colonne dans les fichiers existants, et sa liste orthographique (étapes 1 à 5 plus haut) ; `pnpm curriculum:validate`.
+2. **Thèmes** : ajouter l'année à la boucle du test « offerts en 3e et en 4e année » de `packages/curriculum/src/themes.test.ts`. Un thème vide pour cette année n'est simplement pas offert ; si le test exige qu'il le soit, l'adapter année par année plutôt que d'inventer un contenu. Regarder les objectifs de l'année qui ne tombent dans aucun thème (ex. de nouvelles sections au 3e cycle : pourcentages, nombres entiers) et, s'il le faut, ajouter un préfixe ou un thème (libellé simple, préfixes officiels), toujours testé.
+3. Les bornes par cycle, les statuts et les exercices du code (`packages/exercises`, familles par objectif) suivent les données ; vérifier les niveaux des exercices pour l'année.
+4. Rejouer `pnpm tutor:eval` avec un enfant de cette année (`EVAL_CHILDREN`, `packages/tutor/src/eval.ts`) : l'ouverture et le choix du jour doivent proposer des thèmes de son année.
+
+### Une nouvelle matière (ex. science et technologie)
+
+Le code suppose aujourd'hui deux matières. Pour en ajouter une :
+
+1. **Données** : ses fichiers dans `curriculum/` (avec `sources.yaml`), un schéma et un chargement dans `packages/curriculum` (`schema.ts`, `load.ts`, `objectives.ts` : `matiere` de `Objective`), validés comme les autres.
+2. **Thèmes** : ses thèmes dans `themes.ts` (le type `matiere` de `ThemeDef`), testés.
+3. **Base** : `SUBJECTS` dans `packages/db/src/constants.ts` (énumération `subject`, utilisée par `exams` et `school_notes`), puis `pnpm db:generate` pour la migration.
+4. **Prof** (`packages/tutor`) : `MATIERES` (`state.ts`) ; dans `opening.ts`, `MATIERE_MOT`, `MATIERE_ICONE`, `MATIERES_ORDRE` et les boutons écrits pour deux matières (« Oui, en français / en maths » des examens et des difficultés, « Les maths / Le français » du choix de la matière, `profChoiceOptions`) : avec trois matières ou plus, passer à des boutons construits à partir de la liste des matières ; `MATIERE_LABEL` et la boucle de `renderProgramme` (`context.ts`) ; `MATIERE_COURTE` et la boucle de `renderSchoolNotes` (`learner.ts`).
+5. **Consignes** (`packages/tutor/consignes`) et documentation : elles parlent de « français et mathématique » (rôle du prof, recentrage, refus de ce qui n'est pas de l'école).
+6. **Espace parent** : `SUBJECT_LABEL` de « Suivi », et les étiquettes de l'écran de séance (`describeTool`).
+7. **Exercices et visuels** propres à la matière, s'il y en a (sinon, le prof explique avec des visuels sans exercice du code).
+8. Rejouer tous les tests et `pnpm tutor:eval`, avec des scénarios d'ouverture qui incluent la nouvelle matière.
 
 ## Remédiation
 

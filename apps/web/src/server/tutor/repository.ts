@@ -8,6 +8,8 @@ import {
   miniExams,
   type ParentAlertReason,
   parentAlerts,
+  type SchoolNoteKind as DbSchoolNoteKind,
+  schoolNotes,
   type SessionEventKind,
   sessionEvents,
   tutoringSessions,
@@ -19,6 +21,8 @@ import {
   parseSessionMemory,
   parseSessionState,
   quebecDate,
+  type RecentSession,
+  type SchoolNote,
   type SessionMemory,
   type SessionState,
   starsOf,
@@ -210,6 +214,18 @@ export async function closeOpenSessions(db: Database, childId: string, now: Date
 /** Ce que les outils du prof enregistrent, pour cet enfant et cette séance. */
 export function dbTutorStore(db: Database, childId: string, sessionId: string, schoolYearId: string | null = null): TutorStore {
   return {
+    saveSchoolNote: async (n) => {
+      await db.insert(schoolNotes).values({
+        childId,
+        schoolYearId,
+        sessionId,
+        kind: n.kind as DbSchoolNoteKind,
+        subject: n.matiere,
+        themeIds: n.themes,
+        objectiveIds: n.objectifs,
+        note: n.note,
+      });
+    },
     saveExercise: async (exercise) => {
       const [row] = await db
         .insert(exercises)
@@ -413,4 +429,109 @@ export async function progressData(
     // Jours avec au moins une étoile (une étape de séance faite).
     starDays: sessions.filter((s) => starsOf(parseSessionState(s.state).plan) > 0).map((s) => quebecDate(s.at)),
   };
+}
+
+// ---------------------------------------------------------------------------
+// Ce que l'enfant dit de l'école et dernières séances (ouverture guidée)
+// ---------------------------------------------------------------------------
+
+/**
+ * Ce que l'enfant a dit de l'école (en classe, difficile, facile), les plus récentes d'abord,
+ * pour l'année scolaire en cours (et les notes sans année).
+ */
+export async function schoolNotesFor(db: Database, childId: string, schoolYearId: string | null, limit = 40): Promise<SchoolNote[]> {
+  const rows = await db
+    .select()
+    .from(schoolNotes)
+    .where(eq(schoolNotes.childId, childId))
+    .orderBy(desc(schoolNotes.createdAt))
+    .limit(limit);
+  return rows
+    .filter((r) => schoolYearId === null || r.schoolYearId === null || r.schoolYearId === schoolYearId)
+    .map((r) => ({
+      kind: r.kind,
+      matiere: r.subject,
+      themes: r.themeIds,
+      objectifs: r.objectiveIds,
+      note: r.note,
+      day: quebecDate(r.createdAt),
+    }));
+}
+
+/** Une note d'école pour le Suivi du parent. */
+export interface SchoolNoteView extends SchoolNote {
+  id: string;
+  createdAt: Date;
+}
+
+export async function listSchoolNotes(db: Database, childId: string, limit = 12): Promise<SchoolNoteView[]> {
+  const rows = await db
+    .select()
+    .from(schoolNotes)
+    .where(eq(schoolNotes.childId, childId))
+    .orderBy(desc(schoolNotes.createdAt))
+    .limit(limit);
+  return rows.map((r) => ({
+    id: r.id,
+    createdAt: r.createdAt,
+    kind: r.kind,
+    matiere: r.subject,
+    themes: r.themeIds,
+    objectifs: r.objectiveIds,
+    note: r.note,
+    day: quebecDate(r.createdAt),
+  }));
+}
+
+export async function deleteSchoolNote(db: Database, childId: string, noteId: string): Promise<void> {
+  await db.delete(schoolNotes).where(and(eq(schoolNotes.id, noteId), eq(schoolNotes.childId, childId)));
+}
+
+/** L'enfant a-t-il déjà parlé au prof dans une autre séance ? */
+export async function hasPreviousSession(db: Database, childId: string, currentSessionId: string): Promise<boolean> {
+  const rows = await db
+    .select({ id: tutoringSessions.id, state: tutoringSessions.state })
+    .from(tutoringSessions)
+    .where(eq(tutoringSessions.childId, childId))
+    .orderBy(desc(tutoringSessions.startedAt))
+    .limit(20);
+  return rows.some((r) => r.id !== currentSessionId && parseSessionState(r.state).childTurns > 0);
+}
+
+/**
+ * Les dernières séances (avant celle-ci) : jour, notion choisie, objectifs pratiqués avec les
+ * exercices faits et réussis du premier coup.
+ */
+export async function recentSessions(db: Database, childId: string, currentSessionId: string, limit = 3): Promise<RecentSession[]> {
+  const rows = await db
+    .select({ id: tutoringSessions.id, startedAt: tutoringSessions.startedAt, state: tutoringSessions.state })
+    .from(tutoringSessions)
+    .where(eq(tutoringSessions.childId, childId))
+    .orderBy(desc(tutoringSessions.startedAt))
+    .limit(limit * 4);
+  const sessions = rows
+    .filter((r) => r.id !== currentSessionId)
+    .map((r) => ({ id: r.id, startedAt: r.startedAt, state: parseSessionState(r.state) }))
+    .filter((r) => r.state.childTurns > 0)
+    .slice(0, limit);
+  if (sessions.length === 0) return [];
+  const practice = await db
+    .select({ sessionId: exercises.sessionId, objectif: exercises.objectiveId, exerciseId: exercises.id, correct: attempts.correct })
+    .from(exercises)
+    .leftJoin(attempts, and(eq(attempts.exerciseId, exercises.id), eq(attempts.attemptNumber, 1)))
+    .where(inArray(exercises.sessionId, sessions.map((s) => s.id)))
+    .orderBy(asc(exercises.createdAt));
+  return sessions.map((s) => {
+    const pratique: RecentSession["pratique"] = [];
+    for (const p of practice.filter((x) => x.sessionId === s.id && x.correct !== null)) {
+      let entry = pratique.find((e) => e.objectif === p.objectif);
+      if (entry === undefined) {
+        entry = { objectif: p.objectif, exercices: 0, premierCoup: 0 };
+        pratique.push(entry);
+      }
+      entry.exercices += 1;
+      if (p.correct === true) entry.premierCoup += 1;
+    }
+    return { day: quebecDate(s.startedAt), focus: s.state.focus, pratique };
+  });
 }

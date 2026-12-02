@@ -31,6 +31,10 @@ const bodySchema = z
     via: z.enum(["voix", "ecrit"]).optional(),
     /** Météo de l'humeur touchée à l'accueil (avec son texte). */
     humeur: z.enum(HUMEURS).optional(),
+    /** Bouton touché au tableau (son libellé est dans `text`). */
+    choix: z
+      .object({ id: z.string().regex(/^choix-\d{1,6}$/), option: z.string().regex(/^o\d{1,2}$/) })
+      .optional(),
   })
   .refine((b) => b.start || b.text !== undefined || b.answer !== undefined, {
     message: "Message, réponse ou début de séance attendu.",
@@ -86,6 +90,7 @@ export async function POST(request: Request): Promise<Response> {
             answer: body.answer,
             via: body.via,
             humeur: body.humeur,
+            choix: body.choix,
           },
           {
             db,

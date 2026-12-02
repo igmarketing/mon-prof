@@ -108,8 +108,11 @@ describe("plan de séance", () => {
   it("dit au prof l'étape, le temps et quand passer à la suivante", () => {
     const state = initialSessionState();
     const text = moment(state);
-    expect(text).toContain("Étape du plan : 1 sur 7, Accueil, depuis 5 min (visée : 1 min).");
-    expect(text).toContain("Il est temps de passer à « Réchauffement » (changer_etape)");
+    expect(text).toContain("Étape du plan : 1 sur 7, Accueil, depuis 5 min (visée : 3 min).");
+    // Pendant l'ouverture guidée, le prof ne coupe pas court pour passer au réchauffement.
+    expect(text).not.toContain("Il est temps de passer");
+    const opened = { ...state, ouverture: { ...state.ouverture, finie: true } };
+    expect(moment(opened)).toContain("Il est temps de passer à « Réchauffement » (changer_etape)");
     expect(text).toContain("Météo de l'humeur : pas encore choisie (le tableau la lui demande).");
     expect(moment({ ...state, humeur: "pluie" })).toContain("Météo de l'humeur : 🌧️ Pas fort ; journée difficile");
   });

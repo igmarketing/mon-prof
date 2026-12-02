@@ -23,6 +23,7 @@ import {
   type ChildPreferences,
   DEFAULT_CHILD_PREFERENCES,
   PARENT_ALERT_REASONS,
+  SCHOOL_NOTE_KINDS,
   SESSION_EVENT_KINDS,
   SUBJECTS,
   TUTOR_AVATARS,
@@ -451,4 +452,44 @@ export const mastery = pgTable(
     uniqueIndex("mastery_child_year_objective_idx").on(t.childId, t.schoolYearId, t.objectiveId),
     index("mastery_child_year_due_idx").on(t.childId, t.schoolYearId, t.due),
   ],
+);
+
+// ---------------------------------------------------------------------------
+// Ce que l'enfant dit de l'école (ouverture guidée, 2 décembre 2026)
+// ---------------------------------------------------------------------------
+
+export const schoolNoteKind = pgEnum("school_note_kind", SCHOOL_NOTE_KINDS);
+
+/**
+ * Ce que l'enfant (ou son parent) dit de l'école : ce qu'il voit en classe en ce moment, ce qui
+ * est difficile pour lui, ce qui va bien. Noté par le prof à l'ouverture de la séance (boutons ou
+ * outil `noter_ecole`) ; la plus récente par sorte et par matière compte. Les thèmes et les
+ * objectifs sont vérifiés par le code dans le programme validé de l'année. Ce n'est pas la
+ * maîtrise (calculée par le code) : c'est ce que l'enfant en dit.
+ */
+export const schoolNotes = pgTable(
+  "school_notes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    childId: uuid("child_id")
+      .notNull()
+      .references(() => children.id, { onDelete: "cascade" }),
+    schoolYearId: uuid("school_year_id").references(() => schoolYears.id, { onDelete: "cascade" }),
+    sessionId: uuid("session_id").references(() => tutoringSessions.id, { onDelete: "set null" }),
+    kind: schoolNoteKind("kind").notNull(),
+    subject: subject("subject").notNull(),
+    /** Thèmes de l'année (packages/curriculum/src/themes.ts) ; vide = « je sais pas ». */
+    themeIds: text("theme_ids")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    objectiveIds: text("objective_ids")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    /** Ses mots, courts (« on fait l'imparfait »). */
+    note: text("note"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("school_notes_child_created_idx").on(t.childId, t.createdAt)],
 );

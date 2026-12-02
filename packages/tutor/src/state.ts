@@ -79,6 +79,113 @@ export const ExerciseSnapshot = z.object({
 });
 export type ExerciseSnapshot = z.infer<typeof ExerciseSnapshot>;
 
+// ---------------------------------------------------------------------------
+// Ouverture guidée et choix au tableau (demande du parent, 2 décembre 2026)
+// ---------------------------------------------------------------------------
+
+/** Sujets de l'ouverture de séance, réglés un à un : le prof guide, l'enfant répond. */
+export const OPENING_TOPICS = ["humeur", "examens", "en_classe_mathematique", "en_classe_francais", "difficultes", "choix"] as const;
+export const OpeningTopic = z.enum(OPENING_TOPICS);
+export type OpeningTopic = z.infer<typeof OpeningTopic>;
+
+/** Questions de l'ouverture (chacune avec ses boutons, préparés par le code). */
+export const OPENING_QUESTIONS = [
+  "examens",
+  "examen_date",
+  "examen_notions",
+  "en_classe_mathematique",
+  "en_classe_francais",
+  "ressenti",
+  "difficultes",
+  "difficultes_theme",
+  "choix",
+  "choix_matiere",
+  "choix_theme",
+] as const;
+export const OpeningQuestionKey = z.enum(OPENING_QUESTIONS);
+export type OpeningQuestionKey = z.infer<typeof OpeningQuestionKey>;
+
+export const Opening = z.object({
+  /** L'ouverture est finie : on travaille. */
+  finie: z.boolean(),
+  reglees: z.array(OpeningTopic),
+  /** Examen en train d'être décrit au tableau (matière, puis date, puis notions). */
+  examen: z.object({ matiere: Matiere, date: z.string().nullable() }).nullable(),
+  /** « Non, autre chose » : montrer la grille des thèmes de cette matière pour « en classe ». */
+  grilleClasse: Matiere.nullable(),
+  /** Thème vu en classe dont on demande le ressenti (facile ou difficile). */
+  suivi: z.object({ matiere: Matiere, theme: z.string() }).nullable(),
+  /** « Oui, c'est difficile en maths » : la grille des thèmes de cette matière. */
+  difficile: Matiere.nullable(),
+  /** « Autre chose » au choix du jour, puis la matière : la grille de ses thèmes. */
+  matiere: Matiere.nullable(),
+  autre: z.boolean(),
+  /** Dernière question montrée au tableau, et combien de fois de suite (pas de boucle). */
+  enCours: z.object({ question: OpeningQuestionKey, fois: z.number().int().min(1) }).nullable(),
+});
+export type Opening = z.infer<typeof Opening>;
+
+export function initialOpening(): Opening {
+  return {
+    finie: false,
+    reglees: [],
+    examen: null,
+    grilleClasse: null,
+    suivi: null,
+    difficile: null,
+    matiere: null,
+    autre: false,
+    enCours: null,
+  };
+}
+
+/** Ce que veut dire un bouton, pour le code (jamais montré tel quel). */
+export const ChoiceValue = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("examen_matiere"), matiere: Matiere }),
+  z.object({ kind: z.literal("aucun_examen") }),
+  z.object({ kind: z.literal("date"), date: z.string() }),
+  z.object({ kind: z.literal("plus_tard") }),
+  z.object({ kind: z.literal("theme"), matiere: Matiere, theme: z.string() }),
+  z.object({ kind: z.literal("encore"), matiere: Matiere, theme: z.string() }),
+  z.object({ kind: z.literal("ressenti"), niveau: z.enum(["facile", "un_peu", "difficile"]) }),
+  z.object({ kind: z.literal("difficulte_matiere"), matiere: Matiere }),
+  z.object({ kind: z.literal("matiere"), matiere: Matiere }),
+  z.object({
+    kind: z.literal("suggestion"),
+    matiere: Matiere,
+    objectifs: z.array(z.string()).min(1).max(8),
+    theme: z.string().nullable(),
+  }),
+  z.object({ kind: z.literal("rien") }),
+  z.object({ kind: z.literal("ne_sait_pas") }),
+  z.object({ kind: z.literal("autre") }),
+  z.object({ kind: z.literal("libre") }),
+]);
+export type ChoiceValue = z.infer<typeof ChoiceValue>;
+
+export const ChoiceOption = z.object({
+  id: z.string(),
+  libelle: z.string(),
+  icone: z.string().nullable(),
+  /** Petite ligne sous le bouton (« Ton examen vendredi », « Comme en classe »). */
+  detail: z.string().nullable().default(null),
+  valeur: ChoiceValue,
+});
+export type ChoiceOption = z.infer<typeof ChoiceOption>;
+
+/** Boutons montrés au tableau : la question et ses choix. */
+export const BoardChoice = z.object({
+  id: z.string(),
+  question: z.string(),
+  /** « ouverture » : préparés par le code ; « prof » : proposés par le prof (`proposer_choix`). */
+  source: z.enum(["ouverture", "prof"]),
+  ouverture: OpeningQuestionKey.nullable(),
+  /** Une grille de thèmes (plus de 4 boutons, en images). */
+  grille: z.boolean(),
+  options: z.array(ChoiceOption).min(1).max(10),
+});
+export type BoardChoice = z.infer<typeof BoardChoice>;
+
 export const SessionState = z.object({
   version: z.literal(1),
   /** Messages de l'enfant reçus pendant la séance. */
@@ -150,6 +257,20 @@ export const SessionState = z.object({
   signaux: z
     .object({ jeSaisPas: z.number().int().min(0), rapides: z.number().int().min(0) })
     .default({ jeSaisPas: 0, rapides: 0 }),
+  /** Ouverture guidée : examens, ce qu'il voit en classe, ce qui est difficile, choix du jour. */
+  ouverture: Opening.default(initialOpening),
+  /** Boutons au tableau en attente d'un clic, ou null. */
+  choix: BoardChoice.nullable().default(null),
+  /** Compteur des boutons montrés (identifiants des choix). */
+  choixNumero: z.number().int().min(0).default(0),
+  /**
+   * Ce qu'il a choisi à l'ouverture (le réchauffement change la notion en cours, pas ce choix) :
+   * la notion du jour et la pratique portent là-dessus.
+   */
+  choixDuJour: z
+    .object({ libelle: z.string(), matiere: Matiere, objectifs: z.array(z.string()).min(1).max(12) })
+    .nullable()
+    .default(null),
   ended: z.boolean(),
 });
 export type SessionState = z.infer<typeof SessionState>;
@@ -171,6 +292,10 @@ export function initialSessionState(): SessionState {
     miniExam: null,
     humeur: null,
     signaux: { jeSaisPas: 0, rapides: 0 },
+    ouverture: initialOpening(),
+    choix: null,
+    choixNumero: 0,
+    choixDuJour: null,
     ended: false,
   };
 }
@@ -178,7 +303,13 @@ export function initialSessionState(): SessionState {
 /** Lit un état stocké ; un état illisible (ancienne version) repart de zéro plutôt que de bloquer l'enfant. */
 export function parseSessionState(value: unknown): SessionState {
   const parsed = SessionState.safeParse(value);
-  return parsed.success ? parsed.data : initialSessionState();
+  if (!parsed.success) return initialSessionState();
+  // Séance commencée avant l'ouverture guidée : on ne lui pose pas les questions du début en plein travail.
+  const hadOpening = typeof value === "object" && value !== null && "ouverture" in value;
+  if (!hadOpening && parsed.data.childTurns > 0) {
+    return { ...parsed.data, ouverture: { ...parsed.data.ouverture, finie: true } };
+  }
+  return parsed.data;
 }
 
 // ---------------------------------------------------------------------------

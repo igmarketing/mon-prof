@@ -12,7 +12,7 @@ import type { PlanView, SpokenSentence, TurnEvent, TurnMetrics } from "@/lib/spe
 import { encodeWav, SPEECH_SAMPLE_RATE } from "@/lib/speech/wav";
 import type { Humeur } from "@mon-prof/tutor/plan";
 import { type BoardState, EMPTY_BOARD } from "@/components/board";
-import { withVisual } from "@/lib/tutor/board-state";
+import { afterTurn, touchChoice, untouchChoice, withBoardChoice, withVisual } from "@/lib/tutor/board-state";
 
 
 /**
@@ -99,6 +99,10 @@ export function describeTool(name: string, event: ToolEvent): string {
       return `Exercice (niveau ${event.niveau}) : ${event.enonce}`;
     case "visuel":
       return `Visuel : ${event.description}`;
+    case "choix":
+      return `Boutons au tableau : « ${event.question} » (${event.options.map((o) => o.libelle).join(" · ")})`;
+    case "ecole":
+      return `Noté pour l'école : ${event.type === "en_classe" ? "en classe" : event.type === "difficulte" ? "difficile" : "ça va bien"} (${event.matiere === "francais" ? "français" : "maths"})`;
     case "refus":
       return `${name} refusé par le code : ${event.erreur}`;
   }
@@ -546,7 +550,13 @@ export function useTutorSession({ profiles }: { profiles: ProtoProfile[] }) {
     async (
       text: string | null,
       image: string | null,
-      options: { answer?: { exerciseId: string; value: string }; via?: "voix" | "ecrit"; humeur?: Humeur } = {},
+      options: {
+        answer?: { exerciseId: string; value: string };
+        via?: "voix" | "ecrit";
+        humeur?: Humeur;
+        /** Bouton touché au tableau (son libellé est `text`). */
+        choix?: { id: string; option: string };
+      } = {},
     ) => {
       const trimmed = text?.trim() ?? "";
       const start = text === null;
@@ -566,12 +576,16 @@ export function useTutorSession({ profiles }: { profiles: ProtoProfile[] }) {
       setStatus("thinking");
       setStreamingText("");
       timingRef.current.firstAudioDone = false;
+      // Il répond : les boutons au tableau se figent (le touché en couleur) jusqu'à la réponse du prof.
+      if (!start) setBoard((b) => touchChoice(b, options.choix?.option ?? null));
 
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
 
       let answer = "";
+      /** Le tour a échoué (réseau, serveur, modèle) : les boutons touchés redeviennent touchables. */
+      let failed = false;
       const notes: Message[] = [];
       const onEvent = (event: TurnEvent) => {
         switch (event.type) {
@@ -593,6 +607,7 @@ export function useTutorSession({ profiles }: { profiles: ProtoProfile[] }) {
             break;
           case "error":
             setNotice(event.message);
+            if (event.code !== "tts_failed") failed = true;
             break;
           case "session":
             tutorSessionRef.current = event.sessionId;
@@ -620,6 +635,7 @@ export function useTutorSession({ profiles }: { profiles: ProtoProfile[] }) {
                   tentatives: 0,
                 },
                 visual: null,
+                choice: null,
               };
               // Mini-examen : la réponse (« ✓ Juste ! », « Noté ! ») reste un moment avant la question suivante.
               if (shown.examen !== null && shown.examen.numero > 1 && performance.now() - lastVerificationRef.current < 3000) {
@@ -627,6 +643,8 @@ export function useTutorSession({ profiles }: { profiles: ProtoProfile[] }) {
               } else {
                 setBoard(next);
               }
+            } else if (shown.kind === "choix") {
+              setBoard((b) => withBoardChoice(b, { id: shown.id, question: shown.question, grille: shown.grille, options: shown.options }));
             } else if (shown.kind === "fin_seance") {
               setEnded(true);
             } else if (shown.kind === "visuel") {
@@ -665,6 +683,7 @@ export function useTutorSession({ profiles }: { profiles: ProtoProfile[] }) {
               ...(start ? { start: true } : options.answer !== undefined ? { answer: options.answer } : { text: trimmed }),
               ...(options.via !== undefined ? { via: options.via } : {}),
               ...(options.humeur !== undefined ? { humeur: options.humeur } : {}),
+              ...(options.choix !== undefined ? { choix: options.choix } : {}),
               ...(image !== null ? { image } : {}),
             },
             onEvent,
@@ -684,6 +703,7 @@ export function useTutorSession({ profiles }: { profiles: ProtoProfile[] }) {
       } catch (e) {
         if (!(e instanceof DOMException && e.name === "AbortError")) {
           setNotice(e instanceof Error ? e.message : String(e));
+          failed = true;
         }
       }
       const said = answer.replace(/\s+/g, " ").trim();
@@ -697,6 +717,9 @@ export function useTutorSession({ profiles }: { profiles: ProtoProfile[] }) {
         setMessages(withAnswer);
       }
       setStreamingText("");
+      // Les boutons auxquels il a répondu s'en vont ; ceux que le prof vient de mettre restent. Un tour
+      // interrompu par un nouveau tour ne touche à rien ; un tour raté rend les boutons à l'enfant.
+      if (!controller.signal.aborted) setBoard(failed ? untouchChoice : afterTurn);
       if (!(playerRef.current?.speaking ?? false)) {
         setStatus((s) => (s === "thinking" ? "idle" : s));
       }

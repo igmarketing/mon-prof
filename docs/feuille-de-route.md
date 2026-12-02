@@ -126,7 +126,7 @@ Découpage convenu avec le parent le 1er décembre 2026 : une étape livrée et 
 
 **Le visuel d'abord** (demande du parent, 1er décembre 2026, vaut pour toutes les étapes et toutes les matières) : l'enfant comprend très mal par le texte seul. Chaque explication a un visuel, le prof en crée un dès que l'enfant bloque ou le demande, et chaque nouveau type d'exercice vient avec son visuel. Les premiers visuels sont donc avancés de l'étape 4 à l'étape 2 ; le français aura les siens à l'étape 3. Détails : [visuels-interactions.md](visuels-interactions.md#le-plus-de-visuels-possible).
 
-**Choisir quoi pratiquer** (décidé le 1er décembre 2026, vaut pour toutes les étapes) : le prof ne force jamais une notion. Dans l'ordre : ce que l'enfant demande (si c'est de l'école) ; ce que l'école fait en ce moment (examens annoncés, plan de travail, devoirs) ; les révisions dues (phase 5) ; sinon deux choix tirés du programme de l'année. La date du jour sert à connaître l'année scolaire et les jours avant un examen, jamais à deviner où la classe est rendue (le ministère ne donne pas de calendrier mois par mois). Détails : [tdah-pedagogie.md](tdah-pedagogie.md#choisir-quoi-pratiquer).
+**Choisir quoi pratiquer** (décidé le 1er décembre 2026, revu le 2 décembre 2026 : voir « Le prof guide » plus bas) : le prof ne force jamais une notion. Dans l'ordre : ce que l'enfant demande (si c'est de l'école) ; ce que l'école fait en ce moment (examens annoncés, plan de travail, devoirs) ; les révisions dues (phase 5) ; sinon deux choix tirés du programme de l'année. La date du jour sert à connaître l'année scolaire et les jours avant un examen, jamais à deviner où la classe est rendue (le ministère ne donne pas de calendrier mois par mois). Détails : [tdah-pedagogie.md](tdah-pedagogie.md#le-prof-guide--louverture-et-le-choix-du-jour).
 
 ### Étape 1 : le prof sait qui il est et à qui il parle ✅
 
@@ -383,6 +383,35 @@ Reste à faire par le parent :
 1. Dans `.env` : `HINDSIGHT_API_KEY` (longue chaîne au hasard, lettres et chiffres), `HINDSIGHT_URL=http://127.0.0.1:8888`. Puis `pnpm db:migrate` (ou redémarrer `pnpm dev`), `pnpm memory:up` (image de 6,4 Go au premier lancement) et `pnpm memory:login`.
 2. Faire une séance dans `/proto` ou `/enfant`, la terminer, puis ouvrir « Mémoire » dans l'espace parent : les souvenirs et les résumés arrivent une ou deux minutes après la fin.
 3. Sur le VPS : `HINDSIGHT_API_KEY` dans Coolify, puis l'étape 5 de [deploiement.md](deploiement.md).
+
+## Après le premier essai réel : le prof guide l'enfant ✅
+
+Premier essai avec un enfant le 2 décembre 2026. Le parent a été déçu, pour deux raisons :
+
+1. **L'accueil n'était pas fluide** : la réponse du prof arrivait parfois avant que l'enfant ait choisi sa météo ; puis le prof répondait à la météo et revenait avec la première question, en deux tours.
+2. **C'était l'enfant qui devait guider le prof** : aucune question sur les examens, sur ce qu'il fait en classe ou ce qui est difficile ; « Qu'est-ce que tu veux pratiquer ? » sans choix ; le prof ne semblait pas connaître le programme de l'année. « L'enfant ne devrait jamais avoir à dire au prof quoi faire. L'enfant répond aux questions du prof, c'est tout. »
+
+Ce qui a changé :
+
+- [x] **Salutation dite par le code**, tout de suite (pas d'appel au modèle), pendant que le tableau montre la météo. Le prof parle seulement après la météo : un seul tour, qui réagit et pose la première question.
+- [x] **Ouverture guidée tenue par le code** (`packages/tutor/src/opening.ts`) : examens (toujours ; matière, date et notions par boutons, examen enregistré par le code), ce qu'il fait en classe en maths et en français (si on ne le sait pas depuis 10 jours ; « C'est encore les fractions ? » d'une touche sinon) et si c'est facile ou difficile pour lui, ce qui est difficile (si on ne le sait pas depuis 14 jours), puis le **choix du jour** : 2 ou 3 propositions classées par le code avec leur raison (examen, difficulté dite, difficulté observée, suite de la dernière séance, comme en classe, révision), et « Autre chose » (matière, puis thèmes). Une question à la fois ; une question ignorée deux fois est laissée de côté.
+- [x] **Boutons au tableau** (`ChoiceCard`) : gros boutons avec une image, grille des thèmes en images, raison sous le bouton ; le bouton touché reste en couleur pendant la réponse du prof ; après un tour raté, les boutons reviennent. Nouvel outil **`proposer_choix`** : toute question de choix du prof a ses boutons, pendant toute la séance.
+- [x] **Le prof connaît le programme de l'année** : 16 thèmes (8 en maths, 8 en français) qui renvoient aux objectifs officiels validés (`packages/curriculum/src/themes.ts`, testés contre les données de 3e et de 4e année), avec leurs objectifs dans le contexte.
+- [x] **Le prof sait où en est l'enfant** : ce qu'il dit de l'école (table `school_notes`, migration `0005` ; outil **`noter_ecole`** quand il le dit en parlant), forces et difficultés observées par le code dans ses réponses, dernières séances. Le **choix du jour** est gardé pendant toute la séance (le réchauffement ne l'efface pas).
+- [x] Consignes : « Le prof guide, l'enfant choisit » ; jamais de question ouverte ; concentrer la séance sur ce qui est difficile.
+- [x] Espace parent → « Suivi » : « Ce que l'enfant dit de l'école », avec « Retirer ».
+- [x] Tests : 17 pour l'ouverture, les outils et le contexte (`opening.test.ts`), 4 pour les thèmes, 3 pour les boutons du tableau, 2 tours complets dans le web (salutation sans modèle, examen par boutons enregistré par le code). 438 tests en tout.
+- [x] `pnpm tutor:eval` : 5 nouveaux scénarios d'ouverture, et ceux de l'accueil, de l'examen annoncé, de « je sais pas » et des tables refaits pour le nouveau départ. **33 sur 33 conformes** (GPT-6.1 Terra, effort `medium`, mode Fast) ; médianes : premier mot 1,33 s, première phrase 1,58 s.
+- [x] Essai complet dans le navigateur, sur la base d'essai (enfant fictive) : salutation et météo en moins de 2 s, examen de français par boutons (enregistré avec 12 objectifs de conjugaison), réponse écrite notée par le prof (`noter_ecole`), ressenti, choix du jour, réchauffement, puis la notion du jour sur le choix fait. Séance de retour : 3 touches (météo, examens, choix du jour). Bogue trouvé et corrigé pendant l'essai : un clic sur un bouton était refusé par le serveur (validation).
+
+Choix faits en cours de route :
+
+- La date d'un examen se choisit parmi les 5 prochains jours d'école ; « Plus tard » laisse le prof la demander s'il la connaît.
+- Une réponse dite au micro pendant l'ouverture règle la question en cours, sauf si le prof note un détour ou met ses propres boutons.
+- Le réchauffement reste sur des notions déjà réussies (succès rapide) ; la notion du jour et la pratique portent sur le choix du jour.
+- La liste de vérification TDAH permet maintenant 4 boutons de choix, et une grille de thèmes en images (9 au plus) pour situer la classe ou choisir un thème.
+
+**À faire après la mise à jour** : redémarrer `pnpm dev` (la migration `0005` s'applique au démarrage) ; sur le VPS, redéployer depuis Coolify.
 
 ## Phase 6 : Devoirs et suivi parent
 

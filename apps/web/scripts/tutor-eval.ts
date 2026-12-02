@@ -12,7 +12,8 @@
  *   pnpm tutor:eval --runs 3         chaque scénario 3 fois (médianes des délais)
  */
 import { parseArgs } from "node:util";
-import { frenchDataForGrade, loadCurriculum, objectivesForGrade } from "@mon-prof/curriculum";
+import { frenchDataForGrade, loadCurriculum, objectivesForGrade, themesForCatalog } from "@mon-prof/curriculum";
+import { familyForObjective, frenchFamilyReady } from "@mon-prof/exercises";
 import {
   buildTurnInput,
   EVAL_CHILDREN,
@@ -22,6 +23,7 @@ import {
   executeTool,
   judgeScenario,
   loadInstructions,
+  type OpeningInput,
   resolveObjectives,
   runTutorTurn,
   scenarioState,
@@ -60,6 +62,7 @@ function memoryStore(): TutorStore {
     saveAlert: async () => {},
     saveObservation: async () => {},
     saveExam: async () => {},
+    saveSchoolNote: async () => {},
   };
 }
 
@@ -75,6 +78,26 @@ async function runScenario(
   const francais = frenchDataForGrade(curriculum, child.grade ?? "4e");
   const state = scenarioState(s, NOW);
   const focus = state.focus === null ? [] : resolveObjectives(catalog, state.focus.objectifs, state.focus.matiere).found;
+  // Ouverture guidée : thèmes de l'année, ce qu'il a dit de l'école, propositions du jour.
+  const offered = new Set(
+    catalog
+      .filter((o) => {
+        const family = familyForObjective(o.id);
+        return family !== null && frenchFamilyReady(family, francais);
+      })
+      .map((o) => o.id),
+  );
+  const ouverture: OpeningInput = {
+    today: EVAL_TODAY,
+    themes: themesForCatalog(catalog),
+    offered,
+    exams: [],
+    notes: s.ecole ?? [],
+    insights: { difficiles: [], reussis: [] },
+    recent: [],
+    revisions: s.revisions ?? [],
+    titleOf: (o) => (familyForObjective(o)?.titre ?? o).replace(/\s*\(.*\)$/, ""),
+  };
   const input = buildTurnInput({
     child,
     today: EVAL_TODAY,
@@ -91,6 +114,8 @@ async function runScenario(
     memories: s.memories ?? [],
     history: s.history,
     latest: s.latest,
+    ouverture,
+    ouvertureTour: s.ouvertureTour ?? { bouton: null, voiceAnswerTo: null },
   });
   const store = memoryStore();
   const t0 = performance.now();
@@ -128,6 +153,7 @@ async function runScenario(
           child: { prenom: child.firstName, fille: child.sex === "female" },
           newSeed: () => 12345,
           francais,
+          ouverture,
         }),
     },
   )) {

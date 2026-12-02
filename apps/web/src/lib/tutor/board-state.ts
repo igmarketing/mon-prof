@@ -1,4 +1,4 @@
-import type { BoardExercise, BoardState } from "@/components/board";
+import type { BoardChoiceView, BoardExercise, BoardState } from "@/components/board";
 
 /**
  * Règles du tableau, sans affichage : partagées par l'écran de séance de l'enfant et le prototype.
@@ -10,7 +10,26 @@ import type { BoardExercise, BoardState } from "@/components/board";
  * exercice en cours reste : le visuel vient l'aider.
  */
 export function withVisual(board: BoardState, visual: NonNullable<BoardState["visual"]>): BoardState {
-  return { exercise: board.exercise?.statut === "juste" ? null : board.exercise, visual };
+  return { ...board, exercise: board.exercise?.statut === "juste" ? null : board.exercise, visual };
+}
+
+/** De nouveaux boutons arrivent : ils remplacent les précédents. */
+export function withBoardChoice(board: BoardState, choice: Omit<BoardChoiceView, "touched">): BoardState {
+  return { ...board, choice: { ...choice, touched: null } };
+}
+
+/**
+ * L'enfant répond (bouton touché, ou message dit ou écrit) : les boutons restent, figés, le
+ * bouton touché en couleur, le temps que le prof réponde.
+ */
+export function touchChoice(board: BoardState, optionId: string | null): BoardState {
+  if (board.choice === undefined || board.choice === null || board.choice.touched !== null) return board;
+  return { ...board, choice: { ...board.choice, touched: optionId ?? "voix" } };
+}
+
+/** Fin du tour : des boutons auxquels il a déjà répondu s'en vont (les nouveaux restent). */
+export function afterTurn(board: BoardState): BoardState {
+  return board.choice !== undefined && board.choice !== null && board.choice.touched !== null ? { ...board, choice: null } : board;
 }
 
 /** L'enfant a fini de répondre : réussi, ou une question de mini-examen (une seule chance). */
@@ -34,4 +53,9 @@ export function showsManipulation(exercise: BoardExercise): boolean {
 export function manipulationKey(exercise: BoardExercise): string {
   if (exercise.manipulation?.kind !== "ranger") return exercise.id;
   return `${exercise.id}-${exercise.tentatives - (exercise.statut === "juste" ? 1 : 0)}`;
+}
+
+/** Le tour a échoué (réseau, serveur) : les boutons redeviennent touchables, l'enfant n'est jamais laissé sans rien. */
+export function untouchChoice(board: BoardState): BoardState {
+  return board.choice !== undefined && board.choice !== null && board.choice.touched !== null ? { ...board, choice: { ...board.choice, touched: null } } : board;
 }

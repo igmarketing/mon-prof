@@ -37,13 +37,26 @@ export interface BoardExercise {
   tentatives: number;
 }
 
+/** Boutons du prof au tableau (ouverture guidée ou question de choix). */
+export interface BoardChoiceView {
+  id: string;
+  question: string;
+  /** Grille de thèmes, en images. */
+  grille: boolean;
+  options: { id: string; libelle: string; icone: string | null; detail: string | null }[];
+  /** L'enfant a répondu (bouton touché, ou « voix » s'il a parlé) : les boutons attendent la suite. */
+  touched: string | null;
+}
+
 export interface BoardState {
   exercise: BoardExercise | null;
   /** Visuel du moment ; `step` : étapes montrées (null = tout). */
   visual: { spec: VisualSpec; description: string; etapes: number; step: number | null } | null;
+  /** Boutons de choix ; absent ou null = aucun. */
+  choice?: BoardChoiceView | null;
 }
 
-export const EMPTY_BOARD: BoardState = { exercise: null, visual: null };
+export const EMPTY_BOARD: BoardState = { exercise: null, visual: null, choice: null };
 
 const DIGITS = ["7", "8", "9", "4", "5", "6", "1", "2", "3"] as const;
 
@@ -344,6 +357,60 @@ export function SessionSteps({ plan }: { plan: PlanView | null }) {
           ))}
         </ol>
       </div>
+    </section>
+  );
+}
+
+/**
+ * Boutons du prof : la question, puis de gros boutons avec une image (une grille pour les thèmes
+ * de l'année). L'enfant touche sa réponse ou la dit au micro ; le bouton touché reste en couleur
+ * le temps que le prof réponde.
+ */
+export function ChoiceCard({
+  choice,
+  busy,
+  onPick,
+}: {
+  choice: BoardChoiceView;
+  busy: boolean;
+  onPick: (choiceId: string, option: BoardChoiceView["options"][number]) => void;
+}) {
+  const answered = choice.touched !== null;
+  return (
+    <section aria-label="Choix" className="flex shrink-0 flex-col gap-4">
+      <p className="text-2xl font-semibold leading-snug">{choice.question}</p>
+      <div
+        role="group"
+        aria-label={choice.question}
+        className={choice.grille ? "grid grid-cols-2 gap-3 xl:grid-cols-3" : "flex flex-wrap gap-3"}
+      >
+        {choice.options.map((o) => {
+          const picked = choice.touched === o.id;
+          return (
+            <button
+              key={o.id}
+              type="button"
+              disabled={busy || answered}
+              aria-pressed={picked}
+              onClick={() => onPick(choice.id, o)}
+              className={`flex min-h-20 items-center gap-3 rounded-2xl px-4 py-3 text-left text-lg font-semibold shadow-sm transition-transform active:scale-95 ${
+                choice.grille ? "" : "min-w-48 flex-1"
+              } ${picked ? "bg-primary text-white" : answered || busy ? "bg-bg opacity-40" : "bg-bg hover:bg-primary/10"}`}
+            >
+              {o.icone !== null && (
+                <span aria-hidden="true" className="text-3xl leading-none">
+                  {o.icone}
+                </span>
+              )}
+              <span className="flex flex-col">
+                <span>{o.libelle}</span>
+                {o.detail !== null && <span className={`text-sm font-normal ${picked ? "text-white/90" : "text-ink-soft"}`}>{o.detail}</span>}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {!answered && <p className="text-ink-soft">Touche ta réponse, ou dis-la au micro.</p>}
     </section>
   );
 }

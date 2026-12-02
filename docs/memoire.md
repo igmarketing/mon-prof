@@ -104,7 +104,9 @@ Vérifiés dans la configuration de Hindsight 1.3.0 et dans un conteneur réel.
 | Maîtrisée | 21 jours ou plus |
 | À revoir | Déjà consolidée (4 jours ou plus), révision due |
 
-- **Révisions dues** : les objectifs offerts dont la révision est due, les plus en retard d'abord (5 au plus), dans le contexte du prof (« Où il en est ») : 3e choix de « Choisir quoi pratiquer ».
+- **Révisions dues** : les objectifs offerts dont la révision est due, les plus en retard d'abord (5 au plus), dans le contexte du prof (« Où il en est ») et parmi les propositions du choix du jour (« Une petite révision »).
+- **Forces et difficultés** (2 décembre 2026, `packages/tutor/src/learner.ts`) : à partir des réponses vérifiées des 30 derniers jours et de la maîtrise, le code repère ce qui est difficile (au moins 3 exercices et moins de la moitié du premier coup, ou une notion oubliée deux fois) et ce qu'il réussit bien (80 % du premier coup, ou consolidée). Le prof s'en sert pour proposer le choix du jour ; ce n'est jamais l'IA qui en décide.
+- **Ce qu'il dit de l'école** (table `school_notes`) : ce qu'il fait en classe et ce qui est difficile pour lui, demandé à l'ouverture de la séance. C'est sa parole, à côté de la maîtrise calculée : les deux sont montrées au prof, séparément.
 - **Réchauffement** : d'abord les révisions dues réussies la dernière fois (un succès rapide, au niveau 1), puis, pour compléter, les objectifs réussis du premier coup un autre jour.
 - **Faits de progrès** : le code compare les résultats dans le temps (avant / maintenant, premières réussites, séries, jours de pratique) et, depuis la phase 5, les notions qui montent de niveau aujourd'hui (« « Tables » est passée de « en apprentissage » à « en consolidation » aujourd'hui »). Le prof ne cite aucun progrès qui ne vient pas de là.
 
