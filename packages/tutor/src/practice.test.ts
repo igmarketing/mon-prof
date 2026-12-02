@@ -59,7 +59,7 @@ describe("proposer_exercice", () => {
     expect(exercises).toHaveLength(1);
     const ex = result.state.exercise;
     expect(ex).toMatchObject({ id: "ex-1", objectif: ADDITION, niveau: 2, graine: 7, tentatives: 0, resolu: false, saisie: "pave" });
-    expect(result.event).toMatchObject({ kind: "exercice", id: "ex-1", consigne: "Calcule.", saisie: "pave", niveau: 2 });
+    expect(result.event).toMatchObject({ kind: "exercice", id: "ex-1", consigne: "Calcule.", saisie: "pave", niveau: 2, francais: false });
     // Le modèle reçoit la consigne et le tableau, pas la réponse.
     const output = JSON.stringify(result.output);
     expect(output).toContain(ex?.enonce.replace(/ /g, "\\u202f") ?? "?");
@@ -304,7 +304,8 @@ describe("exercices de français", () => {
       const ex = result.state.exercise;
       const word = ex?.reponse?.kind === "mot" ? (ex.reponse.attendus[0] ?? "?") : "?";
       expect(ex?.aDire).toContain(word);
-      expect(result.event).toMatchObject({ kind: "exercice", saisie: "texte", ecoute: true });
+      // Un exercice de français : le tableau l'écrit avec la police de lecture.
+      expect(result.event).toMatchObject({ kind: "exercice", saisie: "texte", ecoute: true, francais: true });
       expect(JSON.stringify(result.output)).not.toMatch(new RegExp(`(?<!\\p{L})${word}(?!\\p{L})`, "u"));
       expect(JSON.stringify(result.event)).not.toMatch(new RegExp(`(?<!\\p{L})${word}(?!\\p{L})`, "u"));
       expect(result.state.focus).toEqual({ matiere: "francais", objectifs: [DICTEE] });

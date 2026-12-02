@@ -236,6 +236,8 @@ export type ToolEvent =
       manipulation: Manipulation | null;
       /** Question d'un mini-examen (« 3 sur 5 »), ou null. */
       examen: { numero: number; total: number } | null;
+      /** Exercice de français : l'écran l'écrit en Andika (lettres d'école). */
+      francais: boolean;
     }
   | {
       kind: "visuel";

@@ -25,7 +25,7 @@ Disposition pour un écran de laptop (de 1366×768 à 1920×1080) :
 │  (sous-titre, mot     │                                      │
 │   surligné en direct) │                                      │
 ├───────────────────────┴──────────────────────────────────────┤
-│        [ 🎤  Maintiens pour parler ]     [ Écrire ma réponse ] │
+│        [ 🎤  Appuie pour parler ]        [ Écrire ma réponse ] │
 └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -45,6 +45,18 @@ Le 1er décembre 2026, trois maquettes cliquables de cet écran ont été montr�
 - Progression : 7 pastilles ; les étapes faites sont pleines (`--primary`), l'étape en cours est un anneau plus gros.
 - Choix de réponse : gros boutons blancs à bordure grise. « Presque ! » : bordure `--almost`, fond orangé pâle, icône d'ampoule. Réussite : bordure `--success`, crochet, et une gerbe d'étoiles `--reward` (1,5 s au plus, rien avec `prefers-reduced-motion`).
 - Pause : le tableau est couvert d'un voile calme, avec un cercle qui respire et un seul bouton « Je continue ».
+
+### Mise en œuvre (phase 4, étape 7)
+
+L'écran de séance est à `/enfant`, juste après le choix du profil (`apps/web/src/app/enfant/session-screen.tsx`). `/proto` reste l'outil d'essai du parent. Les deux partagent la logique de séance (`apps/web/src/lib/tutor/use-tutor-session.ts`) et le tableau (`apps/web/src/components/board.tsx`, règles dans `apps/web/src/lib/tutor/board-state.ts`).
+
+- Avant de commencer : « Salut {prénom} ! » et un seul bouton « On commence ! » (le navigateur demande un clic avant de jouer la voix).
+- Célébration : **« Étoiles, sans son »** (choix du parent, 1er décembre 2026). Dix étoiles `--reward` à contour blanc jaillissent du tableau pendant 1,3 s. Rien en mode calme ni avec `prefers-reduced-motion`.
+- Une manipulation réussie (parts coloriées, nombre placé…) reste au tableau, figée, sous « ✓ Juste ! ». Un exercice réussi quitte le tableau quand un nouveau visuel arrive : un seul élément actif.
+- Les énoncés des exercices de français sont en Andika.
+- Pause : la voix se tait et le tour en cours s'arrête. Le voile est opaque (`--bg`) et le cercle respire en 8 s (immobile en mode calme). « Arrêter pour aujourd'hui » ramène au choix du profil.
+- Fin de séance : une grande étoile, « Bravo pour ta séance ! », les étoiles gagnées, la semaine du lundi au dimanche et « J'ai fini pour aujourd'hui ».
+- Icônes : dessinées en traits dans `apps/web/src/components/icons.tsx` (style Lucide, sans dépendance), toujours avec un mot.
 
 ## Autres écrans enfant
 
@@ -67,14 +79,17 @@ Palette douce, peu saturée, avec des accents réservés aux moments importants.
 | `--primary` | Action principale, éléments du prof | `#3B7DD8` |
 | `--success` | Réussite (bordures, icônes) | `#2F9E6E` |
 | `--success-ink` | Texte de réussite | `#1D6B49` |
+| `--success-bg` | Fond de « ✓ Juste ! » | `#E3F4EC` |
 | `--almost` | « Presque ! » (bordures, icônes ; jamais de rouge) | `#E8833A` |
 | `--almost-ink` | Texte « Presque ! » | `#9A4708` |
+| `--almost-bg` | Fond de « Presque ! » | `#FCEBDD` |
 | `--reward` | Étoiles, célébrations | `#F5B83D` |
 | `--focus` | Contour de focus clavier | `#7B61FF` |
 | `--hl` | Mot surligné dans les sous-titres | `#FCE3A0` |
 | `--prof-bg` | Panneau de l'avatar | dégradé `#D9E6F8` → `#EDF2F9` |
+| `--line` | Bordures, étapes à venir | `#DEDAD1` |
 
-`--success` et `--almost` n'atteignent pas 4,5:1 sur le blanc : le texte utilise leur variante `-ink` (6,5:1 et 6,4:1), déjà définie dans `apps/web/src/app/globals.css`. `--hl` et `--prof-bg` y seront ajoutés avec l'écran de séance final.
+`--success` et `--almost` n'atteignent pas 4,5:1 sur le blanc : le texte utilise leur variante `-ink` (6,5:1 et 6,4:1), définie dans `apps/web/src/app/globals.css`, comme tous les jetons de ce tableau (les derniers sont arrivés avec l'écran de séance final, phase 4, étape 7).
 
 - Contraste du texte : au moins 4,5:1 (WCAG AA) partout, viser 7:1 pour les textes de lecture.
 - Un thème sombre est optionnel ; le thème clair est la référence.
@@ -98,7 +113,7 @@ Les deux polices sont sous licence SIL OFL et peuvent être auto-hébergées.
 
 ### Mouvement et son
 
-- Animations courtes et utiles seulement (apparition d'un élément, célébration de 1,5 s maximum).
+- Animations courtes et utiles seulement (apparition d'un élément, célébration de 1,5 s maximum). La célébration d'une réussite est sans son (choix du parent).
 - Rien ne bouge en continu à côté du tableau, sauf l'avatar (mouvements subtils).
 - `prefers-reduced-motion` et le **mode calme** du profil réduisent animations et sons.
 - Sons doux, optionnels, volume réglable.

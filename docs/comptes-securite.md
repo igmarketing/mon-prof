@@ -22,6 +22,7 @@ D'autres comptes parents pourront être ajoutés depuis l'espace parent (pas enc
 - **Mode parent protégé** : l'accès à l'espace parent redemande le mot de passe si la dernière authentification date de plus de 10 minutes. Ouvrir le profil d'un enfant, ou toucher « Quitter l'espace parent », le verrouille tout de suite.
 - Limitation des tentatives (en mémoire, un seul conteneur) : connexion, 10 échecs par 15 minutes par adresse IP et par compte ; installation, 10 par 15 minutes par adresse IP ; mot de passe de l'espace parent, 5 par 15 minutes ; NIP, 5 par 5 minutes par enfant.
 - Protection CSRF sur toutes les actions qui modifient des données : les actions serveur de Next comparent l'origine à l'hôte, et le proxy refuse les requêtes API (`POST`, `PUT`…) venant d'une autre origine. En-têtes de sécurité (CSP, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS en production) dans `next.config.ts`.
+- L'écran de séance de l'enfant (`/enfant`) exige une session et un profil d'enfant choisi ; il utilise les routes du prototype. Seuls le prénom, le nom et l'avatar du prof et le mode calme de l'enfant vont au navigateur.
 - Le prototype (`/proto` et ses routes, dont `/api/prof/tour`) exige une session ; changer ses réglages exige l'espace parent déverrouillé. La page « Suivi » d'un enfant (alertes, examens) et ses actions exigent l'espace parent déverrouillé.
 - Changer son mot de passe ferme les sessions des autres appareils.
 

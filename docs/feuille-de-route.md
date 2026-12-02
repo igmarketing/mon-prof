@@ -112,7 +112,7 @@ Choix faits en cours de route :
 - Chaque document garde sa propre légende : les statuts du français (appropriation, consolidation…) et ceux du PDA de mathématique (avec intervention, seul à la fin de l'année, réutilisation) ne sont pas fusionnés.
 - Liste orthographique : le PDF renvoie à Usito ; les entrées sont gardées telles qu'Usito les affiche (une par classe de mots, graphies rectifiées comprises). Leur nombre ne recoupe pas exactement les 400 et 500 mots annoncés p. 150.
 
-## Phase 4 : Le prof
+## Phase 4 : Le prof ✅
 
 Découpage convenu avec le parent le 1er décembre 2026 : une étape livrée et testée à la fois, dans cet ordre.
 
@@ -122,7 +122,7 @@ Découpage convenu avec le parent le 1er décembre 2026 : une étape livrée et 
 4. **Visuels interactifs et animés** ✅
 5. **La séance TDAH** ✅
 6. **Mini-examens** ✅
-7. Écran de séance final
+7. **Écran de séance final** ✅
 
 **Le visuel d'abord** (demande du parent, 1er décembre 2026, vaut pour toutes les étapes et toutes les matières) : l'enfant comprend très mal par le texte seul. Chaque explication a un visuel, le prof en crée un dès que l'enfant bloque ou le demande, et chaque nouveau type d'exercice vient avec son visuel. Les premiers visuels sont donc avancés de l'étape 4 à l'étape 2 ; le français aura les siens à l'étape 3. Détails : [visuels-interactions.md](visuels-interactions.md#le-plus-de-visuels-possible).
 
@@ -324,11 +324,25 @@ Choix faits en cours de route :
 - Seules les notions qui ont des exercices générés par le code peuvent être au mini-examen ; une autre notion est refusée et le prof le sait.
 - **À faire sur ta base** avant d'essayer : `pnpm db:migrate` (nouvelle table `mini_exams`).
 
-### Étape 7
+### Étape 7 : écran de séance final ✅
 
-Direction visuelle choisie avec l'enfant le 1er décembre 2026 : « Lumière douce » (voir [design-ui.md](design-ui.md)).
+Direction visuelle choisie avec l'enfant le 1er décembre 2026 : « Lumière douce ». Choix du parent pour la célébration : « Étoiles, sans son ». Détails : [design-ui.md](design-ui.md#mise-en-œuvre-phase-4-étape-7).
 
-- [ ] Écran de séance final (avatar + tableau), design complet, avec les enfants.
+- [x] Après le choix du profil, `/enfant` est l'écran de séance de l'enfant (il remplace l'écran d'attente). `/proto` reste l'outil d'essai du parent (réglages, mesures, profil au choix). Seuls le prénom, le nom et l'avatar du prof et le mode calme vont au navigateur.
+- [x] Une seule logique de séance pour les deux écrans : le hook `useTutorSession` (`apps/web/src/lib/tutor/use-tutor-session.ts`) et le tableau (`apps/web/src/components/board.tsx`), avec ses règles testées à part (`board-state.ts`).
+- [x] En haut : 7 pastilles, « Étape 3 sur 7 : Notion du jour », les étoiles et le bouton Pause toujours visible. À gauche : l'avatar sur `--prof-bg`, les sous-titres dans une carte blanche, le mot dit surligné (`--hl`). À droite, le tableau : un élément actif à la fois (la météo, puis le visuel et l'exercice). En bas, fixe : le gros bouton micro, « Écrire ma réponse », les messages à leur place.
+- [x] Rétroaction : « ✓ Juste ! » avec une gerbe d'étoiles de 1,3 s, sans son, jamais en mode calme ni avec `prefers-reduced-motion` ; « Presque ! Essaie encore. » avec une ampoule. Une manipulation réussie reste au tableau, figée ; un exercice réussi s'en va quand un nouveau visuel arrive.
+- [x] Pause : la voix se tait, le tour s'arrête ; un voile calme couvre le tableau, avec un cercle qui respire, « Je continue » et « Arrêter pour aujourd'hui ».
+- [x] Fin de séance : « Bravo pour ta séance ! », les étoiles gagnées, la semaine et « J'ai fini pour aujourd'hui » (retour au choix du profil).
+- [x] Énoncés des exercices de français en Andika ; icônes en traits, toujours avec un mot.
+- [x] Tests : 6 pour les règles du tableau (205 dans le web, 373 en tout). Essai complet dans le navigateur, sur une base d'essai : accueil, météo, réponse écrite, coloriage juste et « Presque ! », étoiles, passage à la notion du jour, pause, fin de séance, retour aux profils ; `/proto` fonctionne toujours.
+
+Choix faits en cours de route :
+
+- Les étoiles ont un contour blanc, pour rester visibles sur une part coloriée.
+- Les icônes sont dessinées dans `apps/web/src/components/icons.tsx` (style Lucide) plutôt que d'ajouter une dépendance.
+- À ajuster avec les enfants à la phase 7 : tailles, textes, durée des étoiles.
+- **À faire après la mise à jour** : redémarrer `pnpm dev` (nouveaux dossiers `components` et `lib/tutor`).
 
 ## Phase 5 : Mémoire
 

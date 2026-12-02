@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Jetons de couleur de départ (docs/design-ui.md). Le design final viendra plus tard. */
+/* Jetons de couleur « Lumière douce » (docs/design-ui.md, direction choisie avec l'enfant). */
 :root {
   --bg: #f7f5f0;
   --surface: #ffffff;
@@ -14,6 +14,12 @@
   /* Variantes foncées pour du texte lisible (contraste AA sur fond clair). */
   --success-ink: #1d6b49;
   --almost-ink: #9a4708;
+  /* Fonds pâles des réponses, mot surligné des sous-titres, panneau de l'avatar. */
+  --success-bg: #e3f4ec;
+  --almost-bg: #fcebdd;
+  --hl: #fce3a0;
+  --line: #dedad1;
+  --prof-bg: linear-gradient(180deg, #d9e6f8 0%, #edf2f9 100%);
 }
 
 @theme inline {
@@ -28,7 +34,13 @@
   --color-focus: var(--focus);
   --color-success-ink: var(--success-ink);
   --color-almost-ink: var(--almost-ink);
+  --color-success-bg: var(--success-bg);
+  --color-almost-bg: var(--almost-bg);
+  --color-hl: var(--hl);
+  --color-line: var(--line);
   --font-sans: var(--font-lexend);
+  /* Andika : textes de lecture et exercices de français (« a » à une seule boucle, comme à l'école). */
+  --font-read: var(--font-andika), var(--font-lexend);
 }
 
 body {
@@ -40,6 +52,49 @@ body {
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
+}
+
+/* Gerbe d'étoiles d'une réussite (1,5 s au plus ; jamais en mode calme ni avec le mouvement réduit). */
+.mp-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.mp-burst svg {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 32px;
+  height: 32px;
+  animation: mp-burst 1.3s ease-out forwards;
+}
+@keyframes mp-burst {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 1;
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(150deg);
+    opacity: 0;
+  }
+}
+
+/* Pause : un cercle qui respire (4 s pour inspirer, 4 s pour expirer). */
+.mp-breathe {
+  animation: mp-breathe 8s ease-in-out infinite;
+}
+@keyframes mp-breathe {
+  0%,
+  100% {
+    transform: scale(0.72);
+  }
+  50% {
+    transform: scale(1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

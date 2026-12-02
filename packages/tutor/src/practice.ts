@@ -80,6 +80,7 @@ export function exerciseEventOf(s: ExerciseSnapshot, examen: { numero: number; t
     ecoute: s.aDire !== undefined,
     manipulation: s.manipulation ?? null,
     examen,
+    francais: s.objectif.startsWith("fr."),
   };
 }
 

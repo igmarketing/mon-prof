@@ -23,7 +23,7 @@ Ce qui reste interdit : les images générées par IA. Le visuel est toujours de
 
 ## Visuels disponibles
 
-Phase 4, étapes 2 et 3 : `packages/visuals` (schémas Zod, dessins SVG, descriptions pour les lecteurs d'écran). Dans le prototype, le visuel s'affiche sous l'avatar, et l'exercice à côté.
+Phase 4, étapes 2 et 3 : `packages/visuals` (schémas Zod, dessins SVG, descriptions pour les lecteurs d'écran). Dans le prototype, le visuel s'affiche sous l'avatar, et l'exercice à côté. Sur l'écran de séance de l'enfant (`/enfant`, phase 4, étape 7), le visuel et l'exercice sont au tableau, à droite de l'avatar ; une manipulation réussie y reste, figée.
 
 | Type | Ce qu'il montre | Sert à |
 |---|---|---|

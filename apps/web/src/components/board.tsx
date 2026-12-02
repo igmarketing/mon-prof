@@ -6,14 +6,16 @@ import type { Manipulation, VisualSpec } from "@mon-prof/visuals";
 import { Visual } from "@mon-prof/visuals/components";
 import { Manipulate } from "@mon-prof/visuals/interactive";
 import { useRef, useState } from "react";
+import { CheckIcon, LightbulbIcon } from "@/components/icons";
 import type { PlanView } from "@/lib/speech/types";
+import { isAnswered, manipulationKey, showsManipulation } from "@/lib/tutor/board-state";
 
 /**
- * Tableau du prototype (phase 4, étapes 2 et 3) : l'exercice en cours avec un pavé numérique,
- * des boutons ou un clavier avec les accents (colonne de droite), le bouton 🔊 d'une dictée,
- * et le visuel du moment (sous l'avatar). Rétroaction immédiate et jamais punitive :
- * vert pour une réussite, orange chaud « Presque ! » pour une erreur, jamais de X rouge.
- * L'écran final viendra avec les enfants (docs/design-ui.md).
+ * Tableau, partagé par l'écran de séance de l'enfant et le prototype : l'exercice en cours avec
+ * un pavé numérique, des boutons, un clavier avec les accents ou une manipulation, le bouton 🔊
+ * d'une dictée, le visuel du moment, la météo et les étapes de la séance. Rétroaction immédiate
+ * et jamais punitive : vert pour une réussite, orange chaud « Presque ! » pour une erreur, jamais
+ * de X rouge (docs/design-ui.md).
  */
 
 export interface BoardExercise {
@@ -29,6 +31,8 @@ export interface BoardExercise {
   manipulation: Manipulation | null;
   /** Question d'un mini-examen (« 3 sur 5 ») : une seule chance, pas de « Essaie encore ». */
   examen: { numero: number; total: number } | null;
+  /** Exercice de français : écrit en Andika. */
+  francais: boolean;
   statut: "attente" | "juste" | "faux";
   tentatives: number;
 }
@@ -183,14 +187,15 @@ function WordInput({ disabled, onSubmit }: { disabled: boolean; onSubmit: (value
 function Feedback({ exercise }: { exercise: BoardExercise }) {
   if (exercise.statut === "juste") {
     return (
-      <p role="status" className="rounded-full bg-success/15 px-4 py-1 text-lg font-semibold text-success-ink">
-        ✓ Juste !
+      <p role="status" className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border-2 border-success bg-success-bg px-4 py-1 text-lg font-semibold text-success-ink">
+        <CheckIcon width={20} height={20} /> Juste !
       </p>
     );
   }
   if (exercise.statut === "faux") {
     return (
-      <p role="status" className="rounded-full bg-almost/15 px-4 py-1 text-lg font-semibold text-almost-ink">
+      <p role="status" className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border-2 border-almost bg-almost-bg px-4 py-1 text-lg font-semibold text-almost-ink">
+        <LightbulbIcon width={20} height={20} />
         {exercise.examen !== null ? "Noté ! On la revoit à la fin." : "Presque ! Essaie encore."}
       </p>
     );
@@ -204,18 +209,21 @@ export function ExerciseCard({
   busy,
   onAnswer,
   onListen,
+  plain = false,
 }: {
   exercise: BoardExercise | null;
   busy: boolean;
   onAnswer: (exerciseId: string, value: string) => void;
   /** Dictée : fait entendre le mot. */
   onListen: (exerciseId: string) => void;
+  /** Déjà dans le tableau de l'écran de séance : sans carte autour. */
+  plain?: boolean;
 }) {
   if (exercise === null) return null;
   // Mini-examen : une seule chance ; après la réponse, on attend la question suivante.
-  const answered = exercise.statut === "juste" || (exercise.examen !== null && exercise.statut === "faux");
+  const answered = isAnswered(exercise);
   return (
-    <section aria-label="Exercice" className="flex shrink-0 flex-col gap-3 rounded-3xl bg-surface p-4 shadow-sm">
+    <section aria-label="Exercice" className={`flex shrink-0 flex-col gap-3 ${plain ? "" : "rounded-3xl bg-surface p-4 shadow-sm"}`}>
       {exercise.examen !== null && (
         <div className="flex items-center gap-3">
           <p className="font-semibold">
@@ -246,18 +254,21 @@ export function ExerciseCard({
           <span aria-hidden="true">🔊</span> Écouter le mot
         </button>
       ) : (
-        <p className="text-3xl font-semibold leading-snug">{exercise.enonce}</p>
+        <p className={`text-3xl font-semibold leading-snug ${exercise.francais ? "font-read" : ""}`}>{exercise.enonce}</p>
       )}
-      {!answered &&
-        (exercise.manipulation !== null ? (
+      {exercise.manipulation !== null ? (
+        // Réussie, la manipulation reste au tableau, figée : l'enfant voit ce qu'il a fait de juste.
+        showsManipulation(exercise) && (
           <Manipulate
-            // Ranger : le mot revient sur son étiquette après une erreur ; ailleurs, l'enfant garde son travail.
-            key={exercise.manipulation.kind === "ranger" ? `${exercise.id}-${exercise.tentatives}` : exercise.id}
+            key={manipulationKey(exercise)}
             m={exercise.manipulation}
-            disabled={busy}
+            disabled={busy || answered}
             onSubmit={(value) => onAnswer(exercise.id, value)}
           />
-        ) : exercise.saisie === "texte" ? (
+        )
+      ) : (
+        !answered &&
+        (exercise.saisie === "texte" ? (
           <WordInput key={`${exercise.id}-${exercise.tentatives}`} disabled={busy} onSubmit={(value) => onAnswer(exercise.id, value)} />
         ) : exercise.saisie === "choix" && exercise.choix !== null ? (
           <div className="flex flex-wrap gap-3" role="group" aria-label="Choix de réponse">
@@ -280,7 +291,8 @@ export function ExerciseCard({
             disabled={busy}
             onSubmit={(value) => onAnswer(exercise.id, value)}
           />
-        ))}
+        ))
+      )}
     </section>
   );
 }
