@@ -4,6 +4,8 @@ import {
   type ChildSex,
   type Database,
   schoolYears,
+  TUTOR_CHARACTER_INFO,
+  type TutorCharacter,
   type TutorAvatar,
 } from "@mon-prof/db";
 import { and, asc, eq, ne } from "drizzle-orm";
@@ -16,6 +18,7 @@ export interface ChildCard {
   firstName: string;
   tutorName: string;
   tutorAvatar: TutorAvatar;
+  tutorCharacter: TutorCharacter;
   hasPin: boolean;
 }
 
@@ -32,6 +35,7 @@ export interface ChildProfile {
   discourages: string | null;
   interests: string | null;
   tutorAvatar: TutorAvatar;
+  tutorCharacter: TutorCharacter;
   tutorName: string;
   hasPin: boolean;
   preferences: ChildPreferences;
@@ -46,6 +50,7 @@ export async function listChildren(db: Database): Promise<ChildCard[]> {
       firstName: children.firstName,
       tutorName: children.tutorName,
       tutorAvatar: children.tutorAvatar,
+      tutorCharacter: children.tutorCharacter,
       pinHash: children.pinHash,
     })
     .from(children)
@@ -80,6 +85,7 @@ export async function getChild(db: Database, id: string): Promise<ChildProfile |
     discourages: child.discourages,
     interests: child.interests,
     tutorAvatar: child.tutorAvatar,
+    tutorCharacter: child.tutorCharacter,
     tutorName: child.tutorName,
     preferences: child.preferences,
     hasPin: child.pinHash !== null,
@@ -99,7 +105,10 @@ function profileValues(input: CreateChildInput | UpdateChildInput) {
     helps: input.helps,
     discourages: input.discourages,
     interests: input.interests,
-    tutorAvatar: input.tutorAvatar,
+    // Le prof choisi donne sa voix, ses accords et son nom.
+    tutorCharacter: input.tutorCharacter,
+    tutorAvatar: TUTOR_CHARACTER_INFO[input.tutorCharacter].avatar,
+    tutorName: TUTOR_CHARACTER_INFO[input.tutorCharacter].name,
     preferences: {
       calmMode: input.calmMode,
       voiceSpeed: input.voiceSpeed,
@@ -115,7 +124,7 @@ export async function createChild(db: Database, input: CreateChildInput): Promis
   return db.transaction(async (tx) => {
     const [child] = await tx
       .insert(children)
-      .values({ ...profileValues(input), tutorName: input.tutorName, pinHash })
+      .values({ ...profileValues(input), pinHash })
       .returning({ id: children.id });
     await tx
       .insert(schoolYears)
@@ -125,7 +134,7 @@ export async function createChild(db: Database, input: CreateChildInput): Promis
 }
 
 /**
- * Modifie le profil. Le nom du prof ne change jamais. Une nouvelle année civile
+ * Modifie le profil (changer de prof change aussi son nom). Une nouvelle année civile
  * (ex. 2027-2028) devient l'année active ; l'ancienne est gardée (une banque de mémoire par année).
  */
 export async function updateChild(

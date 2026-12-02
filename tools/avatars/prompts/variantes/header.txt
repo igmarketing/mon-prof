@@ -1,0 +1,5 @@
+Edit the attached image with your image generation tool (use it as the input image to edit), then stop. Do not run commands, do not write files, do not ask questions.
+
+Keep EVERYTHING exactly the same as the attached image: same character, same pose, same framing and crop, same image size, same position and scale of the head, same colors, same paper-cut style and paper texture, same background, same hair, same clothes, same glasses and accessories. Do not move, resize or redraw anything else.
+
+Change ONLY this:

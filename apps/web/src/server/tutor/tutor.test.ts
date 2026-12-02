@@ -47,8 +47,7 @@ beforeEach(async () => {
       adhd: "on",
       sessionMinutes: "20",
       breakEveryMinutes: "8",
-      tutorAvatar: "femme",
-      tutorName: "Mélodie",
+      tutorCharacter: "femme-tresse",
       voiceSpeed: "normal",
       textSize: "normal",
       interests: SECRET.interests,
@@ -147,7 +146,7 @@ describe("tour du prof", () => {
     const events = await turn(unused, { start: true });
     expect(unused.requests).toHaveLength(0);
     expect(events.map((e) => e.type)).toEqual(["session", "plan", "delta", "done"]);
-    const greeting = `Bonjour ${SECRET.firstName} ! Moi, c'est Mélodie. Comment tu te sens aujourd'hui ?`;
+    const greeting = `Bonjour ${SECRET.firstName} ! Moi, c'est Camille. Comment tu te sens aujourd'hui ?`;
     const done = events.at(-1);
     expect(done?.type === "done" ? done.text : "").toBe(greeting);
     const rows = await handle.db.select().from(sessionEvents).orderBy(asc(sessionEvents.seq));
@@ -374,8 +373,7 @@ describe("tour du prof", () => {
         repeatedGrades: [],
         sessionMinutes: "20",
         breakEveryMinutes: "8",
-        tutorAvatar: "homme",
-        tutorName: "Marc",
+        tutorCharacter: "homme-boucles",
         voiceSpeed: "normal",
         textSize: "normal",
       }),

@@ -26,11 +26,12 @@ async function PrototypeGate() {
   await requireSession("/proto");
   const db = getDb();
   const profiles = await Promise.all(
-    (await listChildren(db)).map(async ({ id, firstName, tutorName, tutorAvatar }) => ({
+    (await listChildren(db)).map(async ({ id, firstName, tutorName, tutorAvatar, tutorCharacter }) => ({
       id,
       firstName,
       tutorName,
       tutorAvatar,
+      tutorCharacter,
       // Mode calme : les visuels apparaissent sans mouvement.
       calmMode: (await getChild(db, id))?.preferences.calmMode ?? false,
     })),

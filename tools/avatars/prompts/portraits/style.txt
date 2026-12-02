@@ -1,0 +1,13 @@
+Generate ONE image with your image generation tool, then stop. Do not run commands, do not write files, do not ask questions.
+
+ART STYLE (most important): match the attached reference image exactly — a layered paper-cut illustration: visible paper grain texture on every shape, soft drop shadows between paper layers, warm muted palette, clean confident shapes, slightly stylized friendly cartoon proportions with big expressive eyes and rosy cheeks. Beautiful, polished, children's-book quality. Not anime, not manga, not 3D, not photorealistic.
+
+COMPOSITION (same for every character, important for animation):
+- Portrait orientation (2:3).
+- Front view, body and head facing the viewer directly, head straight (not tilted), eyes looking straight at the viewer (eye contact).
+- Upper body from the top of the head to the waist, centered, with some empty space above the head.
+- Arms relaxed down along the sides, hands not visible or at the bottom edge. No props, no objects in the hands.
+- Mouth closed, soft warm gentle smile. Eyes open.
+- Plain flat solid background, single color #F3EDE3 (pale cream), no scenery, no shapes, no text, no border, no frame.
+
+CHARACTER: a warm, kind, endearing elementary school teacher in their thirties, white (light skin).

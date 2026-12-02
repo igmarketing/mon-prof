@@ -8,9 +8,44 @@ export const USER_ROLES = ["admin", "parent"] as const;
 export const CHILD_SEXES = ["female", "male"] as const;
 export type ChildSex = (typeof CHILD_SEXES)[number];
 
-/** Avatars du prof (voir docs/voix-avatar.md). */
+/** Voix et accords du prof : une prof ou un prof (voir docs/voix-avatar.md). */
 export const TUTOR_AVATARS = ["femme", "homme"] as const;
 export type TutorAvatar = (typeof TUTOR_AVATARS)[number];
+
+/** Les six profs que l'enfant peut choisir (illustrations dans apps/web/public/avatars/). */
+export const TUTOR_CHARACTERS = [
+  "femme-tresse",
+  "femme-bandeau",
+  "femme-chignon",
+  "homme-boucles",
+  "homme-noeud",
+  "homme-barbe",
+] as const;
+export type TutorCharacter = (typeof TUTOR_CHARACTERS)[number];
+
+export interface TutorCharacterInfo {
+  /** Nom du prof, le même pour tous les enfants qui le choisissent. */
+  name: string;
+  /** Voix et accords (« ta prof », « ton prof »). */
+  avatar: TutorAvatar;
+  /** Courte description pour le parent. */
+  description: string;
+}
+
+export const TUTOR_CHARACTER_INFO: Record<TutorCharacter, TutorCharacterInfo> = {
+  "femme-tresse": { name: "Camille", avatar: "femme", description: "Tresse blonde, lunettes rondes, cardigan rouge" },
+  "femme-bandeau": { name: "Émilie", avatar: "femme", description: "Cheveux bruns ondulés, bandeau jaune, chandail sarcelle" },
+  "femme-chignon": { name: "Rosalie", avatar: "femme", description: "Chignon roux avec un crayon, cardigan moutarde" },
+  "homme-boucles": { name: "Félix", avatar: "homme", description: "Boucles brunes, lunettes, crayon sur l'oreille" },
+  "homme-noeud": { name: "Olivier", avatar: "homme", description: "Cheveux blonds, lunettes rondes, nœud papillon" },
+  "homme-barbe": { name: "Mathieu", avatar: "homme", description: "Cheveux et barbe roux, chemise à carreaux" },
+};
+
+/** Prof donné aux profils créés avant le choix parmi les six (migration 0006). */
+export const DEFAULT_TUTOR_CHARACTER: Record<TutorAvatar, TutorCharacter> = {
+  femme: "femme-tresse",
+  homme: "homme-boucles",
+};
 
 export const VOICE_SPEEDS = ["slower", "normal", "faster"] as const;
 export const TEXT_SIZES = ["normal", "large", "xlarge"] as const;

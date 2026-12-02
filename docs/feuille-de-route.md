@@ -413,6 +413,23 @@ Choix faits en cours de route :
 
 **À faire après la mise à jour** : redémarrer `pnpm dev` (la migration `0005` s'applique au démarrage) ; sur le VPS, redéployer depuis Coolify.
 
+## Les profs illustrés ✅
+
+2 décembre 2026. L'avatar VRoid de test (style manga) ne convenait pas au parent : il veut un prof beau, attachant, assez réaliste sans l'être trop. Détails : [voix-avatar.md](voix-avatar.md#les-profs-illustrés).
+
+Essais écartés, dans l'ordre : personnages MakeHuman dans Blender (trop « jeu vidéo »), puis un prof en SVG dessiné à la main par le code (qualité bien inférieure à l'illustration de référence du parent). La génération d'images n'est pas offerte par « Sign in with ChatGPT » (refus `subscription_sharing_unsupported_capability`) ; Codex, installé sur le laptop, l'offre avec le même forfait.
+
+- [x] 10 candidats générés par Codex dans le style de la référence du parent (papier découpé) ; le parent en a gardé 6 : trois femmes, trois hommes, blancs, dans la trentaine.
+- [x] Pour chaque prof, 14 variantes retouchées par Codex (7 bouches, 7 yeux) ; Codex garde le cadrage au pixel près.
+- [x] Découpe par `tools/avatars/process_sprites.py` (alignement, différence, bord adouci, couleurs égalisées) : environ 500 Ko de WebP par prof dans `apps/web/public/avatars/`, dans le dépôt (le VPS les reçoit au déploiement, contrairement aux anciens fichiers VRM).
+- [x] Animation sans bibliothèque 3D (`PuppetProf`, `PuppetStage`) : clignements, respiration, bouche sur chaque visème Azure, 11 expressions ; réactions décidées par le code (bravo, encourage, écoute, réflexion, empathie, calme). three.js et three-vrm retirés.
+- [x] **Noms prédéfinis** (demande du parent) : Camille, Émilie, Rosalie, Félix, Olivier, Mathieu. L'enfant choisit parmi les six en voyant leur portrait et en écoutant chacun se présenter ; le nom et la voix en découlent (migration `0006` : colonne `tutor_character`).
+- [x] `/proto` : choix du prof pour le test de voix, et un bouton par expression.
+- [ ] À faire par le parent : laisser chaque enfant choisir son prof (« Modifier le profil »). Les profils existants ont reçu Camille ou Félix selon leur ancien avatar, mais gardent le nom de prof d'avant jusqu'à ce choix.
+- [ ] Plus tard : gestes des bras (pointer le tableau, pouce, étirements de la pause bouge), qui demandent des illustrations de poses.
+
+**À faire après la mise à jour** : `pnpm install` (three.js retiré), redémarrer `pnpm dev` (la migration `0006` s'applique au démarrage) ; sur le VPS, redéployer depuis Coolify.
+
 ## Phase 6 : Devoirs et suivi parent
 
 - [ ] Téléversement des photos de devoirs et du plan de travail, extraction des notions.

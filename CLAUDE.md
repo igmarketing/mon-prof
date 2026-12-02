@@ -1,6 +1,6 @@
 # CLAUDE.md : Mon Prof
 
-Professeur virtuel propulsé par IA pour des enfants du primaire au **Québec**, **adapté au TDAH**. Un avatar 3D qui parle avec une voix québécoise explique, montre des exemples, fait faire des exercices et des mini-examens, et se souvient de chaque enfant. Utilisé sur un laptop, auto-hébergé sur un VPS (Coolify). Dépôt **public** sur GitHub.
+Professeur virtuel propulsé par IA pour des enfants du primaire au **Québec**, **adapté au TDAH**. Un prof illustré (papier découpé) qui parle avec une voix québécoise explique, montre des exemples, fait faire des exercices et des mini-examens, et se souvient de chaque enfant. Utilisé sur un laptop, auto-hébergé sur un VPS (Coolify). Dépôt **public** sur GitHub.
 
 Utilisateurs : les deux enfants du propriétaire (les deux ont un TDAH ; l'un est en 4e année avec des difficultés en français et en mathématique). Portée actuelle : **3e et 4e année, français et mathématique**. Français : **programme actualisé** (approuvé en 2026, obligatoire en 2027-2028). Mathématique : PFEQ + Progression des apprentissages en vigueur.
 
@@ -10,7 +10,7 @@ Utilisateurs : les deux enfants du propriétaire (les deux ont un TDAH ; l'un es
 2. **TDAH d'abord.** Toute fonctionnalité visible par un enfant respecte la liste de vérification de [docs/tdah-pedagogie.md](docs/tdah-pedagogie.md) : explications simples, un exemple avant chaque règle, une chose à la fois, rétroaction immédiate et jamais punitive. **Le prof guide, l'enfant choisit** : l'enfant n'a jamais à dire au prof quoi faire ; chaque question de choix a ses boutons, jamais de question ouverte (ouverture guidée, `packages/tutor/src/opening.ts`). **Le visuel d'abord** : l'enfant comprend très mal par le texte seul ; chaque explication a un visuel au tableau, le prof en crée un dès que l'enfant bloque ou le demande, et on en ajoute le plus possible, dans toutes les matières.
 3. **Français québécois.** Interface et prof en français du Québec. Notation : virgule décimale (`3,5`), espace pour les milliers (`12 450`), argent `2,50 $`, monnaie canadienne (pas de pièce de 1 ¢), `14 h 30`. Vocabulaire scolaire québécois (« 4e année », « 2e cycle », « plan de travail »). Jamais de termes propres à la France (CE2, CM1, euros, « collège » pour le secondaire, « petit-déjeuner » pour « déjeuner »).
 4. **Les maths sont calculées par le code.** Le modèle choisit les paramètres d'un exercice ; le code calcule la réponse et vérifie celle de l'enfant.
-5. **Les visuels sont dessinés par code** (composants SVG ou HTML animés, à partir de spécifications JSON validées), en mathématique comme en français. Pas de génération d'images par IA. → [docs/visuels-interactions.md](docs/visuels-interactions.md)
+5. **Les visuels sont dessinés par code** (composants SVG ou HTML animés, à partir de spécifications JSON validées), en mathématique comme en français. Pas de génération d'images par IA. **Seule exception : les illustrations des six profs**, générées avec Codex puis découpées et animées par le code. → [docs/visuels-interactions.md](docs/visuels-interactions.md), [docs/voix-avatar.md](docs/voix-avatar.md#les-profs-illustrés)
 6. **Dépôt public.** Jamais de secrets (clés, jetons, identifiants ChatGPT, `.env`) ni de données d'enfants (profils, conversations, photos, voix) dans le dépôt ou les journaux.
 7. **Contraintes de « Sign in with ChatGPT »** pour tout appel au modèle : `POST /v1/responses` avec `store: false` et `stream: true` ; jamais `temperature`, `max_output_tokens`, `top_p`, `previous_response_id`, `metadata`, `user` ni les autres champs refusés ; pas de rôle `system` (utiliser `instructions` ou `developer`). → [docs/ia-modeles.md](docs/ia-modeles.md)
 8. **Jamais d'identifiant de modèle codé en dur.** Le modèle et l'effort de raisonnement viennent des réglages par tâche (`conversation`, `generation`, `correction`, `bilan`), modifiables par l'admin. Défaut : GPT-6.1 Terra, effort `high`.
@@ -21,7 +21,7 @@ Utilisateurs : les deux enfants du propriétaire (les deux ont un TDAH ; l'un es
 ## Stack
 
 - **web** : Next.js (App Router), React, TypeScript strict, Tailwind CSS, shadcn/ui, Motion, Lucide, Drizzle ORM, Zod.
-- **Avatar** : three.js, @pixiv/three-vrm, @pixiv/three-vrm-animation ; modèles VRM créés avec VRoid Studio (femme et homme).
+- **Profs** : six illustrations en papier découpé (générées avec Codex, retouchées en variantes de bouche et d'yeux), découpées par `tools/avatars/` (Blender + numpy) et animées en HTML/CSS (`PuppetProf`, `PuppetStage`). L'enfant choisit son prof ; chaque prof a son nom.
 - **Voix** : Azure Speech F0, voix fr-CA standard (`fr-CA-SylvieNeural` pour la femme, `fr-CA-ThierryNeural` pour l'homme ; voix HD possibles en réglage) ; secours Pocket TTS. La voix est un réglage, jamais codée en dur.
 - **Reconnaissance vocale** : faster-whisper (service Python `speech`).
 - **Données** : PostgreSQL + pgvector ; Hindsight (Docker) avec le fournisseur `chatgpt`.
@@ -43,6 +43,7 @@ services/speech/     Python : Whisper + Pocket TTS
 curriculum/          Données du programme (YAML) + sources.yaml
 docker/              Dockerfiles, docker-compose
 docs/                Documentation de conception
+tools/avatars/       Découpe des illustrations des profs (Blender + numpy)
 ```
 
 ## Commandes
@@ -87,7 +88,7 @@ Next.js 16 : lire `apps/web/node_modules/next/dist/docs/` avant d'écrire du cod
 | [docs/design-ui.md](docs/design-ui.md) | Interface, système visuel, écrans |
 | [docs/visuels-interactions.md](docs/visuels-interactions.md) | Catalogue des visuels et interactions (maths et français) |
 | [docs/ia-modeles.md](docs/ia-modeles.md) | Connexion ChatGPT, modèles par tâche, outils, garde-fous |
-| [docs/voix-avatar.md](docs/voix-avatar.md) | Voix fr-CA, Whisper, avatars VRM, synchro des lèvres |
+| [docs/voix-avatar.md](docs/voix-avatar.md) | Voix fr-CA, Whisper, profs illustrés, synchro des lèvres, expressions |
 | [docs/memoire.md](docs/memoire.md) | Hindsight, banques, maîtrise FSRS |
 | [docs/programme-scolaire.md](docs/programme-scolaire.md) | Sources officielles, format, thèmes de l'année, ajout d'une année ou d'une matière |
 | [docs/comptes-securite.md](docs/comptes-securite.md) | Installation, comptes, profils enfants, secrets |

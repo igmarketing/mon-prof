@@ -1,4 +1,4 @@
-import { CHILD_SEXES, TEXT_SIZES, TUTOR_AVATARS, VOICE_SPEEDS } from "@mon-prof/db/constants";
+import { CHILD_SEXES, TEXT_SIZES, TUTOR_CHARACTERS, VOICE_SPEEDS } from "@mon-prof/db/constants";
 import { z } from "zod";
 import { checkbox, optionalText } from "./form-data";
 
@@ -81,7 +81,8 @@ const profileShape = {
   helps: optionalText(500, "Ce qui l'aide"),
   discourages: optionalText(500, "Ce qui le décourage"),
   interests: optionalText(500, "Intérêts"),
-  tutorAvatar: z.enum(TUTOR_AVATARS, "Choisis un prof."),
+  /** Le prof choisi par l'enfant : il donne aussi la voix et le nom du prof. */
+  tutorCharacter: z.enum(TUTOR_CHARACTERS, "Choisis un prof."),
   calmMode: checkbox,
   voiceSpeed: z.enum(VOICE_SPEEDS, "Vitesse invalide."),
   textSize: z.enum(TEXT_SIZES, "Taille invalide."),
@@ -108,8 +109,6 @@ const breakShorterThanSession = {
 export const createChildSchema = z
   .object({
     ...profileShape,
-    /** Choisi à la création ; ne change plus ensuite. */
-    tutorName: nameSchema("Le nom du prof", 30),
     pin: optionalPin,
   })
   .refine(breakShorterThanSession.check, breakShorterThanSession.options);

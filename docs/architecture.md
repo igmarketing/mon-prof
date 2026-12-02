@@ -8,7 +8,7 @@ Ce document décrit les composants de Mon Prof, comment ils communiquent et les 
 flowchart LR
   subgraph Laptop["Laptop de l'enfant (navigateur)"]
     UI["Interface enfant<br/>React"]
-    AV["Avatar 3D VRM<br/>three.js + three-vrm"]
+    AV["Prof illustré<br/>images superposées, HTML/CSS"]
     MIC["Micro<br/>(appuyer pour parler)"]
   end
   subgraph VPS["VPS (Coolify, Docker)"]
@@ -38,7 +38,7 @@ flowchart LR
 | `postgres` | Données de l'app (comptes, profils, programme, progression, séances) + base séparée pour Hindsight | PostgreSQL + extension pgvector |
 | `hindsight` | Mémoire narrative évolutive par enfant et par année (phase 5) | Image Docker officielle `hindsight-api` 1.3.0 |
 | `speech` | Reconnaissance de la voix de l'enfant (Whisper) et voix de secours (Pocket TTS) | Python, faster-whisper, Pocket TTS |
-| Navigateur | Rendu de l'avatar 3D, lecture audio, synchro des lèvres, micro | three.js, @pixiv/three-vrm, Web Audio |
+| Navigateur | Prof illustré animé (yeux, bouche, expressions), lecture audio, synchro des lèvres, micro | React, Web Audio |
 
 Aucun composant n'a besoin d'une carte graphique : l'IA passe par le forfait ChatGPT, l'avatar est rendu sur le laptop.
 
@@ -104,7 +104,7 @@ Schéma Drizzle dans [`packages/db/src/schema.ts`](../packages/db/src/schema.ts)
 | `users` ✅ | Comptes parents (admin) : nom d'utilisateur (minuscules), hash Argon2id, rôle, mot de passe temporaire à changer |
 | `install_tokens` ✅ | Empreinte du jeton d'installation, tant qu'aucun compte n'existe |
 | `auth_sessions` ✅ | Sessions (jeton haché, expiration, dernière saisie du mot de passe pour le mode parent, profil enfant ouvert sur l'appareil) |
-| `children` ✅ | Profil enfant : prénom, sexe, date de naissance, parcours (années reprises), TDAH, durée de séance et pauses, ce qui aide ou décourage, intérêts, avatar et nom du prof, NIP haché optionnel, préférences (JSON validé par Zod) |
+| `children` ✅ | Profil enfant : prénom, sexe, date de naissance, parcours (années reprises), TDAH, durée de séance et pauses, ce qui aide ou décourage, intérêts, prof choisi (`tutor_character`, parmi six), voix et accords (`tutor_avatar`) et nom du prof qui en découlent, NIP haché optionnel, préférences (JSON validé par Zod) |
 | `school_years` ✅ | Une année scolaire d'un enfant : niveau (ex. 4e), année civile (2026-2027), version du programme par matière, active ou non (une seule active par enfant) |
 | (pas de table du programme) | Les objectifs sont lus en mémoire depuis `curriculum/` au démarrage (`objectivesForGrade()`, données validées seulement) ; les tables gardent leurs identifiants (ex. `ma.arithmetique.sens-et-ecriture-des-nombres.B.3`). Les **thèmes de l'année** (regroupements pour l'enfant, par préfixes d'identifiants officiels) sont du code, testé contre les données (`themesForCatalog()`, voir [programme-scolaire.md](programme-scolaire.md#thèmes-de-lannée-pour-guider-lenfant)) |
 | `mastery` ✅ | Maîtrise par enfant, année scolaire et objectif (phase 5) : état FSRS (échéance, stabilité, difficulté, répétitions, oublis), dernière note, réponses et réussites, dernière pratique. Recalculée par le code en rejouant les réponses vérifiées |
@@ -134,7 +134,7 @@ L'extension pgvector est offerte par l'image PostgreSQL, mais pas encore activé
 | IA | OpenAI Responses API avec les jetons « Sign in with ChatGPT » | Seul coût : le forfait ChatGPT Pro |
 | Voix | Azure Speech (palier gratuit F0), voix fr-CA ; secours Pocket TTS | Vraies voix québécoises, gratuites |
 | Reconnaissance vocale | **Azure fr-CA** (choix du parent, 1er décembre 2026) ; faster-whisper sur le VPS en relais automatique (`large-v3-turbo`) | Azure : plus rapide et entraîné sur le français du Canada, 5 h gratuites par mois, une requête à la fois. Whisper : gratuit et illimité, quand Azure refuse |
-| Avatar | Modèles VRM créés avec VRoid Studio, rendus avec three.js + @pixiv/three-vrm | Gratuit, expressions de bouche intégrées (aa, ih, ou, ee, oh) |
+| Profs | Six illustrations en papier découpé générées avec Codex (portrait + 14 variantes de bouche et d'yeux), découpées par `tools/avatars/`, animées en HTML/CSS | Qualité d'un livre pour enfants, inatteignable en SVG fait main ; VRoid (manga) et MakeHuman (jeu vidéo) écartés par le parent ; aucune bibliothèque 3D à charger |
 | Visuels | Composants SVG et HTML animés, générés par code à partir de spécifications JSON, pour toutes les matières | Exacts à 100 %, instantanés, gratuits |
 | Mémoire | Hindsight (narratif) + PostgreSQL (maîtrise, révisions FSRS) | Hindsight gère l'évolution des souvenirs ; la maîtrise doit être calculée, pas devinée |
 | Mot de passe oublié | Commande dans le conteneur (terminal Coolify), pas de courriel | Un ou deux comptes parents : un service de courriel ajouterait de la complexité pour rien |

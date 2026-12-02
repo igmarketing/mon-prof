@@ -45,12 +45,12 @@ D'autres comptes parents pourront être ajoutés depuis l'espace parent (pas enc
 | Durée de séance et fréquence des pauses | oui (valeurs par défaut) | Structure des séances |
 | Ce qui l'aide / ce qui le décourage | non | Transmis au prof et à la mémoire |
 | Intérêts | non | Exemples personnalisés (la mémoire les enrichit ensuite) |
-| Avatar du prof | oui | **Femme ou homme**, choisi **par l'enfant** après avoir écouté les deux voix (voir [voix-avatar.md](voix-avatar.md)) |
-| Nom du prof | oui | Choisi à la création, ne change plus ensuite (pour la relation) |
+| Prof | oui | Un des **six profs illustrés**, choisi **par l'enfant** après avoir vu leur portrait et écouté chacun se présenter (voir [voix-avatar.md](voix-avatar.md#les-six-profs)) |
+| Nom du prof | — | Celui du prof choisi (Camille, Émilie, Rosalie, Félix, Olivier, Mathieu) ; le parent ne le saisit pas |
 | NIP | non | Accès au profil |
 | Préférences | non | Mode calme, vitesse de la voix, taille du texte, espacement des lettres |
 
-Valeurs par défaut : TDAH oui, séance de 20 minutes, pause bouge toutes les 8 minutes (la pause doit revenir avant la fin de la séance). En base, le sexe est `female` ou `male`, l'avatar `femme` ou `homme`, le parcours une liste d'années reprises (0 = maternelle). Le nom du prof ne se modifie pas dans l'écran de modification.
+Valeurs par défaut : TDAH oui, séance de 20 minutes, pause bouge toutes les 8 minutes (la pause doit revenir avant la fin de la séance). En base, le sexe est `female` ou `male`, le prof un des six identifiants (`tutor_character`), sa voix (`femme` ou `homme`) et son nom en découlent, le parcours une liste d'années reprises (0 = maternelle). Changer de prof dans l'écran de modification change aussi son nom : seulement si l'enfant le demande, pour que la relation se construise.
 
 Pourquoi un champ « parcours » plutôt que déduire de l'âge : l'âge seul ne dit pas pourquoi un enfant est dans un niveau donné. Le champ explicite évite que l'IA fasse des suppositions.
 

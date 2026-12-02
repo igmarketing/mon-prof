@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { openProfileAction } from "@/app/actions/profiles";
+import { PuppetPortrait } from "@/components/puppet-prof";
 import { Loading } from "@/components/ui";
 import { requireSession } from "@/server/auth/current";
 import { listChildren } from "@/server/children/repository";
@@ -46,9 +47,7 @@ async function ProfileCards() {
                     session.activeChildId === card.id ? "ring-4 ring-primary" : ""
                   }`}
                 >
-                  <span aria-hidden="true" className="text-6xl">
-                    {card.tutorAvatar === "femme" ? "👩‍🏫" : "👨‍🏫"}
-                  </span>
+                  <PuppetPortrait character={card.tutorCharacter} className="h-32 w-32 rounded-full" />
                   <span className="text-3xl font-semibold">{card.firstName}</span>
                   <span className="text-ink-soft">avec {card.tutorName}</span>
                   {card.hasPin && <span className="text-sm text-ink-soft">🔒 NIP</span>}

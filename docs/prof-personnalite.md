@@ -17,7 +17,7 @@ Trois exigences du parent, notées le 1er décembre 2026, avant le développemen
 
 ## Personnalité
 
-La même pour les deux avatars. Le nom du prof est choisi avec l'enfant et ne change plus.
+La même pour les six profs. Chaque prof a son nom (Camille, Émilie, Rosalie, Félix, Olivier, Mathieu) ; l'enfant choisit son prof, et il garde le même pour que la relation se construise.
 
 | Trait | Ce que ça donne |
 |---|---|

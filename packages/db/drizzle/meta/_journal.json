@@ -43,6 +43,13 @@
       "when": 1796218893368,
       "tag": "0005_school_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796231771561,
+      "tag": "0006_tutor_character",
+      "breakpoints": true
     }
   ]
 }

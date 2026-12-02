@@ -30,13 +30,13 @@ const form = {
   adhd: "on",
   sessionMinutes: "20",
   breakEveryMinutes: "8",
-  tutorAvatar: "femme",
+  tutorCharacter: "femme-tresse",
   voiceSpeed: "normal",
   textSize: "normal",
 };
 
 function createInput(extra: Record<string, unknown> = {}): CreateChildInput {
-  return createChildSchema.parse({ ...form, tutorName: "Mélodie", ...extra });
+  return createChildSchema.parse({ ...form, ...extra });
 }
 
 function updateInput(extra: Record<string, unknown> = {}): UpdateChildInput {
@@ -111,7 +111,8 @@ describe("profils enfants", () => {
       discourages: null,
       interests: "hockey, dinosaures",
       tutorAvatar: "femme",
-      tutorName: "Mélodie",
+      tutorCharacter: "femme-tresse",
+      tutorName: "Camille",
       preferences: { calmMode: true, voiceSpeed: "normal", textSize: "large", wideLetterSpacing: false },
       schoolYear: { grade: 4, label: "2026-2027" },
     });
@@ -120,14 +121,19 @@ describe("profils enfants", () => {
   it("ne montre au choix du profil que le prénom, le prof et la présence d'un NIP", async () => {
     await createChild(handle.db, createInput({ pin: "4821" }));
     const [card] = await listChildren(handle.db);
-    expect(Object.keys(card).sort()).toEqual(["firstName", "hasPin", "id", "tutorAvatar", "tutorName"]);
+    expect(Object.keys(card).sort()).toEqual(["firstName", "hasPin", "id", "tutorAvatar", "tutorCharacter", "tutorName"]);
     expect(card.hasPin).toBe(true);
   });
 
-  it("ne change jamais le nom du prof", async () => {
+  it("donne au prof la voix et le nom du personnage choisi", async () => {
     const id = await createChild(handle.db, createInput());
-    await updateChild(handle.db, id, updateInput({ tutorName: "Autre", firstName: "Léa-Rose" }));
-    expect(await getChild(handle.db, id)).toMatchObject({ firstName: "Léa-Rose", tutorName: "Mélodie" });
+    await updateChild(handle.db, id, updateInput({ tutorCharacter: "homme-barbe", firstName: "Léa-Rose" }));
+    expect(await getChild(handle.db, id)).toMatchObject({
+      firstName: "Léa-Rose",
+      tutorCharacter: "homme-barbe",
+      tutorAvatar: "homme",
+      tutorName: "Mathieu",
+    });
   });
 
   it("garde les années scolaires passées et n'en active qu'une", async () => {

@@ -18,6 +18,7 @@ const child = {
   sex: "female" as const,
   birthDate: "2017-03-14",
   tutorAvatar: "femme" as const,
+  tutorCharacter: "femme-tresse" as const,
   tutorName: "Mélodie",
 };
 

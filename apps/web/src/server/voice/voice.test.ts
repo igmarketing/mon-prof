@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  AZURE_VISEME_TO_MOUTH,
-  CLOSED_MOUTH,
-  mouthTargetAt,
-  smoothMouth,
-  visemeAt,
-  wordIndexAt,
-} from "@/lib/avatar/lip-sync";
+import { visemeAt, wordIndexAt } from "@/lib/avatar/lip-sync";
+import { VISEME_MOUTH, visemeMouth } from "@/lib/avatar/puppet/expressions";
 import { cleanForSpeech, SentenceSplitter } from "./sentence-splitter";
 import { alignWords, buildSsml, escapeXml, playbackRateFor } from "./ssml";
 
@@ -104,7 +98,7 @@ describe("synchro des lèvres", () => {
   ];
 
   it("couvre les 22 visèmes d'Azure", () => {
-    expect(AZURE_VISEME_TO_MOUTH).toHaveLength(22);
+    expect(VISEME_MOUTH).toHaveLength(22);
   });
 
   it("trouve le visème actif", () => {
@@ -114,16 +108,8 @@ describe("synchro des lèvres", () => {
   });
 
   it("ouvre la bouche sur « a » et la ferme sur « p b m »", () => {
-    expect(mouthTargetAt(cues, 150, 1).aa).toBe(1);
-    expect(mouthTargetAt(cues, 250, 1)).toEqual(CLOSED_MOUTH);
-  });
-
-  it("lisse sans dépasser la cible", () => {
-    const target = { ...CLOSED_MOUTH, aa: 1 };
-    const step = smoothMouth(CLOSED_MOUTH, target, 16);
-    expect(step.aa).toBeGreaterThan(0);
-    expect(step.aa).toBeLessThan(1);
-    expect(smoothMouth(step, target, 10_000).aa).toBeCloseTo(1);
+    expect(visemeMouth(visemeAt(cues, 150))).toBe("a");
+    expect(visemeMouth(visemeAt(cues, 250))).toBe("base");
   });
 
   it("suit le mot en cours", () => {

@@ -6,12 +6,14 @@ import { type CSSProperties, type FormEvent, useEffect, useRef, useState } from 
 import { leaveProfileAction } from "@/app/actions/profiles";
 import { ChoiceCard, ExerciseCard, MoodPicker } from "@/components/board";
 import { KeyboardIcon, MicIcon, PauseIcon, PlayIcon, SendIcon, StarIcon } from "@/components/icons";
+import { PuppetProf } from "@/components/puppet-prof";
+import { SPRITES } from "@/lib/avatar/puppet/sprites";
 import type { SpokenSentence } from "@/lib/speech/types";
 import { type ProtoProfile, useTutorSession } from "@/lib/tutor/use-tutor-session";
 
 /**
  * Écran de séance de l'enfant (phase 4, étape 7), d'après la maquette « Lumière douce » choisie
- * avec l'enfant (docs/design-ui.md) : les étapes en haut avec le bouton Pause, l'avatar à gauche
+ * avec l'enfant (docs/design-ui.md) : les étapes en haut avec le bouton Pause, le prof à gauche
  * avec les sous-titres, le tableau à droite (un élément actif à la fois), le gros bouton micro en
  * bas. Toute la logique de séance vient de `useTutorSession`, partagée avec /proto.
  */
@@ -53,14 +55,15 @@ function prefersReducedMotion(): boolean {
 
 export function SessionScreen({ profile }: { profile: ProtoProfile }) {
   const {
-    canvasRef,
+    puppetRef,
+    character,
+    setPuppetPaused,
     playerRef,
     abortRef,
     timingRef,
     board,
     planView,
     ended,
-    vrmState,
     status,
     liveText,
     subtitle,
@@ -123,6 +126,7 @@ export function SessionScreen({ profile }: { profile: ProtoProfile }) {
     playerRef.current?.stop();
     abortRef.current?.abort();
     setPaused(true);
+    setPuppetPaused(true);
   };
 
   const sendWritten = (event: FormEvent) => {
@@ -183,14 +187,13 @@ export function SessionScreen({ profile }: { profile: ProtoProfile }) {
       </header>
 
       <main className="grid min-h-0 flex-1 grid-cols-1 gap-4 px-5 lg:grid-cols-[minmax(0,38%)_minmax(0,1fr)]">
-        {/* Le prof : avatar 3D et sous-titres. */}
-        <section aria-label={`Ton prof, ${profile.tutorName}`} className="relative flex min-h-[280px] flex-col overflow-hidden rounded-3xl" style={{ background: "var(--prof-bg)" }}>
-          <canvas ref={canvasRef} className="min-h-0 w-full flex-1" />
-          {vrmState.error !== null && (
-            <p className="absolute inset-x-0 top-1/3 text-center text-6xl" aria-hidden="true">
-              {profile.tutorAvatar === "femme" ? "👩‍🏫" : "👨‍🏫"}
-            </p>
-          )}
+        {/* Le prof illustré et les sous-titres, sur le papier de son portrait. */}
+        <section
+          aria-label={`Ton prof, ${profile.tutorName}`}
+          className="relative flex min-h-[280px] flex-col overflow-hidden rounded-3xl"
+          style={{ background: SPRITES[character].background }}
+        >
+          <PuppetProf character={character} rootRef={puppetRef} className="min-h-0 w-full flex-1" />
           <div aria-live="polite" className="m-3 min-h-[4.5rem] rounded-2xl bg-surface px-4 py-3 text-xl leading-relaxed shadow-sm">
             <SubtitleLine sentence={subtitle.sentence} wordIndex={subtitle.wordIndex} />
           </div>
@@ -284,7 +287,10 @@ export function SessionScreen({ profile }: { profile: ProtoProfile }) {
               <button
                 type="button"
                 autoFocus
-                onClick={() => setPaused(false)}
+                onClick={() => {
+                  setPaused(false);
+                  setPuppetPaused(false);
+                }}
                 className="flex min-h-16 items-center gap-3 rounded-full bg-primary px-10 text-xl font-semibold text-white shadow-sm"
               >
                 <PlayIcon width={22} height={22} /> Je continue

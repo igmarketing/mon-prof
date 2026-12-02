@@ -91,7 +91,7 @@ Les sections 2 à 7 ne changent pas d'un tour à l'autre (l'historique s'allonge
 
 Rôle, personnalité, rituels, encouragements, recentrage quand l'enfant sort du sujet, sujets sensibles et prévention du décrochage : voir [prof-personnalite.md](prof-personnalite.md).
 
-- Deux avatars au choix (femme ou homme), même personnalité pédagogique. Le nom du prof est choisi à la création du profil et ne change pas ensuite, pour que la relation se construise.
+- Six profs illustrés au choix (trois femmes, trois hommes), même personnalité pédagogique. Chaque prof a son nom ; l'enfant choisit son prof et le garde, pour que la relation se construise.
 - Le prof garde ses rituels et ses expressions d'une séance à l'autre (stockés dans la mémoire du profil).
 - Il se souvient des intérêts, des réussites passées, des blagues partagées, et s'en sert.
 

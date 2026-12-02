@@ -53,7 +53,7 @@ async function ParentHome({ searchParams }: Pick<PageProps<"/parent">, "searchPa
                 <span>
                   <span className="font-medium">{card.firstName}</span>{" "}
                   <span className="text-ink-soft">
-                    · prof : {card.tutorName} ({card.tutorAvatar === "femme" ? "femme" : "homme"})
+                    · prof : {card.tutorName}
                     {card.hasPin ? " · NIP" : ""}
                   </span>
                 </span>

@@ -17,7 +17,7 @@ Disposition pour un écran de laptop (de 1366×768 à 1920×1080) :
 ├───────────────────────┬──────────────────────────────────────┤
 │                       │                                      │
 │                       │             LE TABLEAU               │
-│      AVATAR 3D        │   (visuel, exercice ou texte actif)  │
+│   PROF ILLUSTRÉ       │   (visuel, exercice ou texte actif)  │
 │      du prof          │                                      │
 │                       │                                      │
 │  « Regarde les        │                                      │
@@ -29,7 +29,7 @@ Disposition pour un écran de laptop (de 1366×768 à 1920×1080) :
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- **Avatar** : environ 35 à 40 % de la largeur. Il cligne des yeux, respire, réagit. Il pointe le tableau quand il en parle.
+- **Prof** : environ 35 à 40 % de la largeur, illustration en papier découpé (voir [voix-avatar.md](voix-avatar.md#les-profs-illustrés)). Il cligne des yeux, respire, ses lèvres suivent chaque son et son visage réagit (bravo, encourage, écoute, réflexion).
 - **Tableau** : la zone de travail. Un seul élément actif à la fois.
 - **Sous-titres** : ce que dit le prof, mot surligné au fil de la voix (aide aussi à la lecture).
 - **Barre du bas** : le gros bouton micro (un clic pour commencer, un clic pour envoyer ; ou maintenir le bouton ou la barre d'espace), et une alternative pour écrire. Elle reste **fixe** : les messages (« Je n'ai rien entendu », erreurs) ont un espace réservé et ne déplacent jamais le bouton. Le bouton garde la même taille quel que soit son libellé.
@@ -39,8 +39,8 @@ Disposition pour un écran de laptop (de 1366×768 à 1920×1080) :
 
 Le 1er décembre 2026, trois maquettes cliquables de cet écran ont été montrées à l'enfant : « Lumière douce », « Tableau vert » (tableau à craie, réponses sur papillons collants) et « Mission espace » (thème sombre, étoiles). Choix retenu : **« Lumière douce »**. C'est la référence pour l'écran de séance final (phase 4, étape 7) et pour les visuels du tableau.
 
-- Fond de page `--bg`, avatar à gauche sur un panneau bleu très pâle (`--prof-bg`).
-- Sous-titres dans une carte blanche, sous l'avatar ; le mot dit est surligné en jaune pâle (`--hl`).
+- Fond de page `--bg`, le prof à gauche, sur la couleur crème du papier de son portrait (le panneau bleu `--prof-bg` du début ne sert plus à l'écran de séance).
+- Sous-titres dans une carte blanche, sous le prof ; le mot dit est surligné en jaune pâle (`--hl`).
 - Tableau : carte blanche, coins de 24 px, ombre très légère.
 - Progression : 7 pastilles ; les étapes faites sont pleines (`--primary`), l'étape en cours est un anneau plus gros.
 - Choix de réponse : gros boutons blancs à bordure grise. « Presque ! » : bordure `--almost`, fond orangé pâle, icône d'ampoule. Réussite : bordure `--success`, crochet, et une gerbe d'étoiles `--reward` (1,5 s au plus, rien avec `prefers-reduced-motion`).
@@ -95,7 +95,7 @@ Palette douce, peu saturée, avec des accents réservés aux moments importants.
 | `--reward` | Étoiles, célébrations | `#F5B83D` |
 | `--focus` | Contour de focus clavier | `#7B61FF` |
 | `--hl` | Mot surligné dans les sous-titres | `#FCE3A0` |
-| `--prof-bg` | Panneau de l'avatar | dégradé `#D9E6F8` → `#EDF2F9` |
+| `--prof-bg` | Ancien panneau de l'avatar (le prof illustré prend la couleur de son papier) | dégradé `#D9E6F8` → `#EDF2F9` |
 | `--line` | Bordures, étapes à venir | `#DEDAD1` |
 
 `--success` et `--almost` n'atteignent pas 4,5:1 sur le blanc : le texte utilise leur variante `-ink` (6,5:1 et 6,4:1), définie dans `apps/web/src/app/globals.css`, comme tous les jetons de ce tableau (les derniers sont arrivés avec l'écran de séance final, phase 4, étape 7).

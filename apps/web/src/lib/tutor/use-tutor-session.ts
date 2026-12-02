@@ -1,7 +1,9 @@
 import { type ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
 
+import type { TutorCharacter } from "@mon-prof/db/constants";
 import type { AvatarCue, ToolEvent } from "@mon-prof/tutor";
-import { AvatarStage, type EmotionExpression } from "@/lib/avatar/avatar-stage";
+import { cueExpression, type ExpressionName } from "@/lib/avatar/puppet/expressions";
+import { PuppetStage } from "@/lib/avatar/puppet/puppet-stage";
 import { LiveAzureRecognizer, preloadLiveAzure } from "@/lib/speech/live-azure";
 import { phrasesFromHint } from "@/lib/speech/phrases";
 import { MIN_RECORDING_MS, onPress, onRelease, RELEASE_TAIL_MS } from "@/lib/speech/push-to-talk";
@@ -17,7 +19,7 @@ import { afterTurn, touchChoice, untouchChoice, withBoardChoice, withVisual } fr
 
 /**
  * Logique d'une séance avec le prof, partagée par l'écran de séance de l'enfant (/enfant) et le
- * prototype (/proto) : avatar 3D, voix phrase par phrase, micro (Azure en direct ou Whisper),
+ * prototype (/proto) : prof illustré, voix phrase par phrase, micro (Azure en direct ou Whisper),
  * tours avec le serveur, tableau (exercice, visuel), plan de séance, dictée. Aucune donnée
  * d'enfant n'est gardée dans le navigateur au-delà de la page.
  */
@@ -41,26 +43,14 @@ export interface ProtoProfile {
   firstName: string;
   tutorName: string;
   tutorAvatar: Avatar;
+  tutorCharacter: TutorCharacter;
   calmMode: boolean;
 }
 
-/** Émotions et gestes du prof → expressions VRM. Les gestes attendent leurs animations (VRMA). */
-export const CUE_EXPRESSION: Record<string, EmotionExpression | null> = {
-  "emotion:joie": "happy",
-  "emotion:calme": "relaxed",
-  "emotion:surprise": "surprised",
-  "emotion:tristesse": "sad",
-  "geste:saluer": "happy",
-  "geste:pouce": "happy",
-  "geste:applaudir": "happy",
-  "geste:tape_main": "happy",
-  "geste:pointer": null,
-  "geste:reflechir": null,
-};
-
-export function expressionOf(cue: AvatarCue): EmotionExpression | null {
+/** Émotions et gestes du prof (balises du modèle) → expression du visage. */
+export function expressionOf(cue: AvatarCue): ExpressionName | null {
   if (cue.kind === "etape") return null;
-  return CUE_EXPRESSION[`${cue.kind}:${cue.name}`] ?? null;
+  return cueExpression(cue.kind, cue.name);
 }
 
 /** Délai avant une balise placée au milieu d'une phrase : début du mot qui la suit. */
@@ -213,9 +203,6 @@ export async function transcribeUpload(
   return { ok: response.ok && data.text !== undefined, data };
 }
 
-/** Expressions que le modèle VRoid doit contenir (docs/voix-avatar.md). */
-export const REQUIRED_EXPRESSIONS = ["aa", "ih", "ou", "ee", "oh", "blink", "happy", "relaxed", "surprised", "sad"];
-
 /** Voix fr-CA du catalogue Azure (docs/voix-avatar.md). */
 export const VOICE_OPTIONS: Record<Avatar, { value: string; label: string }[]> = {
   femme: [
@@ -269,9 +256,10 @@ export function isTypingTarget(target: EventTarget | null): boolean {
 
 
 export function useTutorSession({ profiles }: { profiles: ProtoProfile[] }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  /** Racine du prof illustré (`PuppetProf`), animée par `PuppetStage`. */
+  const puppetRef = useRef<HTMLDivElement>(null);
   const conversationRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<AvatarStage | null>(null);
+  const stageRef = useRef<PuppetStage | null>(null);
   const playerRef = useRef<SpeechPlayer | null>(null);
   const recorderRef = useRef<PushToTalkRecorder | null>(null);
   const liveRef = useRef<LiveAzureRecognizer | null>(null);
@@ -294,6 +282,9 @@ export function useTutorSession({ profiles }: { profiles: ProtoProfile[] }) {
   /** Profil choisi : null = test de voix de la phase 1 (sans prof ni séance). */
   const [profileId, setProfileId] = useState<string | null>(profiles[0]?.id ?? null);
   const profile = profiles.find((p) => p.id === profileId) ?? null;
+  /** Prof illustré du test de voix sans profil (/proto) ; avec un profil, c'est celui de l'enfant. */
+  const [testCharacter, setTestCharacter] = useState<TutorCharacter>("femme-tresse");
+  const character: TutorCharacter = profile?.tutorCharacter ?? testCharacter;
   const tutorSessionRef = useRef<string | null>(null);
   /** Tableau : exercice en cours et visuel du moment (phase 4, étape 2). */
   const [board, setBoard] = useState<BoardState>(EMPTY_BOARD);
@@ -320,12 +311,6 @@ export function useTutorSession({ profiles }: { profiles: ProtoProfile[] }) {
     if (turn.arrived) moveVisual(1);
     else turn.pending += 1;
   }, [moveVisual]);
-  const [vrmUrls, setVrmUrls] = useState<Record<Avatar, string | null>>({ femme: null, homme: null });
-  const [vrmState, setVrmState] = useState<{ loading: boolean; error: string | null; missing: string[] }>({
-    loading: false,
-    error: null,
-    missing: [],
-  });
   const [status, setStatusState] = useState<Status>("idle");
   const [micMode, setMicMode] = useState<MicMode>("hold");
   const [messages, setMessages] = useState<Message[]>([]);
@@ -393,14 +378,8 @@ export function useTutorSession({ profiles }: { profiles: ProtoProfile[] }) {
     }
   }, [messages, streamingText, liveText]);
 
-  // Scène 3D, lecteur audio et micro : créés une seule fois.
+  // Lecteur audio et micro : créés une seule fois.
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (canvas === null) {
-      return;
-    }
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const stage = new AvatarStage(canvas, { reducedMotion });
     const player = new SpeechPlayer({
       onSentenceStart: (sentence) => {
         for (const placed of sentence.cues ?? []) {
@@ -410,7 +389,7 @@ export function useTutorSession({ profiles }: { profiles: ProtoProfile[] }) {
           }
           const expression = expressionOf(placed.cue);
           if (expression !== null) {
-            setTimeout(() => stage.showEmotion(expression), cueDelayMs(sentence, placed.at));
+            setTimeout(() => stageRef.current?.show(expression), cueDelayMs(sentence, placed.at));
           }
         }
         setStatus("speaking");
@@ -426,7 +405,6 @@ export function useTutorSession({ profiles }: { profiles: ProtoProfile[] }) {
         setStatus((s) => (s === "speaking" ? "idle" : s));
       },
     });
-    stage.setMouthSource(() => player.mouth());
     const recorder = new PushToTalkRecorder({ processing: readMicProcessing() });
     // Permission déjà accordée : le micro s'ouvre tout de suite, le premier appui ne coupe rien.
     navigator.permissions
@@ -437,7 +415,6 @@ export function useTutorSession({ profiles }: { profiles: ProtoProfile[] }) {
         }
       })
       .catch(() => undefined);
-    stageRef.current = stage;
     playerRef.current = player;
     recorderRef.current = recorder;
 
@@ -463,9 +440,27 @@ export function useTutorSession({ profiles }: { profiles: ProtoProfile[] }) {
       player.stop();
       live.current?.abort();
       recorder.dispose();
-      stage.dispose();
     };
   }, [setStatus, advanceVisual]);
+
+  // Prof illustré : animé dès qu'il est affiché, recréé quand on change de prof.
+  useEffect(() => {
+    const root = puppetRef.current;
+    if (root === null) {
+      return;
+    }
+    const reducedMotion =
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches || (profile?.calmMode ?? false);
+    const stage = new PuppetStage(root, { reducedMotion });
+    stage.setMouthSource(() => playerRef.current?.mouth() ?? null);
+    stageRef.current = stage;
+    return () => {
+      stage.dispose();
+      if (stageRef.current === stage) {
+        stageRef.current = null;
+      }
+    };
+  }, [character, profile?.calmMode]);
 
   // Azure en direct : le SDK et un jeton sont préparés dès que les réglages arrivent.
   useEffect(() => {
@@ -476,55 +471,18 @@ export function useTutorSession({ profiles }: { profiles: ProtoProfile[] }) {
     }
   }, [snapshot]);
 
-  useEffect(() => {
-    stageRef.current?.setThinking(status === "thinking" || status === "transcribing");
-  }, [status]);
+  /** Pause de la séance : le prof prend un air calme. */
+  const [puppetPaused, setPuppetPaused] = useState(false);
 
-  // Chargement du modèle VRM : fichier choisi, sinon /avatars/<avatar>.vrm.
+  // Expression de fond : il écoute l'enfant, il réfléchit pendant que le modèle répond.
   useEffect(() => {
     const stage = stageRef.current;
-    if (stage === null) {
-      return;
-    }
-    let cancelled = false;
-    const load = async () => {
-      const chosen = vrmUrls[avatar];
-      const url = chosen ?? `/avatars/${avatar}.vrm`;
-      setVrmState({ loading: true, error: null, missing: [] });
-      if (chosen === null) {
-        const head = await fetch(url, { method: "HEAD" }).catch(() => null);
-        if (head === null || !head.ok) {
-          if (!cancelled) {
-            setVrmState({
-              loading: false,
-              error: `Aucun modèle VRM pour « ${avatar} ». Choisis un fichier .vrm exporté de VRoid Studio.`,
-              missing: [],
-            });
-          }
-          return;
-        }
-      }
-      try {
-        await stage.load(url);
-        if (!cancelled) {
-          const available = stage.availableExpressions();
-          setVrmState({
-            loading: false,
-            error: null,
-            missing: REQUIRED_EXPRESSIONS.filter((e) => !available.includes(e)),
-          });
-        }
-      } catch (e) {
-        if (!cancelled) {
-          setVrmState({ loading: false, error: e instanceof Error ? e.message : String(e), missing: [] });
-        }
-      }
-    };
-    void load();
-    return () => {
-      cancelled = true;
-    };
-  }, [avatar, vrmUrls]);
+    if (stage === null) return;
+    if (puppetPaused) stage.setMode("pause");
+    else if (status === "listening" || status === "transcribing") stage.setMode("ecoute");
+    else if (status === "thinking") stage.setMode("reflexion");
+    else stage.setMode("repos");
+  }, [status, puppetPaused, character]);
 
   const loadSettings = useCallback(async (refresh = false) => {
     const response = await fetch(`/api/proto/settings${refresh ? "?refresh=1" : ""}`);
@@ -576,6 +534,9 @@ export function useTutorSession({ profiles }: { profiles: ProtoProfile[] }) {
       setStatus("thinking");
       setStreamingText("");
       timingRef.current.firstAudioDone = false;
+      // Météo de l'humeur : le visage réagit tout de suite (réaction du code).
+      if (options.humeur === "pluie") stageRef.current?.react("humeurBasse");
+      else if (options.humeur === "soleil") stageRef.current?.react("humeurHaute");
       // Il répond : les boutons au tableau se figent (le touché en couleur) jusqu'à la réponse du prof.
       if (!start) setBoard((b) => touchChoice(b, options.choix?.option ?? null));
 
@@ -657,6 +618,8 @@ export function useTutorSession({ profiles }: { profiles: ProtoProfile[] }) {
           }
           case "verification":
             lastVerificationRef.current = performance.now();
+            // Le visage réagit tout de suite, avant que le prof parle (réaction du code).
+            stageRef.current?.react(event.statut === "juste" ? "juste" : "presque");
             setBoard((b) =>
               b.exercise?.id === event.exerciseId
                 ? { ...b, exercise: { ...b.exercise, statut: event.statut, tentatives: event.tentative } }
@@ -666,7 +629,7 @@ export function useTutorSession({ profiles }: { profiles: ProtoProfile[] }) {
           case "cue": {
             const expression = expressionOf(event.cue);
             if (expression !== null) {
-              stageRef.current?.showEmotion(expression);
+              stageRef.current?.show(expression);
             }
             break;
           }
@@ -946,15 +909,6 @@ export function useTutorSession({ profiles }: { profiles: ProtoProfile[] }) {
     };
   }, [pressMic, releaseMic]);
 
-  const onVrmFile = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file === undefined) {
-      return;
-    }
-    setVrmUrls((prev) => ({ ...prev, [avatar]: URL.createObjectURL(file) }));
-    event.target.value = "";
-  };
-
   const onImageFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -997,7 +951,7 @@ export function useTutorSession({ profiles }: { profiles: ProtoProfile[] }) {
 
   return {
     ended,
-    canvasRef,
+    puppetRef,
     conversationRef,
     stageRef,
     playerRef,
@@ -1017,6 +971,11 @@ export function useTutorSession({ profiles }: { profiles: ProtoProfile[] }) {
     profileId,
     setProfileId,
     profile,
+    character,
+    testCharacter,
+    setTestCharacter,
+    puppetPaused,
+    setPuppetPaused,
     tutorSessionRef,
     board,
     setBoard,
@@ -1026,10 +985,6 @@ export function useTutorSession({ profiles }: { profiles: ProtoProfile[] }) {
     visualTurnRef,
     moveVisual,
     advanceVisual,
-    vrmUrls,
-    setVrmUrls,
-    vrmState,
-    setVrmState,
     status,
     setStatusState,
     micMode,
@@ -1070,7 +1025,6 @@ export function useTutorSession({ profiles }: { profiles: ProtoProfile[] }) {
     startListening,
     pressMic,
     releaseMic,
-    onVrmFile,
     onImageFile,
     saveSettings,
     conversation,

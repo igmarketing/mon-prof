@@ -1,0 +1,212 @@
+{
+  "femme-tresse": {
+    "width": 1024,
+    "height": 1536,
+    "background": "#f4eadd",
+    "bouche": {
+      "x": 367,
+      "y": 386,
+      "w": 258,
+      "h": 316,
+      "variants": [
+        "a",
+        "e",
+        "i",
+        "o",
+        "u",
+        "f",
+        "sourire"
+      ]
+    },
+    "yeux": {
+      "x": 207,
+      "y": 169,
+      "w": 597,
+      "h": 292,
+      "variants": [
+        "fermes",
+        "mi",
+        "rieurs",
+        "surpris",
+        "doux",
+        "haut",
+        "clin"
+      ]
+    }
+  },
+  "femme-bandeau": {
+    "width": 1024,
+    "height": 1536,
+    "background": "#f3eade",
+    "bouche": {
+      "x": 376,
+      "y": 430,
+      "w": 268,
+      "h": 295,
+      "variants": [
+        "a",
+        "e",
+        "i",
+        "o",
+        "u",
+        "f",
+        "sourire"
+      ]
+    },
+    "yeux": {
+      "x": 214,
+      "y": 166,
+      "w": 593,
+      "h": 339,
+      "variants": [
+        "fermes",
+        "mi",
+        "rieurs",
+        "surpris",
+        "doux",
+        "haut",
+        "clin"
+      ]
+    }
+  },
+  "femme-chignon": {
+    "width": 1024,
+    "height": 1536,
+    "background": "#f3eadf",
+    "bouche": {
+      "x": 372,
+      "y": 450,
+      "w": 245,
+      "h": 304,
+      "variants": [
+        "a",
+        "e",
+        "i",
+        "o",
+        "u",
+        "f",
+        "sourire"
+      ]
+    },
+    "yeux": {
+      "x": 307,
+      "y": 238,
+      "w": 421,
+      "h": 315,
+      "variants": [
+        "fermes",
+        "mi",
+        "rieurs",
+        "surpris",
+        "doux",
+        "haut",
+        "clin"
+      ]
+    }
+  },
+  "homme-boucles": {
+    "width": 1024,
+    "height": 1536,
+    "background": "#f2eade",
+    "bouche": {
+      "x": 345,
+      "y": 407,
+      "w": 339,
+      "h": 269,
+      "variants": [
+        "a",
+        "e",
+        "i",
+        "o",
+        "u",
+        "f",
+        "sourire"
+      ]
+    },
+    "yeux": {
+      "x": 236,
+      "y": 166,
+      "w": 536,
+      "h": 345,
+      "variants": [
+        "fermes",
+        "mi",
+        "rieurs",
+        "surpris",
+        "doux",
+        "haut",
+        "clin"
+      ]
+    }
+  },
+  "homme-noeud": {
+    "width": 1024,
+    "height": 1536,
+    "background": "#f2eadf",
+    "bouche": {
+      "x": 277,
+      "y": 381,
+      "w": 357,
+      "h": 301,
+      "variants": [
+        "a",
+        "e",
+        "i",
+        "o",
+        "u",
+        "f",
+        "sourire"
+      ]
+    },
+    "yeux": {
+      "x": 241,
+      "y": 166,
+      "w": 516,
+      "h": 326,
+      "variants": [
+        "fermes",
+        "mi",
+        "rieurs",
+        "surpris",
+        "doux",
+        "haut",
+        "clin"
+      ]
+    }
+  },
+  "homme-barbe": {
+    "width": 1024,
+    "height": 1536,
+    "background": "#f3e9de",
+    "bouche": {
+      "x": 207,
+      "y": 381,
+      "w": 608,
+      "h": 333,
+      "variants": [
+        "a",
+        "e",
+        "i",
+        "o",
+        "u",
+        "f",
+        "sourire"
+      ]
+    },
+    "yeux": {
+      "x": 248,
+      "y": 166,
+      "w": 517,
+      "h": 403,
+      "variants": [
+        "fermes",
+        "mi",
+        "rieurs",
+        "surpris",
+        "doux",
+        "haut",
+        "clin"
+      ]
+    }
+  }
+}

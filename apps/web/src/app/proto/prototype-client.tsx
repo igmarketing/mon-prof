@@ -1,6 +1,9 @@
 "use client";
 
+import { TUTOR_CHARACTER_INFO, TUTOR_CHARACTERS, type TutorCharacter } from "@mon-prof/db/constants";
 import { ChoiceCard, EMPTY_BOARD, ExerciseCard, MoodPicker, SessionSteps, VisualCard } from "@/components/board";
+import { PuppetProf } from "@/components/puppet-prof";
+import { EXPRESSION_LABELS, EXPRESSION_NAMES } from "@/lib/avatar/puppet/expressions";
 import {
   describeMic,
   ENGINE_LABEL,
@@ -37,14 +40,16 @@ function Subtitle({ sentence, wordIndex }: { sentence: SpokenSentence | null; wo
 
 export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
   const {
-    canvasRef,
+    puppetRef,
+    stageRef,
+    character,
+    setTestCharacter,
     conversationRef,
     playerRef,
     recorderRef,
     abortRef,
     messagesRef,
     timingRef,
-    avatar,
     setAvatar,
     profileId,
     setProfileId,
@@ -54,7 +59,6 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
     setBoard,
     planView,
     setPlanView,
-    vrmState,
     status,
     messages,
     setMessages,
@@ -83,7 +87,6 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
     startSession,
     pressMic,
     releaseMic,
-    onVrmFile,
     onImageFile,
     saveSettings,
     conversation,
@@ -144,21 +147,27 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
             {messages.length === 0 ? "Commencer la séance" : "Nouvelle séance"}
           </button>
         )}
-        <div className="flex items-center gap-2" role="radiogroup" aria-label="Avatar du prof">
-          {(profile === null ? (["femme", "homme"] as const) : []).map((a) => (
-            <button
-              key={a}
-              type="button"
-              role="radio"
-              aria-checked={avatar === a}
-              onClick={() => setAvatar(a)}
-              className={`rounded-full px-4 py-2 text-sm font-medium ${
-                avatar === a ? "bg-primary text-white" : "bg-surface text-ink shadow-sm"
-              }`}
-            >
-              {a === "femme" ? "Prof femme" : "Prof homme"}
-            </button>
-          ))}
+        <div className="flex items-center gap-2">
+          {profile === null && (
+            <label className="flex items-center gap-2 text-sm">
+              Prof
+              <select
+                className="rounded-full border border-black/10 bg-surface px-3 py-2"
+                value={character}
+                onChange={(e) => {
+                  const next = e.target.value as TutorCharacter;
+                  setTestCharacter(next);
+                  setAvatar(TUTOR_CHARACTER_INFO[next].avatar);
+                }}
+              >
+                {TUTOR_CHARACTERS.map((c) => (
+                  <option key={c} value={c}>
+                    {TUTOR_CHARACTER_INFO[c].name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <button
             type="button"
             onClick={() => setSettingsOpen((o) => !o)}
@@ -340,37 +349,22 @@ export function PrototypeClient({ profiles }: { profiles: ProtoProfile[] }) {
       </header>
 
       <main className="grid min-h-0 flex-1 gap-6 overflow-y-auto p-6 lg:grid-cols-[2fr_3fr] lg:overflow-hidden">
-        <section className="flex min-h-[420px] flex-col gap-3 lg:min-h-0" aria-label="Avatar du prof">
-          <div className="relative min-h-0 flex-1 overflow-hidden rounded-3xl bg-gradient-to-b from-[#E8EEF7] to-[#F7F5F0]">
-            <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />
-            {(vrmState.error !== null || vrmState.loading) && (
-              <div className="absolute inset-0 grid place-items-center p-6 text-center">
-                <div className="max-w-xs rounded-2xl bg-surface/90 p-4 shadow">
-                  <p className="mb-3">{vrmState.loading ? "Chargement de l'avatar…" : vrmState.error}</p>
-                  {!vrmState.loading && (
-                    <label className="inline-block cursor-pointer rounded-full bg-primary px-4 py-2 font-medium text-white">
-                      Choisir un fichier VRM
-                      <input type="file" accept=".vrm" className="sr-only" onChange={onVrmFile} />
-                    </label>
-                  )}
-                </div>
-              </div>
-            )}
-            {vrmState.error === null && !vrmState.loading && (
-              <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-3 text-xs">
-                {vrmState.missing.length > 0 ? (
-                  <p className="rounded-lg bg-surface/90 px-2 py-1">
-                    Expressions manquantes : {vrmState.missing.join(", ")}
-                  </p>
-                ) : (
-                  <span />
-                )}
-                <label className="cursor-pointer rounded-lg bg-surface/80 px-2 py-1 text-ink-soft underline">
-                  Changer le VRM
-                  <input type="file" accept=".vrm" className="sr-only" onChange={onVrmFile} />
-                </label>
-              </div>
-            )}
+        <section className="flex min-h-[420px] flex-col gap-3 lg:min-h-0" aria-label="Le prof">
+          <div className="relative min-h-0 flex-1 overflow-hidden rounded-3xl">
+            <PuppetProf character={character} rootRef={puppetRef} className="absolute inset-0 h-full w-full" />
+          </div>
+          {/* Essai des expressions du prof (le parent seulement). */}
+          <div className="flex flex-wrap gap-1.5" aria-label="Essayer une expression">
+            {EXPRESSION_NAMES.map((name) => (
+              <button
+                key={name}
+                type="button"
+                onClick={() => stageRef.current?.show(name)}
+                className="rounded-full bg-surface px-3 py-1 text-sm shadow-sm"
+              >
+                {EXPRESSION_LABELS[name]}
+              </button>
+            ))}
           </div>
           <VisualCard visual={board.visual} calm={profile?.calmMode ?? false} />
           <div className="h-28 shrink-0 overflow-hidden rounded-2xl bg-surface p-4 text-xl leading-relaxed shadow-sm">

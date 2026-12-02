@@ -1,7 +1,8 @@
 "use client";
 
-import type { TutorAvatar } from "@mon-prof/db/constants";
+import { TUTOR_CHARACTER_INFO, TUTOR_CHARACTERS, type TutorCharacter } from "@mon-prof/db/constants";
 import { useActionState, useRef, useState } from "react";
+import { PuppetPortrait } from "@/components/puppet-prof";
 import { Button, Checkbox, ErrorList, Field, FormMessage, SelectField } from "@/components/ui";
 import { type FormState, IDLE } from "@/lib/forms/form-data";
 import { submitWithoutReset } from "@/lib/forms/submit";
@@ -20,8 +21,7 @@ export interface ChildFormValues {
   helps: string;
   discourages: string;
   interests: string;
-  tutorAvatar: TutorAvatar | "";
-  tutorName: string;
+  tutorCharacter: TutorCharacter | "";
   hasPin: boolean;
   calmMode: boolean;
   voiceSpeed: string;
@@ -37,11 +37,6 @@ const REPEATABLE = [
   { value: 4, label: "4e année" },
   { value: 5, label: "5e année" },
   { value: 6, label: "6e année" },
-];
-
-const AVATARS: { value: TutorAvatar; label: string; emoji: string }[] = [
-  { value: "femme", label: "Prof femme", emoji: "👩‍🏫" },
-  { value: "homme", label: "Prof homme", emoji: "👨‍🏫" },
 ];
 
 type Action = (state: FormState, formData: FormData) => Promise<FormState>;
@@ -70,8 +65,8 @@ export function ChildForm({
     ? (sent.repeatedGrades as string[]).map(Number)
     : initial.repeatedGrades;
 
-  const [avatar, setAvatar] = useState<TutorAvatar | "">(
-    (typeof sent?.tutorAvatar === "string" ? sent.tutorAvatar : initial.tutorAvatar) as TutorAvatar | "",
+  const [character, setCharacter] = useState<TutorCharacter | "">(
+    (typeof sent?.tutorCharacter === "string" ? sent.tutorCharacter : initial.tutorCharacter) as TutorCharacter | "",
   );
   const [pinAction, setPinAction] = useState(
     typeof sent?.pinAction === "string" ? sent.pinAction : "keep",
@@ -88,43 +83,18 @@ export function ChildForm({
 
       <fieldset className="rounded-3xl bg-surface p-6 shadow-sm">
         <legend className="px-2 text-xl font-semibold">Choisis ton prof</legend>
-        {mode === "create" && (
-          <p className="mb-4 text-ink-soft">
-            Cette étape, c&apos;est l&apos;enfant qui la fait : il écoute les deux profs autant
-            qu&apos;il veut, puis il touche celui qu&apos;il préfère.
-          </p>
-        )}
-        <div className="grid gap-4 sm:grid-cols-2" role="radiogroup" aria-label="Avatar du prof">
-          {AVATARS.map((option) => (
-            <AvatarCard
-              key={option.value}
-              {...option}
-              selected={avatar === option.value}
-              onSelect={() => setAvatar(option.value)}
-            />
+        <p className="mb-4 text-ink-soft">
+          {mode === "create"
+            ? "Cette étape, c'est l'enfant qui la fait : il écoute les profs autant qu'il veut, puis il touche celui qu'il préfère. Chaque prof a son nom."
+            : "Changer de prof seulement si l'enfant le demande : pour que la relation se construise, son prof reste le même."}
+        </p>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3" role="radiogroup" aria-label="Choisis ton prof">
+          {TUTOR_CHARACTERS.map((value) => (
+            <AvatarCard key={value} value={value} selected={character === value} onSelect={() => setCharacter(value)} />
           ))}
         </div>
-        <input type="hidden" name="tutorAvatar" value={avatar} />
-        <ErrorList id="avatar-erreur" errors={errors.tutorAvatar} />
-
-        <div className="mt-6">
-          {mode === "create" ? (
-            <Field
-              label="Nom du prof"
-              name="tutorName"
-              required
-              maxLength={30}
-              defaultValue={text("tutorName")}
-              errors={errors.tutorName}
-              hint="Choisi avec l'enfant. Il ne changera plus ensuite, pour que la relation se construise."
-            />
-          ) : (
-            <p>
-              <span className="font-medium">Nom du prof :</span> {initial.tutorName}{" "}
-              <span className="text-sm text-ink-soft">(ne change pas)</span>
-            </p>
-          )}
-        </div>
+        <input type="hidden" name="tutorCharacter" value={character} />
+        <ErrorList id="avatar-erreur" errors={errors.tutorCharacter} />
       </fieldset>
 
       <fieldset className="rounded-3xl bg-surface p-6 shadow-sm">
@@ -386,27 +356,24 @@ function TextArea({
   );
 }
 
-/** Carte d'un avatar : écouter la présentation, puis choisir. */
+/** Carte d'un prof : son portrait et son nom, écouter sa présentation, puis le choisir. */
 function AvatarCard({
   value,
-  label,
-  emoji,
   selected,
   onSelect,
 }: {
-  value: TutorAvatar;
-  label: string;
-  emoji: string;
+  value: TutorCharacter;
   selected: boolean;
   onSelect: () => void;
 }) {
   const audio = useRef<HTMLAudioElement | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "playing" | "error">("idle");
+  const label = TUTOR_CHARACTER_INFO[value].name;
 
   const listen = async () => {
     audio.current?.pause();
     setStatus("loading");
-    const player = new Audio(`/api/voix/presentation?avatar=${value}`);
+    const player = new Audio(`/api/voix/presentation?prof=${value}`);
     audio.current = player;
     player.onended = () => setStatus("idle");
     player.onerror = () => setStatus("error");
@@ -420,13 +387,12 @@ function AvatarCard({
 
   return (
     <div
-      className={`flex flex-col items-center gap-3 rounded-3xl border-2 p-6 ${
+      className={`flex flex-col items-center gap-3 rounded-3xl border-2 p-4 ${
         selected ? "border-primary bg-primary/5" : "border-ink-soft/20"
       }`}
     >
-      <span aria-hidden="true" className="text-6xl">
-        {emoji}
-      </span>
+      <PuppetPortrait character={value} className="aspect-[4/5] w-full rounded-2xl" />
+      <span className="text-xl font-semibold">{label}</span>
       <button
         type="button"
         onClick={() => void listen()}

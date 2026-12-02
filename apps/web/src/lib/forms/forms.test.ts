@@ -110,8 +110,7 @@ const child = {
   sessionMinutes: "20",
   breakEveryMinutes: "8",
   helps: "  ",
-  tutorAvatar: "femme",
-  tutorName: "Mélodie",
+  tutorCharacter: "femme-tresse",
   voiceSpeed: "normal",
   textSize: "normal",
   pin: "",
@@ -145,8 +144,8 @@ describe("profil enfant", () => {
     ["grade", "5"],
     ["schoolYear", "2026-2028"],
     ["sessionMinutes", "120"],
-    ["tutorAvatar", "robot"],
-    ["tutorName", ""],
+    ["tutorCharacter", "robot"],
+    ["tutorCharacter", "femme"],
     ["pin", "123"],
     ["pin", "12a4"],
     ["voiceSpeed", "turbo"],
@@ -167,7 +166,7 @@ describe("profil enfant", () => {
   });
 
   it("à la modification, demande le nouveau NIP si on veut le changer", () => {
-    const update = Object.fromEntries(Object.entries(child).filter(([key]) => key !== "tutorName"));
+    const update = { ...child };
     expect(errorsOf(updateChildSchema.safeParse({ ...update, pinAction: "set" })).pin).toBeDefined();
     expect(updateChildSchema.safeParse({ ...update, pinAction: "set", pin: "4821" }).success).toBe(true);
     expect(updateChildSchema.parse({ ...update }).pinAction).toBe("keep");

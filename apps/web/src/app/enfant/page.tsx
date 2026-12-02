@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Ma séance · Mon Prof" };
 
 /**
  * Écran de séance de l'enfant (phase 4, étape 7) : après le choix du profil, l'enfant retrouve
- * son prof. Seuls le prénom, le nom et l'avatar du prof et le mode calme vont au navigateur.
+ * son prof. Seuls le prénom, le nom et le personnage du prof et le mode calme vont au navigateur.
  */
 export default function ChildSessionPage() {
   return (
@@ -43,6 +43,7 @@ async function ChildSession() {
         firstName: child.firstName,
         tutorName: child.tutorName,
         tutorAvatar: child.tutorAvatar,
+        tutorCharacter: child.tutorCharacter,
         calmMode: child.preferences.calmMode,
       }}
     />

@@ -1,10 +1,21 @@
-# Voix, reconnaissance vocale et avatar
+# Voix, reconnaissance vocale et profs illustrés
 
-## Les deux avatars
+## Les six profs
 
-À la création du profil, **l'enfant choisit son prof en écoutant les deux voix** : chaque avatar se présente avec la même courte phrase, l'enfant peut réécouter autant qu'il veut, puis il touche celui qu'il préfère. Le parent donne ensuite un nom au prof (avec l'enfant). Chaque avatar a sa voix québécoise.
+À la création du profil, **l'enfant choisit son prof parmi six** (trois femmes et trois hommes), en voyant leur portrait et en écoutant chacun se présenter (« Salut ! Moi, c'est Camille… »). Il peut réécouter autant qu'il veut, puis il touche celui qu'il préfère. **Chaque prof a son nom**, le même pour tous les enfants : le parent ne le choisit pas. Changer de prof (dans « Modifier le profil ») change aussi le nom ; à éviter, sauf si l'enfant le demande, pour que la relation se construise.
 
-| Avatar | Voix Azure par défaut | Autre voix possible (réglage) |
+| Prof | Nom | Allure |
+|---|---|---|
+| `femme-tresse` | Camille | Tresse blonde, lunettes rondes, cardigan rouge |
+| `femme-bandeau` | Émilie | Cheveux bruns ondulés, bandeau jaune, chandail sarcelle |
+| `femme-chignon` | Rosalie | Chignon roux avec un crayon, cardigan moutarde |
+| `homme-boucles` | Félix | Boucles brunes, lunettes, crayon sur l'oreille |
+| `homme-noeud` | Olivier | Cheveux blonds, lunettes rondes, nœud papillon |
+| `homme-barbe` | Mathieu | Cheveux et barbe roux, chemise à carreaux |
+
+Les noms et le sexe de chaque prof sont dans `packages/db/src/constants.ts` (`TUTOR_CHARACTER_INFO`). Le sexe du prof donne la voix et les accords (« ta prof », « ton prof ») : la colonne `tutor_avatar` (`femme` ou `homme`) suit toujours le prof choisi (`tutor_character`).
+
+| Voix | Voix Azure par défaut | Autre voix possible (réglage) |
 |---|---|---|
 | Femme | `fr-CA-SylvieNeural` | `fr-CA-Sylvie:DragonHDLatestNeural` (Sylvie HD) |
 | Homme | `fr-CA-ThierryNeural`, choisie par le parent après un test d'écoute | `fr-CA-Thierry:DragonHDLatestNeural` (Thierry HD), `fr-CA-AntoineNeural`, `fr-CA-JeanNeural` |
@@ -90,42 +101,56 @@ Banc d'essai sur le laptop (16 processeurs, int8), 6 énoncés courts générés
 
 Le `beam_size` 5 n'améliore rien ici et ralentit un peu. Dans l'application (envoi compris), `large-v3-turbo` prend environ 3,7 s par énoncé court sur le laptop. Pourquoi c'est long même pour un mot : Whisper traite toujours une fenêtre de 30 secondes, donc le coût dépend surtout de la taille du modèle, pas de la durée de la phrase. Ces fichiers sont une voix adulte propre : le vrai test reste la voix des enfants au micro, et la mesure sur le processeur du VPS.
 
-## Avatar 3D
+## Les profs illustrés
 
-### Création (VRoid Studio)
+Décidé avec le parent le 2 décembre 2026, après deux essais écartés : un avatar 3D VRoid (style manga) et des personnages MakeHuman (trop « jeu vidéo »). Les profs sont des **illustrations en papier découpé 2D**, de la qualité d'un livre pour enfants, animées par le code.
 
-- Deux personnages créés avec **VRoid Studio** (gratuit), style dessin animé chaleureux, allure de prof sympathique.
-- Export au format **VRM** : `apps/web/public/avatars/femme.vrm` et `homme.vrm`.
-- Expressions requises dans le fichier exporté :
-  - bouche : `aa`, `ih`, `ou`, `ee`, `oh` ;
-  - clignement : `blink` ;
-  - émotions : `happy`, `relaxed`, `surprised`, `sad` (utilisée avec parcimonie).
-- Taille visée : moins de 20 Mo par avatar (textures réduites si nécessaire).
-- Exporter de préférence en **VRM 1.0** : le format 0.x n'a pas l'expression `surprised`. Les deux formats fonctionnent ; la pose de repos détecte elle-même le sens de rotation des bras, qui diffère entre 0.x et 1.0.
+### Création des illustrations (Codex)
 
-### Rendu
+Les illustrations sont **générées par IA avec Codex** (outil de génération d'images, avec le forfait ChatGPT du parent ; la connexion « Sign in with ChatGPT » de l'app ne le permet pas). C'est la seule exception à la règle « pas d'images IA » : les visuels du tableau restent dessinés par le code. Les fichiers de travail (consignes, portraits, variantes) restent hors du dépôt, dans `data/avatars/`.
 
-- three.js + **@pixiv/three-vrm** (MIT), qui lit directement les expressions des fichiers VRoid.
-- Gestes avec des animations VRMA (**@pixiv/three-vrm-animation**) : saluer, pointer le tableau, pouce levé, réfléchir, applaudir, étirements pour les pauses bouge. Vérifier la licence de toute animation téléchargée.
-- Mouvements au repos générés par code : respiration, clignements aléatoires (toutes les 2 à 6 s), regard vers l'enfant, légers mouvements de tête.
-- L'avatar n'est jamais figé : pendant que le modèle réfléchit, il joue l'animation « réfléchir ».
-- Mode léger (résolution réduite, sans ombres) pour les laptops plus faibles. Objectif : 60 images par seconde.
+1. **Portrait de base** : de face, regard vers l'enfant, bouche fermée avec un léger sourire, bras le long du corps, fond crème uni. Le style est donné par une image de référence du parent (papier découpé).
+2. **14 variantes** du même portrait, retouchées par Codex : 7 bouches (`a`, `e`, `i`, `o`, `u`, `f`, `sourire`) et 7 yeux avec sourcils (`fermes`, `mi`, `rieurs`, `surpris`, `doux`, `haut`, `clin`). Codex garde le cadrage au pixel près.
+3. **Découpe** (`tools/avatars/process_sprites.py`, dans Blender pour numpy et l'écriture WebP) : chaque variante est alignée sur le portrait (échelle et décalage), comparée à lui, et seule la partie qui change est gardée, avec un bord adouci et les couleurs égalisées. Sortie : `apps/web/public/avatars/<prof>/` (portrait et morceaux en WebP, environ 500 Ko par prof) et `apps/web/src/lib/avatar/puppet/sprites.json` (boîtes des yeux et de la bouche). `tools/avatars/preview_sprites.py` montre des combinaisons pour vérifier qu'aucune couture ne se voit.
+
+Pour ajouter ou refaire un prof : `tools/avatars/generate.sh portrait <prof> <image-de-style>`, puis `tools/avatars/generate.sh variantes <prof>` (consignes dans `tools/avatars/prompts/`, Codex de l'app indiqué par `CODEX`), relancer la découpe, puis changer `SPRITES_VERSION` (`sprites.ts`) pour que les navigateurs reprennent les nouvelles images. Un nouveau prof s'ajoute aussi à `TUTOR_CHARACTERS` (avec une migration de l'énumération `tutor_character`).
+
+### Animation (`PuppetProf` et `PuppetStage`)
+
+- Le portrait, avec par-dessus toutes les variantes des yeux et de la bouche, cachées ; le code montre la bonne à chaque instant (aucune image n'est chargée pendant la séance).
+- **Clignements** toutes les 2,5 à 6 s (mi-clos, fermés, mi-clos ; parfois deux de suite).
+- **Respiration et léger balancement** du buste par une transformation CSS ; rien ne bouge en mode calme ni avec `prefers-reduced-motion` (les expressions et les clignements restent).
+- Le cadre montre la tête et les épaules, ancré en haut ; le panneau prend la couleur du papier du portrait.
 
 ### Synchronisation des lèvres
 
-1. **Avec Azure** : les visèmes (identifiants de 0 à 21) sont convertis vers les 5 voyelles VRM (`aa`, `ih`, `ou`, `ee`, `oh`) selon une table de correspondance, avec lissage (montée 55 ms, descente 80 ms). Table et lissage : `apps/web/src/lib/avatar/lip-sync.ts` (testés).
-2. **Sans visèmes** (voix de secours) : analyse du volume de l'audio dans le navigateur (Web Audio `AnalyserNode`) pour estimer l'ouverture de la bouche.
+1. **Avec Azure** : chaque visème (0 à 21) donne une des 7 bouches (`VISEME_MOUTH` dans `apps/web/src/lib/avatar/puppet/expressions.ts`, testé) ; une bouche reste au moins 45 ms (pas de scintillement). Silence et « p b m » : bouche fermée.
+2. **Sans visèmes** (voix de secours) : la bouche suit le volume de l'audio (Web Audio `AnalyserNode`).
 
 Les visèmes et les frontières de mots fr-CA sont confirmés (Sylvie et Thierry, F0). Le navigateur lit la position dans l'audio avec `audio.currentTime` (temps du média) : les visèmes et le mot surligné restent synchronisés même quand la lecture est ralentie pour une voix HD.
 
-Au chargement d'un modèle, le prototype liste les expressions requises qui manquent dans le fichier VRM.
+### Expressions et réactions
 
-### Émotions et gestes
+Onze expressions, chacune une paire yeux + bouche, avec une petite inclinaison ou un mouvement du buste : chaleureux (au repos), joie, bravo, rire, surprise, réflexion, écoute, encourage, clin d'œil, empathie, calme. Le parent peut les essayer dans `/proto`.
 
-Le modèle insère des balises (`<emotion nom="joie"/>`, `<geste nom="pointer"/>`) dans son texte. Le serveur les retire avant la voix et les envoie à l'avatar avec leur phrase et leur place dans la phrase ; le navigateur les joue au début du mot qui suit (voir [ia-modeles.md](ia-modeles.md)).
+**Le visage réagit tout de suite, sur décision du code** (jamais du modèle) :
 
-| Balise | Avatar (phase 4, étape 1) |
+| Moment | Expression |
 |---|---|
-| `emotion` : `joie`, `calme`, `surprise`, `tristesse` | Expressions VRM `happy`, `relaxed`, `surprised`, `sad` : montée de 0,25 s, tenue de 1,2 s (1,5 s au plus), retour au neutre ; plus faibles en mouvements réduits, tristesse toujours légère |
-| `geste` : `saluer`, `pouce`, `applaudir`, `tape_main` | En attendant les animations VRMA : expression `happy` |
-| `geste` : `pointer`, `reflechir` | Rien encore (animations VRMA à venir) |
+| L'enfant parle ou le micro transcrit | Écoute (tête penchée, petits hochements) |
+| Le modèle prépare sa réponse | Réflexion (regard vers le haut) |
+| Réponse vérifiée juste | Bravo (yeux rieurs, grand sourire, petit bond) |
+| Réponse pas encore juste | Encourage (sourcils doux, sourire) ; jamais de tristesse |
+| Météo « Pas fort » / « Super » | Empathie / joie |
+| Pause | Calme |
+
+Le modèle insère aussi des balises (`<emotion nom="joie"/>`, `<geste nom="pouce"/>`) dans son texte. Le serveur les retire avant la voix et les envoie avec leur place dans la phrase ; le navigateur les joue au début du mot qui suit (voir [ia-modeles.md](ia-modeles.md)).
+
+| Balise | Expression |
+|---|---|
+| `emotion` : `joie`, `calme`, `surprise`, `tristesse` | joie, écoute (les yeux mi-clos du « calme » sont gardés pour la pause), surprise, empathie |
+| `geste` : `saluer` | joie |
+| `geste` : `pouce`, `applaudir`, `tape_main` | bravo |
+| `geste` : `pointer`, `reflechir` | encourage, réflexion |
+
+Les gestes des bras (pointer le tableau, pouce levé, étirements de la pause bouge) demanderaient des illustrations de poses : plus tard.

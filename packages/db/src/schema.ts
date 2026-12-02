@@ -27,6 +27,7 @@ import {
   SESSION_EVENT_KINDS,
   SUBJECTS,
   TUTOR_AVATARS,
+  TUTOR_CHARACTERS,
   USER_ROLES,
 } from "./constants";
 
@@ -91,6 +92,8 @@ export const childSex = pgEnum("child_sex", CHILD_SEXES);
 
 export const tutorAvatar = pgEnum("tutor_avatar", TUTOR_AVATARS);
 
+export const tutorCharacter = pgEnum("tutor_character", TUTOR_CHARACTERS);
+
 export const children = pgTable(
   "children",
   {
@@ -113,8 +116,11 @@ export const children = pgTable(
     helps: text("helps"),
     discourages: text("discourages"),
     interests: text("interests"),
+    /** Voix et accords du prof ; suit toujours le prof choisi (`tutorCharacter`). */
     tutorAvatar: tutorAvatar("tutor_avatar").notNull(),
-    /** Choisi à la création, ne change plus ensuite (pour la relation). */
+    /** Le prof choisi par l'enfant parmi les six (docs/voix-avatar.md). */
+    tutorCharacter: tutorCharacter("tutor_character").notNull(),
+    /** Nom du prof : celui du personnage choisi (`TUTOR_CHARACTER_INFO`). */
     tutorName: text("tutor_name").notNull(),
     /** NIP à 4 chiffres optionnel, haché avec Argon2id. */
     pinHash: text("pin_hash"),

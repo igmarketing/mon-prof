@@ -1,9 +1,4 @@
-import {
-  type MouthShape,
-  mouthFromVolume,
-  mouthTargetAt,
-  wordIndexAt,
-} from "@/lib/avatar/lip-sync";
+import { type MouthFrame, visemeAt, wordIndexAt } from "@/lib/avatar/lip-sync";
 import type { SpokenSentence } from "./types";
 
 export interface SpeechPlayerEvents {
@@ -84,13 +79,14 @@ export class SpeechPlayer {
     return wordIndexAt(this.current.sentence.words, this.current.audio.currentTime * 1000);
   }
 
-  mouth(): MouthShape | null {
+  /** Visème en cours (ou volume, sans visèmes), ou `null` quand le prof se tait. */
+  mouth(): MouthFrame | null {
     const playing = this.current;
     if (playing === null || playing.audio.paused) {
       return null;
     }
     if (playing.sentence.visemes.length > 0) {
-      return mouthTargetAt(playing.sentence.visemes, playing.audio.currentTime * 1000);
+      return { kind: "viseme", id: visemeAt(playing.sentence.visemes, playing.audio.currentTime * 1000) };
     }
     if (playing.analyser !== null) {
       playing.analyser.getFloatTimeDomainData(this.samples);
@@ -98,7 +94,7 @@ export class SpeechPlayer {
       for (const v of this.samples) {
         sum += v * v;
       }
-      return mouthFromVolume(Math.sqrt(sum / this.samples.length));
+      return { kind: "volume", level: Math.sqrt(sum / this.samples.length) };
     }
     return null;
   }
