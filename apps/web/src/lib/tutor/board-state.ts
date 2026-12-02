@@ -14,6 +14,16 @@ export function withVisual(board: BoardState, visual: NonNullable<BoardState["vi
 }
 
 /**
+ * Le prof passe à une autre notion (ou une autre matière) : le tableau ne garde pas ce qui parlait
+ * de l'ancienne. Le visuel s'en va, sauf s'il vient d'arriver pendant ce tour (c'est celui de la
+ * nouvelle notion) ; un exercice réussi s'en va, et un exercice pas réussi aussi si le code l'a retiré.
+ */
+export function withNewNotion(board: BoardState, { keepVisual, dropExercise }: { keepVisual: boolean; dropExercise: boolean }): BoardState {
+  const exercise = board.exercise === null || dropExercise || isAnswered(board.exercise) ? null : board.exercise;
+  return { ...board, exercise, visual: keepVisual ? board.visual : null };
+}
+
+/**
  * Pause bouge : le tableau ne montre qu'elle, avec le bouton « C'est fait ! ». Un exercice
  * réussi et un visuel s'en vont ; un exercice pas encore réussi reste en dessous, pour après.
  */

@@ -15,8 +15,11 @@ export type ExpectedAnswer =
   | { kind: "choix"; options: string[]; correct: number; valeurs?: (number | null)[] }
   /** Mot ou forme écrite (français) ; plusieurs graphies acceptées (ex. graphie rectifiée). */
   | { kind: "mot"; attendus: string[] }
-  /** Plusieurs éléments à toucher parmi `elements` (ex. les mots qui reçoivent l'accord). */
-  | { kind: "ensemble"; elements: string[]; attendus: number[] };
+  /**
+   * Plusieurs éléments à toucher parmi `elements` (ex. les mots qui reçoivent l'accord). Quand
+   * plusieurs réponses sont justes (2 côtés parallèles d'un rectangle), `alternatives` les donne.
+   */
+  | { kind: "ensemble"; elements: string[]; attendus: number[]; alternatives?: number[][] };
 
 /** Réponse d'un type que le code reconnaît : une erreur fréquente, détectée par le calcul. */
 export interface KnownError {
@@ -369,7 +372,7 @@ export function checkAnswer(expected: ExpectedAnswer, raw: string, known: readon
     const picked = readSelection(expected.elements, raw);
     if (picked === null) return { statut: "illisible", lu: null, remarque: null };
     const lu = picked.map((i) => expected.elements[i] ?? "").join(", ");
-    if (sameSet(picked, expected.attendus)) return { statut: "juste", lu, remarque: null };
+    if ([expected.attendus, ...(expected.alternatives ?? [])].some((set) => sameSet(picked, set))) return { statut: "juste", lu, remarque: null };
     const hit = known.find((k) => k.texte !== undefined && sameSet(readSelection(expected.elements, k.texte) ?? [-1], picked));
     return { statut: "faux", lu, remarque: hit?.remarque ?? null };
   }

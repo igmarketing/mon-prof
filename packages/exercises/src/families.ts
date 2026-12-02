@@ -1,6 +1,7 @@
-import { formatNumber, type ManipulationInput, type VisualSpecInput } from "@mon-prof/visuals";
+import { formatNumber, type ManipulationInput, type QuadFigure, type VisualSpecInput } from "@mon-prof/visuals";
 import type { ExpectedAnswer, KnownError } from "./answers";
 import { FRENCH_FAMILIES } from "./francais";
+import { GEOMETRY_FAMILIES } from "./geometrie";
 import type { Rng } from "./rng";
 
 /**
@@ -62,6 +63,11 @@ export interface Exercise {
   aDire?: string;
   /** Visuel d'aide (mêmes nombres), ou null s'il n'y en a pas de juste. */
   visuel: VisualSpecInput | null;
+  /**
+   * Visuel qui fait partie de la question, montré avec elle au tableau (ex. la figure à nommer).
+   * Jamais la réponse.
+   */
+  illustration?: VisualSpecInput;
   /** Erreurs fréquentes reconnues par le code (ex. retenue oubliée). */
   erreursConnues: KnownError[];
 }
@@ -75,6 +81,10 @@ interface GenerateArgs {
   francais: FrenchBank | null;
   /** Conjugaison : temps demandé (sinon, selon le niveau). */
   temps?: ConjugationChoice | null;
+  /** Géométrie : la figure demandée par le prof (sinon, selon le niveau). */
+  figure?: QuadFigure | null;
+  /** Géométrie, sans figure demandée : figures à éviter (déjà réussies pendant la séance). */
+  eviter?: readonly QuadFigure[];
 }
 
 /** Temps qu'on peut demander pour un exercice de conjugaison (indicatif, annexe 8). */
@@ -125,6 +135,9 @@ export const FAMILY_IDS = [
   "pluriel-noms",
   "conjugaison",
   "accords-gn",
+  "cotes-paralleles",
+  "angles-quadrilatere",
+  "nommer-quadrilatere",
 ] as const;
 export type FamilyId = (typeof FAMILY_IDS)[number];
 
@@ -893,6 +906,7 @@ export const FAMILIES: readonly Family[] = [
   placerDroite,
   construireNombre,
   ...FRENCH_FAMILIES,
+  ...GEOMETRY_FAMILIES,
 ];
 
 /** Famille qui sait faire des exercices pour cet objectif officiel. */

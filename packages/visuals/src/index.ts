@@ -17,6 +17,10 @@ export {
   OperationPosee,
   parseManipulation,
   parseVisual,
+  Dessin,
+  DRAWING_COLORS,
+  QUAD_MARKS,
+  Quadrilatere,
   Suite,
   TableauNumeration,
   VISUAL_DESCRIPTIONS,
@@ -29,3 +33,18 @@ export { decimalsOf, formatNumber, fromHundredths, THOUSANDS_SEPARATOR, toHundre
 export { type ColumnLayout, columnLayout, digitsByPlace, PLACE_NAMES, PLACE_SHORT, type PlaceName, placesFor } from "./layout";
 export { describeManipulation, describeVisual } from "./describe";
 export { blockPlaces, conjugationStem, VISUAL_STEPS, visualSteps } from "./steps";
+export {
+  type AngleKind,
+  describePolygon,
+  describeQuadFacts,
+  figureFacts,
+  type Point,
+  polygonProblem,
+  QUAD_FIGURES,
+  QUAD_NAMES,
+  QUAD_VARIANTS,
+  type QuadFacts,
+  type QuadFigure,
+  quadFacts,
+  quadPoints,
+} from "./geometry";

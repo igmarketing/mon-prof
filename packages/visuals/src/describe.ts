@@ -1,5 +1,6 @@
 import { formatNumber } from "./format";
-import type { Manipulation, VisualSpec } from "./schema";
+import { figureFacts, QUAD_NAMES } from "./geometry";
+import type { Manipulation, QUAD_MARKS, VisualSpec } from "./schema";
 
 const n = (x: number) => formatNumber(x, { separator: " " });
 
@@ -74,8 +75,42 @@ export function describeVisual(v: VisualSpec): string {
       const receveurs = v.mots.filter((m) => m.role === "receveur").map((m) => m.texte);
       return `Chaîne d'accords : le nom « ${donneur} » donne son genre et son nombre${v.trait ? ` (${v.trait})` : ""} à ${receveurs.map((r) => `« ${r} »`).join(" et ")}.`;
     }
+    case "quadrilatere": {
+      // Le nom n'est dit que s'il est écrit au tableau : une figure à nommer ne donne pas la réponse.
+      const marks = v.marques.map((m) => QUAD_MARK_TEXT[m]);
+      return `${v.montrerNom ? capitalize(QUAD_NAMES[v.figure]) : "Quadrilatère, une figure à 4 côtés"}${
+        marks.length > 0 ? ` ; ${marks.join(", ")}` : ""
+      }.`;
+    }
+    case "dessin": {
+      const forms = v.formes.map((f) => {
+        const label = "etiquette" in f && f.etiquette !== undefined ? ` « ${f.etiquette} »` : "";
+        switch (f.forme) {
+          case "polygone":
+            return `${f.points.length === 3 ? "triangle" : f.points.length === 4 ? "quadrilatère" : `polygone à ${f.points.length} côtés`} ${f.couleur}${label}`;
+          case "segment":
+            return `${f.fleche ? "flèche" : "segment"} ${f.couleur}${label}`;
+          case "cercle":
+            return `cercle ${f.couleur}${label}`;
+          case "point":
+            return `point${label}`;
+          case "texte":
+            return `texte « ${f.texte} »`;
+        }
+      });
+      return `Dessin${v.titre !== undefined ? ` « ${v.titre} »` : ""} : ${forms.join(", ")}.`;
+    }
   }
 }
+
+const QUAD_MARK_TEXT: Record<(typeof QUAD_MARKS)[number], string> = {
+  prolonger: "côtés prolongés en pointillé",
+  paralleles: "côtés parallèles marqués en couleur",
+  angles_droits: "angles droits marqués",
+  cotes_egaux: "côtés de même longueur marqués",
+};
+
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Ce que l'enfant manipule au tableau, dit simplement (pour le prof et les lecteurs d'écran). */
 export function describeManipulation(m: Manipulation): string {
@@ -92,5 +127,7 @@ export function describeManipulation(m: Manipulation): string {
       return `ranger le mot « ${m.mot} » dans une boîte : ${m.boites.join(", ")}`;
     case "toucher":
       return `toucher, dans « ${m.mots.join(" ")} », les mots qui reçoivent le genre et le nombre du nom « ${m.mots[m.donneur] ?? ""} »`;
+    case "toucher_figure":
+      return `toucher ${m.cible === "cotes" ? "des côtés" : "des angles"} d'une figure à 4 côtés (${(m.cible === "cotes" ? figureFacts(m.visuel.figure, m.visuel.variante).sides : figureFacts(m.visuel.figure, m.visuel.variante).angles).join(", ")})`;
   }
 }

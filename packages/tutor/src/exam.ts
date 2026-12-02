@@ -56,7 +56,8 @@ async function askQuestion(state: SessionState, env: ToolEnv): Promise<{ state: 
   const questions = exam.questions.map((q, i) => (i === exam.index ? { ...q, exerciseId: id } : q));
   const numero = { numero: exam.index + 1, total: exam.questions.length };
   return {
-    state: { ...state, exercise: snapshot, miniExam: { ...exam, questions } },
+    // Le tableau montre la question : le visuel d'avant s'en va (comme à l'écran).
+    state: { ...state, exercise: snapshot, miniExam: { ...exam, questions }, tableau: null },
     event: exerciseEventOf(snapshot, numero),
   };
 }
@@ -128,6 +129,7 @@ export async function continueMiniExam(state: SessionState, env: ToolEnv): Promi
       ...state,
       plan,
       exercise: reopened ?? state.exercise,
+      ...(reopened !== null ? { tableau: null } : {}),
       miniExam: { ...exam, fini: true, annonce: true },
     },
     events: reopened === null ? [] : [exerciseEventOf(reopened, null)],

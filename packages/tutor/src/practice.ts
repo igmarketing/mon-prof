@@ -9,7 +9,8 @@ import {
   generateExercise,
   type ReadyExercise,
 } from "@mon-prof/exercises";
-import { describeManipulation, type VisualSpec } from "@mon-prof/visuals";
+import { describeManipulation, describeVisual, QUAD_NAMES, type VisualSpec } from "@mon-prof/visuals";
+import { exerciseFigure } from "./board";
 import { recordDefiSuccess } from "./plan";
 import { type ExerciseSnapshot, normalizeText, type SessionState } from "./state";
 import type { ToolEvent } from "./tools";
@@ -40,6 +41,16 @@ export function recommendedLevel(state: SessionState, objectif: string): Level {
   return last;
 }
 
+/** Le nouvel exercice reposerait-il la même question, avec la même réponse, que le précédent ? */
+export function repeatsExercise(previous: ExerciseSnapshot | null, next: ReadyExercise): boolean {
+  return (
+    previous !== null &&
+    previous.objectif === next.objectif &&
+    previous.enonce === next.enonce &&
+    previous.reponseTexte === next.reponseTexte
+  );
+}
+
 export function snapshotOf(id: string, exercise: ReadyExercise, theme: ExerciseSnapshot["theme"], now: Date | null = null): ExerciseSnapshot {
   return {
     id,
@@ -56,6 +67,7 @@ export function snapshotOf(id: string, exercise: ReadyExercise, theme: ExerciseS
     reponse: exercise.reponse,
     erreursConnues: exercise.erreursConnues,
     visuel: exercise.visuel,
+    ...(exercise.illustration !== null ? { illustration: exercise.illustration } : {}),
     ...(exercise.aDire !== undefined ? { aDire: exercise.aDire } : {}),
     manipulation: exercise.manipulation,
     ...(exercise.premiereEtape !== null ? { premiereEtape: exercise.premiereEtape } : {}),
@@ -79,6 +91,7 @@ export function exerciseEventOf(s: ExerciseSnapshot, examen: { numero: number; t
     niveau: s.niveau,
     ecoute: s.aDire !== undefined,
     manipulation: s.manipulation ?? null,
+    illustration: s.illustration ?? null,
     examen,
     francais: s.objectif.startsWith("fr."),
   };
@@ -118,8 +131,19 @@ export function exerciseVisual(snapshot: ExerciseSnapshot, francais: FrenchBank 
 export function looksLikeAnswer(text: string): boolean {
   const trimmed = text.trim();
   if (trimmed === "" || trimmed.includes("?")) return false;
-  return trimmed.split(/\s+/).length <= 10;
+  const words = trimmed.split(/\s+/).length;
+  if (words > 10) return false;
+  // « Je sais pas », « je comprends pas, montre-moi autrement » : une demande d'aide, jamais une
+  // réponse fausse (essai réel, 2 décembre 2026 : « Presque ! » à une demande de visuel). Un ou
+  // deux mots restent une réponse : « dessin » peut être le mot d'une dictée.
+  const normalized = normalizeText(trimmed);
+  if (DONT_KNOW.test(normalized)) return false;
+  return words < 3 || !HELP_REQUEST.test(normalized);
 }
+
+/** Demande d'aide, de visuel, de pause ou d'autre chose (pas une réponse). */
+const HELP_REQUEST =
+  /\b(?:comprends?|montre|explique|aide|dessin|visuel|exemple|autrement|indice|pause|bouger|je veux|on peut|tu peux|peux[ -]tu|autre chose)\b/;
 
 export interface AppliedAnswer {
   state: SessionState;
@@ -180,6 +204,7 @@ export function applyAnswer(state: SessionState, raw: string, francais: FrenchBa
       // Une réussite efface les signaux de décrochage ; une réponse fausse éclair en ajoute un.
       signaux: correct ? { jeSaisPas: 0, rapides: 0 } : { ...state.signaux, rapides: state.signaux.rapides + (rapid ? 1 : 0) },
       plan: correct ? recordDefiSuccess(state.plan, snapshot.objectif) : state.plan,
+      figuresReussies: correct ? withSucceededFigure(state.figuresReussies, snapshot) : state.figuresReussies,
       exercise: {
         ...snapshot,
         tentatives: tentative,
@@ -188,6 +213,24 @@ export function applyAnswer(state: SessionState, raw: string, francais: FrenchBa
       },
     },
   };
+}
+
+/**
+ * La figure de l'exercice, pour que le prof en parle juste (« regarde le losange »). Pour nommer
+ * la figure, son nom est la réponse : le prof ne l'apprend qu'une fois l'exercice réussi.
+ */
+function figureLine(ex: ExerciseSnapshot): string | null {
+  const figure = exerciseFigure(ex);
+  if (figure === null) return null;
+  if (ex.famille === "nommer-quadrilatere" && !ex.resolu) return "- Figure au tableau : son nom est la réponse (tu ne le connais pas).";
+  return `- Figure au tableau : ${QUAD_NAMES[figure]}.`;
+}
+
+/** Ajoute la figure d'un exercice réussi (une fois par objectif). */
+function withSucceededFigure(list: SessionState["figuresReussies"], snapshot: ExerciseSnapshot): SessionState["figuresReussies"] {
+  const figure = exerciseFigure(snapshot);
+  if (figure === null || list.some((f) => f.objectif === snapshot.objectif && f.figure === figure)) return list;
+  return [...list, { objectif: snapshot.objectif, figure }].slice(-60);
 }
 
 /** Section « Exercice en cours » de l'état du moment. */
@@ -202,6 +245,8 @@ export function renderExercise(state: SessionState, justAnswered: boolean): stri
     `- ${family?.titre ?? ex.famille}, niveau ${ex.niveau} [${ex.objectif}].`,
     `- Consigne : « ${ex.consigne} » Au tableau : « ${ex.enonce} ».`,
     ex.choix !== null ? `- Choix offerts : ${ex.choix.join(" / ")}.` : null,
+    ex.illustration !== undefined && ex.illustration !== null ? `- Montré avec la question : ${describeVisual(ex.illustration)}` : null,
+    figureLine(ex),
     ex.saisie === "texte" ? "- L'enfant écrit sa réponse au clavier du tableau (le code accepte la graphie rectifiée)." : null,
     ex.manipulation !== undefined && ex.manipulation !== null
       ? `- Au tableau, l'enfant répond en manipulant : ${describeManipulation(ex.manipulation)}.${

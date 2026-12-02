@@ -109,6 +109,17 @@ const SAMPLES: VisualSpec[] = [
     ],
     trait: "masculin pluriel",
   },
+  { type: "quadrilatere", figure: "trapeze", variante: 0, marques: ["paralleles", "angles_droits", "cotes_egaux"], montrerNom: true },
+  {
+    type: "dessin",
+    titre: "Un losange",
+    quadrillage: true,
+    formes: [
+      { forme: "polygone", points: [[10, 2], [14, 7], [10, 12], [6, 7]], couleur: "bleu", rempli: true, etiquette: "losange" },
+      { forme: "segment", de: [2, 13], a: [8, 13], couleur: "orange", pointille: false, fleche: true },
+      { forme: "texte", a: [16, 2], texte: "4 côtés", couleur: "noir", taille: "moyen" },
+    ],
+  },
 ];
 
 describe("dessins", () => {
@@ -150,6 +161,29 @@ describe("dessins", () => {
     const chaine = renderToStaticMarkup(createElement(Visual, { spec: SAMPLES[15] as VisualSpec }));
     expect(chaine).toContain(">masculin pluriel<");
     expect(chaine.match(/<path/g)).toHaveLength(4);
+  });
+
+  it("dessine un quadrilatère avec ses marques calculées par le code, et un dessin libre", () => {
+    const quad = renderToStaticMarkup(createElement(Visual, { spec: SAMPLES[16] as VisualSpec }));
+    expect(quad).toContain(">Trapèze<");
+    // Une seule paire de côtés parallèles : deux traits de couleur ; aucun angle droit à marquer.
+    expect(quad.match(/stroke-width="9"/g)).toHaveLength(2);
+    expect(describeVisual(SAMPLES[16] as VisualSpec)).toBe(
+      "Trapèze ; côtés parallèles marqués en couleur, angles droits marqués, côtés de même longueur marqués.",
+    );
+    const drawing = renderToStaticMarkup(createElement(Visual, { spec: SAMPLES[17] as VisualSpec }));
+    expect(drawing).toContain(">losange<");
+    expect(drawing).toContain(">4 côtés<");
+    expect(describeVisual(SAMPLES[17] as VisualSpec)).toBe("Dessin « Un losange » : quadrilatère bleu « losange », flèche orange, texte « 4 côtés ».");
+  });
+
+  it("refuse un dessin incohérent : polygone croisé, coordonnée hors du quadrillage, balise", () => {
+    const polygon = (points: number[][]) => ({ type: "dessin", formes: [{ forme: "polygone", points }] });
+    expect(parseVisual(polygon([[0, 0], [4, 4], [4, 0], [0, 4]]))).toMatchObject({ ok: false, error: expect.stringMatching(/se croisent/) });
+    expect(parseVisual(polygon([[0, 0], [2, 0], [4, 0], [2, 3]]))).toMatchObject({ ok: false, error: expect.stringMatching(/alignés/) });
+    expect(parseVisual(polygon([[0, 0], [25, 0], [2, 3]])).ok).toBe(false);
+    expect(parseVisual({ type: "dessin", formes: [{ forme: "texte", a: [1, 1], texte: "<b>allo</b>" }] }).ok).toBe(false);
+    expect(parseVisual({ type: "quadrilatere", figure: "cerf-volant" }).ok).toBe(false);
   });
 
   it("refuse un visuel de français incohérent", () => {

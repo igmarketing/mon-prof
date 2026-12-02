@@ -1,4 +1,4 @@
-import { Manipulation, VisualSpec } from "@mon-prof/visuals";
+import { Manipulation, QUAD_FIGURES, VisualSpec } from "@mon-prof/visuals";
 import { z } from "zod";
 import { HUMEURS, initialPlan, PLAN_STEPS } from "./plan";
 
@@ -35,7 +35,13 @@ const StoredAnswer = z.discriminatedUnion("kind", [
     valeurs: z.array(z.number().nullable()).optional(),
   }),
   z.object({ kind: z.literal("mot"), attendus: z.array(z.string()).min(1) }),
-  z.object({ kind: z.literal("ensemble"), elements: z.array(z.string()).min(1), attendus: z.array(z.number().int().min(0)) }),
+  z.object({
+    kind: z.literal("ensemble"),
+    elements: z.array(z.string()).min(1),
+    attendus: z.array(z.number().int().min(0)),
+    /** Autres réponses justes (2 côtés parallèles d'un rectangle : l'une ou l'autre paire). */
+    alternatives: z.array(z.array(z.number().int().min(0))).optional(),
+  }),
 ]);
 
 /** Ce que le code garde de l'exercice en cours. La bonne réponse n'est montrée au prof qu'après deux essais ratés. */
@@ -60,6 +66,8 @@ export const ExerciseSnapshot = z.object({
     .array(z.object({ centiemes: z.number().int().optional(), texte: z.string().optional(), remarque: z.string() }))
     .optional(),
   visuel: VisualSpec.nullable().optional(),
+  /** Visuel qui fait partie de la question (la figure à nommer), montré avec elle. */
+  illustration: VisualSpec.nullable().optional(),
   /** Dictée : ce que la voix dit. Jamais envoyé au modèle ni affiché. */
   aDire: z.string().optional(),
   /** Ce que l'enfant manipule au tableau pour répondre (phase 4, étape 4), sans la réponse. */
@@ -275,6 +283,28 @@ export const SessionState = z.object({
     .object({ libelle: z.string(), matiere: Matiere, objectifs: z.array(z.string()).min(1).max(12) })
     .nullable()
     .default(null),
+  /**
+   * Visuel au tableau en ce moment (afficher_visuel, montrer_aide_visuelle), tenu par le code :
+   * le prof sait ce que l'enfant voit, ne le redessine pas pour rien et en montre un autre quand
+   * on parle d'autre chose (première séance réelle, 2 décembre 2026).
+   */
+  tableau: z
+    .object({
+      spec: VisualSpec,
+      description: z.string(),
+      /** Tour de l'enfant où il est apparu (`childTurns` à ce moment). */
+      tour: z.number().int().min(0),
+    })
+    .nullable()
+    .default(null),
+  /**
+   * Figures de géométrie réussies pendant la séance, par objectif : le prof sait ce que l'enfant
+   * connaît déjà et choisit lui-même une autre figure (premier essai réel : un 2e rectangle de suite).
+   */
+  figuresReussies: z
+    .array(z.object({ objectif: z.string(), figure: z.enum(QUAD_FIGURES) }))
+    .max(60)
+    .default([]),
   ended: z.boolean(),
 });
 export type SessionState = z.infer<typeof SessionState>;
@@ -300,6 +330,8 @@ export function initialSessionState(): SessionState {
     choix: null,
     choixNumero: 0,
     choixDuJour: null,
+    tableau: null,
+    figuresReussies: [],
     ended: false,
   };
 }

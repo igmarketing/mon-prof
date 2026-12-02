@@ -18,6 +18,18 @@ Demande du parent (1er décembre 2026) : l'enfant a énormément de difficulté 
 - **Le prof crée le visuel qui aide** avec l'outil `afficher_visuel` : il choisit le type et les nombres, le code vérifie que tout est cohérent (Zod) et le dessine. Pendant un exercice, `montrer_aide_visuelle` dessine le visuel de l'exercice avec ses vrais nombres, sans la réponse.
 - **Chaque famille d'exercices a son visuel d'aide**, préparé par le code avec les nombres de l'exercice.
 - **On en ajoute le plus possible**, à chaque étape : un nouveau type d'exercice vient avec son visuel, et le français aura les siens (étape 3).
+- **Rien n'est « barré » d'avance** (demande du parent, 2 décembre 2026) : si l'enfant demande un visuel, un dessin ou un autre exemple, le prof en crée un nouveau, différent du précédent. Quand aucun type ne convient à son idée, il la dessine avec `dessin` (formes libres sur un quadrillage, validées par le code).
+
+## Le tableau suit toujours la conversation
+
+Première séance réelle (2 décembre 2026) : le prof a montré un rectangle, puis a redemandé la même chose une douzaine de fois ; l'enfant parlait d'un losange et le rectangle restait au tableau ; on lui demandait de montrer les côtés parallèles sur un dessin qui ne se touchait pas. Les causes : le prof ne savait pas ce qui était au tableau (son historique n'avait que les paroles), il n'y avait ni visuel ni exercice de géométrie, et un visuel ne se touche pas. Désormais :
+
+- **Le code tient le tableau** (`tableau` dans l'état de séance) et le dit au prof à chaque tour (« Au tableau en ce moment : … »). L'historique envoyé au modèle garde aussi, en notes, chaque visuel montré, chaque exercice posé et chaque vérification du code (`historyNoteOf`) : le prof sait ce qu'il a déjà montré.
+- **Le même visuel redessiné** : le code le signale au prof (« déjà au tableau ») ; il doit poser la question suivante ou montrer autre chose.
+- **Une autre notion ou une autre matière vide le tableau** (`choisir_notion`) : le vieux visuel s'en va, sauf s'il vient d'être montré pendant ce tour, et un exercice pas réussi de l'ancienne notion aussi (une réponse dite ne compte plus pour lui). Un exercice, une question de mini-examen ou une pause bouge remplacent aussi le visuel.
+- **Un visuel se regarde, un exercice se touche** : quand l'enfant doit trouver, montrer, toucher ou nommer quelque chose, le prof passe par `proposer_exercice` ; pour nommer ou choisir, des boutons. Jamais « montre-moi » sur un visuel immobile.
+- **C'est le prof qui choisit la figure suivante** (paramètre `figure` de `proposer_exercice`) : l'IA décide de la suite, le code calcule et vérifie. Le code note les figures réussies pendant la séance et les lui donne à chaque tour (« figures réussies cette séance : rectangle (nommer) ») ; il lui dit aussi quelle figure est au tableau (sauf quand son nom est la réponse). Si le prof ne choisit pas, le générateur évite les figures déjà réussies, et le code ne repose jamais deux fois de suite la même question avec la même réponse : un filet de sécurité, pas la règle.
+- **Ce que le code voit d'une figure** (côtés parallèles, perpendiculaires, angles droits, aigus, obtus, côtés égaux, nom le plus précis) revient au prof avec le visuel (`ce_que_le_code_voit`) et, comme le prof parle avant de montrer, dans la ligne « Au tableau » de chaque tour suivant : il ne devine pas qu'un rectangle a « un côté parallèle ».
 
 Ce qui reste interdit : les images générées par IA. Le visuel est toujours dessiné par le code, à partir d'une description vérifiée.
 
@@ -42,14 +54,16 @@ Phase 4, étapes 2 et 3 : `packages/visuals` (schémas Zod, dessins SVG, descrip
 | `mot_a_trous` | Les lettres d'un mot en cases, certaines vides (la première est montrée) | Dictée, orthographe |
 | `tableau_conjugaison` | Pronoms et formes d'un temps, case à trouver vide, ligne surlignée | Conjugaison |
 | `chaine_accords` | Groupe du nom avec des flèches du nom (donneur) vers le déterminant et l'adjectif (receveurs), genre et nombre transmis | Accords dans le groupe du nom |
+| `quadrilatere` | Carré, rectangle, losange, parallélogramme, trapèze ou quadrilatère quelconque (3 variantes chacun, dont une penchée), avec des marques au choix : côtés prolongés en pointillé, paires de côtés parallèles en couleur avec chevrons, angles droits, côtés égaux ; le nom, seulement si demandé | Parallèles et perpendiculaires (C.5), décrire (C.6) et classer (C.7) des quadrilatères |
+| `dessin` | Formes libres sur un quadrillage de 20 × 14 : polygones de 3 à 8 sommets, segments (pointillés, flèches), cercles, points, courts textes ; 5 couleurs | Toute idée du prof sans visuel prévu, dans toutes les matières |
 
-Les retenues et les emprunts de l'opération posée sont calculés par le code (`columnLayout`), jamais par le modèle. Les visuels de français n'acceptent que des lettres (pas de balises) et montrent la case à trouver vide : jamais la réponse.
+Les retenues et les emprunts de l'opération posée sont calculés par le code (`columnLayout`), jamais par le modèle. Les figures du `quadrilatere` ont des coordonnées entières fixées dans le code (`geometry.ts`) : côtés parallèles, angles et nom sont calculés exactement (produits vectoriels, sans arrondi), et les côtés et les angles sont nommés par leur position (« côté du haut », « angle en bas à gauche »). Un polygone du `dessin` est refusé s'il a deux sommets au même endroit, trois sommets alignés de suite ou des côtés qui se croisent. Les visuels de français n'acceptent que des lettres (pas de balises) et montrent la case à trouver vide : jamais la réponse.
 
 **Répondre en français, au tableau** (prototype) : un clavier avec les lettres accentuées à un clic (é, è, ê, ë, à, â, ç, î, ï, ô, û, ù, œ), sans correcteur du navigateur ; des boutons pour les choix (« Nom », « un » ou « une ») ; pour une dictée, un bouton « 🔊 Écouter le mot » (la voix du prof dit « un piano » ; le mot n'arrive jamais à l'écran en texte). En orthographe, seule la réponse écrite compte : une réponse dite au micro serait écrite par la transcription.
 
 ## Étape par étape, au rythme de la voix
 
-Phase 4, étape 4. Chacun des 15 visuels peut apparaître morceau par morceau. Le prof place `<etape/>` dans sa phrase, juste avant les mots qui montrent la partie suivante ; au moment où la voix dit ces mots (frontières de mots d'Azure), la partie apparaît. Le code décide ce qu'est une étape :
+Phase 4, étape 4. Chacun des 17 visuels peut apparaître morceau par morceau. Le prof place `<etape/>` dans sa phrase, juste avant les mots qui montrent la partie suivante ; au moment où la voix dit ces mots (frontières de mots d'Azure), la partie apparaît. Le code décide ce qu'est une étape :
 
 | Visuel | Une étape |
 |---|---|
@@ -67,6 +81,8 @@ Phase 4, étape 4. Chacun des 15 visuels peut apparaître morceau par morceau. L
 | `mot_a_trous` | une lettre montrée |
 | `tableau_conjugaison` | une ligne ; la terminaison est toujours en couleur (radical commun calculé par le code) |
 | `chaine_accords` | une flèche du donneur vers un receveur, puis le genre et le nombre |
+| `quadrilatere` | une marque : les côtés prolongés, une paire de côtés parallèles, les angles droits, les côtés égaux, puis le nom |
+| `dessin` | une forme, dans l'ordre donné |
 
 Le visuel reste à l'étape où le prof s'arrête (il ne montre jamais plus que ce qui a été dit) ; le tour suivant peut le faire avancer. Sans balise, le visuel s'affiche d'un coup, comme avant.
 
@@ -81,8 +97,11 @@ Phase 4, étape 4. Certains exercices se font avec les mains, au tableau ; le co
 | Construire | Ajoute ou enlève des blocs base 10 ; à 10 petits cubes, « Échanger 10 petits cubes contre 1 bâtonnet » | « Construis 247 avec les blocs » (l'échange avec du matériel, A.4.b) |
 | Ranger | Touche la boîte de la classe du mot ; le mot glisse dedans | Classes de mots (étape 3) |
 | Toucher | Touche les mots qui reçoivent le genre et le nombre du nom (le nom, donneur, est en bleu) | Accords dans le groupe du nom (étape 3), une fois sur trois |
+| Toucher une figure | Touche les côtés (larges zones le long de chaque côté) ou les angles (un arc s'allume) d'un quadrilatère sans marques | « Trouve 2 côtés parallèles » (toute paire juste est acceptée) ou « perpendiculaires » (C.5) ; « Touche tous les angles droits, aigus ou obtus » (C.6) |
 
-Le code reconnaît aussi les erreurs fréquentes : la partie qui reste coloriée, 2 objets au lieu de 2 groupes, une graduation à côté (« tout près »), les chiffres à l'envers, le donneur touché.
+Classer un quadrilatère (C.7) se fait avec des boutons : la figure est montrée avec la question (`illustration`), et les choix sont le nom le plus précis et deux noms faux pour cette figure (jamais « rectangle » à côté de « carré »).
+
+Le code reconnaît aussi les erreurs fréquentes : la partie qui reste coloriée, 2 objets au lieu de 2 groupes, une graduation à côté (« tout près »), les chiffres à l'envers, le donneur touché, deux côtés qui se touchent au lieu de deux côtés parallèles.
 
 ## Principes communs
 
@@ -104,7 +123,7 @@ Le code reconnaît aussi les erreurs fréquentes : la partie qui reste coloriée
 | Opérations posées | Calcul en colonnes étape par étape, retenues animées |
 | Horloge | Déplacer les aiguilles, lire l'heure |
 | Monnaie canadienne | Payer un montant, rendre la monnaie |
-| Figures et solides | Tourner, compter côtés et sommets, reconnaître les angles |
+| Quadrilatères (fait : `quadrilatere`, toucher une figure) ; autres figures et solides | Toucher les côtés parallèles ou les angles, nommer ; tourner, compter côtés et sommets |
 | Plan cartésien | Placer et lire des coordonnées |
 | Diagrammes (bandes, pictogrammes) | Lire, compléter, comparer |
 | Mesure (règle, aire sur quadrillage) | Mesurer, compter les carrés |

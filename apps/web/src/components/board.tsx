@@ -29,6 +29,8 @@ export interface BoardExercise {
   ecoute: boolean;
   /** Ce que l'enfant manipule pour répondre (colorier, placer, construire, ranger, toucher). */
   manipulation: Manipulation | null;
+  /** Visuel qui fait partie de la question (la figure à nommer) ; absent ou null = aucun. */
+  illustration?: VisualSpec | null;
   /** Question d'un mini-examen (« 3 sur 5 ») : une seule chance, pas de « Essaie encore ». */
   examen: { numero: number; total: number } | null;
   /** Exercice de français : écrit en Andika. */
@@ -268,6 +270,13 @@ export function ExerciseCard({
         </button>
       ) : (
         <p className={`text-3xl font-semibold leading-snug ${exercise.francais ? "font-read" : ""}`}>{exercise.enonce}</p>
+      )}
+      {exercise.illustration !== undefined && exercise.illustration !== null && (
+        <div className="flex w-full justify-center [--visual-max-h:30vh]">
+          <div className="w-full max-w-md">
+            <Visual spec={exercise.illustration} />
+          </div>
+        </div>
       )}
       {exercise.manipulation !== null ? (
         // Réussie, la manipulation reste au tableau, figée : l'enfant voit ce qu'il a fait de juste.

@@ -9,6 +9,7 @@ import {
   untouchChoice,
   withBoardChoice,
   withMoveBreak,
+  withNewNotion,
   withVisual,
 } from "./board-state";
 
@@ -48,6 +49,19 @@ describe("tableau : un élément actif à la fois", () => {
       const ex = exercise({ statut, tentatives: statut === "faux" ? 1 : 0 });
       expect(withVisual({ exercise: ex, visual: null }, VISUAL)).toEqual({ exercise: ex, visual: VISUAL });
     }
+  });
+});
+
+describe("tableau : une autre notion", () => {
+  it("le vieux visuel s'en va ; celui montré pendant ce tour reste", () => {
+    const ex = exercise();
+    expect(withNewNotion({ exercise: ex, visual: VISUAL }, { keepVisual: false, dropExercise: false })).toEqual({ exercise: ex, visual: null });
+    expect(withNewNotion({ exercise: null, visual: VISUAL }, { keepVisual: true, dropExercise: false })).toEqual({ exercise: null, visual: VISUAL });
+  });
+
+  it("l'exercice fini s'en va, et celui de l'ancienne notion quand le code l'a retiré", () => {
+    expect(withNewNotion({ exercise: exercise({ statut: "juste", tentatives: 1 }), visual: null }, { keepVisual: false, dropExercise: false }).exercise).toBeNull();
+    expect(withNewNotion({ exercise: exercise({ statut: "faux", tentatives: 1 }), visual: null }, { keepVisual: false, dropExercise: true }).exercise).toBeNull();
   });
 });
 

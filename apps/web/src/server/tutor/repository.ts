@@ -17,6 +17,7 @@ import {
 import {
   type AttemptRecord,
   type HistoryMessage,
+  historyNoteOf,
   initialSessionState,
   parseSessionMemory,
   parseSessionState,
@@ -79,13 +80,21 @@ export async function writeSessionMemory(db: Database, sessionId: string, memory
 /** Messages de l'enfant et du prof, dans l'ordre. */
 export async function loadHistory(db: Database, sessionId: string): Promise<HistoryMessage[]> {
   const rows = await db
-    .select({ kind: sessionEvents.kind, text: sessionEvents.text })
+    .select({ kind: sessionEvents.kind, text: sessionEvents.text, data: sessionEvents.data })
     .from(sessionEvents)
-    .where(and(eq(sessionEvents.sessionId, sessionId), inArray(sessionEvents.kind, ["enfant", "prof"])))
+    .where(and(eq(sessionEvents.sessionId, sessionId), inArray(sessionEvents.kind, ["enfant", "prof", "outil"])))
     .orderBy(asc(sessionEvents.seq));
-  return rows
-    .filter((r) => r.text !== null && r.text.trim() !== "")
-    .map((r) => ({ role: r.kind === "enfant" ? "user" : "assistant", text: r.text ?? "" }));
+  // Les outils deviennent des notes (visuel montré, exercice posé, vérification) : le prof sait
+  // ce qu'il a déjà mis au tableau et ne redessine pas la même chose en boucle.
+  return rows.flatMap((r): HistoryMessage[] => {
+    if (r.kind === "outil") {
+      const data = r.data as { ok?: unknown; event?: unknown } | null;
+      const note = data?.ok === true ? historyNoteOf(data.event) : null;
+      return note === null ? [] : [{ role: "note", text: note }];
+    }
+    if (r.text === null || r.text.trim() === "") return [];
+    return [{ role: r.kind === "enfant" ? "user" : "assistant", text: r.text }];
+  });
 }
 
 export async function appendEvent(

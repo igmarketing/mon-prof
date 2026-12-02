@@ -184,6 +184,18 @@ describe("réponses de l'enfant", () => {
     expect(looksLikeAnswer("C'est quoi 1/4?")).toBe(false);
     expect(looksLikeAnswer("Est-ce que je peux avoir un indice pour le 7 + 8 parce que je comprends pas")).toBe(false);
   });
+
+  it("une demande d'aide ou « je sais pas » n'est jamais une réponse fausse", () => {
+    // Essai du 2 décembre 2026 : « Presque ! Essaie encore. » à une demande de visuel.
+    expect(looksLikeAnswer("Je comprends toujours pas, montre-moi autrement")).toBe(false);
+    expect(looksLikeAnswer("Fais-moi un dessin")).toBe(false);
+    expect(looksLikeAnswer("Je sais pas")).toBe(false);
+    expect(looksLikeAnswer("Je veux faire du français")).toBe(false);
+    // Un ou deux mots restent une réponse (le mot d'une dictée peut être « dessin »).
+    expect(looksLikeAnswer("dessin")).toBe(true);
+    expect(looksLikeAnswer("intrépides")).toBe(true);
+    expect(looksLikeAnswer("c'est 12")).toBe(true);
+  });
 });
 
 describe("visuels du prof", () => {

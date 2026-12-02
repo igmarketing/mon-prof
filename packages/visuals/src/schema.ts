@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { polygonProblem, QUAD_FIGURES, QUAD_VARIANTS } from "./geometry";
 
 /**
  * Visuels du tableau, décrits en JSON et validés ici (docs/visuels-interactions.md).
@@ -229,6 +230,110 @@ export const ChaineAccords = z
   .refine((c) => c.mots.filter((m) => m.role === "donneur").length === 1, "un seul donneur")
   .refine((c) => c.mots.some((m) => m.role === "receveur"), "au moins un receveur");
 
+// ------------------------------------------------------------------ géométrie (2 décembre 2026)
+
+export const QUAD_MARKS = ["prolonger", "paralleles", "angles_droits", "cotes_egaux"] as const;
+
+/**
+ * Quadrilatère dessiné par le code (PDA, géométrie C.5 à C.7) : le prof choisit la figure et les
+ * marques ; le code sait quels côtés sont parallèles, quels angles sont droits et quels côtés ont
+ * la même longueur (`geometry.ts`), et les marque lui-même.
+ */
+export const Quadrilatere = z.strictObject({
+  type: z.literal("quadrilatere"),
+  figure: z.enum(QUAD_FIGURES),
+  /** 0 : la forme classique ; 1 : une autre forme ; 2 : penchée ou tournée. */
+  variante: z.number().int().min(0).max(QUAD_VARIANTS - 1).default(0),
+  /** prolonger : côtés prolongés en pointillé ; paralleles : chaque paire en couleur ; angles_droits ; cotes_egaux. */
+  marques: z
+    .array(z.enum(QUAD_MARKS))
+    .max(QUAD_MARKS.length)
+    .default([])
+    .refine((m) => new Set(m).size === m.length, "marques en double"),
+  /** Nom écrit sous la figure. */
+  montrerNom: z.boolean().default(false),
+});
+
+/** Coordonnée du dessin libre : une case du quadrillage (0 à 20 de gauche à droite, 0 à 14 de haut en bas). */
+const GridX = z.number().int().min(0).max(20);
+const GridY = z.number().int().min(0).max(14);
+const GridPoint = z.tuple([GridX, GridY]);
+export const DRAWING_COLORS = ["bleu", "orange", "jaune", "vert", "noir"] as const;
+const DrawingColor = z.enum(DRAWING_COLORS).default("noir");
+/** Texte court du dessin : lettres, chiffres, ponctuation simple (notation québécoise : « 3,5 », « 2,50 $ »). */
+const DrawingText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .min(1)
+    .max(max)
+    .regex(/^[\p{L}\p{N} '’,.;:!?%$/+=×÷−()°«»-]+$/u, "lettres, chiffres et ponctuation simple seulement");
+
+/**
+ * Dessin libre (demande du parent, 2 décembre 2026) : quand aucun visuel du catalogue ne convient,
+ * le prof compose un schéma avec des formes simples sur un quadrillage. Le code le valide et le
+ * dessine ; pour chaque polygone, il calcule ce qu'il est vraiment (côtés parallèles, angles
+ * droits) et le dit au prof. Chaque forme est une étape.
+ */
+export const Dessin = z.strictObject({
+  type: z.literal("dessin"),
+  titre: DrawingText(40).optional(),
+  /** Quadrillage visible (aide à compter, mesurer, comparer). */
+  quadrillage: z.boolean().default(false),
+  formes: z
+    .array(
+      z.discriminatedUnion("forme", [
+        z
+          .strictObject({
+            forme: z.literal("polygone"),
+            points: z.array(GridPoint).min(3).max(8),
+            couleur: DrawingColor,
+            rempli: z.boolean().default(false),
+            etiquette: DrawingText(30).optional(),
+          })
+          .superRefine((p, ctx) => {
+            const problem = polygonProblem(p.points);
+            if (problem !== null) ctx.addIssue({ code: "custom", message: problem });
+          }),
+        z
+          .strictObject({
+            forme: z.literal("segment"),
+            de: GridPoint,
+            a: GridPoint,
+            couleur: DrawingColor,
+            pointille: z.boolean().default(false),
+            /** Une flèche au bout `a`. */
+            fleche: z.boolean().default(false),
+            etiquette: DrawingText(30).optional(),
+          })
+          .refine((s) => s.de[0] !== s.a[0] || s.de[1] !== s.a[1], "segment de longueur nulle"),
+        z.strictObject({
+          forme: z.literal("cercle"),
+          centre: GridPoint,
+          rayon: z.number().int().min(1).max(7),
+          couleur: DrawingColor,
+          rempli: z.boolean().default(false),
+          etiquette: DrawingText(30).optional(),
+        }),
+        z.strictObject({
+          forme: z.literal("point"),
+          a: GridPoint,
+          couleur: DrawingColor,
+          etiquette: DrawingText(30).optional(),
+        }),
+        z.strictObject({
+          forme: z.literal("texte"),
+          a: GridPoint,
+          texte: DrawingText(30),
+          couleur: DrawingColor,
+          taille: z.enum(["petit", "moyen", "grand"]).default("moyen"),
+        }),
+      ]),
+    )
+    .min(1)
+    .max(20),
+});
+
 export const VisualSpec = z.discriminatedUnion("type", [
   CadresDix,
   DroiteNumerique,
@@ -245,6 +350,8 @@ export const VisualSpec = z.discriminatedUnion("type", [
   MotATrous,
   TableauConjugaison,
   ChaineAccords,
+  Quadrilatere,
+  Dessin,
 ]);
 export type VisualSpec = z.infer<typeof VisualSpec>;
 export type VisualSpecInput = z.input<typeof VisualSpec>;
@@ -266,6 +373,8 @@ export const VISUAL_TYPES: VisualType[] = [
   "mot_a_trous",
   "tableau_conjugaison",
   "chaine_accords",
+  "quadrilatere",
+  "dessin",
 ];
 
 /** Ce que chaque visuel montre, pour le prof (consignes et description de l'outil). */
@@ -285,6 +394,10 @@ export const VISUAL_DESCRIPTIONS: Record<VisualType, string> = {
   mot_a_trous: "les lettres d'un mot en cases, certaines vides (orthographe, dictée)",
   tableau_conjugaison: "tableau d'un temps de conjugaison (pronoms et formes), case à trouver vide, ligne surlignée",
   chaine_accords: "groupe de mots avec des flèches du nom (donneur) vers le déterminant et l'adjectif (receveurs), et le genre et le nombre transmis",
+  quadrilatere:
+    "un quadrilatère dessiné par le code : carre, rectangle, losange, parallelogramme, trapeze ou quelconque, variante 0 (droite), 1 (autre forme) ou 2 (penchée ou tournée) ; marques calculées par le code : prolonger (côtés prolongés en pointillé : les parallèles ne se croisent jamais), paralleles (chaque paire en couleur, avec des flèches), angles_droits, cotes_egaux ; montrerNom écrit son nom",
+  dessin:
+    "dessin libre, quand aucun autre visuel ne convient (n'importe quelle matière) : des formes sur un quadrillage de 0 à 20 (gauche à droite) et 0 à 14 (haut en bas), coordonnées entières : polygone (3 à 8 sommets), segment (flèche, pointillé), cercle, point, texte court ; couleurs bleu, orange, jaune, vert, noir ; étiquettes courtes. Le code dit ce que sont vraiment tes polygones",
 };
 
 /** Valide une description de visuel ; rend le visuel ou les erreurs lisibles. */
@@ -333,6 +446,15 @@ export const Manipulation = z.discriminatedUnion("kind", [
       donneur: z.number().int().min(0),
     })
     .refine((t) => t.donneur < t.mots.length, "donneur hors des mots"),
+  z
+    .strictObject({
+      kind: z.literal("toucher_figure"),
+      /** Le quadrilatère à toucher, sans marques ni nom (rien de la réponse). */
+      visuel: Quadrilatere,
+      /** Ce qu'on touche : les côtés ou les angles. */
+      cible: z.enum(["cotes", "angles"]),
+    })
+    .refine((t) => t.visuel.marques.length === 0 && !t.visuel.montrerNom, "la figure à toucher ne montre ni marques ni nom"),
 ]);
 export type Manipulation = z.infer<typeof Manipulation>;
 export type ManipulationInput = z.input<typeof Manipulation>;

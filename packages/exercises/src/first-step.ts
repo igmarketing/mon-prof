@@ -1,4 +1,4 @@
-import { conjugationStem, formatNumber, type Manipulation, type VisualSpec } from "@mon-prof/visuals";
+import { conjugationStem, figureFacts, formatNumber, type Manipulation, type VisualSpec } from "@mon-prof/visuals";
 import type { Exercise } from "./families";
 
 /**
@@ -160,6 +160,23 @@ export function firstStep(ex: Exercise, visuel: VisualSpec | null, manipulation:
       const donneur = visuel.mots.find((m) => m.role === "donneur")?.texte ?? "";
       const adjectif = ex.enonce.includes("(");
       return `Le nom « ${donneur} » est ${visuel.trait ?? "le donneur"} : ${adjectif ? "l'adjectif" : "le déterminant"} reçoit la même chose.`;
+    }
+    case "cotes-paralleles": {
+      if (manipulation?.kind !== "toucher_figure" || ex.reponse.kind !== "ensemble") return null;
+      if (ex.enonce.includes("perpendiculaires")) {
+        return "Cherche un coin carré, comme le coin d'une feuille. Ses 2 côtés sont perpendiculaires.";
+      }
+      const start = ex.reponse.elements[ex.reponse.attendus[0] ?? 0] ?? "côté du haut";
+      return `Pars du ${start}. Quel côté va dans la même direction, sans le croiser ?`;
+    }
+    case "angles-quadrilatere":
+      return "Compare chaque angle avec le coin d'une feuille. Pareil : angle droit. Plus fermé : angle aigu. Plus ouvert : angle obtus.";
+    case "nommer-quadrilatere": {
+      const shown = ex.illustration;
+      if (shown === undefined || shown.type !== "quadrilatere") return null;
+      const facts = figureFacts(shown.figure, shown.variante ?? 0);
+      const pairs = facts.parallelPairs.length;
+      return `Compte ses paires de côtés parallèles : ${pairs === 0 ? "il n'y en a aucune" : `il y en a ${pairs}`}. Puis regarde ses angles et ses côtés.`;
     }
     default:
       return null;

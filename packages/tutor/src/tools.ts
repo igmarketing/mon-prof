@@ -1,6 +1,16 @@
 import type { Objective, Theme } from "@mon-prof/curriculum";
 import { CONJUGATION_CHOICES, type FrenchBank, generateExercise } from "@mon-prof/exercises";
-import { describeVisual, type Manipulation, parseVisual, VISUAL_DESCRIPTIONS, VISUAL_STEPS, VisualSpec, visualSteps } from "@mon-prof/visuals";
+import {
+  describeVisual,
+  type Manipulation,
+  parseVisual,
+  QUAD_FIGURES,
+  QUAD_NAMES,
+  VISUAL_DESCRIPTIONS,
+  VISUAL_STEPS,
+  VisualSpec,
+  visualSteps,
+} from "@mon-prof/visuals";
 import { z } from "zod";
 import { addDays, daysBetween, formatDateFr, formatDaysFromNow, isIsoDate } from "./calendar";
 import { renderObjective, resolveObjectives, searchObjectives, summarizeObjective } from "./objectives";
@@ -8,8 +18,9 @@ import { notionTitle, startMiniExam } from "./exam";
 import { choiceEventOf, choiceViewOf, nextOpeningQuestion, type OpeningInput, profChoiceOptions, settleTopic, themeObjectives, withChoice } from "./opening";
 import { type BreakSettings, breakStatus, earlyBreakReason } from "./breaks";
 import { finishPlan, moveToStep, PLAN_INFO, planAfterMoveBreak, type PlanStep, starsOf, stepMinutes } from "./plan";
-import { exerciseEventOf, exerciseVisual, practiceFor, recommendedLevel, snapshotOf } from "./practice";
+import { exerciseEventOf, exerciseVisual, practiceFor, recommendedLevel, repeatsExercise, snapshotOf } from "./practice";
 import { DetourCategory, escalationFor, Level, Matiere, recordDetour, type SessionState } from "./state";
+import { exerciseFigure, visualFacts } from "./board";
 
 /**
  * Outils du prof (function calling). Chaque appel est validé par Zod ; un appel invalide
@@ -99,6 +110,12 @@ export const TOOL_SCHEMAS = {
       .enum(CONJUGATION_CHOICES)
       .optional()
       .describe("Conjugaison seulement : le temps choisi avec l'enfant (sinon, le code le choisit selon le niveau)."),
+    figure: z
+      .enum(QUAD_FIGURES)
+      .optional()
+      .describe(
+        "Géométrie : la figure que tu choisis (celle dont vous parlez, ou une nouvelle après une réussite : jamais une figure qu'il a déjà réussie). Sans elle, le code en tire une qu'il n'a pas encore réussie.",
+      ),
   }),
   montrer_aide_visuelle: z.strictObject({}),
   afficher_visuel: z.strictObject({ visuel: VisualSpec }),
@@ -163,7 +180,7 @@ const TOOL_DESCRIPTIONS: Record<ToolName, string> = {
   chercher_objectifs:
     "Cherche les objectifs officiels du programme de l'année de l'enfant qui correspondent à des mots-clés. Rend leurs identifiants et leurs énoncés.",
   choisir_notion:
-    "Choisit la notion en cours (objectifs du programme). Le code rend les énoncés officiels et les garde dans le contexte.",
+    "Choisit la notion en cours (objectifs du programme). Le code rend les énoncés officiels et les garde dans le contexte. Une nouvelle notion vide le tableau : montre ensuite son visuel ou un exercice.",
   enregistrer_examen:
     "Enregistre un examen annoncé par l'enfant ou son parent : date, matière, notions (objectifs ou thèmes de l'année). Le code vérifie chaque objectif.",
   noter_detour: "Note que l'enfant sort du sujet. Le code tient le compte et rend le niveau d'escalade.",
@@ -184,10 +201,10 @@ const TOOL_DESCRIPTIONS: Record<ToolName, string> = {
   terminer_seance:
     "Termine la séance. Ton au revoir : un progrès réel de la séance, puis un avant-goût de la prochaine fois.",
   proposer_exercice:
-    "Le code génère un exercice pour un objectif de la liste « Exercices offerts » (mathématique ou français), l'affiche au tableau avec le pavé, des boutons ou un clavier, et vérifiera chaque réponse.",
+    "Le code génère un exercice pour un objectif de la liste « Exercices offerts » (mathématique ou français), l'affiche au tableau avec le pavé, des boutons, un clavier ou une figure à toucher, et vérifiera chaque réponse. C'est la seule façon de rendre le tableau interactif : dès que l'enfant doit montrer, toucher, trouver ou nommer quelque chose, passe par ici.",
   montrer_aide_visuelle:
     "Montre au tableau le visuel d'aide de l'exercice en cours (mêmes nombres, sans la réponse). Il peut apparaître étape par étape avec <etape/>.",
-  afficher_visuel: `Dessine un visuel au tableau, quand tu expliques ou que l'enfant a besoin de voir. Il peut apparaître étape par étape : place <etape/> dans ta phrase juste avant les mots qui montrent l'étape. Types (et ce qu'est une étape) : ${Object.entries(
+  afficher_visuel: `Dessine un nouveau visuel au tableau : pour expliquer, dès que l'enfant bloque, et chaque fois qu'il en demande un (il a toujours droit à un autre visuel, autrement). Il remplace celui d'avant : change de visuel quand tu changes de figure, d'exemple ou de notion. Pas de visuel prévu pour ton idée : dessine-la avec « dessin » (formes libres sur un quadrillage). Le visuel ne se touche pas : pour que l'enfant montre ou touche, utilise proposer_exercice. Il peut apparaître étape par étape : place <etape/> dans ta phrase juste avant les mots qui montrent l'étape. Types (et ce qu'est une étape) : ${Object.entries(
     VISUAL_DESCRIPTIONS,
   )
     .map(([type, description]) => `${type} (${description} ; étape : ${VISUAL_STEPS[type as keyof typeof VISUAL_STEPS]})`)
@@ -322,7 +339,15 @@ function openingFollowUp(state: SessionState, env: ToolEnv): string | null {
 /** Événement montré à l'écran (sans contenu sensible : jamais le texte d'une alerte). */
 export type ToolEvent =
   | { kind: "recherche"; matiere: Matiere; resultats: number }
-  | { kind: "notion"; matiere: Matiere; objectifs: { id: string; enonce: string }[] }
+  | {
+      kind: "notion";
+      matiere: Matiere;
+      objectifs: { id: string; enonce: string }[];
+      /** Autre notion ou autre matière : le vieux visuel quitte le tableau (sauf un visuel montré pendant ce tour). */
+      nouvelle?: boolean;
+      /** L'exercice pas réussi de l'ancienne notion quitte aussi le tableau. */
+      exerciceRetire?: boolean;
+    }
   | { kind: "examen"; date: string; matiere: Matiere; joursRestants: number }
   | { kind: "detour"; total: number }
   | { kind: "alerte" }
@@ -343,6 +368,8 @@ export type ToolEvent =
       ecoute: boolean;
       /** Ce que l'enfant manipule au tableau pour répondre (sans la réponse), ou null. */
       manipulation: Manipulation | null;
+      /** Visuel qui fait partie de la question (la figure à nommer), ou null. */
+      illustration: VisualSpec | null;
       /** Question d'un mini-examen (« 3 sur 5 »), ou null. */
       examen: { numero: number; total: number } | null;
       /** Exercice de français : l'écran l'écrit en Andika (lettres d'école). */
@@ -446,11 +473,24 @@ export async function executeTool(
           `Objectifs absents du programme validé de son année (${bad.join(", ")}). Utilise chercher_objectifs.`,
         );
       }
+      // Une autre notion (ou une autre matière) : le tableau ne garde ni le vieux visuel ni
+      // l'exercice pas réussi d'avant, et une réponse dite ne compte plus pour ce vieil exercice.
+      const ids = resolved.found.map((o) => o.id);
+      const changes =
+        state.focus === null || state.focus.matiere !== args.matiere || !ids.some((id) => state.focus?.objectifs.includes(id) === true);
+      const staleExercise =
+        changes && state.exercise !== null && !state.exercise.resolu && state.exercise.examen !== true && !ids.includes(state.exercise.objectif);
+      // Un visuel montré pendant ce tour-ci (juste avant cet appel) est celui de la nouvelle notion : il reste.
+      const shownThisTurn = state.tableau !== null && state.tableau.tour === state.childTurns;
+      const staleVisual = changes && state.tableau !== null && !shownThisTurn;
       return {
         output: {
           notion: resolved.found.map(renderObjective),
           rappel:
-            "Énoncés officiels : respecte leur statut et leurs limites. Un exemple concret avant la règle.",
+            "Énoncés officiels : respecte leur statut et leurs limites. Un exemple concret avant la règle, avec un visuel.",
+          ...(changes && !shownThisTurn
+            ? { tableau: "vidé : montre un visuel de cette notion (afficher_visuel) ou propose un exercice" }
+            : {}),
         },
         ok: true,
         needsFollowUp: true,
@@ -458,10 +498,14 @@ export async function executeTool(
           kind: "notion",
           matiere: args.matiere,
           objectifs: resolved.found.map((o) => ({ id: o.id, enonce: o.enonce })),
+          ...(changes ? { nouvelle: true } : {}),
+          ...(staleExercise ? { exerciceRetire: true } : {}),
         },
         state: {
           ...state,
-          focus: { matiere: args.matiere, objectifs: resolved.found.map((o) => o.id) },
+          ...(staleExercise ? { exercise: null } : {}),
+          ...(staleVisual ? { tableau: null } : {}),
+          focus: { matiere: args.matiere, objectifs: ids },
           // Choisir la notion à l'accueil ou au réchauffement ouvre « Notion du jour ».
           plan:
             state.plan.etape === "accueil" || state.plan.etape === "rechauffement"
@@ -636,6 +680,8 @@ export async function executeTool(
         moveBreaks: { count: state.moveBreaks.count + 1, lastAt: env.now.toISOString() },
         // L'étape « Pause bouge » du plan est faite (son étoile), où qu'on en soit.
         plan: planAfterMoveBreak(state.plan, env.now),
+        // Le tableau ne montre que la pause.
+        tableau: null,
       };
       // Au tableau : un bouton pour dire qu'il a fini, sans avoir à parler.
       const placed = withChoice(paused, "pause", {
@@ -793,8 +839,18 @@ export async function executeTool(
         if (moved.ok) plan = moved.plan;
       }
       const theme = family.theme && args.theme !== undefined ? { objets: args.theme, prenom: env.child.prenom, fille: env.child.fille } : null;
-      const graine = env.newSeed();
-      const exercise = generateExercise({ objectif: args.objectif, niveau, graine, theme, francais, temps: args.temps ?? null });
+      // Sans figure choisie par le prof, le code évite celles que l'enfant a déjà réussies ici.
+      const eviter = state.figuresReussies.filter((f) => f.objectif === args.objectif).map((f) => f.figure);
+      const make = (seed: number) =>
+        generateExercise({ objectif: args.objectif, niveau, graine: seed, theme, francais, temps: args.temps ?? null, figure: args.figure ?? null, eviter });
+      let graine = env.newSeed();
+      let exercise = make(graine);
+      // Filet de sécurité (c'est le prof qui choisit la suite) : jamais deux fois de suite la même
+      // question avec la même réponse (premier essai réel : l'enfant croyait le prof en boucle).
+      for (let i = 0; i < 4 && exercise !== null && repeatsExercise(state.exercise, exercise); i += 1) {
+        graine = env.newSeed();
+        exercise = make(graine);
+      }
       const matiere = env.catalog.find((o) => o.id === args.objectif)?.matiere ?? "mathematique";
       if (exercise === null) {
         return refuse(
@@ -814,11 +870,14 @@ export async function executeTool(
         reponseTexte: exercise.reponseTexte,
       });
       const snapshot = snapshotOf(id, exercise, theme, env.now);
+      const shownFigure = exerciseFigure(exercise);
       return {
         output: {
           exercice: { consigne: exercise.consigne, au_tableau: exercise.enonce, saisie: exercise.saisie },
           niveau,
           visuel_d_aide: exercise.visuel !== null ? describeVisual(exercise.visuel) : null,
+          // La figure, pour en parler juste ; pas quand son nom est la réponse.
+          ...(shownFigure !== null && exercise.famille !== "nommer-quadrilatere" ? { figure: QUAD_NAMES[shownFigure] } : {}),
           rappel: `Le tableau montre l'exercice et la zone de réponse. Dis la consigne simplement, pour l'oreille. Tu ne connais pas la réponse : le code la vérifie.${
             exercise.aDire !== undefined ? " Dictée : le tableau fait entendre le mot. Ne le dis pas, ne l'épelle pas." : ""
           }`,
@@ -827,7 +886,8 @@ export async function executeTool(
         needsFollowUp: true,
         event: exerciseEventOf(snapshot, null),
         // L'objectif de l'exercice devient la notion en cours (pas besoin de choisir_notion).
-        state: { ...state, plan, exercise: snapshot, focus: { matiere, objectifs: [args.objectif] } },
+        // Le tableau montre maintenant l'exercice : le visuel d'avant s'en va.
+        state: { ...state, plan, exercise: snapshot, focus: { matiere, objectifs: [args.objectif] }, tableau: null },
       };
     }
 
@@ -837,12 +897,13 @@ export async function executeTool(
       const visual = exerciseVisual(state.exercise, env.francais ?? null);
       if (visual === null) return refuse(state, "Cet exercice n'a pas de visuel d'aide : crée-en un avec afficher_visuel.");
       const description = describeVisual(visual);
+      const faits = visualFacts(visual);
       return {
-        output: { montre: description },
+        output: { montre: description, ...(faits !== null ? { ce_que_le_code_voit: faits } : {}) },
         ok: true,
         needsFollowUp: false,
         event: { kind: "visuel", spec: visual, description, etapes: visualSteps(visual) },
-        state,
+        state: { ...state, tableau: { spec: visual, description, tour: state.childTurns } },
       };
     }
 
@@ -851,12 +912,22 @@ export async function executeTool(
       const visual = parseVisual(raw);
       if (!visual.ok) return refuse(state, `Visuel refusé : ${visual.error}`);
       const description = describeVisual(visual.visual);
+      const faits = visualFacts(visual.visual);
+      const again = state.tableau !== null && JSON.stringify(state.tableau.spec) === JSON.stringify(visual.visual);
       return {
-        output: { montre: description },
+        output: {
+          montre: description,
+          ...(faits !== null ? { ce_que_le_code_voit: faits } : {}),
+          ...(again
+            ? {
+                note: "Ce visuel était déjà au tableau. Pour une autre figure, un autre exemple ou une autre question, montre un autre visuel.",
+              }
+            : {}),
+        },
         ok: true,
         needsFollowUp: false,
         event: { kind: "visuel", spec: visual.visual, description, etapes: visualSteps(visual.visual) },
-        state,
+        state: { ...state, tableau: { spec: visual.visual, description, tour: state.childTurns } },
       };
     }
   }

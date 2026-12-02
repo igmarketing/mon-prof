@@ -11,6 +11,7 @@ export {
   schoolYearOf,
 } from "./calendar";
 export { asksForBreak, type BreakSettings, type BreakStatus, breakStatus, earlyBreakReason, renderBreakStatus } from "./breaks";
+export { visualFacts } from "./board";
 export { ageOn, type ChildSheet, firstNameMentions, gradeLabel, renderChildSheet } from "./child";
 export {
   breakSettingsOf,
@@ -18,8 +19,10 @@ export {
   type ContentPart,
   HISTORY_LIMIT,
   type HistoryMessage,
+  historyNoteOf,
   type LatestInput,
   type ModelInputItem,
+  renderBoard,
   renderMomentState,
   renderSessionContext,
   type TurnContextInput,

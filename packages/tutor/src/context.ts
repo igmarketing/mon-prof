@@ -11,6 +11,7 @@ import { type OpeningInput, renderOpening } from "./opening";
 import { type BreakSettings, breakStatus, renderBreakStatus } from "./breaks";
 import { DEFI_REUSSITES, HUMEUR_INFO, PLAN_INFO, planSteps, starsOf, stepMinutes } from "./plan";
 import { renderExercise, renderOfferedExercises } from "./practice";
+import { renderSucceededFigures, visualFacts } from "./board";
 import { escalationFor, type Matiere, type OpeningQuestionKey, type SessionState } from "./state";
 
 /**
@@ -36,8 +37,33 @@ export type ModelInputItem =
   | ({ type: "reasoning" } & Record<string, unknown>);
 
 export interface HistoryMessage {
-  role: "user" | "assistant";
+  /** `note` : ce que le code a mis au tableau à ce moment (visuel, exercice, vérification). */
+  role: "user" | "assistant" | "note";
   text: string;
+}
+
+/**
+ * Note d'historique d'un outil du tour (événement enregistré), pour que le prof sache ce qu'il a
+ * déjà montré et ce que le code a vérifié. Null pour les autres outils. Jamais la bonne réponse.
+ */
+export function historyNoteOf(event: unknown): string | null {
+  if (typeof event !== "object" || event === null) return null;
+  const e = event as Record<string, unknown>;
+  const text = (key: string) => (typeof e[key] === "string" ? (e[key] as string) : null);
+  switch (e.kind) {
+    case "visuel":
+      return text("description") === null ? null : `visuel montré : ${text("description")}`;
+    case "exercice":
+      return text("enonce") === null ? null : `exercice posé : « ${text("enonce")} »`;
+    case "verification":
+      return e.juste === true ? "réponse vérifiée par le code : JUSTE" : "réponse vérifiée par le code : pas encore juste";
+    case "notion":
+      return e.nouvelle === true ? "nouvelle notion : le vieux visuel a quitté le tableau" : null;
+    case "pause_bouge":
+      return "pause bouge : le tableau ne montre qu'elle";
+    default:
+      return null;
+  }
 }
 
 export interface UpcomingExam {
@@ -336,9 +362,43 @@ export function renderMomentState(input: TurnContextInput): string {
   if (state.choix !== null && state.choix.source === "pause") {
     lines.push("- Pause bouge en cours : le tableau montre le bouton « ✅ C'est fait ! ». Guide le mouvement ; il le touche quand il a fini.");
   }
+  lines.push(renderBoard(state));
+  const figures = renderSucceededFigures(state);
+  if (figures !== null) lines.push(figures);
   lines.push(...renderMiniExam(state));
   lines.push(...renderExercise(state, input.justAnswered));
   return lines.join("\n");
+}
+
+/**
+ * Ce qui est au tableau en ce moment, tenu par le code (première séance réelle, 2 décembre 2026 :
+ * le prof ne le savait pas, redessinait le même rectangle et parlait d'un losange qu'on ne voyait pas).
+ */
+export function renderBoard(state: SessionState): string {
+  const ex = state.exercise;
+  const withExercise = ex !== null && !ex.resolu ? " ; en dessous, l'exercice en cours" : "";
+  if (state.tableau !== null) {
+    const facts = visualFacts(state.tableau.spec);
+    return `- Au tableau en ce moment : ${state.tableau.description}${withExercise}.${
+      facts !== null ? ` Ce que le code voit (exact, appuie-toi là-dessus) : ${facts}` : ""
+    } Ce visuel ne se touche pas ; ne le redessine pas. Autre figure, exemple, question ou notion : un autre visuel. Il doit toucher ou trouver quelque chose : proposer_exercice.`;
+  }
+  if (ex !== null && !ex.resolu) return "- Au tableau en ce moment : l'exercice en cours (voir « Exercice en cours »).";
+  return state.plan.etape === "notion"
+    ? "- Au tableau en ce moment : aucun visuel. Explique avec un visuel (afficher_visuel)."
+    : "- Au tableau en ce moment : aucun visuel.";
+}
+
+/** Nombre de messages de l'enfant et du prof gardés ; les notes du tableau entre eux suivent. */
+function recentHistory(history: readonly HistoryMessage[]): { kept: HistoryMessage[]; dropped: number } {
+  let count = 0;
+  let start = history.length;
+  while (start > 0 && count < HISTORY_LIMIT) {
+    start -= 1;
+    if (history[start]?.role !== "note") count += 1;
+  }
+  const dropped = history.slice(0, start).filter((m) => m.role !== "note").length;
+  return { kept: history.slice(start), dropped };
 }
 
 /** Messages de la requête (le texte des consignes fixes va dans `instructions`). */
@@ -347,13 +407,13 @@ export function buildTurnInput(input: TurnContextInput): ModelInputItem[] {
     { role: "developer", content: renderChildSheet(input.child) },
     { role: "developer", content: renderSessionContext(input) },
   ];
-  const history = input.history.slice(-HISTORY_LIMIT);
-  const dropped = input.history.length - history.length;
+  const { kept: history, dropped } = recentHistory(input.history);
   if (dropped > 0) {
     items.push({ role: "developer", content: `(${dropped} messages plus anciens de la séance ne sont pas montrés.)` });
   }
   for (const m of history) {
-    items.push(m.role === "assistant" ? { role: "assistant", content: m.text } : { role: "user", content: m.text });
+    if (m.role === "note") items.push({ role: "developer", content: `(Tableau : ${m.text})` });
+    else items.push(m.role === "assistant" ? { role: "assistant", content: m.text } : { role: "user", content: m.text });
   }
   items.push({ role: "developer", content: renderMomentState(input) });
   if (input.latest.kind === "start") {

@@ -17,6 +17,7 @@ import {
 } from "./components";
 import { describeManipulation } from "./describe";
 import { formatNumber } from "./format";
+import { figureFacts, QUAD_FRAME, quadPoints } from "./geometry";
 import type { Manipulation, VisualSpec } from "./schema";
 
 /**
@@ -395,6 +396,83 @@ function TapWords({ mots, donneur, disabled, onSubmit }: { mots: readonly string
   );
 }
 
+// ------------------------------------------------------------------ toucher une figure
+
+/**
+ * Toucher des côtés ou des angles d'un quadrilatère. Chaque côté a une large zone invisible
+ * (plus de 48 px une fois dessiné) ; un côté touché devient orange et épais. La réponse envoyée
+ * est le nom des éléments touchés (« côté du haut, côté du bas »), vérifiée par le code.
+ */
+function TouchFigure({ m, disabled, onSubmit }: { m: Extract<Manipulation, { kind: "toucher_figure" }>; disabled: boolean; onSubmit: (value: string) => void }) {
+  const [picked, setPicked] = useState<ReadonlySet<number>>(new Set());
+  const { width, height } = QUAD_FRAME;
+  const points = quadPoints(m.visuel.figure, m.visuel.variante);
+  const facts = figureFacts(m.visuel.figure, m.visuel.variante);
+  const labels = m.cible === "cotes" ? facts.sides : facts.angles;
+  const at = (i: number) => points[((i % 4) + 4) % 4] ?? ([0, 0] as const);
+  const cx = points.reduce((s, p) => s + p[0], 0) / 4;
+  const cy = points.reduce((s, p) => s + p[1], 0) / 4;
+  const toggle = (i: number) =>
+    setPicked((current) => {
+      const next = new Set(current);
+      if (next.has(i)) next.delete(i);
+      else next.add(i);
+      return next;
+    });
+  return (
+    <div style={column}>
+      <svg viewBox={`0 0 ${width} ${height}`} role="group" aria-label={m.cible === "cotes" ? "Touche les côtés de la figure." : "Touche les angles de la figure."} style={svgStyle}>
+        <polygon points={points.map((p) => p.join(",")).join(" ")} fill={C.a} fillOpacity={0.08} stroke={C.ink} strokeWidth={5} strokeLinejoin="round" />
+        {m.cible === "cotes"
+          ? [0, 1, 2, 3].map((i) => {
+              const a = at(i);
+              const b = at(i + 1);
+              const on = picked.has(i);
+              // Zone de toucher raccourcie aux bouts : près d'un sommet, on ne touche pas le côté voisin.
+              const ha = [a[0] + (b[0] - a[0]) * 0.14, a[1] + (b[1] - a[1]) * 0.14];
+              const hb = [a[0] + (b[0] - a[0]) * 0.86, a[1] + (b[1] - a[1]) * 0.86];
+              return (
+                <g key={i} {...pressable(() => toggle(i), disabled, { role: "checkbox", checked: on, label: labels[i] ?? `Côté ${i + 1}` })}>
+                  <line x1={ha[0]} y1={ha[1]} x2={hb[0]} y2={hb[1]} stroke="transparent" strokeWidth={46} />
+                  <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={on ? C.b : C.ink} strokeWidth={on ? 11 : 5} strokeLinecap="round" />
+                </g>
+              );
+            })
+          : [0, 1, 2, 3].map((i) => {
+              const p = at(i);
+              const on = picked.has(i);
+              const u1 = [at(i - 1)[0] - p[0], at(i - 1)[1] - p[1]];
+              const u2 = [at(i + 1)[0] - p[0], at(i + 1)[1] - p[1]];
+              const l1 = Math.hypot(u1[0] ?? 0, u1[1] ?? 0) || 1;
+              const l2 = Math.hypot(u2[0] ?? 0, u2[1] ?? 0) || 1;
+              const r = 30;
+              const a1 = [p[0] + ((u1[0] ?? 0) / l1) * r, p[1] + ((u1[1] ?? 0) / l1) * r];
+              const a2 = [p[0] + ((u2[0] ?? 0) / l2) * r, p[1] + ((u2[1] ?? 0) / l2) * r];
+              // Sens de l'arc (y vers le bas) : sens horaire si le 2e côté est « à droite » du 1er, pour rester centré au sommet.
+              const sweep = (u1[0] ?? 0) * (u2[1] ?? 0) - (u1[1] ?? 0) * (u2[0] ?? 0) > 0 ? 1 : 0;
+              const wedge = `M${p[0]} ${p[1]} L${a1[0]} ${a1[1]} A${r} ${r} 0 0 ${sweep} ${a2[0]} ${a2[1]} Z`;
+              const toward = Math.hypot(cx - p[0], cy - p[1]) || 1;
+              const hx = p[0] + ((cx - p[0]) / toward) * 16;
+              const hy = p[1] + ((cy - p[1]) / toward) * 16;
+              return (
+                <g key={i} {...pressable(() => toggle(i), disabled, { role: "checkbox", checked: on, label: labels[i] ?? `Angle ${i + 1}` })}>
+                  <circle cx={hx} cy={hy} r={32} fill="transparent" />
+                  <path d={wedge} fill={on ? C.b : C.fill} fillOpacity={on ? 0.85 : 0.25} stroke={on ? C.b : C.soft} strokeWidth={2} strokeDasharray={on ? undefined : "4 4"} />
+                  <circle cx={p[0]} cy={p[1]} r={on ? 8 : 5} fill={on ? C.b : C.ink} />
+                </g>
+              );
+            })}
+      </svg>
+      <Controls
+        onReset={() => setPicked(new Set())}
+        onSubmit={() => onSubmit(labels.filter((_, i) => picked.has(i)).join(", "))}
+        canSubmit={picked.size > 0}
+        disabled={disabled}
+      />
+    </div>
+  );
+}
+
 /** Ce que l'enfant manipule pour répondre (exercice en cours). */
 export function Manipulate({ m, disabled, onSubmit }: { m: Manipulation; disabled: boolean; onSubmit: (value: string) => void }) {
   const content = (() => {
@@ -411,6 +489,8 @@ export function Manipulate({ m, disabled, onSubmit }: { m: Manipulation; disable
         return <SortWord mot={m.mot} boites={m.boites} disabled={disabled} onSubmit={onSubmit} />;
       case "toucher":
         return <TapWords mots={m.mots} donneur={m.donneur} disabled={disabled} onSubmit={onSubmit} />;
+      case "toucher_figure":
+        return <TouchFigure m={m} disabled={disabled} onSubmit={onSubmit} />;
     }
   })();
   return (

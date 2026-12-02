@@ -1,3 +1,4 @@
+import { figureFacts } from "./geometry";
 import { columnLayout, placesFor } from "./layout";
 import type { VisualSpec, VisualType } from "./schema";
 
@@ -12,6 +13,25 @@ import type { VisualSpec, VisualType } from "./schema";
 export function blockPlaces(nombre: number): number[] {
   const counts = [Math.floor(nombre / 1000), Math.floor(nombre / 100) % 10, Math.floor(nombre / 10) % 10, nombre % 10];
   return counts.flatMap((c, i) => (c > 0 ? [i] : []));
+}
+
+/** Une partie d'un quadrilatère qui apparaît à son étape. */
+export type QuadStepPart = { kind: "prolonger" } | { kind: "paire"; index: number } | { kind: "angles_droits" } | { kind: "cotes_egaux" } | { kind: "nom" };
+
+/**
+ * Étapes d'un quadrilatère, dans l'ordre : côtés prolongés, chaque paire de côtés parallèles,
+ * angles droits, côtés égaux, nom. Une marque qui n'existe pas sur la figure (un angle droit sur
+ * un losange) n'a pas d'étape.
+ */
+export function quadStepParts(v: Extract<VisualSpec, { type: "quadrilatere" }>): QuadStepPart[] {
+  const facts = figureFacts(v.figure, v.variante);
+  const parts: QuadStepPart[] = [];
+  if (v.marques.includes("prolonger")) parts.push({ kind: "prolonger" });
+  if (v.marques.includes("paralleles")) facts.parallelPairs.forEach((_, index) => parts.push({ kind: "paire", index }));
+  if (v.marques.includes("angles_droits") && facts.angleKinds.includes("droit")) parts.push({ kind: "angles_droits" });
+  if (v.marques.includes("cotes_egaux") && facts.equalSides.length > 0) parts.push({ kind: "cotes_egaux" });
+  if (v.montrerNom) parts.push({ kind: "nom" });
+  return parts;
 }
 
 /** Nombre d'étapes d'un visuel (0 : il s'affiche d'un coup). */
@@ -49,6 +69,10 @@ export function visualSteps(v: VisualSpec): number {
       return v.lignes.length;
     case "chaine_accords":
       return v.mots.filter((m) => m.role === "receveur").length + (v.trait ? 1 : 0);
+    case "quadrilatere":
+      return quadStepParts(v).length;
+    case "dessin":
+      return v.formes.length;
   }
 }
 
@@ -69,6 +93,8 @@ export const VISUAL_STEPS: Record<VisualType, string> = {
   mot_a_trous: "chaque lettre montrée",
   tableau_conjugaison: "chaque ligne, avec la terminaison en couleur",
   chaine_accords: "chaque flèche du donneur vers un receveur, puis le genre et le nombre",
+  quadrilatere: "les côtés prolongés, chaque paire de côtés parallèles, les angles droits, les côtés égaux, puis le nom (seulement les marques demandées)",
+  dessin: "chaque forme, dans l'ordre de la liste",
 };
 
 /**

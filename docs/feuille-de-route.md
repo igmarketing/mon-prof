@@ -430,6 +430,20 @@ Essais écartés, dans l'ordre : personnages MakeHuman dans Blender (trop « jeu
 
 **À faire après la mise à jour** : `pnpm install` (three.js retiré), redémarrer `pnpm dev` (la migration `0006` s'applique au démarrage) ; sur le VPS, redéployer depuis Coolify.
 
+## Première séance officielle : le tableau et la géométrie
+
+2 décembre 2026. Première vraie séance avec un enfant (4e année), arrêtée après 10 minutes. Le prof a montré un rectangle et redemandé « combien de côtés parallèles ? » une douzaine de fois malgré de bonnes réponses ; il semblait dire qu'il y avait un seul côté parallèle ; l'enfant a nommé un losange et le rectangle est resté au tableau ; on lui a demandé de montrer les côtés parallèles sur un dessin qui ne se touchait pas. Lu dans la séance enregistrée (sur le VPS, lecture seule) : le prof avait détourné `fraction_forme` (rectangle en 1 part) faute de visuel de géométrie, l'a redessiné à l'identique environ 12 fois, ne savait pas ce qui était au tableau (son historique n'avait que les paroles), et n'avait aucun exercice de géométrie à proposer. Ce n'était pas d'abord une question de modèle : le code ne lui donnait ni les bons outils ni l'état du tableau. Détails : [visuels-interactions.md](visuels-interactions.md#le-tableau-suit-toujours-la-conversation).
+
+- [x] Visuel **`quadrilatere`** (6 figures, 3 variantes, marques étape par étape) et **`dessin`** libre sur quadrillage, validés par le code (`packages/visuals/src/geometry.ts`) : côtés parallèles, perpendiculaires, angles, côtés égaux et nom le plus précis calculés exactement.
+- [x] Manipulation **toucher une figure** (côtés ou angles) et 3 familles d'exercices de géométrie (PDA, géométrie C.5, C.6, C.7) : trouver 2 côtés parallèles ou perpendiculaires, toucher les angles droits, aigus ou obtus, nommer un quadrilatère par boutons (figure montrée avec la question).
+- [x] **Le tableau tenu par le code** : le prof le voit à chaque tour (« Au tableau en ce moment », avec ce que le code voit de la figure), l'historique garde les visuels, exercices et vérifications, le même visuel redessiné est signalé, et une autre notion ou une autre matière vide le tableau (écran et serveur).
+- [x] Consignes : un visuel sur demande, toujours celui dont on parle, un nouveau quand on change ; un visuel se regarde, un exercice se touche ; nommer par boutons.
+- [x] **Le prof choisit la figure suivante** (demande du parent : la suite se décide par l'IA, pas au hasard) : le code lui donne les figures réussies de la séance et la figure au tableau ; ses consignes lui disent de passer à une autre forme dès qu'il en réussit une. Filets de sécurité : sans figure choisie, le générateur évite les figures réussies ; jamais deux fois de suite la même question avec la même réponse. Une demande d'aide (« je comprends pas, montre-moi autrement », « je sais pas ») n'est plus comptée comme une réponse fausse : trouvé pendant l'essai (« Presque ! » à une demande de visuel).
+- [x] Tests : géométrie (8 + 6), visuels (rendu, refus d'un polygone croisé ou hors quadrillage), tableau et choix de la figure (14 côté prof, 2 côté écran), figures à éviter, demandes d'aide. 498 tests en tout.
+- [x] Essai dans le navigateur, sur la base d'essai (enfant fictive), avec le vrai modèle : le prof montre un rectangle avec ses 2 paires de côtés parallèles, passe au losange quand on en parle, donne une figure à toucher (2 côtés parallèles, vérifiés par le code), nomme une figure par boutons avec un indice juste après une erreur ; en passant au français, la figure quitte le tableau ; « fais-moi un dessin » puis « montre-moi autrement » donnent deux visuels différents.
+
+Le modèle se choisit dans les réglages de l'admin (`conversation`) ; un modèle plus fort aide, mais ces corrections ne dépendent pas de lui.
+
 ## Phase 6 : Devoirs et suivi parent
 
 - [ ] Téléversement des photos de devoirs et du plan de travail, extraction des notions.

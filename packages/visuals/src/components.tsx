@@ -2,8 +2,9 @@ import type { CSSProperties, ReactElement, ReactNode, SVGAttributes } from "reac
 import { describeVisual } from "./describe";
 import { formatNumber } from "./format";
 import { columnLayout, digitsByPlace, PLACE_NAMES, PLACE_SHORT, placesFor } from "./layout";
+import { figureFacts, QUAD_FRAME, QUAD_NAMES, quadPoints } from "./geometry";
 import type { VisualSpec } from "./schema";
-import { blockPlaces, conjugationStem } from "./steps";
+import { blockPlaces, conjugationStem, type QuadStepPart, quadStepParts } from "./steps";
 
 /**
  * Dessins SVG des visuels du tableau. Couleurs tirées des jetons de l'app (variables CSS),
@@ -885,6 +886,255 @@ function ChaineAccords({ v, step }: Props<"chaine_accords">) {
   );
 }
 
+// ------------------------------------------------------------------ géométrie
+
+type Vec = readonly [number, number];
+const unit = (a: Vec, b: Vec): Vec => {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const l = Math.hypot(dx, dy) || 1;
+  return [dx / l, dy / l];
+};
+const pt = (p: Vec) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+
+/** La droite qui porte le segment [a, b], coupée aux bords du cadre (côtés prolongés). */
+export function extendedLine(a: Vec, b: Vec, width: number, height: number): [Vec, Vec] | null {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  let t0 = -1e6;
+  let t1 = 1e6;
+  const clip = (p: number, q: number) => {
+    if (p === 0) return q >= 0;
+    const r = q / p;
+    if (p < 0) t0 = Math.max(t0, r);
+    else t1 = Math.min(t1, r);
+    return t0 <= t1;
+  };
+  if (!clip(-dx, a[0]) || !clip(dx, width - a[0]) || !clip(-dy, a[1]) || !clip(dy, height - a[1])) return null;
+  return [
+    [a[0] + t0 * dx, a[1] + t0 * dy],
+    [a[0] + t1 * dx, a[1] + t1 * dy],
+  ];
+}
+
+/** Flèches de parallélisme (une ou deux) au milieu d'un côté, toutes dans le sens `u`. */
+function chevrons(mid: Vec, u: Vec, count: number): string {
+  const n: Vec = [-u[1], u[0]];
+  return Array.from({ length: count }, (_, k) => {
+    const c: Vec = [mid[0] + u[0] * (k - (count - 1) / 2) * 12, mid[1] + u[1] * (k - (count - 1) / 2) * 12];
+    const tip: Vec = [c[0] + u[0] * 6, c[1] + u[1] * 6];
+    return `M${pt([tip[0] - u[0] * 12 + n[0] * 9, tip[1] - u[1] * 12 + n[1] * 9])} L${pt(tip)} L${pt([tip[0] - u[0] * 12 - n[0] * 9, tip[1] - u[1] * 12 - n[1] * 9])}`;
+  }).join(" ");
+}
+
+/** Petit carré d'angle droit au sommet `p`, entre ses voisins `before` et `after`. */
+export function rightAngleMark(p: Vec, before: Vec, after: Vec, size = 20): string {
+  const u1 = unit(p, before);
+  const u2 = unit(p, after);
+  const a: Vec = [p[0] + u1[0] * size, p[1] + u1[1] * size];
+  const c: Vec = [p[0] + u2[0] * size, p[1] + u2[1] * size];
+  const b: Vec = [a[0] + u2[0] * size, a[1] + u2[1] * size];
+  return `M${pt(a)} L${pt(b)} L${pt(c)}`;
+}
+
+/** Couleurs des paires de côtés parallèles (une couleur par paire). */
+export const PAIR_COLORS = [C.a, C.b] as const;
+
+function Quadrilatere({ v, step }: Props<"quadrilatere">) {
+  const { width, height } = QUAD_FRAME;
+  const points = quadPoints(v.figure, v.variante);
+  const facts = figureFacts(v.figure, v.variante);
+  const parts = quadStepParts(v);
+  const shownPart = (match: (p: QuadStepPart) => boolean) => {
+    const k = parts.findIndex(match);
+    return k !== -1 && reached(step, k + 1);
+  };
+  const at = (i: number) => points[((i % 4) + 4) % 4] ?? ([0, 0] as const);
+  const total = height + (v.montrerNom ? 44 : 0);
+  return (
+    <Frame width={width} height={total} label={describeVisual(v)}>
+      {v.marques.includes("prolonger") && (
+        <g style={fade(shownPart((p) => p.kind === "prolonger"))}>
+          {[0, 1, 2, 3].map((i) => {
+            const line = extendedLine(at(i), at(i + 1), width, height);
+            return line === null ? null : (
+              <line key={i} x1={line[0][0]} y1={line[0][1]} x2={line[1][0]} y2={line[1][1]} stroke={C.soft} strokeWidth={2} strokeDasharray="7 7" />
+            );
+          })}
+        </g>
+      )}
+      <polygon points={points.map((p) => p.join(",")).join(" ")} fill={C.a} fillOpacity={0.08} stroke={C.ink} strokeWidth={5} strokeLinejoin="round" />
+      {v.marques.includes("paralleles") &&
+        facts.parallelPairs.map(([i, j], k) => {
+          const color = PAIR_COLORS[k] ?? C.a;
+          const u = unit(at(i), at(i + 1));
+          return (
+            <g key={k} style={fade(shownPart((p) => p.kind === "paire" && p.index === k))}>
+              {[i, j].map((s) => (
+                <line key={s} x1={at(s)[0]} y1={at(s)[1]} x2={at(s + 1)[0]} y2={at(s + 1)[1]} stroke={color} strokeWidth={9} strokeLinecap="round" />
+              ))}
+              {[i, j].map((s) => {
+                const mid: Vec = [(at(s)[0] + at(s + 1)[0]) / 2, (at(s)[1] + at(s + 1)[1]) / 2];
+                // Les flèches des deux côtés pointent dans le même sens (celui du premier côté).
+                return <path key={`c${s}`} d={chevrons(mid, u, k + 1)} fill="none" stroke={C.ink} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />;
+              })}
+            </g>
+          );
+        })}
+      {v.marques.includes("angles_droits") && (
+        <g style={fade(shownPart((p) => p.kind === "angles_droits"))}>
+          {facts.angleKinds.map((kind, i) =>
+            kind === "droit" ? <path key={i} d={rightAngleMark(at(i), at(i - 1), at(i + 1))} fill="none" stroke={C.ink} strokeWidth={3} /> : null,
+          )}
+        </g>
+      )}
+      {v.marques.includes("cotes_egaux") && (
+        <g style={fade(shownPart((p) => p.kind === "cotes_egaux"))}>
+          {facts.equalSides.map((group, g) =>
+            group.map((s) => {
+              const u = unit(at(s), at(s + 1));
+              const n: Vec = [-u[1], u[0]];
+              // Un peu avant le milieu, pour laisser la place aux flèches de parallélisme.
+              const m: Vec = [(at(s)[0] + at(s + 1)[0]) / 2 - u[0] * 24, (at(s)[1] + at(s + 1)[1]) / 2 - u[1] * 24];
+              const d = Array.from({ length: g + 1 }, (_, k) => {
+                const c: Vec = [m[0] + u[0] * (k - g / 2) * 7, m[1] + u[1] * (k - g / 2) * 7];
+                return `M${pt([c[0] + n[0] * 10, c[1] + n[1] * 10])} L${pt([c[0] - n[0] * 10, c[1] - n[1] * 10])}`;
+              }).join(" ");
+              return <path key={`${g}-${s}`} d={d} stroke={C.ink} strokeWidth={3} strokeLinecap="round" />;
+            }),
+          )}
+        </g>
+      )}
+      {v.montrerNom && (
+        <text x={width / 2} y={height + 30} textAnchor="middle" fontSize={28} fontWeight={700} fill={C.ink} style={fade(shownPart((p) => p.kind === "nom"))}>
+          {QUAD_NAMES[v.figure].charAt(0).toUpperCase() + QUAD_NAMES[v.figure].slice(1)}
+        </text>
+      )}
+    </Frame>
+  );
+}
+
+/** Couleurs du dessin libre (jetons de l'app). */
+export const DRAWING_PALETTE: Record<string, { stroke: string; text: string }> = {
+  bleu: { stroke: C.a, text: C.a },
+  orange: { stroke: C.b, text: C.bInk },
+  jaune: { stroke: C.fill, text: C.ink },
+  vert: { stroke: "var(--success, #2f9e5b)", text: "var(--success-ink, #1f6b3d)" },
+  noir: { stroke: C.ink, text: C.ink },
+};
+
+const GRID = 24;
+const GRID_MARGIN = 16;
+
+function Dessin({ v, step }: Props<"dessin">) {
+  const top = v.titre !== undefined ? 44 : 0;
+  const width = 20 * GRID + GRID_MARGIN * 2;
+  const height = 14 * GRID + GRID_MARGIN * 2 + top;
+  const X = (x: number) => GRID_MARGIN + x * GRID;
+  const Y = (y: number) => GRID_MARGIN + top + y * GRID;
+  const size = { petit: 16, moyen: 22, grand: 30 } as const;
+  return (
+    <Frame width={width} height={height} label={describeVisual(v)}>
+      {v.titre !== undefined && (
+        <text x={width / 2} y={32} textAnchor="middle" fontSize={24} fontWeight={700} fill={C.ink}>
+          {v.titre}
+        </text>
+      )}
+      {v.quadrillage && (
+        <g stroke={C.line} strokeOpacity={0.25} strokeWidth={1}>
+          {Array.from({ length: 21 }, (_, i) => (
+            <line key={`x${i}`} x1={X(i)} y1={Y(0)} x2={X(i)} y2={Y(14)} />
+          ))}
+          {Array.from({ length: 15 }, (_, i) => (
+            <line key={`y${i}`} x1={X(0)} y1={Y(i)} x2={X(20)} y2={Y(i)} />
+          ))}
+        </g>
+      )}
+      {v.formes.map((f, k) => {
+        const palette = DRAWING_PALETTE[f.couleur] ?? { stroke: C.ink, text: C.ink };
+        const style = fade(reached(step, k + 1));
+        switch (f.forme) {
+          case "polygone": {
+            const cx = f.points.reduce((s, p) => s + X(p[0]), 0) / f.points.length;
+            const cy = f.points.reduce((s, p) => s + Y(p[1]), 0) / f.points.length;
+            return (
+              <g key={k} style={style}>
+                <polygon
+                  points={f.points.map((p) => `${X(p[0])},${Y(p[1])}`).join(" ")}
+                  fill={f.rempli ? palette.stroke : C.paper}
+                  fillOpacity={f.rempli ? 0.25 : 0}
+                  stroke={palette.stroke}
+                  strokeWidth={4}
+                  strokeLinejoin="round"
+                />
+                {f.etiquette !== undefined && (
+                  <text x={cx} y={cy + 7} textAnchor="middle" fontSize={20} fontWeight={700} fill={palette.text}>
+                    {f.etiquette}
+                  </text>
+                )}
+              </g>
+            );
+          }
+          case "segment": {
+            const a: Vec = [X(f.de[0]), Y(f.de[1])];
+            const b: Vec = [X(f.a[0]), Y(f.a[1])];
+            const u = unit(a, b);
+            const n: Vec = [-u[1], u[0]];
+            return (
+              <g key={k} style={style}>
+                <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={palette.stroke} strokeWidth={4} strokeLinecap="round" strokeDasharray={f.pointille ? "8 7" : undefined} />
+                {f.fleche && (
+                  <path
+                    d={`M${pt([b[0] - u[0] * 14 + n[0] * 8, b[1] - u[1] * 14 + n[1] * 8])} L${pt(b)} L${pt([b[0] - u[0] * 14 - n[0] * 8, b[1] - u[1] * 14 - n[1] * 8])}`}
+                    fill="none"
+                    stroke={palette.stroke}
+                    strokeWidth={4}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                )}
+                {f.etiquette !== undefined && (
+                  <text x={(a[0] + b[0]) / 2 + n[0] * 16} y={(a[1] + b[1]) / 2 + n[1] * 16 + 6} textAnchor="middle" fontSize={18} fontWeight={700} fill={palette.text}>
+                    {f.etiquette}
+                  </text>
+                )}
+              </g>
+            );
+          }
+          case "cercle":
+            return (
+              <g key={k} style={style}>
+                <circle cx={X(f.centre[0])} cy={Y(f.centre[1])} r={f.rayon * GRID} fill={f.rempli ? palette.stroke : "none"} fillOpacity={f.rempli ? 0.25 : 0} stroke={palette.stroke} strokeWidth={4} />
+                {f.etiquette !== undefined && (
+                  <text x={X(f.centre[0])} y={Y(f.centre[1]) + 7} textAnchor="middle" fontSize={20} fontWeight={700} fill={palette.text}>
+                    {f.etiquette}
+                  </text>
+                )}
+              </g>
+            );
+          case "point":
+            return (
+              <g key={k} style={style}>
+                <circle cx={X(f.a[0])} cy={Y(f.a[1])} r={7} fill={palette.stroke} />
+                {f.etiquette !== undefined && (
+                  <text x={X(f.a[0]) + 12} y={Y(f.a[1]) - 10} fontSize={18} fontWeight={700} fill={palette.text}>
+                    {f.etiquette}
+                  </text>
+                )}
+              </g>
+            );
+          case "texte":
+            return (
+              <text key={k} x={X(f.a[0])} y={Y(f.a[1]) + size[f.taille] / 3} textAnchor="middle" fontSize={size[f.taille]} fontWeight={700} fill={palette.text} style={style}>
+                {f.texte}
+              </text>
+            );
+        }
+      })}
+    </Frame>
+  );
+}
+
 /** Dessine un visuel validé (voir `parseVisual`). `step` : étapes montrées (absent = tout). */
 export function Visual({ spec, step }: { spec: VisualSpec; step?: VisualStep }) {
   switch (spec.type) {
@@ -918,5 +1168,9 @@ export function Visual({ spec, step }: { spec: VisualSpec; step?: VisualStep }) 
       return <TableauConjugaison v={spec} step={step} />;
     case "chaine_accords":
       return <ChaineAccords v={spec} step={step} />;
+    case "quadrilatere":
+      return <Quadrilatere v={spec} step={step} />;
+    case "dessin":
+      return <Dessin v={spec} step={step} />;
   }
 }

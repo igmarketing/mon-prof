@@ -14,7 +14,7 @@ import type { PlanView, SpokenSentence, TurnEvent, TurnMetrics } from "@/lib/spe
 import { encodeWav, SPEECH_SAMPLE_RATE } from "@/lib/speech/wav";
 import type { Humeur } from "@mon-prof/tutor/plan";
 import { type BoardState, EMPTY_BOARD } from "@/components/board";
-import { afterTurn, touchChoice, untouchChoice, withBoardChoice, withMoveBreak, withVisual } from "@/lib/tutor/board-state";
+import { afterTurn, touchChoice, untouchChoice, withBoardChoice, withMoveBreak, withNewNotion, withVisual } from "@/lib/tutor/board-state";
 
 
 /**
@@ -590,6 +590,7 @@ export function useTutorSession({ profiles }: { profiles: ProtoProfile[] }) {
                   niveau: shown.niveau,
                   ecoute: shown.ecoute,
                   manipulation: shown.manipulation,
+                  illustration: shown.illustration,
                   examen: shown.examen,
                   francais: shown.francais,
                   statut: "attente",
@@ -611,6 +612,12 @@ export function useTutorSession({ profiles }: { profiles: ProtoProfile[] }) {
               setBoard((b) => withMoveBreak(b, choix));
             } else if (shown.kind === "fin_seance") {
               setEnded(true);
+            } else if (shown.kind === "notion" && shown.nouvelle === true) {
+              // Autre notion ou autre matière : le vieux visuel s'en va (pas celui montré pendant ce
+              // tour), comme l'exercice fini ou celui de l'ancienne notion que le code a retiré.
+              const keepVisual = visualTurnRef.current.arrived;
+              const dropExercise = shown.exerciceRetire === true;
+              setBoard((b) => withNewNotion(b, { keepVisual, dropExercise }));
             } else if (shown.kind === "visuel") {
               const turn = visualTurnRef.current;
               turn.arrived = true;
