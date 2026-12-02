@@ -30,18 +30,34 @@ const { values } = parseArgs({
   },
 });
 
-function run(command: string, args: string[], options: { input?: Buffer; quiet?: boolean } = {}): boolean {
+function run(
+  command: string,
+  args: string[],
+  options: { input?: Buffer; quiet?: boolean; env?: Record<string, string> } = {},
+): boolean {
   const result = spawnSync(command, args, {
     stdio: [options.input !== undefined ? "pipe" : "inherit", options.quiet ? "ignore" : "inherit", "inherit"],
     input: options.input,
     // Git Bash convertirait les chemins du conteneur (/tmp/…) en chemins Windows.
-    env: { ...process.env, MSYS_NO_PATHCONV: "1" },
+    env: { ...process.env, MSYS_NO_PATHCONV: "1", ...options.env },
   });
   return result.status === 0;
 }
 
+/**
+ * Sur le laptop, le CLI ne fait que la connexion : sans ces variables, il avertit que les
+ * modèles d'embeddings locaux (installés seulement dans le conteneur) manquent. Sans effet
+ * sur le conteneur, qui garde ses modèles locaux.
+ */
+const CLI_ONLY_ENV = {
+  HINDSIGHT_API_EMBEDDINGS_PROVIDER: "openai",
+  HINDSIGHT_API_RERANKER_PROVIDER: "none",
+};
+
 const admin = (home: string, ...args: string[]) =>
-  run("uvx", ["--from", `hindsight-api-slim==${HINDSIGHT_VERSION}`, "hindsight-admin", "chatgpt", "--home", home, ...args]);
+  run("uvx", ["--from", `hindsight-api-slim==${HINDSIGHT_VERSION}`, "hindsight-admin", "chatgpt", "--home", home, ...args], {
+    env: CLI_ONLY_ENV,
+  });
 
 const home = mkdtempSync(path.join(os.tmpdir(), "mon-prof-hindsight-"));
 let ok = false;
