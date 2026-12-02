@@ -25,6 +25,7 @@ secrets/
 credentials.json
 *credentials*.json
 auth.json
+*-vps.json
 .codex/
 .hindsight/
 

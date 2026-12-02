@@ -67,7 +67,8 @@ try {
   const credentials = path.join(home, "credentials.json");
 
   if (values.out !== undefined) {
-    copyFileSync(credentials, path.resolve(values.out));
+    // pnpm --filter lance le script dans apps/web : le chemin part du dossier de la commande.
+    copyFileSync(credentials, path.resolve(process.env.INIT_CWD ?? process.cwd(), values.out));
     console.log(`Identifiants écrits dans ${values.out}. Installe-les sur le VPS (docs/deploiement.md), puis efface ce fichier.`);
   } else {
     const container = values.container ?? DEFAULT_CONTAINER;
