@@ -5,7 +5,7 @@ export function describeError(error: unknown): { code: string; message: string }
   if (error instanceof ChatGptAuthRequiredError) {
     return {
       code: `auth_${error.reason}`,
-      message: "Connexion ChatGPT à refaire : lancer « pnpm chatgpt:login » sur le laptop.",
+      message: "Connexion ChatGPT à refaire : voir la page « Connexion ChatGPT » de l'espace parent.",
     };
   }
   if (error instanceof ChatGptApiError) {

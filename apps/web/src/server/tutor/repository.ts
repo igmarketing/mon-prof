@@ -363,7 +363,15 @@ export async function deleteExam(db: Database, childId: string, examId: string):
 
 export async function recordAttempt(
   db: Database,
-  attempt: { exerciseId: string; childId: string; answer: string; correct: boolean; attemptNumber: number; channel: AnswerChannel },
+  attempt: {
+    exerciseId: string;
+    childId: string;
+    answer: string;
+    correct: boolean;
+    attemptNumber: number;
+    channel: AnswerChannel;
+    createdAt?: Date;
+  },
 ): Promise<void> {
   await db.insert(attempts).values(attempt);
 }

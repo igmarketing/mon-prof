@@ -270,6 +270,8 @@ export async function runTutorTurnForChild(
         correct: applied.attempt.correct,
         attemptNumber: applied.attempt.tentative,
         channel,
+        // L'horloge du tour : la même qui décide d'« aujourd'hui » pour les faits et la maîtrise.
+        createdAt: now,
       });
       if (yearId !== null) await refreshMastery(db, child.id, yearId, applied.attempt.objectif);
       // Pour la mémoire : le verdict du code et l'erreur reconnue (jamais la bonne réponse).
